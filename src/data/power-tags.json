@@ -1,0 +1,976 @@
+{
+  "version": "0.2.0",
+  "categoryTags": {
+    "enhanced_senses": [
+      "senses",
+      "detection"
+    ],
+    "extrasensory": [
+      "detection"
+    ],
+    "elements_weather": [
+      "elemental"
+    ],
+    "energy_radiation": [
+      "energy"
+    ],
+    "matter_forces": [
+      "matter"
+    ],
+    "mental": [
+      "psychic"
+    ],
+    "emotions": [
+      "emotions",
+      "psychic"
+    ],
+    "biology": [
+      "biology"
+    ],
+    "animals_plants": [
+      "nature"
+    ],
+    "magic_supernatural": [
+      "magic"
+    ],
+    "reality_cosmic": [
+      "cosmic",
+      "reality"
+    ],
+    "power_manipulation": [
+      "power_manipulation"
+    ]
+  },
+  "rules": [
+    {
+      "match": [
+        "superforza",
+        "aumento_delle_dimensioni",
+        "controllo_dei_muscoli",
+        "trasformazione_in_pietra",
+        "potenziamento_tramite_danni_subiti"
+      ],
+      "tags": [
+        "strength"
+      ]
+    },
+    {
+      "match": [
+        "supervelocita",
+        "superriflessi",
+        "accelerazione_molecolare"
+      ],
+      "tags": [
+        "speed"
+      ]
+    },
+    {
+      "match": [
+        "superagilita",
+        "salto_sovrumano",
+        "equilibrio_sovrumano",
+        "destrezza_sovrumana",
+        "adesione_alle_superfici",
+        "corsa_su_superfici_verticali",
+        "superriflessi",
+        "ricochet_corporeo",
+        "produzione_di_ragnatele",
+        "produzione_di_seta"
+      ],
+      "tags": [
+        "agility"
+      ]
+    },
+    {
+      "match": [
+        "resistenza_fisica_sovrumana",
+        "invulnerabilita",
+        "resistenza_alla_fatica",
+        "armatura_biologica",
+        "scheletro_rinforzato",
+        "trasformazione_in_pietra",
+        "trasformazione_in_metallo",
+        "trasformazione_in_cristallo",
+        "trasformazione_in_gomma",
+        "trasformazione_in_cera_biologica",
+        "controllo_della_densita_corporea",
+        "assorbimento_di_energia_cinetica",
+        "resistenza_agli_attacchi_energetici",
+        "simbiosi"
+      ],
+      "tags": [
+        "durability"
+      ]
+    },
+    {
+      "match": [
+        "volo",
+        "levitazione",
+        "ali_biologiche",
+        "riduzione_della_gravita"
+      ],
+      "tags": [
+        "flight"
+      ]
+    },
+    {
+      "match": [
+        "teletrasporto*",
+        "creazione_di_portali",
+        "generazione_di_portali_tramite_pugni",
+        "viaggio_attraverso_le_ombre",
+        "viaggio_attraverso_reti_elettriche",
+        "transito_attraverso_il_proprio_corpo",
+        "distorsione_delle_distanze",
+        "manipolazione_dello_spazio"
+      ],
+      "tags": [
+        "teleport"
+      ]
+    },
+    {
+      "match": [
+        "dimensional*",
+        "viaggio_interdimensionale",
+        "viaggio_tra_universi",
+        "creazione_di_portali",
+        "intrappolamento_in_una_dimensione",
+        "creazione_di_dimensioni_tascabili",
+        "spazio"
+      ],
+      "tags": [
+        "dimensional"
+      ]
+    },
+    {
+      "match": [
+        "cosmic*",
+        "viaggio_interstellare",
+        "creazione_di_stelle",
+        "buchi_neri",
+        "sopravvivenza_nel_vuoto"
+      ],
+      "tags": [
+        "cosmic"
+      ]
+    },
+    {
+      "match": [
+        "sopravvivenza_nel_vuoto",
+        "viaggio_interstellare"
+      ],
+      "tags": [
+        "space_survival"
+      ]
+    },
+    {
+      "match": [
+        "invisibilita*",
+        "mimetismo_visivo",
+        "occultamento_ai_sensori",
+        "intangibilita",
+        "viaggio_attraverso_le_ombre",
+        "riduzione_delle_dimensioni",
+        "trasformazione_in_ombra",
+        "trasformazione_in_nebbia",
+        "cancellazione_del_ricordo_di_se_negli_altri",
+        "generazione_di_oscurita"
+      ],
+      "tags": [
+        "stealth"
+      ]
+    },
+    {
+      "match": [
+        "intangibilita",
+        "trasformazione_in_gas",
+        "trasformazione_in_nebbia",
+        "trasformazione_in_ombra",
+        "sovrapposizione_dimensionale"
+      ],
+      "tags": [
+        "intangibility"
+      ]
+    },
+    {
+      "match": [
+        "respirazione_subacquea",
+        "nuoto_sovrumano",
+        "camminare_sull_acqua",
+        "corsa_sull_acqua",
+        "controllo_degli_animali_acquatici"
+      ],
+      "tags": [
+        "underwater"
+      ]
+    },
+    {
+      "match": [
+        "metamorfosi",
+        "alterazione_parziale_dell_aspetto",
+        "trasformazione_animale",
+        "imitazione_delle_capacita_animali",
+        "copia_delle_proprieta_dei_materiali",
+        "licantropia"
+      ],
+      "tags": [
+        "shapeshift"
+      ]
+    },
+    {
+      "match": [
+        "elasticita",
+        "allungamento_degli_arti",
+        "trasformazione_in_gomma"
+      ],
+      "tags": [
+        "elasticity"
+      ]
+    },
+    {
+      "match": [
+        "aumento_delle_dimensioni",
+        "riduzione_delle_dimensioni",
+        "gonfiamento_sferico"
+      ],
+      "tags": [
+        "size"
+      ]
+    },
+    {
+      "match": [
+        "duplicazione_corporea",
+        "duplicazione_temporale",
+        "creazione_di_copie_illusorie",
+        "esistenza_simultanea_in_piu_luoghi",
+        "clonazione_biologica"
+      ],
+      "tags": [
+        "duplication"
+      ]
+    },
+    {
+      "match": [
+        "artigli_retrattili",
+        "zanne",
+        "produzione_di_spine",
+        "tentacoli"
+      ],
+      "tags": [
+        "natural_weapons"
+      ]
+    },
+    {
+      "match": [
+        "velen*",
+        "produzione_di_acido",
+        "corrosione_al_contatto",
+        "tocco_letale"
+      ],
+      "tags": [
+        "poison"
+      ]
+    },
+    {
+      "match": [
+        "immunita_ai_veleni",
+        "respirazione_in_atmosfere_tossiche",
+        "immunita_alle_malattie",
+        "adattamento_ambientale"
+      ],
+      "tags": [
+        "toxin_resistance"
+      ]
+    },
+    {
+      "match": [
+        "adattamento_ambientale",
+        "sopravvivenza_nel_vuoto",
+        "respirazione_in_atmosfere_tossiche",
+        "immunita_al_calore",
+        "immunita_al_freddo",
+        "autosostentamento",
+        "respirazione_subacquea",
+        "immunita_alla_fame_e_alla_sete"
+      ],
+      "tags": [
+        "environment_adaptation"
+      ]
+    },
+    {
+      "match": [
+        "guarigione_accelerata",
+        "rigenerazione*",
+        "guarigione_tramite_sangue",
+        "guarigione_tramite_assorbimento_energetico",
+        "autoresurrezione",
+        "immortalita",
+        "reincarnazione"
+      ],
+      "tags": [
+        "regeneration"
+      ]
+    },
+    {
+      "match": [
+        "guarigione_altrui",
+        "guarigione_delle_malattie",
+        "resurrezione_altrui",
+        "trasferimento_della_forza_vitale",
+        "assorbimento_delle_malattie",
+        "ricostruzione_molecolare",
+        "manipolazione_dell_eta_biologica"
+      ],
+      "tags": [
+        "healing"
+      ]
+    },
+    {
+      "match": [
+        "resistenza_psichica",
+        "scudi_mentali",
+        "occultamento_alla_telepatia",
+        "esoscheletro_psichico",
+        "soppressione_delle_emozioni"
+      ],
+      "tags": [
+        "mental_shield"
+      ]
+    },
+    {
+      "match": [
+        "resistenza_alla_magia",
+        "dissoluzione_di_incantesimi",
+        "magia_di_protezione",
+        "magia_runica"
+      ],
+      "tags": [
+        "magic_resistance"
+      ]
+    },
+    {
+      "match": [
+        "radiazioni",
+        "raggi",
+        "gamma",
+        "microonde"
+      ],
+      "tags": [
+        "radiation"
+      ]
+    },
+    {
+      "match": [
+        "fuoco",
+        "calore",
+        "magma",
+        "plasma",
+        "visione_calorifica"
+      ],
+      "tags": [
+        "fire"
+      ]
+    },
+    {
+      "match": [
+        "ghiaccio",
+        "freddo",
+        "neve",
+        "congelamento*"
+      ],
+      "tags": [
+        "ice"
+      ]
+    },
+    {
+      "match": [
+        "acqua",
+        "umidita"
+      ],
+      "tags": [
+        "water"
+      ]
+    },
+    {
+      "match": [
+        "aria",
+        "vento",
+        "tornado",
+        "pressione_atmosferica"
+      ],
+      "tags": [
+        "air"
+      ]
+    },
+    {
+      "match": [
+        "terra",
+        "roccia",
+        "sabbia",
+        "terremoti",
+        "trasformazione_in_pietra",
+        "scavo_sovrumano"
+      ],
+      "tags": [
+        "earth"
+      ]
+    },
+    {
+      "match": [
+        "clima",
+        "nuvole",
+        "fulmini",
+        "nebbia",
+        "neve",
+        "tornado",
+        "pressione_atmosferica",
+        "umidita"
+      ],
+      "tags": [
+        "weather"
+      ]
+    },
+    {
+      "match": [
+        "elettric*",
+        "elettromagnetic*",
+        "fulmini"
+      ],
+      "tags": [
+        "electricity"
+      ]
+    },
+    {
+      "match": [
+        "magnetismo",
+        "metalli",
+        "elettromagnetic*",
+        "percezione_elettromagnetica"
+      ],
+      "tags": [
+        "magnetism"
+      ]
+    },
+    {
+      "match": [
+        "metall*"
+      ],
+      "tags": [
+        "metal"
+      ]
+    },
+    {
+      "match": [
+        "luce",
+        "laser",
+        "solare",
+        "bioluminescenza",
+        "colori"
+      ],
+      "tags": [
+        "light"
+      ]
+    },
+    {
+      "match": [
+        "ombre",
+        "ombra",
+        "oscurita",
+        "darkforce",
+        "nell_oscurita"
+      ],
+      "tags": [
+        "darkness"
+      ]
+    },
+    {
+      "match": [
+        "suono",
+        "sonico",
+        "ultrasuoni",
+        "vibrazioni",
+        "voce",
+        "silenziamento*"
+      ],
+      "tags": [
+        "sound"
+      ]
+    },
+    {
+      "match": [
+        "campi_di_forza",
+        "esoscheletro_psichico",
+        "magia_di_protezione",
+        "generazione_di_bolle_energetiche",
+        "costrutti_di_luce_solida",
+        "creazione_di_costrutti_energetici",
+        "deviazione_degli_attacchi",
+        "assorbimento_di_energia"
+      ],
+      "tags": [
+        "shield"
+      ]
+    },
+    {
+      "match": [
+        "gravita",
+        "massa",
+        "buchi_neri"
+      ],
+      "tags": [
+        "gravity"
+      ]
+    },
+    {
+      "match": [
+        "telecinesi",
+        "controllo_a_distanza_del_corpo",
+        "animazione_di_oggetti"
+      ],
+      "tags": [
+        "telekinesis"
+      ]
+    },
+    {
+      "match": [
+        "telepatia",
+        "lettura_del_pensiero",
+        "comunicazione_mentale",
+        "legame_psichico",
+        "mente_alveare",
+        "traduzione_telepatica",
+        "trasmissione_mentale_di_immagini",
+        "condivisione_dei_sensi",
+        "rilevamento_delle_intenzioni",
+        "proiezione_astrale",
+        "empatia_sovrumana",
+        "invisibilita_telepatica"
+      ],
+      "tags": [
+        "telepathy"
+      ]
+    },
+    {
+      "match": [
+        "controllo_mentale",
+        "ipnosi_sovrumana",
+        "possessione*",
+        "manipolazione_della_personalita",
+        "controllo_a_distanza_del_corpo",
+        "induzione_della_fiducia",
+        "manipolazione_delle_emozioni",
+        "manipolazione_dei_feromoni",
+        "produzione_di_feromoni"
+      ],
+      "tags": [
+        "mind_control"
+      ]
+    },
+    {
+      "match": [
+        "illusioni*",
+        "creazione_di_copie_illusorie",
+        "proiezione_olografica_biologica",
+        "manipolazione_dei_colori",
+        "materializzazione_delle_paure"
+      ],
+      "tags": [
+        "illusion"
+      ]
+    },
+    {
+      "match": [
+        "memoria",
+        "ricordi",
+        "ricordo"
+      ],
+      "tags": [
+        "memory"
+      ]
+    },
+    {
+      "match": [
+        "sonno",
+        "sogni",
+        "incubi"
+      ],
+      "tags": [
+        "sleep"
+      ]
+    },
+    {
+      "match": [
+        "paura",
+        "paure",
+        "panico"
+      ],
+      "tags": [
+        "fear"
+      ]
+    },
+    {
+      "match": [
+        "animali",
+        "animale",
+        "insetti",
+        "uccelli",
+        "rettili",
+        "sciame",
+        "licantropia"
+      ],
+      "tags": [
+        "animals"
+      ]
+    },
+    {
+      "match": [
+        "piante",
+        "vegetale",
+        "vegetazione",
+        "radici",
+        "liane",
+        "funghi",
+        "spore",
+        "ecosistema",
+        "fotosintesi_corporea",
+        "controllo_del_legno"
+      ],
+      "tags": [
+        "plants"
+      ]
+    },
+    {
+      "match": [
+        "malattie",
+        "batteri",
+        "infezioni",
+        "contagio"
+      ],
+      "tags": [
+        "disease"
+      ]
+    },
+    {
+      "match": [
+        "forza_vitale"
+      ],
+      "tags": [
+        "life_force"
+      ]
+    },
+    {
+      "match": [
+        "magia",
+        "mistic*",
+        "incantamento_di_oggetti"
+      ],
+      "tags": [
+        "magic"
+      ]
+    },
+    {
+      "match": [
+        "esorcismo",
+        "spiriti",
+        "defunti",
+        "anime",
+        "giudizio_spirituale",
+        "ectoplasma",
+        "percezione_delle_anime",
+        "possessione_spirituale"
+      ],
+      "tags": [
+        "spirits"
+      ]
+    },
+    {
+      "match": [
+        "negromanzia",
+        "rianimazione_dei_morti",
+        "eredita_delle_abilita_dei_morti"
+      ],
+      "tags": [
+        "necromancy"
+      ]
+    },
+    {
+      "match": [
+        "fuoco_infernale"
+      ],
+      "tags": [
+        "hellfire"
+      ]
+    },
+    {
+      "match": [
+        "maledizioni",
+        "vincolo_magico",
+        "contratti_soprannaturali"
+      ],
+      "tags": [
+        "curse"
+      ]
+    },
+    {
+      "match": [
+        "tempo",
+        "temporal*"
+      ],
+      "tags": [
+        "time"
+      ]
+    },
+    {
+      "match": [
+        "precognizione",
+        "sogni_premonitori",
+        "senso_del_pericolo",
+        "chiaroveggenza",
+        "retrocognizione",
+        "psicometria",
+        "percezione_del_tempo_alterato"
+      ],
+      "tags": [
+        "precognition"
+      ]
+    },
+    {
+      "match": [
+        "rilevamento*",
+        "percezione*",
+        "senso_radar",
+        "ecolocalizzazione",
+        "comprensione_del_linguaggio_corporeo",
+        "occhi_distribuiti_sul_corpo"
+      ],
+      "tags": [
+        "detection"
+      ]
+    },
+    {
+      "match": [
+        "tecnopatia",
+        "macchine",
+        "interfaccia_neurale_con_dispositivi",
+        "digitali",
+        "intelligenze_artificiali",
+        "naniti",
+        "hacking_sovrumano",
+        "autoprogrammazione",
+        "invenzione_intuitiva_sovrumana",
+        "comprensione_di_qualsiasi_codice"
+      ],
+      "tags": [
+        "technology"
+      ]
+    },
+    {
+      "match": [
+        "hacking_sovrumano",
+        "tecnopatia",
+        "comprensione_di_qualsiasi_codice",
+        "interfaccia_neurale_con_dispositivi",
+        "trasferimento_della_coscienza_in_sistemi_digitali"
+      ],
+      "tags": [
+        "hacking"
+      ]
+    },
+    {
+      "match": [
+        "intelligenza_sovrumana",
+        "calcolo_mentale_sovrumano",
+        "memoria_eidetica_sovrumana",
+        "apprendimento_accelerato",
+        "invenzione_intuitiva_sovrumana",
+        "adattamento_tattico_sovrumano",
+        "comprensione*"
+      ],
+      "tags": [
+        "intellect"
+      ]
+    },
+    {
+      "match": [
+        "comprensione_universale_delle_lingue",
+        "traduzione_telepatica"
+      ],
+      "tags": [
+        "languages"
+      ]
+    },
+    {
+      "match": [
+        "imitazione_dei_movimenti",
+        "adattamento_tattico_sovrumano",
+        "consapevolezza_della_propria_posizione_e_del_movimento_corporeo",
+        "superriflessi",
+        "artigli_retrattili",
+        "evocazione_di_armi_mistiche",
+        "copia_delle_abilita_apprese"
+      ],
+      "tags": [
+        "martial"
+      ]
+    },
+    {
+      "match": [
+        "annullamento_dei_poteri",
+        "soppressione_dei_poteri",
+        "indebolimento_dei_poteri",
+        "neutralizzazione_dell_energia",
+        "dissoluzione_di_incantesimi",
+        "furto_dei_poteri",
+        "assorbimento_dei_poteri"
+      ],
+      "tags": [
+        "nullification"
+      ]
+    },
+    {
+      "match": [
+        "esplosioni_al_contatto",
+        "caricamento_esplosivo_di_oggetti",
+        "autodetonazione_corporea",
+        "generazione_di_onde_d_urto",
+        "disintegrazione",
+        "proiezione_di_energia",
+        "emissione_laser",
+        "visione_calorifica",
+        "urlo_sonico",
+        "generazione_di_fulmini",
+        "generazione_di_elettricita"
+      ],
+      "tags": [
+        "blast"
+      ]
+    }
+  ],
+  "add": {
+    "controllo_dell_energia_cosmica": [
+      "blast"
+    ],
+    "creazione_di_portali": [
+      "rescue_transport"
+    ],
+    "teletrasporto_di_altre_persone": [
+      "rescue_transport"
+    ],
+    "volo": [
+      "rescue_transport"
+    ],
+    "supervelocita": [
+      "rescue_transport"
+    ],
+    "trasformazione_in_energia": [
+      "energy"
+    ],
+    "trasformazione_elementale_multipla": [
+      "elemental"
+    ],
+    "creazione_di_avatar_energetici": [
+      "energy",
+      "duplication"
+    ],
+    "sospensione_metabolica": [
+      "environment_adaptation"
+    ],
+    "resistenza_alla_manipolazione_della_realta": [
+      "reality"
+    ],
+    "superrespiro": [
+      "air"
+    ],
+    "manipolazione_della_fortuna_negativa": [
+      "curse"
+    ],
+    "arti_supplementari": [
+      "agility"
+    ],
+    "capelli_prensili": [
+      "agility"
+    ],
+    "invecchiamento_rallentato": [
+      "regeneration"
+    ]
+  },
+  "replace": {},
+  "labels": {
+    "agility": "Agilità",
+    "air": "Aria",
+    "animals": "Animali",
+    "biology": "Biologia",
+    "blast": "Attacco a distanza",
+    "cosmic": "Cosmico",
+    "curse": "Maledizioni",
+    "darkness": "Oscurità",
+    "detection": "Rilevamento",
+    "dimensional": "Dimensionale",
+    "disease": "Malattie",
+    "duplication": "Duplicazione",
+    "durability": "Durabilità",
+    "earth": "Terra",
+    "elasticity": "Elasticità",
+    "electricity": "Elettricità",
+    "elemental": "Elementale",
+    "emotions": "Emozioni",
+    "energy": "Energia",
+    "environment_adaptation": "Adattamento ambientale",
+    "fear": "Paura",
+    "fire": "Fuoco",
+    "flight": "Volo",
+    "gravity": "Gravità",
+    "healing": "Cura",
+    "hacking": "Hacking",
+    "hellfire": "Fuoco infernale",
+    "ice": "Ghiaccio",
+    "illusion": "Illusioni",
+    "intangibility": "Intangibilità",
+    "intellect": "Intelletto",
+    "languages": "Lingue",
+    "life_force": "Forza vitale",
+    "light": "Luce",
+    "magic": "Magia",
+    "magic_resistance": "Resistenza magica",
+    "magnetism": "Magnetismo",
+    "martial": "Arti marziali",
+    "matter": "Materia",
+    "memory": "Memoria",
+    "mental_shield": "Scudo mentale",
+    "metal": "Metallo",
+    "mind_control": "Controllo mentale",
+    "natural_weapons": "Armi naturali",
+    "nature": "Natura",
+    "necromancy": "Negromanzia",
+    "nullification": "Annullamento poteri",
+    "plants": "Piante",
+    "poison": "Veleno",
+    "power_manipulation": "Manipolazione poteri",
+    "precognition": "Precognizione",
+    "psychic": "Psichico",
+    "radiation": "Radiazioni",
+    "reality": "Realtà",
+    "regeneration": "Rigenerazione",
+    "rescue_transport": "Trasporto di persone",
+    "senses": "Sensi",
+    "shapeshift": "Mutaforma",
+    "shield": "Scudi",
+    "size": "Dimensioni",
+    "sleep": "Sonno e sogni",
+    "sound": "Suono",
+    "space_survival": "Sopravvivenza nello spazio",
+    "speed": "Velocità",
+    "spirits": "Spiriti",
+    "stealth": "Furtività",
+    "strength": "Forza",
+    "technology": "Tecnologia",
+    "telekinesis": "Telecinesi",
+    "telepathy": "Telepatia",
+    "teleport": "Teletrasporto",
+    "time": "Tempo",
+    "toxin_resistance": "Resistenza alle tossine",
+    "underwater": "Subacqueo",
+    "water": "Acqua",
+    "weather": "Clima"
+  }
+}

@@ -1,0 +1,491 @@
+/**
+ * Benchmark di bilanciamento (sezione 12).
+ *
+ *   npm run balance                       # 10.000 draft per strategia, report in docs/BALANCE_REPORT.md
+ *   npm run balance -- --drafts 1000      # esecuzione rapida
+ *   npm run balance -- --workers 4        # processi paralleli (default: core − 1)
+ *
+ * Le strategie ricevono le stesse seed ("BAL-<i>") e vedono solo l'offerta del round corrente.
+ * L'oracle è una ricerca offline sull'intero catalogo, esplicitamente fuori dal draft.
+ */
+import { spawn } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
+import os from 'node:os';
+import { resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { RAW_CATALOG } from '../src/data/index.ts';
+import type { GameData, HeroDerived } from '../src/domain/catalog.ts';
+import { getDerived, getHero } from '../src/domain/catalog.ts';
+import { DEFAULT_RULESET, ENGINE_VERSION } from '../src/domain/config.ts';
+import { commitPick, createRun, freeRoles, getValidRoles, type RunState } from '../src/domain/draft.ts';
+import { streamFor, type Rng } from '../src/domain/rng.ts';
+import { buildTeam, calculateMissionScore, missionProbabilities, simulateMissions, successProbability, type TeamSlot } from '../src/domain/simulation.ts';
+import type { TeamMember } from '../src/domain/synergies.ts';
+import { MISSION_TYPES, ROLES, STAT_KEYS, type HeroVariant, type Mission, type Role, type RosterSlot } from '../src/domain/types.ts';
+import { loadGameData } from '../src/domain/validation.ts';
+
+const STRATEGIES = ['random', 'overall', 'role', 'balanced'] as const;
+type StrategyId = (typeof STRATEGIES)[number];
+const STRATEGY_LABEL: Record<StrategyId, string> = { random: 'Random', overall: 'Overall greedy', role: 'Role greedy', balanced: 'Balanced' };
+
+/** Profilo neutro per gli slot ancora vuoti nella strategia Balanced: niente tag, poteri, sinergie o passive. */
+const NEUTRAL_PROFILE = { stat: 50, affinity: 75 };
+
+const data: GameData = loadGameData(RAW_CATALOG, DEFAULT_RULESET);
+
+// ---------------------------------------------------------------------------
+// Politiche di scelta
+// ---------------------------------------------------------------------------
+
+type Choice = { heroId: string; role: Role };
+type Policy = (run: RunState, rng: Rng) => Choice;
+
+function options(run: RunState): { hero: HeroVariant; d: HeroDerived; role: Role }[] {
+  const out: { hero: HeroVariant; d: HeroDerived; role: Role }[] = [];
+  for (const id of run.currentOffer!.candidates) for (const role of getValidRoles(run, id, data)) out.push({ hero: getHero(data, id), d: getDerived(data, id), role });
+  return out;
+}
+
+const better = (a: number[], b: number[]) => {
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] > b[i];
+  return false;
+};
+
+function argmax<T>(items: T[], key: (t: T) => number[]): T {
+  let best = items[0];
+  let bk = key(best);
+  for (const it of items.slice(1)) {
+    const k = key(it);
+    if (better(k, bk)) {
+      best = it;
+      bk = k;
+    }
+  }
+  return best;
+}
+
+const placeholderDerived: HeroDerived = { overall: NEUTRAL_PROFILE.stat, categories: [], powerTags: [], allyTags: [], captainFit: NEUTRAL_PROFILE.stat, eligibleRoles: [...ROLES], draftable: true };
+
+function placeholder(role: Role): TeamMember {
+  const hero: HeroVariant = {
+    id: `__placeholder_${role}`,
+    characterId: `__placeholder_${role}`,
+    name: 'Segnaposto',
+    variantName: '',
+    universeId: '',
+    factionIds: [],
+    originIds: [],
+    powers: [],
+    alignment: 'antihero',
+    powerTier: 'elite',
+    stats: Object.fromEntries(STAT_KEYS.map((k) => [k, NEUTRAL_PROFILE.stat])) as HeroVariant['stats'],
+    roleAffinity: Object.fromEntries(ROLES.map((r) => [r, NEUTRAL_PROFILE.affinity])) as HeroVariant['roleAffinity'],
+    passive: { id: 'none', name: '', description: '', missionTypes: [], scoreDelta: 0 },
+    bio: '',
+  };
+  return { hero, derived: { ...placeholderDerived, eligibleRoles: [role] }, role };
+}
+
+/** Campione stratificato per categoria (1 missione su 4), con pesi per riportarsi al totale. */
+const SAMPLE: { mission: Mission; weight: number }[] = MISSION_TYPES.flatMap((t) => {
+  const all = data.missions.filter((m) => m.type === t);
+  const picked = all.filter((_, i) => i % 4 === 0);
+  return picked.map((mission) => ({ mission, weight: all.length / picked.length }));
+});
+
+function balancedValue(run: RunState, choice: { hero: HeroVariant; role: Role }): number {
+  const picks: RosterSlot[] = [...run.picks, { heroId: choice.hero.id, role: choice.role }];
+  const team: TeamSlot[] = buildTeam(picks, data);
+  for (const r of freeRoles({ picks })) team.push({ role: r, member: placeholder(r) });
+  let v = 0;
+  for (const { mission, weight } of SAMPLE) v += weight * successProbability(calculateMissionScore(team, '__auto__', mission, data).total, mission.difficulty, data.ruleset);
+  return v;
+}
+
+const policies: Record<StrategyId, Policy> = {
+  random: (run, rng) => {
+    const heroId = rng.pick(run.currentOffer!.candidates);
+    return { heroId, role: rng.pick(getValidRoles(run, heroId, data)) };
+  },
+  overall: (run) => {
+    const o = argmax(options(run), (x) => [x.d.overall, x.hero.roleAffinity[x.role], -ROLES.indexOf(x.role)]);
+    return { heroId: o.hero.id, role: o.role };
+  },
+  role: (run) => {
+    const o = argmax(options(run), (x) => [x.hero.roleAffinity[x.role], x.d.overall, -ROLES.indexOf(x.role)]);
+    return { heroId: o.hero.id, role: o.role };
+  },
+  balanced: (run) => {
+    const o = argmax(options(run), (x) => [balancedValue(run, x), x.d.overall]);
+    return { heroId: o.hero.id, role: o.role };
+  },
+};
+
+/** Balanced sceglie anche il capitano migliore; le altre strategie usano il predefinito. */
+function chooseCaptain(strategy: StrategyId, run: RunState): string {
+  if (strategy !== 'balanced') return run.captainId!;
+  const team = buildTeam(run.picks, data);
+  return argmax(run.picks, (p) => [missionProbabilities(team, p.heroId, data).reduce((s, x) => s + x, 0)]).heroId;
+}
+
+/** Draft completo con una strategia (usato anche da script di analisi). */
+export function draftWith(strategy: StrategyId, seed: string): { picks: RosterSlot[]; captainId: string } {
+  let run = createRun({ runId: seed, seed, modeId: 'classic' }, data);
+  const rng = streamFor('balance-policy', strategy, seed);
+  while (run.phase === 'draft') {
+    const choice = policies[strategy](run, rng);
+    run = commitPick(run, choice.heroId, choice.role, data);
+  }
+  return { picks: run.picks, captainId: chooseCaptain(strategy, run) };
+}
+
+// ---------------------------------------------------------------------------
+// Esecuzione di un blocco di draft (processo worker)
+// ---------------------------------------------------------------------------
+
+type Chunk = {
+  strategy: StrategyId;
+  drafts: number;
+  valid: number;
+  wins: number[];
+  expected: number[];
+  logPerfect: number[];
+  heroUse: Record<string, number>;
+  heroRoleUse: Record<string, number>;
+  catWins: Record<string, number>;
+  catExpected: Record<string, number>;
+  offers: number;
+  offersGe3: number;
+  fallbacks: number;
+  emptyOffers: number;
+  pairCounts: Record<string, number>;
+  draftMs: number;
+  simMs: number;
+  errors: string[];
+};
+
+function runChunk(strategy: StrategyId, from: number, to: number): Chunk {
+  const c: Chunk = { strategy, drafts: 0, valid: 0, wins: [], expected: [], logPerfect: [], heroUse: {}, heroRoleUse: {}, catWins: {}, catExpected: {}, offers: 0, offersGe3: 0, fallbacks: 0, emptyOffers: 0, pairCounts: {}, draftMs: 0, simMs: 0, errors: [] };
+  const inc = (o: Record<string, number>, k: string, v = 1) => (o[k] = (o[k] ?? 0) + v);
+  for (let i = from; i < to; i++) {
+    const seed = `BAL-${i}`;
+    c.drafts++;
+    try {
+      const t0 = performance.now();
+      let run = createRun({ runId: seed, seed, modeId: 'classic' }, data);
+      const rng = streamFor('balance-policy', strategy, seed);
+      while (run.phase === 'draft') {
+        const offer = run.currentOffer!;
+        c.offers++;
+        if (offer.eligibleIdentities >= 3) c.offersGe3++;
+        if (offer.fallback) c.fallbacks++;
+        if (!offer.candidates.length) c.emptyOffers++;
+        inc(c.pairCounts, offer.conditions.map((x) => x.dimension).sort().join(' + ') || '(scelta libera)');
+        const choice = policies[strategy](run, rng);
+        run = commitPick(run, choice.heroId, choice.role, data);
+      }
+      const captain = chooseCaptain(strategy, run);
+      c.draftMs += performance.now() - t0;
+      const t1 = performance.now();
+      const results = simulateMissions(run.picks, captain, seed, data);
+      c.simMs += performance.now() - t1;
+      const ok = new Set(run.picks.map((p) => getHero(data, p.heroId).characterId)).size === 5 && new Set(run.picks.map((p) => p.role)).size === 5;
+      if (ok) c.valid++;
+      c.wins.push(results.filter((r) => r.success).length);
+      c.expected.push(results.reduce((s, r) => s + r.probability, 0));
+      c.logPerfect.push(results.reduce((s, r) => s + Math.log(r.probability), 0));
+      for (const p of run.picks) {
+        inc(c.heroUse, getHero(data, p.heroId).characterId);
+        inc(c.heroRoleUse, `${getHero(data, p.heroId).characterId}|${p.role}`);
+      }
+      for (const r of results) {
+        inc(c.catWins, r.type, r.success ? 1 : 0);
+        inc(c.catExpected, r.type, r.probability);
+      }
+    } catch (e) {
+      c.errors.push(`${seed}: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  return c;
+}
+
+function mergeChunks(chunks: Chunk[]): Chunk {
+  const [first, ...rest] = chunks;
+  const out = structuredClone(first);
+  const add = (a: Record<string, number>, b: Record<string, number>) => {
+    for (const [k, v] of Object.entries(b)) a[k] = (a[k] ?? 0) + v;
+  };
+  for (const c of rest) {
+    out.drafts += c.drafts;
+    out.valid += c.valid;
+    out.wins.push(...c.wins);
+    out.expected.push(...c.expected);
+    out.logPerfect.push(...c.logPerfect);
+    add(out.heroUse, c.heroUse);
+    add(out.heroRoleUse, c.heroRoleUse);
+    add(out.catWins, c.catWins);
+    add(out.catExpected, c.catExpected);
+    out.offers += c.offers;
+    out.offersGe3 += c.offersGe3;
+    out.fallbacks += c.fallbacks;
+    out.emptyOffers += c.emptyOffers;
+    add(out.pairCounts, c.pairCounts);
+    out.draftMs += c.draftMs;
+    out.simMs += c.simMs;
+    out.errors.push(...c.errors);
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// Oracle: ricerca offline (coordinate ascent con riavvii) sull'intero catalogo
+// ---------------------------------------------------------------------------
+
+type OracleTeam = { roster: RosterSlot[]; captainId: string; expected: number; logPerfect: number };
+
+function evaluateTeam(roster: RosterSlot[]): { expected: number; captainId: string; logPerfect: number } {
+  const team = buildTeam(roster, data);
+  let best = { expected: -1, captainId: roster[0].heroId, logPerfect: 0 };
+  for (const p of roster) {
+    const probs = missionProbabilities(team, p.heroId, data);
+    const expected = probs.reduce((s, x) => s + x, 0);
+    if (expected > best.expected) best = { expected, captainId: p.heroId, logPerfect: probs.reduce((s, x) => s + Math.log(x), 0) };
+  }
+  return best;
+}
+
+function oracle(restarts: number): OracleTeam[] {
+  const pool = data.heroes.filter((h) => getDerived(data, h.id).draftable);
+  const minAff = data.ruleset.roles.minAffinity;
+  const found = new Map<string, OracleTeam>();
+  for (let r = 0; r < restarts; r++) {
+    const rng = streamFor('oracle', r);
+    // Partenza: squadra casuale valida.
+    let roster: RosterSlot[] = [];
+    for (const role of rng.shuffle(ROLES)) {
+      const used = new Set(roster.map((s) => getHero(data, s.heroId).characterId));
+      const cands = pool.filter((h) => !used.has(h.characterId) && h.roleAffinity[role] >= minAff);
+      roster.push({ heroId: rng.pick(cands).id, role });
+    }
+    let score = evaluateTeam(roster).expected;
+    for (let pass = 0; pass < 6; pass++) {
+      let improved = false;
+      for (let idx = 0; idx < 5; idx++) {
+        const role = roster[idx].role;
+        const used = new Set(roster.filter((_, i) => i !== idx).map((s) => getHero(data, s.heroId).characterId));
+        for (const h of pool) {
+          if (used.has(h.characterId) || h.roleAffinity[role] < minAff || h.id === roster[idx].heroId) continue;
+          const trial = roster.map((s, i) => (i === idx ? { heroId: h.id, role } : s));
+          const v = evaluateTeam(trial).expected;
+          if (v > score + 1e-9) {
+            roster = trial;
+            score = v;
+            improved = true;
+          }
+        }
+      }
+      // Scambio di ruoli tra due membri.
+      for (let a = 0; a < 5; a++)
+        for (let b = a + 1; b < 5; b++) {
+          const ha = getHero(data, roster[a].heroId);
+          const hb = getHero(data, roster[b].heroId);
+          if (ha.roleAffinity[roster[b].role] < minAff || hb.roleAffinity[roster[a].role] < minAff) continue;
+          const trial = roster.map((s, i) => (i === a ? { heroId: s.heroId, role: roster[b].role } : i === b ? { heroId: s.heroId, role: roster[a].role } : s));
+          const v = evaluateTeam(trial).expected;
+          if (v > score + 1e-9) {
+            roster = trial;
+            score = v;
+            improved = true;
+          }
+        }
+      if (!improved) break;
+    }
+    const ev = evaluateTeam(roster);
+    const key = roster
+      .map((s) => `${s.heroId}:${s.role}`)
+      .sort()
+      .join(',');
+    found.set(key, { roster, captainId: ev.captainId, expected: ev.expected, logPerfect: ev.logPerfect });
+  }
+  return [...found.values()].sort((a, b) => b.expected - a.expected).slice(0, 5);
+}
+
+// ---------------------------------------------------------------------------
+// Orchestrazione e report
+// ---------------------------------------------------------------------------
+
+function arg(name: string, fallback: string): string {
+  const i = process.argv.indexOf(`--${name}`);
+  return i > 0 ? process.argv[i + 1] : fallback;
+}
+
+function runWorker(strategy: StrategyId, from: number, to: number): Promise<Chunk> {
+  return new Promise((resolvePromise, reject) => {
+    const script = fileURLToPath(import.meta.url);
+    const child = spawn(process.execPath, [...process.execArgv, script, '--worker', strategy, '--from', String(from), '--to', String(to)], { stdio: ['ignore', 'pipe', 'inherit'] });
+    let out = '';
+    child.stdout.on('data', (d) => (out += d));
+    child.on('error', reject);
+    child.on('close', (code) => (code === 0 ? resolvePromise(JSON.parse(out) as Chunk) : reject(new Error(`worker ${strategy} ${from}-${to} uscito con codice ${code}`))));
+  });
+}
+
+async function pool<T>(tasks: (() => Promise<T>)[], size: number): Promise<T[]> {
+  const results: T[] = new Array(tasks.length);
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(size, tasks.length) }, async () => {
+      while (next < tasks.length) {
+        const i = next++;
+        results[i] = await tasks[i]();
+      }
+    }),
+  );
+  return results;
+}
+
+const mean = (a: number[]) => a.reduce((s, x) => s + x, 0) / a.length;
+const std = (a: number[]) => {
+  const m = mean(a);
+  return Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / a.length);
+};
+const pctl = (sorted: number[], q: number) => sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))];
+const f1 = (v: number) => v.toFixed(1);
+const f2 = (v: number) => v.toFixed(2);
+const pc = (v: number, d = 1) => `${(v * 100).toFixed(d)}%`;
+const sci = (v: number) => (v === 0 ? '0' : v >= 1e-3 ? pc(v, 3) : v.toExponential(2));
+
+function heroName(characterId: string): string {
+  return data.heroes.find((h) => h.characterId === characterId)?.name ?? characterId;
+}
+
+function report(results: Record<StrategyId, Chunk>, oracleTeams: OracleTeam[], drafts: number, elapsedS: number): string {
+  const L: string[] = [];
+  const rs = data.ruleset;
+  L.push('# Report di bilanciamento', '');
+  L.push(`Generato da \`npm run balance\` (scripts/balance.ts) — ${new Date().toISOString().slice(0, 10)}.`, '');
+  L.push(`- Ruleset \`${rs.version}\`, motore \`${ENGINE_VERSION}\`, dati \`${data.dataVersion}\`.`);
+  L.push(`- Catalogo: ${data.heroes.length} varianti, ${new Set(data.heroes.map((h) => h.characterId)).size} identità, ${data.powers.length} poteri, ${data.missions.length} missioni.`);
+  L.push(`- Probabilità: logistic((score − difficoltà + ${rs.probability.advantageBias}) / ${rs.probability.temperature}), limiti ${rs.probability.min}–${rs.probability.max}.`);
+  L.push(`- ${drafts.toLocaleString('it-IT')} draft per strategia con seed fisse \`BAL-0 … BAL-${drafts - 1}\` (le stesse per tutte le strategie); durata totale ${f1(elapsedS)} s su ${os.cpus().length} core.`);
+  L.push(`- Balanced valuta ogni (candidato, ruolo) su un campione stratificato di ${SAMPLE.length} missioni, con gli slot vuoti riempiti da un profilo neutro (statistiche ${NEUTRAL_PROFILE.stat}, affinità ${NEUTRAL_PROFILE.affinity}, nessun tag/potere/sinergia) e sceglie il capitano migliore; le altre strategie usano il capitano predefinito.`);
+  L.push('- Le strategie vedono solo l’offerta del round corrente. L’oracle è una ricerca offline sull’intero catalogo e non è un avversario giocabile.', '');
+
+  L.push('## Risultati per strategia', '');
+  L.push('| Strategia | Draft validi | Successi medi | Attesi medi | Dev. std | P5 | P25 | P50 | P75 | P95 | ≥90 | ≥95 | ≥99 | 100-0 reali | P(100-0) teorica media |');
+  L.push('|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|');
+  for (const s of STRATEGIES) {
+    const c = results[s];
+    const w = c.wins.slice().sort((a, b) => a - b);
+    const rate = (t: number) => pc(c.wins.filter((x) => x >= t).length / c.wins.length, 2);
+    L.push(
+      `| ${STRATEGY_LABEL[s]} | ${pc(c.valid / c.drafts, 2)} | ${f2(mean(c.wins))} | ${f2(mean(c.expected))} | ${f2(std(c.wins))} | ${pctl(w, 0.05)} | ${pctl(w, 0.25)} | ${pctl(w, 0.5)} | ${pctl(w, 0.75)} | ${pctl(w, 0.95)} | ${rate(90)} | ${rate(95)} | ${rate(99)} | ${rate(100)} | ${sci(mean(c.logPerfect.map(Math.exp)))} |`,
+    );
+  }
+  L.push('');
+
+  L.push('## Obiettivi orientativi (sezione 12)', '');
+  const r = results.random;
+  const b = results.balanced;
+  const o = results.overall;
+  const offersGe3 = r.offersGe3 / r.offers;
+  const fallback = r.fallbacks / r.offers;
+  const perfB = b.wins.filter((x) => x === 100).length / b.wins.length;
+  const perfR = r.wins.filter((x) => x === 100).length / r.wins.length;
+  const rows: [string, string, string, boolean | null][] = [
+    ['Draft validi che arrivano a cinque scelte', '100%', STRATEGIES.map((s) => pc(results[s].valid / results[s].drafts, 2)).join(' / '), STRATEGIES.every((s) => results[s].valid === results[s].drafts)],
+    ['Offerte con almeno 3 identità disponibili', '≥ 70% (catalogo a regime 200+)', pc(offersGe3), offersGe3 >= 0.7],
+    ['Frequenza fallback', '< 1% (catalogo a regime)', pc(fallback, 2), fallback < 0.01],
+    ['Media successi random', '65–85', f2(mean(r.wins)), mean(r.wins) >= 65 && mean(r.wins) <= 85],
+    ['Balanced vs random', '≥ +3', `+${f2(mean(b.wins) - mean(r.wins))}`, mean(b.wins) - mean(r.wins) >= 3],
+    ['Balanced vs overall greedy', '≥ +1', `${mean(b.wins) - mean(o.wins) >= 0 ? '+' : ''}${f2(mean(b.wins) - mean(o.wins))}`, mean(b.wins) - mean(o.wins) >= 1],
+    ['Frequenza 100-0 con balanced', '≈ 0,1–2%', pc(perfB, 2), perfB >= 0.001 && perfB <= 0.02],
+    ['100-0 random inferiore a balanced', 'random < balanced', `${pc(perfR, 2)} < ${pc(perfB, 2)}`, perfR < perfB || (perfR === 0 && perfB === 0 ? null : false)],
+    ['Simulazione pura (100 missioni)', '< 250 ms', `${f2(r.simMs / r.drafts)} ms`, r.simMs / r.drafts < 250],
+  ];
+  L.push('| Metrica | Target | Misurato | Esito |', '|---|---|---|---|');
+  for (const [m, t, v, ok] of rows) L.push(`| ${m} | ${t} | ${v} | ${ok === null ? 'n/d' : ok ? 'raggiunto' : '**non raggiunto**'} |`);
+  L.push('');
+
+  L.push('## Tempi del motore', '');
+  L.push('| Strategia | Draft + scelte (ms/partita) | Simulazione 100 missioni (ms) |', '|---|---|---|');
+  for (const s of STRATEGIES) L.push(`| ${STRATEGY_LABEL[s]} | ${f2(results[s].draftMs / results[s].drafts)} | ${f2(results[s].simMs / results[s].drafts)} |`);
+  L.push('');
+
+  L.push('## Successo per categoria (tasso reale / atteso)', '');
+  L.push(`| Categoria | ${STRATEGIES.map((s) => STRATEGY_LABEL[s]).join(' | ')} |`, `|---|${STRATEGIES.map(() => '---').join('|')}|`);
+  for (const t of MISSION_TYPES) {
+    const n = rs.classic.missionCounts[t];
+    L.push(`| ${t} (${n}) | ${STRATEGIES.map((s) => `${pc(results[s].catWins[t] / (n * results[s].drafts))} / ${pc(results[s].catExpected[t] / (n * results[s].drafts))}`).join(' | ')} |`);
+  }
+  L.push('');
+
+  L.push('## Offerte (stessa generazione per tutte le strategie fino alla prima scelta divergente; dati della strategia Random)', '');
+  L.push(`- Offerte generate: ${r.offers.toLocaleString('it-IT')}; con ≥ 3 identità eleggibili: ${pc(offersGe3)}; fallback: ${pc(fallback, 2)}; offerte vuote: ${r.emptyOffers}.`, '');
+  L.push('| Coppia di dimensioni | Frequenza |', '|---|---|');
+  for (const [k, v] of Object.entries(r.pairCounts).sort((a, b) => b[1] - a[1])) L.push(`| ${k} | ${pc(v / r.offers, 2)} |`);
+  L.push('');
+
+  L.push('## Utilizzo degli eroi (percentuale di draft in cui l’identità è scelta)', '');
+  const ids = [...new Set(data.heroes.map((h) => h.characterId))].sort((a, b) => (results.balanced.heroUse[b] ?? 0) - (results.balanced.heroUse[a] ?? 0));
+  L.push(`| Identità | ${STRATEGIES.map((s) => STRATEGY_LABEL[s]).join(' | ')} | Ruolo più usato (Balanced) |`, `|---|${STRATEGIES.map(() => '---').join('|')}|---|`);
+  for (const id of ids) {
+    const roles = ROLES.map((role) => [role, results.balanced.heroRoleUse[`${id}|${role}`] ?? 0] as const).sort((a, b) => b[1] - a[1]);
+    L.push(`| ${heroName(id)} | ${STRATEGIES.map((s) => pc((results[s].heroUse[id] ?? 0) / results[s].drafts)).join(' | ')} | ${roles[0][1] ? roles[0][0] : '—'} |`);
+  }
+  L.push('');
+
+  L.push('## Oracle (ricerca offline, intero catalogo)', '');
+  L.push('| # | Squadra (ruolo) | Capitano | Successi attesi | P(100-0) teorica |', '|---|---|---|---|---|');
+  oracleTeams.forEach((t, i) => {
+    L.push(`| ${i + 1} | ${t.roster.map((s) => `${getHero(data, s.heroId).name} (${s.role})`).join(', ')} | ${getHero(data, t.captainId).name} | ${f2(t.expected)} | ${sci(Math.exp(t.logPerfect))} |`);
+  });
+  L.push('');
+
+  const errors = STRATEGIES.flatMap((s) => results[s].errors);
+  L.push('## Errori', '', errors.length ? errors.slice(0, 20).map((e) => `- ${e}`).join('\n') : 'Nessun errore durante i draft.', '');
+  L.push('## Note', '');
+  L.push('- I target sono orientativi e riferiti a un catalogo a regime (200+ eroi): con ~40 identità le metriche di varietà delle offerte possono non essere raggiungibili; sono riportate senza correzioni a posteriori.');
+  L.push('- Gli esiti non vengono mai alterati per forzare i target: eventuali ritocchi vanno fatti in configurazione (bias, temperatura, difficoltà, limiti) e il benchmark va rieseguito.');
+  return L.join('\n') + '\n';
+}
+
+async function main() {
+  if (process.argv.includes('--worker')) {
+    const strategy = arg('worker', 'random') as StrategyId;
+    const chunk = runChunk(strategy, Number(arg('from', '0')), Number(arg('to', '0')));
+    process.stdout.write(JSON.stringify(chunk));
+    return;
+  }
+  const drafts = Number(arg('drafts', '10000'));
+  const workers = Number(arg('workers', String(Math.max(1, os.cpus().length - 1))));
+  const out = resolve(fileURLToPath(new URL('..', import.meta.url)), arg('out', 'docs/BALANCE_REPORT.md'));
+  const t0 = performance.now();
+  // Balanced è ~20× più costosa: blocchi più piccoli per distribuire il carico.
+  const tasks: { strategy: StrategyId; from: number; to: number }[] = [];
+  for (const s of STRATEGIES) {
+    const size = s === 'balanced' ? Math.ceil(drafts / (workers * 4)) : Math.ceil(drafts / workers);
+    for (let from = 0; from < drafts; from += size) tasks.push({ strategy: s, from, to: Math.min(drafts, from + size) });
+  }
+  tasks.sort((a, b) => (a.strategy === 'balanced' ? 0 : 1) - (b.strategy === 'balanced' ? 0 : 1));
+  let done = 0;
+  const chunks = await pool(
+    tasks.map((t) => async () => {
+      const c = await runWorker(t.strategy, t.from, t.to);
+      done++;
+      process.stderr.write(`\r  blocchi completati ${done}/${tasks.length}`);
+      return c;
+    }),
+    workers,
+  );
+  process.stderr.write('\n  oracle…\n');
+  const results = Object.fromEntries(STRATEGIES.map((s) => [s, mergeChunks(chunks.filter((c) => c.strategy === s))])) as Record<StrategyId, Chunk>;
+  const oracleTeams = oracle(drafts >= 10000 ? 24 : 8);
+  const md = report(results, oracleTeams, drafts, (performance.now() - t0) / 1000);
+  writeFileSync(out, md);
+  for (const s of STRATEGIES) console.log(`${STRATEGY_LABEL[s].padEnd(15)} successi medi ${f2(mean(results[s].wins))}  attesi ${f2(mean(results[s].expected))}  100-0 ${results[s].wins.filter((x) => x === 100).length}`);
+  console.log(`Oracle migliore: ${f2(oracleTeams[0].expected)} successi attesi`);
+  console.log(`✔ Report scritto in ${out}`);
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) await main();

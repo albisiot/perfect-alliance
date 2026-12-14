@@ -1,0 +1,206 @@
+/**
+ * Motore matematico della simulazione (sezione 7). Funzioni pure e deterministiche.
+ * Nessun arrotondamento intermedio: arrotondare solo in visualizzazione.
+ */
+import { getDerived, getHero, statValue, type GameData } from './catalog';
+import { ENGINE_VERSION, type Ruleset } from './config';
+import { hashToUnit } from './rng';
+import { evaluatePassives, evaluateSynergies, type TeamMember } from './synergies';
+import {
+  STAT_KEYS,
+  UTILITY_KEYS,
+  type HeroVariant,
+  type Mission,
+  type MissionResult,
+  type Modifier,
+  type PowerDefinition,
+  type Role,
+  type RosterSlot,
+  type ScoreBreakdown,
+  type SlotContribution,
+} from './types';
+
+export type TeamSlot = { role: Role; member: TeamMember | null };
+
+export const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
+
+export function buildTeam(roster: RosterSlot[], data: GameData): TeamSlot[] {
+  return roster.map((s) => ({ role: s.role, member: { hero: getHero(data, s.heroId), derived: getDerived(data, s.heroId), role: s.role } }));
+}
+
+// --- 7.1 Prestazione del singolo personaggio ---------------------------------
+
+export function baseScore(hero: HeroVariant, mission: Mission, ruleset: Ruleset): number {
+  let sum = 0;
+  for (const k of STAT_KEYS) {
+    const w = mission.statWeights[k];
+    if (w) sum += statValue(hero, k, ruleset) * w;
+  }
+  return sum;
+}
+
+export function roleFit(hero: HeroVariant, role: Role, ruleset: Ruleset): number {
+  return ruleset.roleFit.base + (ruleset.roleFit.affinityWeight * hero.roleAffinity[role]) / 100;
+}
+
+export function primaryFactor(role: Role, mission: Mission, ruleset: Ruleset): number {
+  return mission.primaryRoles.includes(role) ? ruleset.primaryFactor.primary : ruleset.primaryFactor.secondary;
+}
+
+export function slotContribution(slot: TeamSlot, mission: Mission, ruleset: Ruleset): SlotContribution {
+  if (!slot.member) return { heroId: null, role: slot.role, base: 0, roleFit: 0, primaryFactor: 0, value: 0 };
+  const hero = slot.member.hero;
+  const base = baseScore(hero, mission, ruleset);
+  const rf = roleFit(hero, slot.role, ruleset);
+  const pf = primaryFactor(slot.role, mission, ruleset);
+  return { heroId: hero.id, role: slot.role, base, roleFit: rf, primaryFactor: pf, value: base * rf * pf };
+}
+
+// --- 7.2 Prestazione collettiva ------------------------------------------
+
+/** Core = somma pesata dei contributi ordinati in modo decrescente (spareggio per ID). */
+export function coreScore(contributions: { heroId: string | null; value: number }[], weights: number[]): number {
+  const sorted = contributions
+    .slice()
+    .sort((a, b) => b.value - a.value || ((a.heroId ?? '~') < (b.heroId ?? '~') ? -1 : 1));
+  let core = 0;
+  for (let i = 0; i < weights.length; i++) core += weights[i] * (sorted[i]?.value ?? 0);
+  return core;
+}
+
+// --- 7.3 Copertura dei poteri e padronanza -----------------------------------
+
+export function powerUtilityFor(power: PowerDefinition, mission: Mission): number {
+  let u = 0;
+  for (const k of UTILITY_KEYS) u += power.utility[k] * (mission.utilityWeights[k] ?? 0);
+  return u / 100;
+}
+
+export function powerFit(mastery: number, utility: number, ruleset: Ruleset): number {
+  const c = ruleset.coverage;
+  return (mastery / 100) * (c.masteryBase + c.utilityWeight * utility);
+}
+
+export function coverageScore(members: TeamMember[], mission: Mission, data: GameData): ScoreBreakdown['coverage'] {
+  const required = mission.requiredPowerTags;
+  if (!required.length) return { value: 0, required, best: null };
+  const c = data.ruleset.coverage;
+  let best: NonNullable<ScoreBreakdown['coverage']['best']> | null = null;
+  for (const m of members) {
+    for (const a of m.hero.powers) {
+      const tags = data.powerTagsById.get(a.powerId) ?? [];
+      if (!tags.some((t) => required.includes(t))) continue;
+      const power = data.powersById.get(a.powerId)!;
+      const utility = powerUtilityFor(power, mission);
+      const fit = powerFit(a.mastery, utility, data.ruleset);
+      if (!best || fit > best.fit || (fit === best.fit && `${m.hero.id}/${a.powerId}` < `${best.heroId}/${best.powerId}`)) {
+        best = { heroId: m.hero.id, powerId: a.powerId, mastery: a.mastery, utility, fit };
+      }
+    }
+  }
+  return { value: c.min + c.range * (best?.fit ?? 0), required, best };
+}
+
+// --- 7.4 Capitanato -----------------------------------------------------
+
+export function captainScore(captain: TeamMember | null, ruleset: Ruleset): ScoreBreakdown['captain'] {
+  if (!captain) return { heroId: null, captainFit: 0, value: 0 };
+  const fit = captain.derived.captainFit;
+  return { heroId: captain.hero.id, captainFit: fit, value: (fit - ruleset.captain.pivot) * ruleset.captain.factor };
+}
+
+/** Capitano effettivo: quello indicato se presente, altrimenti il CaptainFit più alto (spareggio ID). */
+export function effectiveCaptain(members: TeamMember[], captainId: string | null): TeamMember | null {
+  const chosen = members.find((m) => m.hero.id === captainId);
+  if (chosen) return chosen;
+  let best: TeamMember | null = null;
+  for (const m of members) {
+    if (!best || m.derived.captainFit > best.derived.captainFit || (m.derived.captainFit === best.derived.captainFit && m.hero.id < best.hero.id)) best = m;
+  }
+  return best;
+}
+
+// --- Punteggio completo ---------------------------------------------------
+
+export function calculateMissionScore(team: TeamSlot[], captainId: string | null, mission: Mission, data: GameData): ScoreBreakdown {
+  const rs = data.ruleset;
+  const members = team.map((s) => s.member).filter((m): m is TeamMember => m !== null);
+  const contributions = team.map((s) => slotContribution(s, mission, rs));
+  const core = coreScore(contributions, rs.coreWeights);
+  const coverage = coverageScore(members, mission, data);
+  const captainMember = captainId === null ? null : effectiveCaptain(members, captainId);
+  const captain = captainScore(captainMember, rs);
+
+  const ctx = { data, members, mission };
+  const synItems = evaluateSynergies(ctx);
+  const synRaw = synItems.reduce((s, i) => s + i.delta, 0);
+  const synergy = { items: synItems, raw: synRaw, value: clamp(synRaw, rs.synergyCap.min, rs.synergyCap.max) };
+  const pasItems = evaluatePassives(ctx);
+  const pasRaw = pasItems.reduce((s, i) => s + i.delta, 0);
+  const passives = { items: pasItems, raw: pasRaw, value: clamp(pasRaw, rs.passiveCap.min, rs.passiveCap.max) };
+
+  const rawTotal = core + coverage.value + captain.value + synergy.value + passives.value;
+  const total = clamp(rawTotal, rs.teamScoreClamp.min, rs.teamScoreClamp.max);
+  return { missionId: mission.id, contributions, core, coverage, captain, synergy, passives, rawTotal, total };
+}
+
+/** Elenco dei modificatori riconciliato con il TeamScore (Core + somma dei delta = TeamScore). */
+export function breakdownModifiers(b: ScoreBreakdown): Modifier[] {
+  const out: Modifier[] = [];
+  if (b.coverage.required.length) out.push({ id: 'coverage', label: 'Copertura dei poteri', delta: b.coverage.value });
+  if (b.captain.heroId) out.push({ id: 'captain', label: 'Capitanato', delta: b.captain.value });
+  out.push(...b.synergy.items);
+  if (b.synergy.value !== b.synergy.raw) out.push({ id: 'synergy:cap', label: 'Limite complessivo sinergie', delta: b.synergy.value - b.synergy.raw });
+  out.push(...b.passives.items);
+  if (b.passives.value !== b.passives.raw) out.push({ id: 'passives:cap', label: 'Limite complessivo passive', delta: b.passives.value - b.passives.raw });
+  if (b.total !== b.rawTotal) out.push({ id: 'teamscore:clamp', label: 'Limite punteggio 0–100', delta: b.total - b.rawTotal });
+  return out;
+}
+
+// --- 7.5 Esito probabilistico ----------------------------------------------
+
+export function successProbability(teamScore: number, difficulty: number, ruleset: Ruleset): number {
+  const { advantageBias, temperature, min, max } = ruleset.probability;
+  const margin = teamScore - difficulty + advantageBias;
+  return clamp(1 / (1 + Math.exp(-margin / temperature)), min, max);
+}
+
+/** Roll deterministico: dipende solo da seed, missione e versione del motore (non dalla squadra). */
+export function missionRoll(runSeed: string, missionId: string, engineVersion = ENGINE_VERSION): number {
+  return hashToUnit('mission-roll', runSeed, missionId, engineVersion);
+}
+
+/** Regola stretta: successo solo se roll < p (roll == p è un fallimento). */
+export function resolveOutcome(roll: number, probability: number): boolean {
+  return roll < probability;
+}
+
+export function simulateMission(team: TeamSlot[], captainId: string | null, mission: Mission, runSeed: string, data: GameData): MissionResult {
+  const breakdown = calculateMissionScore(team, captainId, mission, data);
+  const probability = successProbability(breakdown.total, mission.difficulty, data.ruleset);
+  const roll = missionRoll(runSeed, mission.id);
+  const contributions: Record<string, number> = {};
+  for (const c of breakdown.contributions) if (c.heroId) contributions[c.heroId] = c.value;
+  return {
+    missionId: mission.id,
+    type: mission.type,
+    success: resolveOutcome(roll, probability),
+    teamScore: breakdown.total,
+    difficulty: mission.difficulty,
+    probability,
+    roll,
+    contributions,
+    modifiers: breakdownModifiers(breakdown),
+    breakdown,
+  };
+}
+
+export function simulateMissions(roster: RosterSlot[], captainId: string | null, runSeed: string, data: GameData, missions: Mission[] = data.missions): MissionResult[] {
+  const team = buildTeam(roster, data);
+  return missions.map((m) => simulateMission(team, captainId, m, runSeed, data));
+}
+
+/** Probabilità di successo per missione senza roll (per anteprime, MVP e benchmark). */
+export function missionProbabilities(team: TeamSlot[], captainId: string | null, data: GameData, missions: Mission[] = data.missions): number[] {
+  return missions.map((m) => successProbability(calculateMissionScore(team, captainId, m, data).total, m.difficulty, data.ruleset));
+}

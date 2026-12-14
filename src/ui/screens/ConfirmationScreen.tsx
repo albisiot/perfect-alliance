@@ -1,0 +1,108 @@
+import { useMemo, useState } from 'react';
+import { categoryPreview, teamSynergies } from '../../application/selectors';
+import { getDerived, getHero } from '../../domain/catalog';
+import { getMode } from '../../domain/modes';
+import { HeroAvatar } from '../components/HeroAvatar';
+import { HeroDetail } from '../components/HeroDetail';
+import { useGame } from '../context';
+import { name, roleName, signed } from '../format';
+import { MISSION_TYPE_ICONS, T } from '../strings';
+
+export function ConfirmationScreen() {
+  const { data, state, dispatch } = useGame();
+  const run = state.run!;
+  const mode = getMode(run.modeId);
+  const hide = !!mode.hideStatsDuringDraft;
+  const [detailId, setDetailId] = useState<string | null>(null);
+  const synergies = useMemo(() => teamSynergies(run.picks, data), [run.picks, data]);
+  const preview = useMemo(() => (hide ? [] : categoryPreview(run.picks, data)), [hide, run.picks, data]);
+
+  return (
+    <main className="screen confirmation" id="main">
+      <header className="screen-header">
+        <div>
+          <h1>La tua squadra</h1>
+          <p className="muted small">
+            {mode.name} · seed <code>{run.seed}</code>
+          </p>
+        </div>
+      </header>
+
+      <section aria-labelledby="captain-title">
+        <h2 id="captain-title">{T.chooseCaptain}</h2>
+        <p className="help">Il capitano aggiunge un bonus (o malus) in base alla sua attitudine al comando: Intelligenza, Volontà e Combattimento.</p>
+        <div className="captain-list" role="radiogroup" aria-labelledby="captain-title">
+          {run.picks.map((p) => {
+            const hero = getHero(data, p.heroId);
+            const fit = getDerived(data, p.heroId).captainFit;
+            const checked = run.captainId === p.heroId;
+            return (
+              <div className={`captain-option${checked ? ' is-checked' : ''}`} key={p.heroId}>
+                <button type="button" role="radio" aria-checked={checked} className="captain-main" onClick={() => dispatch({ type: 'SET_CAPTAIN', heroId: p.heroId })}>
+                  <HeroAvatar hero={hero} size="sm" />
+                  <span className="captain-text">
+                    <b>{hero.name}</b>
+                    <span className="small muted">{roleName(data, p.role)}</span>
+                  </span>
+                  {!hide && (
+                    <span className="small num" title={T.captainFit}>
+                      {Math.round(fit)} ({signed((fit - data.ruleset.captain.pivot) * data.ruleset.captain.factor, 1)})
+                    </span>
+                  )}
+                  {checked && <span className="captain-star" aria-hidden="true">★</span>}
+                </button>
+                <button type="button" className="link-btn" onClick={() => setDetailId(p.heroId)}>
+                  {T.details}
+                  <span className="sr-only"> di {hero.name}</span>
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="card" aria-labelledby="syn-title">
+        <h2 id="syn-title">{T.synergies}</h2>
+        {hide ? (
+          <p className="muted small">{T.hiddenSynergies}</p>
+        ) : synergies.length === 0 ? (
+          <p className="muted small">{T.noSynergies}</p>
+        ) : (
+          <ul className="modifier-list">
+            {synergies.map((m) => (
+              <li key={m.id} className={m.delta < 0 ? 'is-neg' : 'is-pos'}>
+                <span>{m.label}</span>
+                <span className="num">{signed(m.delta, 0)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="help">Le combinazioni di poteri complementari e le passive si attivano solo nelle missioni pertinenti.</p>
+        {!hide && (
+          <ul className="preview-list">
+            {preview.map((c) => (
+              <li key={c.type}>
+                <span className="preview-label">
+                  {MISSION_TYPE_ICONS[c.type]} {name(data, 'missionTypes', c.type)}
+                </span>
+                <span className="bar" aria-hidden="true">
+                  <span className="bar-fill" style={{ width: `${Math.min(100, c.bestContribution)}%` }} />
+                </span>
+                <span className="num small">{c.bestContribution.toFixed(0)}</span>
+                <span className="small muted">{c.missionsWithRequirements ? `${c.coveredMissions}/${c.missionsWithRequirements}` : '—'}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <div className="actions sticky-actions">
+        <button type="button" className="btn btn-primary btn-large" disabled={!run.captainId} onClick={() => dispatch({ type: 'START_SIMULATION' })}>
+          {T.simulate}
+        </button>
+      </div>
+
+      {detailId && <HeroDetail heroId={detailId} onClose={() => setDetailId(null)} hideStats={hide} />}
+    </main>
+  );
+}

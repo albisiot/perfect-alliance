@@ -1,0 +1,61 @@
+# Perfect Alliance — game design e architettura
+
+Riassunto operativo di come funziona il gioco e di come estenderlo. Le scelte rispetto alla specifica sono in [DECISIONS.md](DECISIONS.md).
+
+## Ciclo di gioco
+
+1. **Draft** — 5 round. A ogni round il motore estrae due condizioni (universo, fazione, origine, categoria di potere, allineamento, livello di potere, ruolo) e propone gli eroi che le soddisfano entrambe. Il giocatore sceglie un eroe e il ruolo che occuperà (Tank, Assaltatore, Specialista, Stratega, Supporto; affinità minima 50). Le scelte sono definitive; un reroll per partita.
+2. **Conferma** — scelta del capitano.
+3. **Simulazione** — 100 missioni in 9 categorie, ognuna con pesi propri su statistiche, utilità dei poteri e ruoli chiave.
+4. **Risultati** — record, successi attesi, probabilità teorica del 100-0, MVP, categoria più debole, dettaglio riconciliato di ogni missione.
+
+## Punteggio di una missione
+
+```
+contributo eroe = Σ(stat × peso missione) × (0,85 + 0,15 × affinità/100) × (1 se ruolo chiave, altrimenti 0,9)
+Core            = contributi ordinati × 0,35 / 0,25 / 0,18 / 0,13 / 0,09
+Copertura       = −7 + 12 × miglior (padronanza/100 × (0,5 + 0,5 × utilità))   (solo se la missione richiede poteri)
+Capitano        = (CaptainFit − 60) × 0,1,   CaptainFit = 0,45 INT + 0,35 VOL + 0,20 COM
+Sinergie        ∈ [−8, +8]     Passive ∈ [−10, +10]
+TeamScore       = clamp(Core + Copertura + Capitano + Sinergie + Passive, 0, 100)
+p(successo)     = logistic((TeamScore − difficoltà + bias) / temperatura), limitata a [0,005; 0,9995]
+successo        ⇔ roll < p      (roll deterministico da seed e missione)
+```
+
+Tutti i parametri sono in `src/domain/config.ts` (`DEFAULT_RULESET`, versionato).
+
+## Struttura del codice
+
+```
+src/
+  domain/        motore puro (nessuna dipendenza da React/DOM/storage)
+    types.ts       contratti dati
+    config.ts      ruleset versionato (formule, limiti, draft, missioni, rating)
+    rng.ts         RNG deterministico a stream
+    catalog.ts     indicizzazione del catalogo e valori derivati (tag, overall, CaptainFit)
+    validation.ts  validazione completa del catalogo con messaggi leggibili
+    matching.ts    fattibilità del roster (matching bipartito)
+    offers.ts      strategie di offerta ("come arrivano gli eroi")
+    modes.ts       registro delle modalità
+    draft.ts       stato della partita, scelte, reroll, capitano
+    synergies.ts   valutatori di sinergie e passive
+    simulation.ts  formule della sezione 7
+    analytics.ts   record, successi attesi, MVP, rating
+  application/   reducer della macchina a stati, salvataggi, selettori per la UI
+  data/          catalogo JSON (poteri generati dal master, eroi, missioni, sinergie, tassonomia)
+  ui/            React: schermate, componenti, stili, testi
+scripts/         import del master Excel, validazione dati, benchmark di bilanciamento
+tests/           test Vitest (D01–D08, S01–S12, V01–V06, P01–P03, reducer, RNG)
+```
+
+## Come estendere senza toccare il motore
+
+| Cosa | Come |
+|---|---|
+| **Poteri** | Aggiornare il master Excel e lanciare `npm run import:powers` (aggiornare i conteggi attesi in `src/data/powers.import.json`). Per farli contare nelle missioni, mappare i tag in `src/data/power-tags.json`. |
+| **Eroi** | Aggiungere voci a `src/data/heroes.json` (statistiche 0–99, affinità 0–100, poteri con padronanza 1–100, passiva). `npm run validate:data` segnala ogni errore. Varianti: stesso `characterId`, `id` diverso. |
+| **Missioni** | Aggiungere/modificare `src/data/missions.json`. I pesi di statistiche e utilità devono sommare 1. Le quantità per categoria e fascia sono controllate dalla validazione. |
+| **Sinergie** | Regole dichiarative in `src/data/synergies.json` (coppie partner/rivali, combinazioni di tag). Per un *nuovo tipo* di regola: aggiungere il caso a `SynergyRule` (types.ts) e un valutatore in `synergies.ts`. |
+| **Modo di proporre gli eroi** | Implementare un `OfferStrategy` in `offers.ts` e registrarlo con `registerOfferStrategy`. |
+| **Modalità** | Aggiungere una voce a `GAME_MODES` (strategia di offerta, set di missioni, opzioni di presentazione). |
+| **Parametri di bilanciamento** | Modificare `DEFAULT_RULESET` e aumentarne la `version`; rieseguire `npm run balance`. I record salvati sono separati per versione del ruleset. |

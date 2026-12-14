@@ -1,0 +1,191 @@
+import { useCallback, useEffect, useMemo, useReducer, useState } from 'react';
+import { createGameReducer, initialAppState } from '../application/gameReducer';
+import { browserStorage, loadSave, recordResult, resetSave, withCurrentRun, writeSave, type SaveData } from '../application/persistence';
+import { RAW_CATALOG } from '../data';
+import type { GameData } from '../domain/catalog';
+import { DEFAULT_RULESET, ENGINE_VERSION } from '../domain/config';
+import { dailySeedFor, getMode } from '../domain/modes';
+import { makeSeedString } from '../domain/rng';
+import { loadGameData } from '../domain/validation';
+import { GameContext, type GameContextValue } from './context';
+import { CatalogScreen } from './screens/CatalogScreen';
+import { ConfirmationScreen } from './screens/ConfirmationScreen';
+import { DraftScreen } from './screens/DraftScreen';
+import { HomeScreen } from './screens/HomeScreen';
+import { ResultsScreen } from './screens/ResultsScreen';
+import { RulesScreen } from './screens/RulesScreen';
+import { SimulationScreen } from './screens/SimulationScreen';
+import { APP_TITLE, T } from './strings';
+
+type Loaded = { data: GameData } | { error: string };
+
+function loadCatalog(): Loaded {
+  try {
+    return { data: loadGameData(RAW_CATALOG, DEFAULT_RULESET) };
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : String(e) };
+  }
+}
+
+const LOADED = loadCatalog();
+
+export function App() {
+  if ('error' in LOADED) {
+    return (
+      <main className="screen" id="main">
+        <h1>{APP_TITLE}</h1>
+        <p className="notice notice-error" role="alert">
+          Il catalogo di gioco non è valido e la partita non può iniziare.
+        </p>
+        <pre className="share-text">{LOADED.error}</pre>
+      </main>
+    );
+  }
+  return <Game data={LOADED.data} />;
+}
+
+/** Entropia dal browser: usata solo per generare seed e ID, mai dentro il motore. */
+function randomSeed(): string {
+  const buf = new Uint32Array(2);
+  crypto.getRandomValues(buf);
+  return makeSeedString(buf[0] * 256 + (buf[1] & 0xff));
+}
+
+function newRunId(): string {
+  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  const buf = new Uint32Array(4);
+  crypto.getRandomValues(buf);
+  return Array.from(buf, (n) => n.toString(16).padStart(8, '0')).join('-');
+}
+
+function usePrefersReducedMotion(): boolean {
+  const query = '(prefers-reduced-motion: reduce)';
+  const [v, setV] = useState(() => typeof matchMedia === 'function' && matchMedia(query).matches);
+  useEffect(() => {
+    if (typeof matchMedia !== 'function') return;
+    const mq = matchMedia(query);
+    const on = () => setV(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  return v;
+}
+
+function Game({ data }: { data: GameData }) {
+  const storage = useMemo(() => browserStorage(), []);
+  const [initial] = useState(() => loadSave(storage, { dataVersion: data.dataVersion, rulesetVersion: data.ruleset.version, engineVersion: ENGINE_VERSION }));
+  const [save, setSave] = useState<SaveData>(initial.save);
+  const [notices, setNotices] = useState<string[]>(initial.notices);
+  const reducer = useMemo(() => createGameReducer(data), [data]);
+  const [state, dispatch] = useReducer(reducer, undefined, () => ({ ...initialAppState, run: initial.save.currentRun }));
+  const systemReduced = usePrefersReducedMotion();
+  const reducedMotion = save.prefs.reducedMotion === 'on' || (save.prefs.reducedMotion === 'system' && systemReduced);
+
+  // Sincronizza partita in corso e risultati con il salvataggio (recordResult è idempotente).
+  useEffect(() => {
+    setSave((prev) => {
+      const run = state.run;
+      if (run && run.phase === 'simulated' && state.result) return withCurrentRun(recordResult(prev, state.result, new Date().toISOString()), null);
+      return prev.currentRun === run ? prev : withCurrentRun(prev, run);
+    });
+  }, [state.run, state.result]);
+
+  useEffect(() => {
+    writeSave(storage, save);
+  }, [storage, save]);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('reduce-motion', reducedMotion);
+  }, [reducedMotion]);
+
+  // Cambio schermata o round: torna in cima e porta il focus al titolo (lettori di schermo).
+  const round = state.run?.currentOffer?.round ?? 0;
+  const offerRerolls = state.run?.rerollsUsed ?? 0;
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    const h = document.querySelector<HTMLElement>('#main h1');
+    if (h) {
+      h.tabIndex = -1;
+      h.focus({ preventScroll: true });
+    }
+  }, [state.screen, round, offerRerolls]);
+
+  const startRun = useCallback((modeId: string, seed?: string) => {
+    const mode = getMode(modeId);
+    const s = mode.dailySeed ? dailySeedFor(new Date().toISOString()) : seed || randomSeed();
+    dispatch({ type: 'NEW_RUN', runId: newRunId(), seed: s, modeId });
+  }, []);
+
+  const value: GameContextValue = {
+    data,
+    state,
+    dispatch,
+    save,
+    storageAvailable: initial.available,
+    reducedMotion,
+    startRun,
+    replaySeed: () => dispatch({ type: 'REPLAY_SEED', runId: newRunId() }),
+    resetAll: () => {
+      setSave(resetSave(storage));
+      dispatch({ type: 'ABANDON_RUN' });
+      setNotices([]);
+    },
+    setReducedMotion: (v) => setSave((prev) => ({ ...prev, prefs: { ...prev.prefs, reducedMotion: v } })),
+  };
+
+  let screen;
+  switch (state.screen) {
+    case 'draft':
+      screen = <DraftScreen />;
+      break;
+    case 'confirmation':
+      screen = <ConfirmationScreen />;
+      break;
+    case 'simulating':
+      screen = <SimulationScreen />;
+      break;
+    case 'results':
+      screen = <ResultsScreen />;
+      break;
+    case 'catalog':
+      screen = <CatalogScreen />;
+      break;
+    case 'rules':
+      screen = <RulesScreen />;
+      break;
+    default:
+      screen = <HomeScreen />;
+  }
+
+  return (
+    <GameContext.Provider value={value}>
+      <a className="skip-link" href="#main">
+        Vai al contenuto
+      </a>
+      <div className="app">
+        {notices.length > 0 && (
+          <div className="notice" role="status">
+            {notices.map((n) => (
+              <p key={n}>{n}</p>
+            ))}
+            <button type="button" className="btn btn-small" onClick={() => setNotices([])}>
+              {T.close}
+            </button>
+          </div>
+        )}
+        {state.error && (
+          <div className="notice notice-error" role="alert">
+            <p>{state.error}</p>
+            <button type="button" className="btn btn-small" onClick={() => dispatch({ type: 'DISMISS_ERROR' })}>
+              {T.close}
+            </button>
+          </div>
+        )}
+        {screen}
+        <footer className="app-footer small muted">
+          {APP_TITLE} · personaggi originali e fittizi · dati {data.dataVersion} · regole {data.ruleset.version} · motore {ENGINE_VERSION}
+        </footer>
+      </div>
+    </GameContext.Provider>
+  );
+}

@@ -1,0 +1,16 @@
+node_modules/
+dist/
+coverage/
+*.log
+.DS_Store
+.vite/
+reports/tmp/
+~$*.xlsx
+
+# File sorgente dell'autore: restano locali (contengono esempi editoriali Marvel/DC e note interne).
+# powers.json viene rigenerato da qui con `npm run import:powers`.
+Hero_Draft_Master_Database_Superpoteri.xlsx
+Hero_Draft_Specifiche_Sviluppo_*.md
+
+# Configurazione locale dell'editor/agente
+.claude/

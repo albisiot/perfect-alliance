@@ -1,0 +1,50 @@
+{
+ "meta": { "dataVersion": "0.2.0" },
+ "rules": [
+  { "id": "affiliation", "type": "sharedFaction", "label": "Affiliazione", "minMembers": 2, "delta": 2 },
+  { "id": "tight-team", "type": "sharedFaction", "label": "Squadra affiatata", "minMembers": 3, "delta": 1 },
+  { "id": "historic-partners", "type": "declaredPairs", "label": "Compagni storici", "pairs": "partners", "deltaPerPair": 2, "limit": 4 },
+  { "id": "complementary", "type": "complementaryCombos", "label": "Poteri complementari", "deltaPerCombo": 3, "limit": 6 },
+  { "id": "rivalry", "type": "declaredPairs", "label": "Rivalità", "pairs": "rivals", "deltaPerPair": -3, "limit": -6 },
+  { "id": "moral-conflict", "type": "moralConflict", "label": "Conflitto morale", "delta": -2 },
+  { "id": "too-many-leaders", "type": "captainFitCrowd", "label": "Troppi leader", "threshold": 85, "minMembers": 3, "delta": -2 },
+  { "id": "collective-versatility", "type": "distinctPowerFamilies", "label": "Versatilità collettiva", "min": 8, "delta": 2 }
+ ],
+ "partners": [
+  ["ingegno", "circuito"],
+  ["sorella-lumen", "veyra"],
+  ["kor-vath", "astra-nova"],
+  ["lince-grigia", "agente-zero"],
+  ["nox", "vipera"],
+  ["cavaliere-runico", "golem-di-fonte"],
+  ["bastione", "gelo"],
+  ["voltaria", "scia"],
+  ["doc-sutura", "colosso-d-acciaio"],
+  ["zephyra", "ixil"],
+  ["dottor-morfeo", "specchio"]
+ ],
+ "rivals": [
+  ["bastione", "mastino"],
+  ["veyra", "strega-di-cenere"],
+  ["astra-nova", "divoratrice"],
+  ["nox", "lince-grigia"],
+  ["silenzio", "dottor-morfeo"],
+  ["polarita", "colosso-d-acciaio"]
+ ],
+ "cooperativeBonds": [
+  ["doc-sutura", "vipera"],
+  ["madre-aurel", "divoratrice"]
+ ],
+ "combos": [
+  { "id": "electric-tech", "label": "Elettricità e tecnologia sulle infrastrutture", "tagsA": ["electricity"], "tagsB": ["technology", "hacking"], "missionTypes": ["rescue", "catastrophe", "investigation", "combat"], "missionTags": ["infrastructure"] },
+  { "id": "ice-water", "label": "Ghiaccio e acqua nelle missioni ambientali", "tagsA": ["ice"], "tagsB": ["water"], "missionTypes": ["catastrophe", "rescue", "magic", "superboss"], "missionTags": ["environment"] },
+  { "id": "teleport-strength", "label": "Teletrasporto e superforza nei salvataggi", "tagsA": ["teleport"], "tagsB": ["strength"], "missionTypes": ["rescue"] },
+  { "id": "telepathy-martial", "label": "Telepatia e arti marziali", "tagsA": ["telepathy"], "tagsB": ["martial"], "missionTypes": ["mental", "combat"] },
+  { "id": "flight-healing", "label": "Volo e cura", "tagsA": ["flight"], "tagsB": ["healing"], "missionTypes": ["rescue", "catastrophe"] },
+  { "id": "stealth-hacking", "label": "Furtività e hacking", "tagsA": ["stealth", "intangibility"], "tagsB": ["hacking"], "missionTypes": ["infiltration"] },
+  { "id": "shield-healing", "label": "Scudi e cura", "tagsA": ["shield"], "tagsB": ["healing"], "missionTypes": ["catastrophe", "superboss", "cosmic"] },
+  { "id": "precognition-magic", "label": "Profezia e rito", "tagsA": ["precognition"], "tagsB": ["magic"], "missionTypes": ["magic", "superboss"] },
+  { "id": "gravity-flight", "label": "Manovre orbitali", "tagsA": ["gravity"], "tagsB": ["flight"], "missionTypes": ["cosmic"] },
+  { "id": "light-spirits", "label": "Luce e spiriti contro i non morti", "tagsA": ["light"], "tagsB": ["spirits", "necromancy"], "missionTypes": ["magic", "combat"], "missionTags": ["undead"] }
+ ]
+}

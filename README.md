@@ -1,0 +1,52 @@
+# Perfect Alliance · Hero Draft — Crisis 100
+
+Gioco web di **draft strategico di supereroi**: in cinque estrazioni componi una squadra di cinque personaggi originali, uno per ruolo, e affronti **100 missioni** simulate. Ogni round propone due condizioni (fazione, origine, universo, categoria di potere…) e solo gli eroi che le rispettano entrambe. L'obiettivo è il 100-0.
+
+**Gioca:** https://albisiot.github.io/perfect-alliance/
+
+- 40 personaggi originali (43 varianti), 506 superpoteri dal master database, 100 missioni in 9 categorie.
+- Motore matematico trasparente: ogni missione mostra contributi, copertura dei poteri, capitano, sinergie, passive, probabilità e tiro.
+- Partite riproducibili tramite seed; modalità Classic, Hero IQ, Daily Challenge e *Pacchetto casuale* (sperimentale).
+- Funziona interamente nel browser, senza account né server; salvataggio locale.
+
+## Requisiti
+
+Node.js 22.12 o successivo (testato con Node 24) e npm.
+
+## Comandi
+
+```bash
+npm install            # dipendenze
+npm run dev            # server di sviluppo su http://localhost:5173
+npm test               # test automatici (Vitest)
+npm run typecheck      # controllo dei tipi
+npm run build          # validazione dati + typecheck + build di produzione in dist/
+npm run preview        # serve la build di produzione in locale
+npm run validate:data  # valida il catalogo (aggiungere -- --verbose per i poteri senza tag)
+npm run import:powers  # rigenera src/data/powers.json dal master Excel
+npm run balance        # benchmark di bilanciamento (10.000 draft per strategia) → docs/BALANCE_REPORT.md
+```
+
+## Dati e master dei poteri
+
+`src/data/powers.json` è **generato** dal file `Hero_Draft_Master_Database_Superpoteri.xlsx` (foglio *Database poteri*), che resta nella cartella locale dell'autore e non è pubblicato nel repository. Per aggiornare i poteri:
+
+1. copiare il master aggiornato nella radice del progetto;
+2. aggiornare `expectedCount` / `dataVersion` in `src/data/powers.import.json` se il numero di poteri è cambiato;
+3. `npm run import:powers`, poi `npm run validate:data` e `npm test`.
+
+L'import si blocca con l'elenco degli errori per riga se il master contiene ID duplicati, riferimenti mancanti, utilità fuori scala o categorie sconosciute. Gli esempi editoriali Marvel/DC del master non vengono inclusi nel catalogo pubblicato.
+
+## Documentazione
+
+- [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md) — regole, formule, struttura del codice e come estendere eroi, poteri, missioni, sinergie, modalità.
+- [docs/DECISIONS.md](docs/DECISIONS.md) — decisioni prese rispetto alla specifica (scala 0–99, strategie di offerta, sinergie…).
+- [docs/BALANCE_REPORT.md](docs/BALANCE_REPORT.md) — risultati del benchmark e target raggiunti/non raggiunti.
+
+## Pubblicazione
+
+Ogni push su `main` esegue test e build e pubblica `dist/` su GitHub Pages (`.github/workflows/deploy.yml`).
+
+## Contenuti
+
+Tutti i personaggi, le missioni e i testi del gioco sono originali e fittizi. Nessuna immagine esterna: i ritratti sono generati.

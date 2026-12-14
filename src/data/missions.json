@@ -1,0 +1,3211 @@
+{
+ "meta": {
+  "dataVersion": "0.2.0",
+  "missionSetId": "classic100",
+  "note": "Missioni narrative fittizie. Pesi provvisori di game design, configurabili per singola missione."
+ },
+ "missions": [
+  {
+   "id": "combat-01",
+   "title": "Rapina al caveau di Porto Vela",
+   "type": "combat",
+   "difficulty": 36,
+   "tags": [
+    "urban"
+   ],
+   "requiredPowerTags": [],
+   "primaryRoles": [
+    "tank",
+    "assault"
+   ],
+   "statWeights": {
+    "FOR": 0.25,
+    "COM": 0.3,
+    "ENE": 0.2,
+    "RES": 0.25
+   },
+   "utilityWeights": {
+    "offense": 0.5,
+    "defense": 0.25,
+    "support": 0.05,
+    "control": 0.15,
+    "mobility": 0.05
+   }
+  },
+  {
+   "id": "combat-02",
+   "title": "Rissa al porto",
+   "type": "combat",
+   "difficulty": 39,
+   "tags": [
+    "urban",
+    "night"
+   ],
+   "requiredPowerTags": [],
+   "primaryRoles": [
+    "tank",
+    "assault"
+   ],
+   "statWeights": {
+    "FOR": 0.25,
+    "COM": 0.3,
+    "ENE": 0.2,
+    "RES": 0.25
+   },
+   "utilityWeights": {
+    "offense": 0.5,
+    "defense": 0.25,
+    "support": 0.05,
+    "control": 0.15,
+    "mobility": 0.05
+   }
+  },
+  {
+   "id": "combat-03",
+   "title": "Assalto al treno blindato",
+   "type": "combat",
+   "difficulty": 50,
+   "tags": [
+    "infrastructure",
+    "machines"
+   ],
+   "requiredPowerTags": [],
+   "primaryRoles": [
+    "tank",
+    "assault"
+   ],
+   "statWeights": {
+    "FOR": 0.25,
+    "COM": 0.3,
+    "ENE": 0.2,
+    "RES": 0.25
+   },
+   "utilityWeights": {
+    "offense": 0.5,
+    "defense": 0.25,
+    "support": 0.05,
+    "control": 0.15,
+    "mobility": 0.05
+   }
+  },
+  {
+   "id": "combat-04",
+   "title": "La gang dei motori truccati",
+   "type": "combat",
+   "difficulty": 40,
+   "tags": [
+    "urban",
+    "machines"
+   ],
+   "requiredPowerTags": [],
+   "primaryRoles": [
+    "tank",
+    "assault"
+   ],
+   "statWeights": {
+    "FOR": 0.25,
+    "COM": 0.3,
+    "ENE": 0.2,
+    "RES": 0.25
+   },
+   "utilityWeights": {
+    "offense": 0.5,
+    "defense": 0.25,
+    "support": 0.05,
+    "control": 0.15,
+    "mobility": 0.05
+   }
+  },
+  {
+   "id": "combat-05",
+   "title": "Agguato nel parcheggio sotterraneo",
+   "type": "combat",
+   "difficulty": 41,
+   "tags": [
+    "urban",
+    "night"
+   ],
+   "requiredPowerTags": [],
+   "primaryRoles": [
+    "tank",
+    "assault"
+   ],
+   "statWeights": {
+    "COM": 0.3,
+    "PER": 0.2,
+    "FOR": 0.2,
+    "RES": 0.2,
+    "VEL": 0.1
+   },
+   "utilityWeights": {
+    "offense": 0.5,
+    "defense": 0.25,
+    "support": 0.05,
+    "control": 0.15,
+    "mobility": 0.05
+   }
+  },
+  {
+   "id": "combat-06",
+   "title": "Droni ribelli sul viadotto",
+   "type": "combat",
+   "difficulty": 52,
+   "tags": [
+    "infrastructure",
+    "machines",
+    "aerial"
+   ],
+   "requiredPowerTags": [
+    "flight",
+    "blast"
+   ],
+   "primaryRoles": [
+    "tank",
+    "assault"
+   ],
+   "statWeights": {
+    "VEL": 0.2,
+    "ENE": 0.25,
+    "COM": 0.2,
+    "RES": 0.15,
+    "PER": 0.2
+   },
+   "utilityWeights": {
+    "offense": 0.5,
+    "defense": 0.25,
+    "support": 0.05,
+    "control": 0.15,
+    "mobility": 0.05
+   }
+  },
+  {
+   "id": "combat-07",
+   "title": "Il torneo clandestino",
+   "type": "combat",
+   "difficulty": 54,
+   "tags": [
+    "crowd"
+   ],
+   "requiredPowerTags": [],
+   "primaryRoles": [
+    "tank",
+    "assault"
+   ],
+   "statWeights": {
+    "COM": 0.45,
+    "FOR": 0.25,
+    "RES": 0.2,
+    "VEL": 0.1
+   },
+   "utilityWeights": {
+    "offense": 0.5,
+    "defense": 0.25,
+    "support": 0.05,
+    "control": 0.15,
+    "mobility": 0.05
+   }
+  },
+  {
+   "id": "combat-08",
+   "title": "Scontro nella centrale elettrica",
+   "type": "combat",
+   "difficulty": 44,
+   "tags": [
+    "infrastructure",
+    "energy"
+   ],
+   "requiredPowerTags": [],
+   "primaryRoles": [
+    "tank",
+    "assault"
+   ],
+   "statWeights": {
+    "FOR": 0.25,
+    "COM": 0.3,
+    "ENE": 0.2,
+    "RES": 0.25
+   },
+   "utilityWeights": {
+    "offense": 0.5,
+    "defense": 0.25,
+    "support": 0.05,
+    "control": 0.15,
+    "mobility": 0.05
+   }
+  },
+  {
+   "id": "combat-09",
+   "title": "Mercenari al confine",
+   "type": "combat",
+   "difficulty": 45,
+   "tags": [],
+   "requiredPowerTags": [],
+   "primaryRoles": [
+    "tank",
+    "assault"
+   ],
+   "statWeights": {
+    "FOR": 0.25,
+    "COM": 0.3,
+    "ENE": 0.2,
+    "RES": 0.25
+   },
+   "utilityWeights": {
+    "offense": 0.5,
+    "defense": 0.25,
+    "support": 0.05,
+    "control": 0.15,
+    "mobility": 0.05
+   }
+  },
+  {
+   "id": "combat-10",
+   "title": "La notte dei mutaforma",
+   "type": "combat",
+   "difficulty": 54,
+   "tags": [
+    "night"
+   ],
+   "requiredPowerTags": [
+    "detection",
+    "telepathy"
+   ],
+   "primaryRoles": [
+    "tank",
+    "assault"
+   ],
+   "statWeights": {
+    "COM": 0.25,
+    "PER": 0.25,
+    "FOR": 0.15,
+    "RES": 0.15,
+    "ENE": 0.2
+   },
+   "utilityWeights": {
+    "offense": 0.5,
+    "defense": 0.25,
+    "support": 0.05,
+    "control": 0.15,
+    "mobility": 0.05
+   }
+  },
+  {
+   "id": "combat-11",
+   "title": "Golem fuori controllo",
+   "type": "combat",
+   "difficulty": 56,
+   "tags": [
+    "arcane",
+    "collapse"
+   ],
+   "requiredPowerTags": [],
+   "primaryRoles": [
+    "tank",
+    "assault"
+   ],
+   "statWeights": {
+    "FOR": 0.3,
+    "RES": 0.3,
+    "COM": 0.2,
+    "MAG": 0.2
+   },
+   "utilityWeights": {
+    "offense": 0.5,
+    "defense": 0.25,
+    "support": 0.05,
+    "control": 0.15,
+    "mobility": 0.05
+   }
+  },
+  {
+   "id": "combat-12",
+   "title": "Assedio alla Torre Avanguardia",
+   "type": "combat",
+   "difficulty": 57,
+   "tags": [
+    "technology",
+    "machines"
+   ],
+   "requiredPowerTags": [],
+   "primaryRoles": [
+    "tank",
+    "assault"
+   ],
+   "statWeights": {
+    "FOR": 0.25,
+    "COM": 0.3,
+    "ENE": 0.2,
+    "RES": 0.25
+   },
+   "utilityWeights": {
+    "offense": 0.5,
+    "defense": 0.25,
+    "support": 0.05,
+    "control": 0.15,
+    "mobility": 0.05
+   }
+  },
+  {
+   "id": "combat-13",
+   "title": "Pirati del cielo",
+   "type": "combat",
+   "difficulty": 59,
+   "tags": [
+    "aerial"
+   ],
+   "requiredPowerTags": [
+    "flight"
+   ],
+   "primaryRoles": [
+    "tank",
+    "assault"
+   ],
+   "statWeights": {
+    "VEL": 0.25,
+    "ENE": 0.25,
+    "COM": 0.25,
+    "RES": 0.25
+   },
+   "utilityWeights": {
+    "offense": 0.5,
+    "defense": 0.25,
+    "support": 0.05,
+    "control": 0.15,
+    "mobility": 0.05
+   }
+  },
+  {
+   "id": "combat-14",
+   "title": "Il risveglio del colosso di bronzo",
+   "type": "combat",
+   "difficulty": 66,
+   "tags": [
+    "machines",
+    "collapse"
+   ],
+   "requiredPowerTags": [],
+   "primaryRoles": [
+    "tank",
+    "assault"
+   ],
+   "statWeights": {
+    "FOR": 0.25,
+    "COM": 0.3,
+    "ENE": 0.2,
+    "RES": 0.25
+   },
+   "utilityWeights": {
+    "offense": 0.5,
+    "defense": 0.25,
+    "support": 0.05,
+    "control": 0.15,
+    "mobility": 0.05
+   }
+  },
+  {
+   "id": "combat-15",
+   "title": "Esercito di cloni",
+   "type": "combat",
+   "difficulty": 61,
+   "tags": [
+    "crowd"
+   ],
+   "requiredPowerTags": [],
+   "primaryRoles": [
+    "tank",
+    "assault"
+   ],
+   "statWeights": {
+    "COM": 0.25,
+    "ENE": 0.25,
+    "FOR": 0.2,
+    "RES": 0.2,
+    "PER": 0.1
+   },
+   "utilityWeights": {
+    "offense": 0.5,
+    "defense": 0.25,
+    "support": 0.05,
+    "control": 0.15,
+    "mobility": 0.05
+   }
+  },
+  {
+   "id": "combat-16",
+   "title": "Battaglia sul ponte d'acciaio",
+   "type": "combat",
+   "difficulty": 46,
+   "tags": [
+    "infrastructure",
+    "civilians"
+   ],
+   "requiredPowerTags": [],
+   "primaryRoles": [
+    "tank",
+    "assault"
+   ],
+   "statWeights": {
+    "FOR": 0.25,
+    "COM": 0.3,
+    "ENE": 0.2,
+    "RES": 0.25
+   },
+   "utilityWeights": {
+    "offense": 0.5,
+    "defense": 0.25,
+    "support": 0.05,
+    "control": 0.15,
+    "mobility": 0.05
+   }
+  },
+  {
+   "id": "combat-17",
+   "title": "Cacciatori di taglie alieni",
+   "type": "combat",
+   "difficulty": 61,
+   "tags": [
+    "alien"
+   ],
+   "requiredPowerTags": [],
+   "primaryRoles": [
+    "tank",
+    "assault"
+   ],
+   "statWeights": {
+    "FOR": 0.25,
+    "COM": 0.3,
+    "ENE": 0.2,
+    "RES": 0.25
+   },
+   "utilityWeights": {
+    "offense": 0.5,
+    "defense": 0.25,
+    "support": 0.05,
+    "control": 0.15,
+    "mobility": 0.05
+   }
+  },
+  {
+   "id": "combat-18",
+   "title": "La legione dei non morti",
+   "type": "combat",
+   "difficulty": 63,
+   "tags": [
+    "undead",
+    "night"
+   ],
+   "requiredPowerTags": [],
+   "primaryRoles": [
+    "tank",
+    "assault"
+   ],
+   "statWeights": {
+    "FOR": 0.25,
+    "COM": 0.3,
+    "ENE": 0.2,
+    "RES": 0.25
+   },
+   "utilityWeights": {
+    "offense": 0.5,
+    "defense": 0.25,
+    "support": 0.05,
+    "control": 0.15,
+    "mobility": 0.05
+   }
+  },
+  {
+   "id": "combat-19",
+   "title": "Invasione demoniaca a Rift",
+   "type": "combat",
+   "difficulty": 69,
+   "tags": [
+    "demonic",
+    "dimensional"
+   ],
+   "requiredPowerTags": [
+    "magic",
+    "light"
+   ],
+   "primaryRoles": [
+    "tank",
+    "assault"
+   ],
+   "statWeights": {
+    "FOR": 0.2,
+    "COM": 0.25,
+    "ENE": 0.15,
+    "RES": 0.2,
+    "MAG": 0.2
+   },
+   "utilityWeights": {
+    "offense": 0.5,
+    "defense": 0.25,
+    "support": 0.05,
+    "control": 0.15,
+    "mobility": 0.05
+   }
+  },
+  {
+   "id": "combat-20",
+   "title": "Duello nell'arena di Eclipse",
+   "type": "combat",
+   "difficulty": 49,
+   "tags": [
+    "urban",
+    "crowd"
+   ],
+   "requiredPowerTags": [],
+   "primaryRoles": [
+    "tank",
+    "assault"
+   ],
+   "statWeights": {
+    "COM": 0.4,
+    "VEL": 0.2,
+    "FOR": 0.2,
+    "RES": 0.2
+   },
+   "utilityWeights": {
+    "offense": 0.5,
+    "defense": 0.25,
+    "support": 0.05,
+    "control": 0.15,
+    "mobility": 0.05
+   }
+  },
+  {
+   "id": "combat-21",
+   "title": "Sciame robotico",
+   "type": "combat",
+   "difficulty": 72,
+   "tags": [
+    "machines",
+    "technology"
+   ],
+   "requiredPowerTags": [
+    "electricity",
+    "magnetism",
+    "hacking"
+   ],
+   "primaryRoles": [
+    "tank",
+    "assault"
+   ],
+   "statWeights": {
+    "FOR": 0.25,
+    "COM": 0.3,
+    "ENE": 0.2,
+    "RES": 0.25
+   },
+   "utilityWeights": {
+    "offense": 0.5,
+    "defense": 0.25,
+    "support": 0.05,
+    "control": 0.15,
+    "mobility": 0.05
+   }
+  },
+  {
+   "id": "combat-22",
+   "title": "Lo squadrone corazzato",
+   "type": "combat",
+   "difficulty": 65,
+   "tags": [
+    "machines"
+   ],
+   "requiredPowerTags": [],
+   "primaryRoles": [
+    "tank",
+    "assault"
+   ],
+   "statWeights": {
+    "FOR": 0.25,
+    "COM": 0.3,
+    "ENE": 0.2,
+    "RES": 0.25
+   },
+   "utilityWeights": {
+    "offense": 0.5,
+    "defense": 0.25,
+    "support": 0.05,
+    "control": 0.15,
+    "mobility": 0.05
+   }
+  },
+  {
+   "id": "combat-23",
+   "title": "Il gigante di magma",
+   "type": "combat",
+   "difficulty": 74,
+   "tags": [
+    "fire",
+    "earthquake"
+   ],
+   "requiredPowerTags": [
+    "ice",
+    "water"
+   ],
+   "primaryRoles": [
+    "tank",
+    "assault"
+   ],
+   "statWeights": {
+    "FOR": 0.25,
+    "COM": 0.3,
+    "ENE": 0.2,
+    "RES": 0.25
+   },
+   "utilityWeights": {
+    "offense": 0.5,
+    "defense": 0.25,
+    "support": 0.05,
+    "control": 0.15,
+    "mobility": 0.05
+   }
+  },
+  {
+   "id": "combat-24",
+   "title": "Rivolta nella prigione orbitale",
+   "type": "combat",
+   "difficulty": 75,
+   "tags": [
+    "space",
+    "guards"
+   ],
+   "requiredPowerTags": [],
+   "primaryRoles": [
+    "tank",
+    "assault"
+   ],
+   "statWeights": {
+    "COM": 0.3,
+    "FOR": 0.2,
+    "RES": 0.25,
+    "ENE": 0.15,
+    "VOL": 0.1
+   },
+   "utilityWeights": {
+    "offense": 0.5,
+    "defense": 0.25,
+    "support": 0.05,
+    "control": 0.15,
+    "mobility": 0.05
+   }
+  },
+  {
+   "id": "combat-25",
+   "title": "La bestia degli abissi",
+   "type": "combat",
+   "difficulty": 80,
+   "tags": [
+    "underwater"
+   ],
+   "requiredPowerTags": [
+    "underwater",
+    "water"
+   ],
+   "primaryRoles": [
+    "tank",
+    "assault"
+   ],
+   "statWeights": {
+    "FOR": 0.25,
+    "COM": 0.3,
+    "ENE": 0.2,
+    "RES": 0.25
+   },
+   "utilityWeights": {
+    "offense": 0.5,
+    "defense": 0.25,
+    "support": 0.05,
+    "control": 0.15,
+    "mobility": 0.05
+   }
+  },
+  {
+   "id": "rescue-01",
+   "title": "Evacuazione del ponte sospeso",
+   "type": "rescue",
+   "difficulty": 42,
+   "tags": [
+    "infrastructure",
+    "aerial",
+    "civilians"
+   ],
+   "requiredPowerTags": [
+    "flight",
+    "teleport",
+    "rescue_transport"
+   ],
+   "primaryRoles": [
+    "specialist",
+    "tank",
+    "support"
+   ],
+   "statWeights": {
+    "VEL": 0.3,
+    "FOR": 0.2,
+    "PER": 0.2,
+    "RES": 0.15,
+    "INT": 0.15
+   },
+   "utilityWeights": {
+    "defense": 0.15,
+    "support": 0.15,
+    "control": 0.1,
+    "rescue": 0.4,
+    "mobility": 0.2
+   }
+  },
+  {
+   "id": "rescue-02",
+   "title": "Incendio al grattacielo",
+   "type": "rescue",
+   "difficulty": 50,
+   "tags": [
+    "fire",
+    "civilians",
+    "trapped"
+   ],
+   "requiredPowerTags": [
+    "flight",
+    "ice",
+    "water",
+    "shield"
+   ],
+   "primaryRoles": [
+    "specialist",
+    "tank",
+    "support"
+   ],
+   "statWeights": {
+    "VEL": 0.25,
+    "FOR": 0.25,
+    "PER": 0.2,
+    "RES": 0.15,
+    "INT": 0.15
+   },
+   "utilityWeights": {
+    "defense": 0.15,
+    "support": 0.15,
+    "control": 0.1,
+    "rescue": 0.4,
+    "mobility": 0.2
+   }
+  },
+  {
+   "id": "rescue-03",
+   "title": "Crollo della metropolitana",
+   "type": "rescue",
+   "difficulty": 53,
+   "tags": [
+    "collapse",
+    "trapped",
+    "infrastructure"
+   ],
+   "requiredPowerTags": [
+    "strength",
+    "teleport",
+    "earth"
+   ],
+   "primaryRoles": [
+    "specialist",
+    "tank",
+    "support"
+   ],
+   "statWeights": {
+    "FOR": 0.35,
+    "RES": 0.2,
+    "VEL": 0.15,
+    "PER": 0.15,
+    "INT": 0.15
+   },
+   "utilityWeights": {
+    "defense": 0.15,
+    "support": 0.15,
+    "control": 0.1,
+    "rescue": 0.4,
+    "mobility": 0.2
+   }
+  },
+  {
+   "id": "rescue-04",
+   "title": "Naufragio nella tempesta",
+   "type": "rescue",
+   "difficulty": 55,
+   "tags": [
+    "underwater",
+    "flood",
+    "civilians"
+   ],
+   "requiredPowerTags": [
+    "underwater",
+    "water",
+    "flight",
+    "air"
+   ],
+   "primaryRoles": [
+    "specialist",
+    "tank",
+    "support"
+   ],
+   "statWeights": {
+    "VEL": 0.25,
+    "FOR": 0.25,
+    "PER": 0.2,
+    "RES": 0.15,
+    "INT": 0.15
+   },
+   "utilityWeights": {
+    "defense": 0.15,
+    "support": 0.15,
+    "control": 0.1,
+    "rescue": 0.4,
+    "mobility": 0.2
+   }
+  },
+  {
+   "id": "rescue-05",
+   "title": "La funivia bloccata",
+   "type": "rescue",
+   "difficulty": 36,
+   "tags": [
+    "aerial",
+    "trapped"
+   ],
+   "requiredPowerTags": [
+    "flight",
+    "teleport",
+    "telekinesis"
+   ],
+   "primaryRoles": [
+    "specialist",
+    "tank",
+    "support"
+   ],
+   "statWeights": {
+    "VEL": 0.3,
+    "FOR": 0.2,
+    "PER": 0.2,
+    "RES": 0.15,
+    "INT": 0.15
+   },
+   "utilityWeights": {
+    "defense": 0.15,
+    "support": 0.15,
+    "control": 0.1,
+    "rescue": 0.4,
+    "mobility": 0.2
+   }
+  },
+  {
+   "id": "rescue-06",
+   "title": "Minatori intrappolati",
+   "type": "rescue",
+   "difficulty": 40,
+   "tags": [
+    "collapse",
+    "trapped"
+   ],
+   "requiredPowerTags": [
+    "strength",
+    "earth",
+    "teleport"
+   ],
+   "primaryRoles": [
+    "specialist",
+    "tank",
+    "support"
+   ],
+   "statWeights": {
+    "FOR": 0.35,
+    "RES": 0.2,
+    "VEL": 0.15,
+    "PER": 0.15,
+    "INT": 0.15
+   },
+   "utilityWeights": {
+    "defense": 0.15,
+    "support": 0.15,
+    "control": 0.1,
+    "rescue": 0.4,
+    "mobility": 0.2
+   }
+  },
+  {
+   "id": "rescue-07",
+   "title": "Ostaggi nella banca",
+   "type": "rescue",
+   "difficulty": 57,
+   "tags": [
+    "urban",
+    "civilians",
+    "guards"
+   ],
+   "requiredPowerTags": [
+    "stealth",
+    "telepathy",
+    "speed"
+   ],
+   "primaryRoles": [
+    "specialist",
+    "tank",
+    "support"
+   ],
+   "statWeights": {
+    "VEL": 0.25,
+    "PER": 0.25,
+    "FUR": 0.15,
+    "INT": 0.2,
+    "FOR": 0.15
+   },
+   "utilityWeights": {
+    "defense": 0.15,
+    "support": 0.15,
+    "control": 0.1,
+    "rescue": 0.4,
+    "mobility": 0.2
+   }
+  },
+  {
+   "id": "rescue-08",
+   "title": "Epidemia nel quartiere vecchio",
+   "type": "rescue",
+   "difficulty": 67,
+   "tags": [
+    "toxic",
+    "civilians"
+   ],
+   "requiredPowerTags": [
+    "healing",
+    "disease"
+   ],
+   "primaryRoles": [
+    "specialist",
+    "tank",
+    "support"
+   ],
+   "statWeights": {
+    "INT": 0.3,
+    "PER": 0.2,
+    "VEL": 0.2,
+    "RES": 0.15,
+    "TEC": 0.15
+   },
+   "utilityWeights": {
+    "defense": 0.15,
+    "support": 0.15,
+    "control": 0.1,
+    "rescue": 0.4,
+    "mobility": 0.2
+   }
+  },
+  {
+   "id": "rescue-09",
+   "title": "Alluvione nella valle",
+   "type": "rescue",
+   "difficulty": 44,
+   "tags": [
+    "flood",
+    "environment",
+    "civilians"
+   ],
+   "requiredPowerTags": [
+    "water",
+    "flight",
+    "plants"
+   ],
+   "primaryRoles": [
+    "specialist",
+    "tank",
+    "support"
+   ],
+   "statWeights": {
+    "VEL": 0.25,
+    "FOR": 0.25,
+    "PER": 0.2,
+    "RES": 0.15,
+    "INT": 0.15
+   },
+   "utilityWeights": {
+    "defense": 0.15,
+    "support": 0.15,
+    "control": 0.1,
+    "rescue": 0.4,
+    "mobility": 0.2
+   }
+  },
+  {
+   "id": "rescue-10",
+   "title": "Il treno senza freni",
+   "type": "rescue",
+   "difficulty": 60,
+   "tags": [
+    "infrastructure",
+    "civilians"
+   ],
+   "requiredPowerTags": [
+    "speed",
+    "strength",
+    "magnetism"
+   ],
+   "primaryRoles": [
+    "specialist",
+    "tank",
+    "support"
+   ],
+   "statWeights": {
+    "VEL": 0.3,
+    "FOR": 0.3,
+    "RES": 0.15,
+    "PER": 0.1,
+    "INT": 0.15
+   },
+   "utilityWeights": {
+    "defense": 0.15,
+    "support": 0.15,
+    "control": 0.1,
+    "rescue": 0.4,
+    "mobility": 0.2
+   }
+  },
+  {
+   "id": "rescue-11",
+   "title": "Soccorso sulla stazione orbitale",
+   "type": "rescue",
+   "difficulty": 72,
+   "tags": [
+    "space",
+    "trapped"
+   ],
+   "requiredPowerTags": [
+    "space_survival",
+    "teleport",
+    "flight"
+   ],
+   "primaryRoles": [
+    "specialist",
+    "tank",
+    "support"
+   ],
+   "statWeights": {
+    "VEL": 0.25,
+    "FOR": 0.25,
+    "PER": 0.2,
+    "RES": 0.15,
+    "INT": 0.15
+   },
+   "utilityWeights": {
+    "defense": 0.15,
+    "support": 0.15,
+    "control": 0.1,
+    "rescue": 0.4,
+    "mobility": 0.2
+   }
+  },
+  {
+   "id": "rescue-12",
+   "title": "Valanga sul passo",
+   "type": "rescue",
+   "difficulty": 48,
+   "tags": [
+    "environment",
+    "trapped"
+   ],
+   "requiredPowerTags": [
+    "strength",
+    "fire",
+    "earth"
+   ],
+   "primaryRoles": [
+    "specialist",
+    "tank",
+    "support"
+   ],
+   "statWeights": {
+    "VEL": 0.25,
+    "FOR": 0.25,
+    "PER": 0.2,
+    "RES": 0.15,
+    "INT": 0.15
+   },
+   "utilityWeights": {
+    "defense": 0.15,
+    "support": 0.15,
+    "control": 0.1,
+    "rescue": 0.4,
+    "mobility": 0.2
+   }
+  },
+  {
+   "id": "rescue-13",
+   "title": "Bambini nel labirinto dimensionale",
+   "type": "rescue",
+   "difficulty": 78,
+   "tags": [
+    "dimensional",
+    "trapped"
+   ],
+   "requiredPowerTags": [
+    "dimensional",
+    "teleport"
+   ],
+   "primaryRoles": [
+    "specialist",
+    "tank",
+    "support"
+   ],
+   "statWeights": {
+    "PER": 0.25,
+    "INT": 0.25,
+    "VEL": 0.2,
+    "MAG": 0.15,
+    "RES": 0.15
+   },
+   "utilityWeights": {
+    "defense": 0.15,
+    "support": 0.15,
+    "control": 0.1,
+    "rescue": 0.4,
+    "mobility": 0.2
+   }
+  },
+  {
+   "id": "rescue-14",
+   "title": "Folla in preda al panico",
+   "type": "rescue",
+   "difficulty": 62,
+   "tags": [
+    "crowd",
+    "civilians"
+   ],
+   "requiredPowerTags": [
+    "emotions",
+    "mind_control",
+    "telepathy"
+   ],
+   "primaryRoles": [
+    "specialist",
+    "tank",
+    "support"
+   ],
+   "statWeights": {
+    "PER": 0.25,
+    "VOL": 0.2,
+    "VEL": 0.2,
+    "INT": 0.2,
+    "FOR": 0.15
+   },
+   "utilityWeights": {
+    "defense": 0.15,
+    "support": 0.15,
+    "control": 0.1,
+    "rescue": 0.4,
+    "mobility": 0.2
+   }
+  },
+  {
+   "id": "rescue-15",
+   "title": "Nave ospedale alla deriva",
+   "type": "rescue",
+   "difficulty": 65,
+   "tags": [
+    "space",
+    "civilians"
+   ],
+   "requiredPowerTags": [
+    "healing",
+    "flight",
+    "technology"
+   ],
+   "primaryRoles": [
+    "specialist",
+    "tank",
+    "support"
+   ],
+   "statWeights": {
+    "VEL": 0.25,
+    "FOR": 0.25,
+    "PER": 0.2,
+    "RES": 0.15,
+    "INT": 0.15
+   },
+   "utilityWeights": {
+    "defense": 0.15,
+    "support": 0.15,
+    "control": 0.1,
+    "rescue": 0.4,
+    "mobility": 0.2
+   }
+  },
+  {
+   "id": "infiltration-01",
+   "title": "Ingresso nella cittadella",
+   "type": "infiltration",
+   "difficulty": 61,
+   "tags": [
+    "stealth",
+    "fortress"
+   ],
+   "requiredPowerTags": [
+    "stealth",
+    "intangibility",
+    "teleport"
+   ],
+   "primaryRoles": [
+    "specialist",
+    "strategist"
+   ],
+   "statWeights": {
+    "FUR": 0.4,
+    "PER": 0.25,
+    "VEL": 0.2,
+    "INT": 0.15
+   },
+   "utilityWeights": {
+    "defense": 0.05,
+    "support": 0.05,
+    "control": 0.35,
+    "mobility": 0.55
+   }
+  },
+  {
+   "id": "infiltration-02",
+   "title": "Il gala della Notte Eterna",
+   "type": "infiltration",
+   "difficulty": 67,
+   "tags": [
+    "crowd",
+    "guards"
+   ],
+   "requiredPowerTags": [
+    "shapeshift",
+    "illusion",
+    "mind_control",
+    "stealth"
+   ],
+   "primaryRoles": [
+    "specialist",
+    "strategist"
+   ],
+   "statWeights": {
+    "FUR": 0.35,
+    "PER": 0.2,
+    "INT": 0.25,
+    "VEL": 0.1,
+    "VOL": 0.1
+   },
+   "utilityWeights": {
+    "defense": 0.05,
+    "support": 0.05,
+    "control": 0.35,
+    "mobility": 0.55
+   }
+  },
+  {
+   "id": "infiltration-03",
+   "title": "Il server sotterraneo",
+   "type": "infiltration",
+   "difficulty": 52,
+   "tags": [
+    "security",
+    "technology"
+   ],
+   "requiredPowerTags": [
+    "hacking",
+    "technology",
+    "stealth"
+   ],
+   "primaryRoles": [
+    "specialist",
+    "strategist"
+   ],
+   "statWeights": {
+    "FUR": 0.3,
+    "TEC": 0.25,
+    "PER": 0.2,
+    "INT": 0.15,
+    "VEL": 0.1
+   },
+   "utilityWeights": {
+    "defense": 0.05,
+    "support": 0.05,
+    "control": 0.35,
+    "mobility": 0.55
+   }
+  },
+  {
+   "id": "infiltration-04",
+   "title": "Il museo dei manufatti",
+   "type": "infiltration",
+   "difficulty": 37,
+   "tags": [
+    "security",
+    "arcane",
+    "night"
+   ],
+   "requiredPowerTags": [
+    "stealth",
+    "magic",
+    "intangibility"
+   ],
+   "primaryRoles": [
+    "specialist",
+    "strategist"
+   ],
+   "statWeights": {
+    "FUR": 0.4,
+    "PER": 0.25,
+    "VEL": 0.2,
+    "INT": 0.15
+   },
+   "utilityWeights": {
+    "defense": 0.05,
+    "support": 0.05,
+    "control": 0.35,
+    "mobility": 0.55
+   }
+  },
+  {
+   "id": "infiltration-05",
+   "title": "Laboratorio clandestino",
+   "type": "infiltration",
+   "difficulty": 42,
+   "tags": [
+    "guards",
+    "security"
+   ],
+   "requiredPowerTags": [
+    "stealth",
+    "hacking"
+   ],
+   "primaryRoles": [
+    "specialist",
+    "strategist"
+   ],
+   "statWeights": {
+    "FUR": 0.4,
+    "PER": 0.25,
+    "VEL": 0.2,
+    "INT": 0.15
+   },
+   "utilityWeights": {
+    "defense": 0.05,
+    "support": 0.05,
+    "control": 0.35,
+    "mobility": 0.55
+   }
+  },
+  {
+   "id": "infiltration-06",
+   "title": "La nave madre aliena",
+   "type": "infiltration",
+   "difficulty": 73,
+   "tags": [
+    "alien",
+    "space",
+    "security"
+   ],
+   "requiredPowerTags": [
+    "stealth",
+    "technology",
+    "languages"
+   ],
+   "primaryRoles": [
+    "specialist",
+    "strategist"
+   ],
+   "statWeights": {
+    "FUR": 0.4,
+    "PER": 0.25,
+    "VEL": 0.2,
+    "INT": 0.15
+   },
+   "utilityWeights": {
+    "defense": 0.05,
+    "support": 0.05,
+    "control": 0.35,
+    "mobility": 0.55
+   }
+  },
+  {
+   "id": "infiltration-07",
+   "title": "Prigione di massima sicurezza",
+   "type": "infiltration",
+   "difficulty": 79,
+   "tags": [
+    "fortress",
+    "guards",
+    "security"
+   ],
+   "requiredPowerTags": [
+    "intangibility",
+    "teleport",
+    "sleep"
+   ],
+   "primaryRoles": [
+    "specialist",
+    "strategist"
+   ],
+   "statWeights": {
+    "FUR": 0.4,
+    "PER": 0.25,
+    "VEL": 0.2,
+    "INT": 0.15
+   },
+   "utilityWeights": {
+    "defense": 0.05,
+    "support": 0.05,
+    "control": 0.35,
+    "mobility": 0.55
+   }
+  },
+  {
+   "id": "infiltration-08",
+   "title": "Il covo nelle fogne",
+   "type": "infiltration",
+   "difficulty": 46,
+   "tags": [
+    "urban",
+    "night"
+   ],
+   "requiredPowerTags": [
+    "stealth",
+    "senses",
+    "detection"
+   ],
+   "primaryRoles": [
+    "specialist",
+    "strategist"
+   ],
+   "statWeights": {
+    "FUR": 0.4,
+    "PER": 0.25,
+    "VEL": 0.2,
+    "INT": 0.15
+   },
+   "utilityWeights": {
+    "defense": 0.05,
+    "support": 0.05,
+    "control": 0.35,
+    "mobility": 0.55
+   }
+  },
+  {
+   "id": "infiltration-09",
+   "title": "Ambasciata sotto copertura",
+   "type": "infiltration",
+   "difficulty": 58,
+   "tags": [
+    "crowd",
+    "security"
+   ],
+   "requiredPowerTags": [
+    "shapeshift",
+    "telepathy",
+    "illusion"
+   ],
+   "primaryRoles": [
+    "specialist",
+    "strategist"
+   ],
+   "statWeights": {
+    "FUR": 0.3,
+    "INT": 0.25,
+    "PER": 0.25,
+    "VEL": 0.1,
+    "VOL": 0.1
+   },
+   "utilityWeights": {
+    "defense": 0.05,
+    "support": 0.05,
+    "control": 0.35,
+    "mobility": 0.55
+   }
+  },
+  {
+   "id": "infiltration-10",
+   "title": "Furto nel palazzo di cristallo",
+   "type": "infiltration",
+   "difficulty": 62,
+   "tags": [
+    "fortress",
+    "night"
+   ],
+   "requiredPowerTags": [
+    "stealth",
+    "agility",
+    "intangibility"
+   ],
+   "primaryRoles": [
+    "specialist",
+    "strategist"
+   ],
+   "statWeights": {
+    "FUR": 0.4,
+    "PER": 0.25,
+    "VEL": 0.2,
+    "INT": 0.15
+   },
+   "utilityWeights": {
+    "defense": 0.05,
+    "support": 0.05,
+    "control": 0.35,
+    "mobility": 0.55
+   }
+  },
+  {
+   "id": "investigation-01",
+   "title": "Il messaggio cifrato",
+   "type": "investigation",
+   "difficulty": 53,
+   "tags": [
+    "technology",
+    "mystery"
+   ],
+   "requiredPowerTags": [
+    "hacking",
+    "intellect",
+    "technology"
+   ],
+   "primaryRoles": [
+    "strategist",
+    "specialist"
+   ],
+   "statWeights": {
+    "INT": 0.4,
+    "PER": 0.35,
+    "TEC": 0.15,
+    "FUR": 0.1
+   },
+   "utilityWeights": {
+    "defense": 0.05,
+    "support": 0.45,
+    "control": 0.35,
+    "mobility": 0.15
+   }
+  },
+  {
+   "id": "investigation-02",
+   "title": "Il ladro di ricordi",
+   "type": "investigation",
+   "difficulty": 69,
+   "tags": [
+    "mystery",
+    "psychic",
+    "urban"
+   ],
+   "requiredPowerTags": [
+    "telepathy",
+    "memory",
+    "precognition"
+   ],
+   "primaryRoles": [
+    "strategist",
+    "specialist"
+   ],
+   "statWeights": {
+    "INT": 0.3,
+    "PER": 0.3,
+    "PSI": 0.2,
+    "TEC": 0.1,
+    "FUR": 0.1
+   },
+   "utilityWeights": {
+    "defense": 0.05,
+    "support": 0.45,
+    "control": 0.35,
+    "mobility": 0.15
+   }
+  },
+  {
+   "id": "investigation-03",
+   "title": "Delitti nei vicoli",
+   "type": "investigation",
+   "difficulty": 53,
+   "tags": [
+    "urban",
+    "night",
+    "mystery"
+   ],
+   "requiredPowerTags": [
+    "senses",
+    "detection",
+    "precognition"
+   ],
+   "primaryRoles": [
+    "strategist",
+    "specialist"
+   ],
+   "statWeights": {
+    "INT": 0.4,
+    "PER": 0.35,
+    "TEC": 0.15,
+    "FUR": 0.1
+   },
+   "utilityWeights": {
+    "defense": 0.05,
+    "support": 0.45,
+    "control": 0.35,
+    "mobility": 0.15
+   }
+  },
+  {
+   "id": "investigation-04",
+   "title": "Il segnale dallo spazio profondo",
+   "type": "investigation",
+   "difficulty": 37,
+   "tags": [
+    "alien",
+    "space",
+    "technology"
+   ],
+   "requiredPowerTags": [
+    "languages",
+    "technology",
+    "intellect"
+   ],
+   "primaryRoles": [
+    "strategist",
+    "specialist"
+   ],
+   "statWeights": {
+    "INT": 0.4,
+    "PER": 0.35,
+    "TEC": 0.15,
+    "FUR": 0.1
+   },
+   "utilityWeights": {
+    "defense": 0.05,
+    "support": 0.45,
+    "control": 0.35,
+    "mobility": 0.15
+   }
+  },
+  {
+   "id": "investigation-05",
+   "title": "Sabotaggio alla diga",
+   "type": "investigation",
+   "difficulty": 41,
+   "tags": [
+    "infrastructure",
+    "mystery"
+   ],
+   "requiredPowerTags": [
+    "intellect",
+    "technology",
+    "detection"
+   ],
+   "primaryRoles": [
+    "strategist",
+    "specialist"
+   ],
+   "statWeights": {
+    "INT": 0.4,
+    "PER": 0.35,
+    "TEC": 0.15,
+    "FUR": 0.1
+   },
+   "utilityWeights": {
+    "defense": 0.05,
+    "support": 0.45,
+    "control": 0.35,
+    "mobility": 0.15
+   }
+  },
+  {
+   "id": "investigation-06",
+   "title": "La talpa nelle Sentinelle",
+   "type": "investigation",
+   "difficulty": 58,
+   "tags": [
+    "mystery",
+    "security"
+   ],
+   "requiredPowerTags": [
+    "telepathy",
+    "detection",
+    "mind_control"
+   ],
+   "primaryRoles": [
+    "strategist",
+    "specialist"
+   ],
+   "statWeights": {
+    "INT": 0.4,
+    "PER": 0.35,
+    "TEC": 0.15,
+    "FUR": 0.1
+   },
+   "utilityWeights": {
+    "defense": 0.05,
+    "support": 0.45,
+    "control": 0.35,
+    "mobility": 0.15
+   }
+  },
+  {
+   "id": "investigation-07",
+   "title": "Il quadro maledetto",
+   "type": "investigation",
+   "difficulty": 45,
+   "tags": [
+    "arcane",
+    "mystery"
+   ],
+   "requiredPowerTags": [
+    "magic",
+    "spirits",
+    "precognition"
+   ],
+   "primaryRoles": [
+    "strategist",
+    "specialist"
+   ],
+   "statWeights": {
+    "INT": 0.3,
+    "PER": 0.3,
+    "MAG": 0.2,
+    "TEC": 0.1,
+    "FUR": 0.1
+   },
+   "utilityWeights": {
+    "defense": 0.05,
+    "support": 0.45,
+    "control": 0.35,
+    "mobility": 0.15
+   }
+  },
+  {
+   "id": "investigation-08",
+   "title": "Cronologia alterata",
+   "type": "investigation",
+   "difficulty": 76,
+   "tags": [
+    "time",
+    "mystery"
+   ],
+   "requiredPowerTags": [
+    "time",
+    "precognition"
+   ],
+   "primaryRoles": [
+    "strategist",
+    "specialist"
+   ],
+   "statWeights": {
+    "INT": 0.4,
+    "PER": 0.35,
+    "ENE": 0.1,
+    "TEC": 0.15
+   },
+   "utilityWeights": {
+    "defense": 0.05,
+    "support": 0.45,
+    "control": 0.35,
+    "mobility": 0.15
+   }
+  },
+  {
+   "id": "investigation-09",
+   "title": "Il virus nella rete",
+   "type": "investigation",
+   "difficulty": 49,
+   "tags": [
+    "technology",
+    "security"
+   ],
+   "requiredPowerTags": [
+    "hacking",
+    "technology"
+   ],
+   "primaryRoles": [
+    "strategist",
+    "specialist"
+   ],
+   "statWeights": {
+    "INT": 0.35,
+    "TEC": 0.35,
+    "PER": 0.2,
+    "FUR": 0.1
+   },
+   "utilityWeights": {
+    "defense": 0.05,
+    "support": 0.45,
+    "control": 0.35,
+    "mobility": 0.15
+   }
+  },
+  {
+   "id": "investigation-10",
+   "title": "Le sparizioni del porto",
+   "type": "investigation",
+   "difficulty": 63,
+   "tags": [
+    "urban",
+    "mystery",
+    "underwater"
+   ],
+   "requiredPowerTags": [
+    "detection",
+    "senses",
+    "underwater"
+   ],
+   "primaryRoles": [
+    "strategist",
+    "specialist"
+   ],
+   "statWeights": {
+    "INT": 0.4,
+    "PER": 0.35,
+    "TEC": 0.15,
+    "FUR": 0.1
+   },
+   "utilityWeights": {
+    "defense": 0.05,
+    "support": 0.45,
+    "control": 0.35,
+    "mobility": 0.15
+   }
+  },
+  {
+   "id": "magic-01",
+   "title": "Il sigillo spezzato",
+   "type": "magic",
+   "difficulty": 72,
+   "tags": [
+    "arcane",
+    "dimensional"
+   ],
+   "requiredPowerTags": [
+    "magic",
+    "dimensional"
+   ],
+   "primaryRoles": [
+    "support",
+    "strategist"
+   ],
+   "statWeights": {
+    "MAG": 0.45,
+    "VOL": 0.25,
+    "INT": 0.2,
+    "PER": 0.1
+   },
+   "utilityWeights": {
+    "offense": 0.2,
+    "defense": 0.2,
+    "support": 0.2,
+    "control": 0.35,
+    "rescue": 0.05
+   }
+  },
+  {
+   "id": "magic-02",
+   "title": "La biblioteca proibita",
+   "type": "magic",
+   "difficulty": 38,
+   "tags": [
+    "arcane",
+    "mystery"
+   ],
+   "requiredPowerTags": [
+    "magic",
+    "magic_resistance"
+   ],
+   "primaryRoles": [
+    "support",
+    "strategist"
+   ],
+   "statWeights": {
+    "MAG": 0.4,
+    "INT": 0.3,
+    "VOL": 0.2,
+    "PER": 0.1
+   },
+   "utilityWeights": {
+    "offense": 0.2,
+    "defense": 0.2,
+    "support": 0.2,
+    "control": 0.35,
+    "rescue": 0.05
+   }
+  },
+  {
+   "id": "magic-03",
+   "title": "Il circolo delle streghe",
+   "type": "magic",
+   "difficulty": 51,
+   "tags": [
+    "arcane",
+    "night"
+   ],
+   "requiredPowerTags": [
+    "magic",
+    "curse",
+    "magic_resistance"
+   ],
+   "primaryRoles": [
+    "support",
+    "strategist"
+   ],
+   "statWeights": {
+    "MAG": 0.45,
+    "VOL": 0.25,
+    "INT": 0.2,
+    "PER": 0.1
+   },
+   "utilityWeights": {
+    "offense": 0.2,
+    "defense": 0.2,
+    "support": 0.2,
+    "control": 0.35,
+    "rescue": 0.05
+   }
+  },
+  {
+   "id": "magic-04",
+   "title": "Spettri nella cattedrale",
+   "type": "magic",
+   "difficulty": 42,
+   "tags": [
+    "undead",
+    "arcane"
+   ],
+   "requiredPowerTags": [
+    "spirits",
+    "magic",
+    "light"
+   ],
+   "primaryRoles": [
+    "support",
+    "strategist"
+   ],
+   "statWeights": {
+    "MAG": 0.45,
+    "VOL": 0.25,
+    "INT": 0.2,
+    "PER": 0.1
+   },
+   "utilityWeights": {
+    "offense": 0.2,
+    "defense": 0.2,
+    "support": 0.2,
+    "control": 0.35,
+    "rescue": 0.05
+   }
+  },
+  {
+   "id": "magic-05",
+   "title": "Il patto infernale",
+   "type": "magic",
+   "difficulty": 70,
+   "tags": [
+    "demonic",
+    "arcane"
+   ],
+   "requiredPowerTags": [
+    "magic",
+    "hellfire",
+    "magic_resistance"
+   ],
+   "primaryRoles": [
+    "support",
+    "strategist"
+   ],
+   "statWeights": {
+    "MAG": 0.45,
+    "VOL": 0.25,
+    "INT": 0.2,
+    "PER": 0.1
+   },
+   "utilityWeights": {
+    "offense": 0.2,
+    "defense": 0.2,
+    "support": 0.2,
+    "control": 0.35,
+    "rescue": 0.05
+   }
+  },
+  {
+   "id": "magic-06",
+   "title": "La maledizione del villaggio",
+   "type": "magic",
+   "difficulty": 47,
+   "tags": [
+    "arcane",
+    "civilians"
+   ],
+   "requiredPowerTags": [
+    "magic",
+    "healing",
+    "curse"
+   ],
+   "primaryRoles": [
+    "support",
+    "strategist"
+   ],
+   "statWeights": {
+    "MAG": 0.45,
+    "VOL": 0.25,
+    "INT": 0.2,
+    "PER": 0.1
+   },
+   "utilityWeights": {
+    "offense": 0.2,
+    "defense": 0.2,
+    "support": 0.2,
+    "control": 0.35,
+    "rescue": 0.05
+   }
+  },
+  {
+   "id": "magic-07",
+   "title": "L'albero del mondo morente",
+   "type": "magic",
+   "difficulty": 55,
+   "tags": [
+    "arcane",
+    "environment"
+   ],
+   "requiredPowerTags": [
+    "magic",
+    "plants"
+   ],
+   "primaryRoles": [
+    "support",
+    "strategist"
+   ],
+   "statWeights": {
+    "MAG": 0.4,
+    "VOL": 0.25,
+    "INT": 0.15,
+    "PER": 0.1,
+    "RES": 0.1
+   },
+   "utilityWeights": {
+    "offense": 0.2,
+    "defense": 0.2,
+    "support": 0.2,
+    "control": 0.35,
+    "rescue": 0.05
+   }
+  },
+  {
+   "id": "magic-08",
+   "title": "Il necromante del cimitero",
+   "type": "magic",
+   "difficulty": 59,
+   "tags": [
+    "undead",
+    "night"
+   ],
+   "requiredPowerTags": [
+    "necromancy",
+    "spirits",
+    "magic",
+    "light"
+   ],
+   "primaryRoles": [
+    "support",
+    "strategist"
+   ],
+   "statWeights": {
+    "MAG": 0.45,
+    "VOL": 0.25,
+    "INT": 0.2,
+    "PER": 0.1
+   },
+   "utilityWeights": {
+    "offense": 0.2,
+    "defense": 0.2,
+    "support": 0.2,
+    "control": 0.35,
+    "rescue": 0.05
+   }
+  },
+  {
+   "id": "magic-09",
+   "title": "Il portale delle fate",
+   "type": "magic",
+   "difficulty": 63,
+   "tags": [
+    "dimensional",
+    "arcane"
+   ],
+   "requiredPowerTags": [
+    "dimensional",
+    "magic",
+    "illusion"
+   ],
+   "primaryRoles": [
+    "support",
+    "strategist"
+   ],
+   "statWeights": {
+    "MAG": 0.45,
+    "VOL": 0.25,
+    "INT": 0.2,
+    "PER": 0.1
+   },
+   "utilityWeights": {
+    "offense": 0.2,
+    "defense": 0.2,
+    "support": 0.2,
+    "control": 0.35,
+    "rescue": 0.05
+   }
+  },
+  {
+   "id": "magic-10",
+   "title": "Rituale dell'eclissi rossa",
+   "type": "magic",
+   "difficulty": 76,
+   "tags": [
+    "arcane",
+    "demonic",
+    "night"
+   ],
+   "requiredPowerTags": [
+    "magic",
+    "magic_resistance",
+    "precognition"
+   ],
+   "primaryRoles": [
+    "support",
+    "strategist"
+   ],
+   "statWeights": {
+    "MAG": 0.45,
+    "VOL": 0.25,
+    "INT": 0.2,
+    "PER": 0.1
+   },
+   "utilityWeights": {
+    "offense": 0.2,
+    "defense": 0.2,
+    "support": 0.2,
+    "control": 0.35,
+    "rescue": 0.05
+   }
+  },
+  {
+   "id": "cosmic-01",
+   "title": "Pioggia di meteore",
+   "type": "cosmic",
+   "difficulty": 38,
+   "tags": [
+    "space",
+    "collapse",
+    "civilians"
+   ],
+   "requiredPowerTags": [
+    "flight",
+    "blast",
+    "shield"
+   ],
+   "primaryRoles": [
+    "tank",
+    "assault",
+    "support"
+   ],
+   "statWeights": {
+    "ENE": 0.3,
+    "RES": 0.2,
+    "VEL": 0.2,
+    "VOL": 0.15,
+    "FOR": 0.15
+   },
+   "utilityWeights": {
+    "offense": 0.3,
+    "defense": 0.3,
+    "support": 0.05,
+    "control": 0.15,
+    "rescue": 0.05,
+    "mobility": 0.15
+   }
+  },
+  {
+   "id": "cosmic-02",
+   "title": "Il buco nero sintetico",
+   "type": "cosmic",
+   "difficulty": 68,
+   "tags": [
+    "space",
+    "energy"
+   ],
+   "requiredPowerTags": [
+    "gravity",
+    "energy",
+    "cosmic"
+   ],
+   "primaryRoles": [
+    "tank",
+    "assault",
+    "support"
+   ],
+   "statWeights": {
+    "ENE": 0.3,
+    "RES": 0.25,
+    "VOL": 0.15,
+    "MAG": 0.15,
+    "VEL": 0.15
+   },
+   "utilityWeights": {
+    "offense": 0.3,
+    "defense": 0.3,
+    "support": 0.05,
+    "control": 0.15,
+    "rescue": 0.05,
+    "mobility": 0.15
+   }
+  },
+  {
+   "id": "cosmic-03",
+   "title": "Flotta d'invasione",
+   "type": "cosmic",
+   "difficulty": 51,
+   "tags": [
+    "space",
+    "alien"
+   ],
+   "requiredPowerTags": [
+    "flight",
+    "blast",
+    "cosmic"
+   ],
+   "primaryRoles": [
+    "tank",
+    "assault",
+    "support"
+   ],
+   "statWeights": {
+    "ENE": 0.3,
+    "RES": 0.25,
+    "VOL": 0.15,
+    "MAG": 0.15,
+    "VEL": 0.15
+   },
+   "utilityWeights": {
+    "offense": 0.3,
+    "defense": 0.3,
+    "support": 0.05,
+    "control": 0.15,
+    "rescue": 0.05,
+    "mobility": 0.15
+   }
+  },
+  {
+   "id": "cosmic-04",
+   "title": "La stella che muore",
+   "type": "cosmic",
+   "difficulty": 74,
+   "tags": [
+    "space",
+    "energy",
+    "radiation"
+   ],
+   "requiredPowerTags": [
+    "cosmic",
+    "radiation",
+    "shield"
+   ],
+   "primaryRoles": [
+    "tank",
+    "assault",
+    "support"
+   ],
+   "statWeights": {
+    "ENE": 0.3,
+    "RES": 0.25,
+    "VOL": 0.15,
+    "MAG": 0.15,
+    "VEL": 0.15
+   },
+   "utilityWeights": {
+    "offense": 0.3,
+    "defense": 0.3,
+    "support": 0.05,
+    "control": 0.15,
+    "rescue": 0.05,
+    "mobility": 0.15
+   }
+  },
+  {
+   "id": "cosmic-05",
+   "title": "Pirati del vuoto",
+   "type": "cosmic",
+   "difficulty": 42,
+   "tags": [
+    "space",
+    "alien"
+   ],
+   "requiredPowerTags": [
+    "space_survival",
+    "flight"
+   ],
+   "primaryRoles": [
+    "tank",
+    "assault",
+    "support"
+   ],
+   "statWeights": {
+    "ENE": 0.25,
+    "RES": 0.2,
+    "VEL": 0.2,
+    "COM": 0.2,
+    "VOL": 0.15
+   },
+   "utilityWeights": {
+    "offense": 0.3,
+    "defense": 0.3,
+    "support": 0.05,
+    "control": 0.15,
+    "rescue": 0.05,
+    "mobility": 0.15
+   }
+  },
+  {
+   "id": "cosmic-06",
+   "title": "Il divoratore di lune",
+   "type": "cosmic",
+   "difficulty": 79,
+   "tags": [
+    "space",
+    "cosmic"
+   ],
+   "requiredPowerTags": [
+    "cosmic",
+    "gravity",
+    "energy"
+   ],
+   "primaryRoles": [
+    "tank",
+    "assault",
+    "support"
+   ],
+   "statWeights": {
+    "ENE": 0.3,
+    "RES": 0.25,
+    "VOL": 0.15,
+    "MAG": 0.15,
+    "VEL": 0.15
+   },
+   "utilityWeights": {
+    "offense": 0.3,
+    "defense": 0.3,
+    "support": 0.05,
+    "control": 0.15,
+    "rescue": 0.05,
+    "mobility": 0.15
+   }
+  },
+  {
+   "id": "cosmic-07",
+   "title": "Anomalia temporale orbitale",
+   "type": "cosmic",
+   "difficulty": 56,
+   "tags": [
+    "time",
+    "space"
+   ],
+   "requiredPowerTags": [
+    "time",
+    "dimensional"
+   ],
+   "primaryRoles": [
+    "tank",
+    "assault",
+    "support"
+   ],
+   "statWeights": {
+    "ENE": 0.3,
+    "RES": 0.25,
+    "VOL": 0.15,
+    "MAG": 0.15,
+    "VEL": 0.15
+   },
+   "utilityWeights": {
+    "offense": 0.3,
+    "defense": 0.3,
+    "support": 0.05,
+    "control": 0.15,
+    "rescue": 0.05,
+    "mobility": 0.15
+   }
+  },
+  {
+   "id": "cosmic-08",
+   "title": "Il tribunale galattico",
+   "type": "cosmic",
+   "difficulty": 47,
+   "tags": [
+    "alien",
+    "space"
+   ],
+   "requiredPowerTags": [
+    "languages",
+    "telepathy"
+   ],
+   "primaryRoles": [
+    "tank",
+    "assault",
+    "support"
+   ],
+   "statWeights": {
+    "INT": 0.3,
+    "VOL": 0.25,
+    "PER": 0.2,
+    "ENE": 0.15,
+    "MAG": 0.1
+   },
+   "utilityWeights": {
+    "offense": 0.3,
+    "defense": 0.3,
+    "support": 0.05,
+    "control": 0.15,
+    "rescue": 0.05,
+    "mobility": 0.15
+   }
+  },
+  {
+   "id": "cosmic-09",
+   "title": "Tempesta solare",
+   "type": "cosmic",
+   "difficulty": 59,
+   "tags": [
+    "space",
+    "radiation",
+    "energy"
+   ],
+   "requiredPowerTags": [
+    "shield",
+    "radiation",
+    "energy"
+   ],
+   "primaryRoles": [
+    "tank",
+    "assault",
+    "support"
+   ],
+   "statWeights": {
+    "ENE": 0.3,
+    "RES": 0.25,
+    "VOL": 0.15,
+    "MAG": 0.15,
+    "VEL": 0.15
+   },
+   "utilityWeights": {
+    "offense": 0.3,
+    "defense": 0.3,
+    "support": 0.05,
+    "control": 0.15,
+    "rescue": 0.05,
+    "mobility": 0.15
+   }
+  },
+  {
+   "id": "cosmic-10",
+   "title": "Breccia nel tessuto del cosmo",
+   "type": "cosmic",
+   "difficulty": 64,
+   "tags": [
+    "dimensional",
+    "space"
+   ],
+   "requiredPowerTags": [
+    "dimensional",
+    "cosmic",
+    "magic"
+   ],
+   "primaryRoles": [
+    "tank",
+    "assault",
+    "support"
+   ],
+   "statWeights": {
+    "ENE": 0.3,
+    "RES": 0.25,
+    "VOL": 0.15,
+    "MAG": 0.15,
+    "VEL": 0.15
+   },
+   "utilityWeights": {
+    "offense": 0.3,
+    "defense": 0.3,
+    "support": 0.05,
+    "control": 0.15,
+    "rescue": 0.05,
+    "mobility": 0.15
+   }
+  },
+  {
+   "id": "mental-01",
+   "title": "La città senza memoria",
+   "type": "mental",
+   "difficulty": 77,
+   "tags": [
+    "psychic",
+    "civilians",
+    "urban"
+   ],
+   "requiredPowerTags": [
+    "telepathy",
+    "memory"
+   ],
+   "primaryRoles": [
+    "support",
+    "strategist"
+   ],
+   "statWeights": {
+    "VOL": 0.4,
+    "PSI": 0.35,
+    "PER": 0.15,
+    "INT": 0.1
+   },
+   "utilityWeights": {
+    "offense": 0.15,
+    "defense": 0.25,
+    "support": 0.15,
+    "control": 0.45
+   }
+  },
+  {
+   "id": "mental-02",
+   "title": "Incubo collettivo",
+   "type": "mental",
+   "difficulty": 52,
+   "tags": [
+    "psychic",
+    "night"
+   ],
+   "requiredPowerTags": [
+    "sleep",
+    "telepathy",
+    "mental_shield"
+   ],
+   "primaryRoles": [
+    "support",
+    "strategist"
+   ],
+   "statWeights": {
+    "VOL": 0.4,
+    "PSI": 0.35,
+    "PER": 0.15,
+    "INT": 0.1
+   },
+   "utilityWeights": {
+    "offense": 0.15,
+    "defense": 0.25,
+    "support": 0.15,
+    "control": 0.45
+   }
+  },
+  {
+   "id": "mental-03",
+   "title": "Il burattinaio",
+   "type": "mental",
+   "difficulty": 70,
+   "tags": [
+    "psychic",
+    "crowd"
+   ],
+   "requiredPowerTags": [
+    "mind_control",
+    "mental_shield",
+    "telepathy"
+   ],
+   "primaryRoles": [
+    "support",
+    "strategist"
+   ],
+   "statWeights": {
+    "VOL": 0.4,
+    "PSI": 0.35,
+    "PER": 0.15,
+    "INT": 0.1
+   },
+   "utilityWeights": {
+    "offense": 0.15,
+    "defense": 0.25,
+    "support": 0.15,
+    "control": 0.45
+   }
+  },
+  {
+   "id": "mental-04",
+   "title": "Sussurri dal vuoto",
+   "type": "mental",
+   "difficulty": 39,
+   "tags": [
+    "psychic",
+    "space"
+   ],
+   "requiredPowerTags": [
+    "mental_shield",
+    "telepathy"
+   ],
+   "primaryRoles": [
+    "support",
+    "strategist"
+   ],
+   "statWeights": {
+    "VOL": 0.4,
+    "PSI": 0.35,
+    "PER": 0.15,
+    "INT": 0.1
+   },
+   "utilityWeights": {
+    "offense": 0.15,
+    "defense": 0.25,
+    "support": 0.15,
+    "control": 0.45
+   }
+  },
+  {
+   "id": "mental-05",
+   "title": "Ondata di panico",
+   "type": "mental",
+   "difficulty": 43,
+   "tags": [
+    "psychic",
+    "crowd",
+    "civilians"
+   ],
+   "requiredPowerTags": [
+    "emotions",
+    "fear",
+    "telepathy"
+   ],
+   "primaryRoles": [
+    "support",
+    "strategist"
+   ],
+   "statWeights": {
+    "VOL": 0.4,
+    "PSI": 0.35,
+    "PER": 0.15,
+    "INT": 0.1
+   },
+   "utilityWeights": {
+    "offense": 0.15,
+    "defense": 0.25,
+    "support": 0.15,
+    "control": 0.45
+   }
+  },
+  {
+   "id": "mental-06",
+   "title": "Il prigioniero della mente",
+   "type": "mental",
+   "difficulty": 56,
+   "tags": [
+    "psychic",
+    "trapped"
+   ],
+   "requiredPowerTags": [
+    "telepathy",
+    "sleep"
+   ],
+   "primaryRoles": [
+    "support",
+    "strategist"
+   ],
+   "statWeights": {
+    "VOL": 0.4,
+    "PSI": 0.35,
+    "PER": 0.15,
+    "INT": 0.1
+   },
+   "utilityWeights": {
+    "offense": 0.15,
+    "defense": 0.25,
+    "support": 0.15,
+    "control": 0.45
+   }
+  },
+  {
+   "id": "mental-07",
+   "title": "Ipnosi di massa allo stadio",
+   "type": "mental",
+   "difficulty": 60,
+   "tags": [
+    "psychic",
+    "crowd"
+   ],
+   "requiredPowerTags": [
+    "mind_control",
+    "mental_shield"
+   ],
+   "primaryRoles": [
+    "support",
+    "strategist"
+   ],
+   "statWeights": {
+    "VOL": 0.4,
+    "PSI": 0.35,
+    "PER": 0.15,
+    "INT": 0.1
+   },
+   "utilityWeights": {
+    "offense": 0.15,
+    "defense": 0.25,
+    "support": 0.15,
+    "control": 0.45
+   }
+  },
+  {
+   "id": "mental-08",
+   "title": "Il labirinto dei ricordi",
+   "type": "mental",
+   "difficulty": 64,
+   "tags": [
+    "psychic",
+    "mystery"
+   ],
+   "requiredPowerTags": [
+    "memory",
+    "telepathy",
+    "precognition"
+   ],
+   "primaryRoles": [
+    "support",
+    "strategist"
+   ],
+   "statWeights": {
+    "VOL": 0.4,
+    "PSI": 0.35,
+    "PER": 0.15,
+    "INT": 0.1
+   },
+   "utilityWeights": {
+    "offense": 0.15,
+    "defense": 0.25,
+    "support": 0.15,
+    "control": 0.45
+   }
+  },
+  {
+   "id": "mental-09",
+   "title": "La voce che ordina",
+   "type": "mental",
+   "difficulty": 48,
+   "tags": [
+    "psychic",
+    "urban"
+   ],
+   "requiredPowerTags": [
+    "mental_shield",
+    "sound"
+   ],
+   "primaryRoles": [
+    "support",
+    "strategist"
+   ],
+   "statWeights": {
+    "VOL": 0.45,
+    "PSI": 0.3,
+    "PER": 0.15,
+    "INT": 0.1
+   },
+   "utilityWeights": {
+    "offense": 0.15,
+    "defense": 0.25,
+    "support": 0.15,
+    "control": 0.45
+   }
+  },
+  {
+   "id": "mental-10",
+   "title": "Guerra psichica",
+   "type": "mental",
+   "difficulty": 77,
+   "tags": [
+    "psychic",
+    "boss"
+   ],
+   "requiredPowerTags": [
+    "telepathy",
+    "mental_shield",
+    "mind_control"
+   ],
+   "primaryRoles": [
+    "support",
+    "strategist"
+   ],
+   "statWeights": {
+    "VOL": 0.4,
+    "PSI": 0.35,
+    "PER": 0.15,
+    "INT": 0.1
+   },
+   "utilityWeights": {
+    "offense": 0.15,
+    "defense": 0.25,
+    "support": 0.15,
+    "control": 0.45
+   }
+  },
+  {
+   "id": "catastrophe-01",
+   "title": "Terremoto a Porto Vela",
+   "type": "catastrophe",
+   "difficulty": 54,
+   "tags": [
+    "earthquake",
+    "collapse",
+    "civilians"
+   ],
+   "requiredPowerTags": [
+    "shield",
+    "strength",
+    "earth"
+   ],
+   "primaryRoles": [
+    "tank",
+    "strategist",
+    "support"
+   ],
+   "statWeights": {
+    "FOR": 0.2,
+    "VEL": 0.2,
+    "RES": 0.15,
+    "INT": 0.25,
+    "TEC": 0.2
+   },
+   "utilityWeights": {
+    "offense": 0.05,
+    "defense": 0.2,
+    "support": 0.15,
+    "control": 0.2,
+    "rescue": 0.3,
+    "mobility": 0.1
+   }
+  },
+  {
+   "id": "catastrophe-02",
+   "title": "Incendio della foresta",
+   "type": "catastrophe",
+   "difficulty": 43,
+   "tags": [
+    "fire",
+    "environment"
+   ],
+   "requiredPowerTags": [
+    "water",
+    "ice",
+    "plants",
+    "air"
+   ],
+   "primaryRoles": [
+    "tank",
+    "strategist",
+    "support"
+   ],
+   "statWeights": {
+    "FOR": 0.2,
+    "VEL": 0.2,
+    "RES": 0.15,
+    "INT": 0.25,
+    "TEC": 0.2
+   },
+   "utilityWeights": {
+    "offense": 0.05,
+    "defense": 0.2,
+    "support": 0.15,
+    "control": 0.2,
+    "rescue": 0.3,
+    "mobility": 0.1
+   }
+  },
+  {
+   "id": "catastrophe-03",
+   "title": "Fusione del reattore",
+   "type": "catastrophe",
+   "difficulty": 71,
+   "tags": [
+    "radiation",
+    "infrastructure",
+    "technology"
+   ],
+   "requiredPowerTags": [
+    "radiation",
+    "shield",
+    "technology"
+   ],
+   "primaryRoles": [
+    "tank",
+    "strategist",
+    "support"
+   ],
+   "statWeights": {
+    "FOR": 0.2,
+    "VEL": 0.2,
+    "RES": 0.15,
+    "INT": 0.25,
+    "TEC": 0.2
+   },
+   "utilityWeights": {
+    "offense": 0.05,
+    "defense": 0.2,
+    "support": 0.15,
+    "control": 0.2,
+    "rescue": 0.3,
+    "mobility": 0.1
+   }
+  },
+  {
+   "id": "catastrophe-04",
+   "title": "Nube tossica sulla città",
+   "type": "catastrophe",
+   "difficulty": 61,
+   "tags": [
+    "toxic",
+    "civilians",
+    "urban"
+   ],
+   "requiredPowerTags": [
+    "air",
+    "healing",
+    "toxin_resistance"
+   ],
+   "primaryRoles": [
+    "tank",
+    "strategist",
+    "support"
+   ],
+   "statWeights": {
+    "FOR": 0.2,
+    "VEL": 0.2,
+    "RES": 0.15,
+    "INT": 0.25,
+    "TEC": 0.2
+   },
+   "utilityWeights": {
+    "offense": 0.05,
+    "defense": 0.2,
+    "support": 0.15,
+    "control": 0.2,
+    "rescue": 0.3,
+    "mobility": 0.1
+   }
+  },
+  {
+   "id": "catastrophe-05",
+   "title": "Tsunami sulla costa",
+   "type": "catastrophe",
+   "difficulty": 77,
+   "tags": [
+    "flood",
+    "civilians",
+    "infrastructure"
+   ],
+   "requiredPowerTags": [
+    "water",
+    "flight",
+    "shield"
+   ],
+   "primaryRoles": [
+    "tank",
+    "strategist",
+    "support"
+   ],
+   "statWeights": {
+    "FOR": 0.2,
+    "VEL": 0.2,
+    "RES": 0.15,
+    "INT": 0.25,
+    "TEC": 0.2
+   },
+   "utilityWeights": {
+    "offense": 0.05,
+    "defense": 0.2,
+    "support": 0.15,
+    "control": 0.2,
+    "rescue": 0.3,
+    "mobility": 0.1
+   }
+  },
+  {
+   "id": "superboss-01",
+   "title": "Il Tiranno di Ferro",
+   "type": "superboss",
+   "difficulty": 81,
+   "tags": [
+    "machines",
+    "boss"
+   ],
+   "requiredPowerTags": [
+    "magnetism",
+    "hacking",
+    "electricity"
+   ],
+   "primaryRoles": [
+    "tank",
+    "assault",
+    "specialist",
+    "strategist",
+    "support"
+   ],
+   "statWeights": {
+    "FOR": 0.2,
+    "COM": 0.2,
+    "RES": 0.2,
+    "TEC": 0.15,
+    "ENE": 0.15,
+    "INT": 0.1
+   },
+   "utilityWeights": {
+    "offense": 0.35,
+    "defense": 0.25,
+    "support": 0.1,
+    "control": 0.25,
+    "mobility": 0.05
+   }
+  },
+  {
+   "id": "superboss-02",
+   "title": "La Regina degli Incubi",
+   "type": "superboss",
+   "difficulty": 83,
+   "tags": [
+    "psychic",
+    "boss"
+   ],
+   "requiredPowerTags": [
+    "mental_shield",
+    "telepathy"
+   ],
+   "primaryRoles": [
+    "tank",
+    "assault",
+    "specialist",
+    "strategist",
+    "support"
+   ],
+   "statWeights": {
+    "PSI": 0.3,
+    "VOL": 0.3,
+    "INT": 0.15,
+    "PER": 0.1,
+    "RES": 0.15
+   },
+   "utilityWeights": {
+    "offense": 0.15,
+    "defense": 0.3,
+    "support": 0.1,
+    "control": 0.45
+   }
+  },
+  {
+   "id": "superboss-03",
+   "title": "Il Sovrano dell'Abisso",
+   "type": "superboss",
+   "difficulty": 85,
+   "tags": [
+    "demonic",
+    "arcane",
+    "boss"
+   ],
+   "requiredPowerTags": [
+    "magic",
+    "magic_resistance",
+    "light"
+   ],
+   "primaryRoles": [
+    "tank",
+    "assault",
+    "specialist",
+    "strategist",
+    "support"
+   ],
+   "statWeights": {
+    "MAG": 0.3,
+    "VOL": 0.2,
+    "RES": 0.15,
+    "COM": 0.15,
+    "ENE": 0.1,
+    "INT": 0.1
+   },
+   "utilityWeights": {
+    "offense": 0.3,
+    "defense": 0.25,
+    "support": 0.15,
+    "control": 0.3
+   }
+  },
+  {
+   "id": "superboss-04",
+   "title": "L'Idra primordiale",
+   "type": "superboss",
+   "difficulty": 88,
+   "tags": [
+    "environment",
+    "boss"
+   ],
+   "requiredPowerTags": [
+    "fire",
+    "blast"
+   ],
+   "primaryRoles": [
+    "tank",
+    "assault",
+    "specialist",
+    "strategist",
+    "support"
+   ],
+   "statWeights": {
+    "FOR": 0.2,
+    "COM": 0.2,
+    "RES": 0.2,
+    "ENE": 0.15,
+    "VEL": 0.1,
+    "VOL": 0.15
+   },
+   "utilityWeights": {
+    "offense": 0.35,
+    "defense": 0.25,
+    "support": 0.1,
+    "control": 0.25,
+    "mobility": 0.05
+   }
+  },
+  {
+   "id": "superboss-05",
+   "title": "L'ultima eclissi",
+   "type": "superboss",
+   "difficulty": 90,
+   "tags": [
+    "cosmic",
+    "dimensional",
+    "boss"
+   ],
+   "requiredPowerTags": [
+    "cosmic",
+    "dimensional",
+    "light"
+   ],
+   "primaryRoles": [
+    "tank",
+    "assault",
+    "specialist",
+    "strategist",
+    "support"
+   ],
+   "statWeights": {
+    "ENE": 0.2,
+    "MAG": 0.2,
+    "VOL": 0.2,
+    "RES": 0.15,
+    "PSI": 0.1,
+    "COM": 0.15
+   },
+   "utilityWeights": {
+    "offense": 0.35,
+    "defense": 0.25,
+    "support": 0.1,
+    "control": 0.25,
+    "mobility": 0.05
+   }
+  }
+ ]
+}

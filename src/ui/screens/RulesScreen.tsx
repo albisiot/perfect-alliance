@@ -1,0 +1,117 @@
+import { useGame } from '../context';
+import { name } from '../format';
+import { DIMENSION_LABELS, T } from '../strings';
+import { DRAFT_DIMENSIONS, MISSION_TYPES } from '../../domain/types';
+
+export function RulesScreen() {
+  const { data, dispatch } = useGame();
+  const rs = data.ruleset;
+  const counts = rs.classic.missionCounts;
+  return (
+    <main className="screen rules prose" id="main">
+      <header className="screen-header">
+        <h1>{T.rules}</h1>
+        <button type="button" className="btn btn-ghost" onClick={() => dispatch({ type: 'NAVIGATE', screen: 'home' })}>
+          {T.home}
+        </button>
+      </header>
+
+      <section>
+        <h2>Obiettivo</h2>
+        <p>
+          Costruisci una squadra di {rs.draft.rounds} supereroi, uno per ruolo (Tank, Assaltatore, Specialista, Stratega, Supporto), e affronta {rs.classic.missionCount} missioni. L'obiettivo è vincerle tutte:
+          il <b>100-0</b>.
+        </p>
+      </section>
+
+      <section>
+        <h2>Il draft</h2>
+        <ol>
+          <li>A ogni round vengono estratte due condizioni (per esempio «Fazione: Guardiani» e «Origine: Mutazione»). Sono candidati solo gli eroi che le soddisfano entrambe.</li>
+          <li>Scegli un eroe e il ruolo da fargli occupare. Ogni ruolo può essere occupato una sola volta e serve un'affinità di almeno {rs.roles.minAffinity}.</li>
+          <li>Le scelte sono definitive. Una sola volta per partita puoi cambiare l'offerta del round.</li>
+          <li>Il motore garantisce sempre che la squadra si possa completare: se un ruolo è bloccato te ne spiega il motivo.</li>
+          <li>A draft concluso scegli il capitano e avvia la simulazione.</li>
+        </ol>
+        <p className="small muted">Dimensioni delle condizioni: {DRAFT_DIMENSIONS.map((d) => DIMENSION_LABELS[d]).join(', ')}. La stessa identità (anche in varianti diverse) non può comparire due volte in squadra.</p>
+      </section>
+
+      <section>
+        <h2>Le missioni</h2>
+        <p>
+          {MISSION_TYPES.map((t) => `${name(data, 'missionTypes', t)} ${counts[t]}`).join(' · ')}. Difficoltà da {rs.classic.difficultyBands[0].min} a {rs.classic.difficultyBands[rs.classic.difficultyBands.length - 1].max}.
+        </p>
+        <p>Ogni missione pesa le statistiche in modo diverso, indica i ruoli chiave e, spesso, i tipi di potere utili.</p>
+        <p>
+          L'<b>overall</b> mostrato sulle carte è solo la media delle 12 statistiche ({rs.stats.min}–{rs.stats.max}): non è il punteggio delle missioni. Uno specialista con overall basso ma statistiche e poteri giusti può valere più di un eroe «forte in tutto» nelle missioni della sua specialità.
+        </p>
+      </section>
+
+      <section>
+        <h2>Come si calcola il punteggio</h2>
+        <ol>
+          <li>
+            <b>Contributo individuale</b> = somma delle statistiche (scala {rs.stats.min}–{rs.stats.max}) pesate dalla missione × adattamento al ruolo ({rs.roleFit.base} + {rs.roleFit.affinityWeight} × affinità/100) × {rs.primaryFactor.primary} se il ruolo è chiave per la missione, altrimenti{' '}
+            {rs.primaryFactor.secondary}.
+          </li>
+          <li>
+            <b>Nucleo</b>: i contributi ordinati dal più alto al più basso, pesati {rs.coreWeights.map((w) => `${Math.round(w * 100)}%`).join(' / ')}.
+          </li>
+          <li>
+            <b>Copertura dei poteri</b>: se la missione richiede poteri specifici, conta il miglior potere pertinente della squadra (padronanza e utilità): da {rs.coverage.min} a {rs.coverage.min + rs.coverage.range} punti.
+          </li>
+          <li>
+            <b>Capitano</b>: (attitudine al comando − {rs.captain.pivot}) × {rs.captain.factor}. L'attitudine combina Intelligenza 45%, Volontà 35%, Combattimento 20%.
+          </li>
+          <li>
+            <b>Sinergie</b> (fazioni comuni, partner storici, poteri complementari, rivalità, conflitti morali, troppi leader, varietà di poteri): limite complessivo {rs.synergyCap.min}/+{rs.synergyCap.max}.
+          </li>
+          <li>
+            <b>Passive</b> dei personaggi, attive solo nelle missioni pertinenti: limite {rs.passiveCap.min}/+{rs.passiveCap.max}.
+          </li>
+        </ol>
+        <p>
+          Il punteggio di squadra (0–100) viene confrontato con la difficoltà: probabilità = 1 / (1 + e<sup>−(punteggio − difficoltà + {rs.probability.advantageBias}) / {rs.probability.temperature}</sup>), sempre tra {rs.probability.min * 100}% e {rs.probability.max * 100}%. Il
+          tiro di ogni missione dipende solo dal seed: con lo stesso seed e la stessa squadra il risultato è identico.
+        </p>
+      </section>
+
+      <section>
+        <h2>Risultati</h2>
+        <p>
+          Oltre al record vedi i <b>successi attesi</b> (somma delle probabilità), la probabilità teorica del 100-0, l'<b>MVP</b> (l'eroe la cui assenza farebbe perdere più successi attesi) e la categoria più debole. Rating per successi attesi:{' '}
+          {rs.rating
+            .filter((b) => Number.isFinite(b.minExpectedWins))
+            .map((b) => `${b.grade} ≥ ${b.minExpectedWins}`)
+            .join(', ')}
+          , altrimenti D.
+        </p>
+      </section>
+
+      <section>
+        <h2>Modalità</h2>
+        <ul>
+          <li>
+            <b>Classic Draft</b>: le regole qui sopra.
+          </li>
+          <li>
+            <b>Hero IQ</b>: statistiche, overall e anteprime sono nascosti durante il draft: conta la conoscenza dei personaggi.
+          </li>
+          <li>
+            <b>Daily Challenge</b>: seed del giorno (UTC) uguale per tutti.
+          </li>
+          <li>
+            <b>Pacchetto casuale</b> (sperimentale): ogni round propone 5 eroi assegnabili senza condizioni.
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Note</h2>
+        <p className="small">
+          Tutti i personaggi sono originali e fittizi. Il database dei 506 poteri deriva dal master dell'autore; i suoi esempi editoriali tratti da fumetti noti sono materiale di lavoro interno e non sono inclusi in questa versione. I dati restano nel browser (salvataggio locale), senza account né server.
+        </p>
+      </section>
+    </main>
+  );
+}

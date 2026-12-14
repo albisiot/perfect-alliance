@@ -1,0 +1,71 @@
+/**
+ * Selettori per la UI: aggregazioni e anteprime calcolate con le stesse funzioni del motore
+ * (nessuna formula duplicata nella UI).
+ */
+import type { GameData } from '../domain/catalog';
+import { getDerived, getHero } from '../domain/catalog';
+import { baseScore, buildTeam, coverageScore, roleFit } from '../domain/simulation';
+import { evaluateTeamSynergies, type TeamMember } from '../domain/synergies';
+import { MISSION_TYPES, STAT_KEYS, type MissionType, type Modifier, type Role, type RosterSlot, type StatKey } from '../domain/types';
+
+export type CategoryPreview = {
+  type: MissionType;
+  /** Miglior contributo individuale medio nella categoria (0–100). */
+  bestContribution: number;
+  /** Missioni della categoria che richiedono poteri specifici. */
+  missionsWithRequirements: number;
+  /** Di queste, quante sono coperte da almeno un potere pertinente della squadra. */
+  coveredMissions: number;
+};
+
+/** Anteprima per categoria della squadra (anche incompleta): non garantisce risultati. */
+export function categoryPreview(roster: RosterSlot[], data: GameData): CategoryPreview[] {
+  const team = buildTeam(roster, data);
+  const members = team.map((t) => t.member!).filter(Boolean);
+  return MISSION_TYPES.map((type) => {
+    const missions = data.missions.filter((m) => m.type === type);
+    let best = 0;
+    for (const m of missions) {
+      let top = 0;
+      for (const s of team) {
+        const h = s.member!.hero;
+        top = Math.max(top, baseScore(h, m, data.ruleset) * roleFit(h, s.role, data.ruleset) * (m.primaryRoles.includes(s.role) ? data.ruleset.primaryFactor.primary : data.ruleset.primaryFactor.secondary));
+      }
+      best += top;
+    }
+    const withReq = missions.filter((m) => m.requiredPowerTags.length);
+    const covered = withReq.filter((m) => coverageScore(members, m, data).best !== null).length;
+    return { type, bestContribution: missions.length ? best / missions.length : 0, missionsWithRequirements: withReq.length, coveredMissions: covered };
+  });
+}
+
+/** Tag di copertura richiesti dalle missioni Classic, con quante missioni li richiedono. */
+export function requiredTagDemand(data: GameData): { tag: string; missions: number }[] {
+  const counts = new Map<string, number>();
+  for (const m of data.missions) for (const t of m.requiredPowerTags) counts.set(t, (counts.get(t) ?? 0) + 1);
+  return [...counts.entries()].map(([tag, missions]) => ({ tag, missions })).sort((a, b) => b.missions - a.missions || a.tag.localeCompare(b.tag));
+}
+
+export function teamTags(roster: RosterSlot[], data: GameData): Set<string> {
+  return new Set(roster.flatMap((s) => getDerived(data, s.heroId).powerTags));
+}
+
+export function averageStats(roster: RosterSlot[], data: GameData): Record<StatKey, number> {
+  const out = {} as Record<StatKey, number>;
+  for (const k of STAT_KEYS) out[k] = roster.length ? roster.reduce((s, r) => s + getHero(data, r.heroId).stats[k], 0) / roster.length : 0;
+  return out;
+}
+
+export function teamSynergies(roster: RosterSlot[], data: GameData): Modifier[] {
+  const members: TeamMember[] = roster.map((s) => ({ hero: getHero(data, s.heroId), derived: getDerived(data, s.heroId), role: s.role }));
+  return evaluateTeamSynergies(data, members);
+}
+
+export function roleOf(roster: RosterSlot[], heroId: string): Role | undefined {
+  return roster.find((r) => r.heroId === heroId)?.role;
+}
+
+export function shareText(result: { analysis: { wins: number; losses: number; expectedWins: number; rating: string }; roster: RosterSlot[]; seed: string; modeId: string; rulesetVersion: string }, data: GameData, roleNames: Record<Role, string>, title: string): string {
+  const team = result.roster.map((s) => `${roleNames[s.role]}: ${getHero(data, s.heroId).name}`).join(' · ');
+  return `${title} — ${result.analysis.wins}-${result.analysis.losses} (rating ${result.analysis.rating}, attese ${result.analysis.expectedWins.toFixed(1)})\n${team}\nSeed ${result.seed} · modalità ${result.modeId} · regole ${result.rulesetVersion}`;
+}
