@@ -30,6 +30,39 @@ describe('Catalogo incluso', () => {
     }
   });
 
+  it('i personaggi sono realmente differenti, non copie con nomi diversi', () => {
+    const heroes = RAW_CATALOG.heroes.heroes;
+    const keys = Object.keys(heroes[0].stats) as (keyof (typeof heroes)[0]['stats'])[];
+    // Un nome per identità, e identità diverse hanno nomi diversi.
+    const nameOf = new Map<string, string>();
+    for (const h of heroes) {
+      const prev = nameOf.get(h.characterId);
+      expect(prev === undefined || prev === h.name, `${h.characterId}: nomi diversi tra varianti`).toBe(true);
+      nameOf.set(h.characterId, h.name);
+    }
+    expect(new Set(nameOf.values()).size).toBe(nameOf.size);
+    // Nessun insieme di poteri ripetuto e statistiche lontane tra identità diverse (somma |Δ| ≥ 40 su 12 statistiche).
+    const powerSets = heroes.map((h) => h.powers.map((p) => p.powerId).sort().join('|'));
+    expect(new Set(powerSets).size).toBe(heroes.length);
+    for (let i = 0; i < heroes.length; i++) {
+      for (let j = i + 1; j < heroes.length; j++) {
+        const a = heroes[i];
+        const b = heroes[j];
+        if (a.characterId === b.characterId) continue;
+        const dist = keys.reduce((s, k) => s + Math.abs(a.stats[k] - b.stats[k]), 0);
+        expect(dist, `${a.id} e ${b.id} hanno statistiche quasi identiche`).toBeGreaterThanOrEqual(40);
+      }
+    }
+  });
+
+  it('ogni fazione specifica ha almeno 3 identità (le sinergie di fazione sono raggiungibili)', () => {
+    const tax = RAW_CATALOG.taxonomy;
+    for (const f of tax.factions.filter((x) => !x.generic)) {
+      const ids = new Set(RAW_CATALOG.heroes.heroes.filter((h) => h.factionIds.includes(f.id)).map((h) => h.characterId));
+      expect(ids.size, f.id).toBeGreaterThanOrEqual(3);
+    }
+  });
+
   it('loadGameData rifiuta un catalogo non valido con un messaggio leggibile', () => {
     const raw = rawCopy();
     raw.heroes.heroes[0].stats.FOR = 140;

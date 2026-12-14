@@ -1,5 +1,5 @@
 {
- "meta": { "dataVersion": "0.2.0" },
+ "meta": { "dataVersion": "0.3.0" },
  "rules": [
   { "id": "affiliation", "type": "sharedFaction", "label": "Affiliazione", "minMembers": 2, "delta": 2 },
   { "id": "tight-team", "type": "sharedFaction", "label": "Squadra affiatata", "minMembers": 3, "delta": 1 },
@@ -21,7 +21,26 @@
   ["voltaria", "scia"],
   ["doc-sutura", "colosso-d-acciaio"],
   ["zephyra", "ixil"],
-  ["dottor-morfeo", "specchio"]
+  ["dottor-morfeo", "specchio"],
+  ["argano", "faro"],
+  ["airone-bianco", "rintocco"],
+  ["abissa", "corallina"],
+  ["brace", "gelo"],
+  ["velo", "agente-zero"],
+  ["ilse", "muta"],
+  ["tessa", "fratello-sale"],
+  ["vecchio-faggio", "cardo"],
+  ["linfa", "rovo"],
+  ["rumore-bianco", "circuito"],
+  ["sussurro", "scheggia"],
+  ["stormo", "isobara"],
+  ["madama-cromo", "martello"],
+  ["mirino", "varco"],
+  ["tor-velun", "vesk"],
+  ["ysel", "coro"],
+  ["riverbero", "nulla"],
+  ["vela-solare", "kor-vath"],
+  ["ruggine", "gravis"]
  ],
  "rivals": [
   ["bastione", "mastino"],
@@ -29,7 +48,15 @@
   ["astra-nova", "divoratrice"],
   ["nox", "lince-grigia"],
   ["silenzio", "dottor-morfeo"],
-  ["polarita", "colosso-d-acciaio"]
+  ["polarita", "colosso-d-acciaio"],
+  ["tor-velun", "kor-vath"],
+  ["quell", "tor-velun"],
+  ["faro", "fuliggine"],
+  ["abissa", "madama-cromo"],
+  ["spora", "linfa"],
+  ["traghettatore", "fratello-sale"],
+  ["mirino", "lama-neon"],
+  ["rumore-bianco", "madama-cromo"]
  ],
  "cooperativeBonds": [
   ["doc-sutura", "vipera"],
@@ -45,6 +72,8 @@
   { "id": "shield-healing", "label": "Scudi e cura", "tagsA": ["shield"], "tagsB": ["healing"], "missionTypes": ["catastrophe", "superboss", "cosmic"] },
   { "id": "precognition-magic", "label": "Profezia e rito", "tagsA": ["precognition"], "tagsB": ["magic"], "missionTypes": ["magic", "superboss"] },
   { "id": "gravity-flight", "label": "Manovre orbitali", "tagsA": ["gravity"], "tagsB": ["flight"], "missionTypes": ["cosmic"] },
-  { "id": "light-spirits", "label": "Luce e spiriti contro i non morti", "tagsA": ["light"], "tagsB": ["spirits", "necromancy"], "missionTypes": ["magic", "combat"], "missionTags": ["undead"] }
+  { "id": "light-spirits", "label": "Luce e spiriti contro i non morti", "tagsA": ["light"], "tagsB": ["spirits", "necromancy"], "missionTypes": ["magic", "combat"], "missionTags": ["undead"] },
+  { "id": "sound-detection", "label": "Ascolto tra le macerie", "tagsA": ["sound"], "tagsB": ["detection"], "missionTypes": ["rescue", "catastrophe"], "missionTags": ["collapse", "trapped"] },
+  { "id": "fire-air", "label": "Tempesta di fuoco", "tagsA": ["fire"], "tagsB": ["air", "weather"], "missionTypes": ["combat", "superboss"] }
  ]
 }

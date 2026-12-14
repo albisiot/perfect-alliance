@@ -1,5 +1,5 @@
 {
-  "meta": { "dataVersion": "0.2.0" },
+  "meta": { "dataVersion": "0.3.0" },
   "universes": [
     { "id": "prime", "name": "Prime", "description": "La Terra contemporanea, dove i supereroi sono una realtà pubblica." },
     { "id": "rift", "name": "Rift", "description": "Un mondo attraversato da fratture dimensionali e antiche magie." },
@@ -13,6 +13,14 @@
     { "id": "star_legion", "name": "Legione Stellare", "generic": false, "description": "Corpo di pace interplanetario." },
     { "id": "nightfall", "name": "Notte Eterna", "generic": false, "description": "Sindacato di supercriminali che opera in tutti gli universi." },
     { "id": "vanguard", "name": "Avanguardia", "generic": false, "description": "Consorzio tecnologico di inventori e piloti." },
+    { "id": "civic_brigade", "name": "Brigata Civica", "generic": false, "description": "Squadra di pronto intervento per catastrofi e salvataggi su larga scala." },
+    { "id": "deep_court", "name": "Corte Abissale", "generic": false, "description": "Regno sommerso negli abissi di Prime, diffidente verso la superficie." },
+    { "id": "threshold_hunters", "name": "Cacciatori della Soglia", "generic": false, "description": "Confraternita che dà la caccia alle creature sfuggite dalle fratture." },
+    { "id": "verdant_court", "name": "Corte Verde", "generic": false, "description": "Antiche creature dei boschi che custodiscono l'equilibrio della natura." },
+    { "id": "ghost_net", "name": "Rete Fantasma", "generic": false, "description": "Collettivo clandestino di hacker, corrieri e informatori." },
+    { "id": "chrome_cartel", "name": "Cartello Cromo", "generic": false, "description": "Multinazionale di mercenari potenziati al servizio del miglior offerente." },
+    { "id": "vharn_empire", "name": "Impero di Vharn", "generic": false, "description": "Impero alieno espansionista governato da una casta guerriera." },
+    { "id": "void_pilgrims", "name": "Pellegrini del Vuoto", "generic": false, "description": "Mistici che attraversano lo spazio seguendo le energie tra le stelle." },
     { "id": "independent", "name": "Indipendenti", "generic": true, "description": "Nessuna affiliazione stabile." }
   ],
   "origins": [
