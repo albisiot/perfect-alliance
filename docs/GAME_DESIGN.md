@@ -4,7 +4,7 @@ Riassunto operativo di come funziona il gioco e di come estenderlo. Le scelte ri
 
 ## Ciclo di gioco
 
-1. **Draft** — 5 round. A ogni round il motore estrae due condizioni (universo, fazione, origine, categoria di potere, allineamento, livello di potere, ruolo) e propone gli eroi che le soddisfano entrambe. Le condizioni compaiono con un'estrazione animata (i valori scorrono e si fermano uno dopo l'altro), poi arrivano le carte. Il giocatore sceglie un eroe e il ruolo che occuperà (Tank, Assaltatore, Specialista, Stratega, Supporto; affinità minima 50). Le scelte sono definitive; un reroll per partita.
+1. **Draft** — 5 round. A ogni round il motore estrae due condizioni (universo, fazione, origine, categoria di potere, allineamento, livello di potere, ruolo) e propone gli eroi che le soddisfano entrambe. Le condizioni compaiono con un'estrazione animata (i valori scorrono e si fermano uno dopo l'altro; un tocco o Invio la salta), poi arrivano le carte. Il giocatore sceglie un eroe e il ruolo che occuperà (Tank, Assaltatore, Specialista, Stratega, Supporto; affinità minima 50). Le scelte sono definitive; un reroll per partita.
 2. **Conferma** — scelta del capitano.
 3. **Simulazione** — 100 missioni in 9 categorie, ognuna con pesi propri su statistiche, utilità dei poteri e ruoli chiave.
 4. **Risultati** — record, successi attesi, probabilità teorica del 100-0, MVP, categoria più debole, dettaglio riconciliato di ogni missione.
