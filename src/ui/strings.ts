@@ -49,6 +49,15 @@ export const ROLE_HINTS: Record<Role, string> = {
   support: 'Cura, potenzia e salva civili',
 };
 
+/** Nomi brevi dei ruoli per gli spazi stretti (barra della squadra sui telefoni). */
+export const ROLE_SHORT: Record<Role, string> = {
+  tank: 'Tank',
+  assault: 'Assalto',
+  specialist: 'Spec.',
+  strategist: 'Strat.',
+  support: 'Supp.',
+};
+
 export const MISSION_TYPE_ICONS: Record<MissionType, string> = {
   combat: '⚔',
   rescue: '⛑',
@@ -91,6 +100,8 @@ export const T = {
   chooseHero: 'Scegli un eroe',
   chooseRole: 'Scegli il ruolo',
   confirmPick: 'Conferma scelta',
+  cancel: 'Annulla',
+  showMore: 'Mostra altri',
   reroll: 'Cambia offerta (1 per partita)',
   rerollUsed: 'Cambio offerta già usato',
   rerollNone: 'Nessuna offerta alternativa',

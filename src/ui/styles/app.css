@@ -26,6 +26,15 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* Niente zoom da doppio tocco sui pulsanti (il pinch-zoom resta disponibile). */
+  touch-action: manipulation;
+  /* Spazio della barra di scorrimento sempre riservato: la pagina non «salta» tra schermate corte e lunghe. */
+  scrollbar-gutter: stable;
+}
+
+/* Con una finestra aperta la pagina sotto resta ferma. */
+html:has(dialog[open]) {
+  overflow: hidden;
 }
 
 body {
@@ -113,7 +122,7 @@ h1:focus {
 .app {
   max-width: 1100px;
   margin: 0 auto;
-  padding: 0.75rem 0.75rem calc(5.5rem + env(safe-area-inset-bottom));
+  padding: 0.75rem 0.75rem calc(1.5rem + env(safe-area-inset-bottom));
 }
 
 .screen {
@@ -358,6 +367,8 @@ select {
   padding: 0.55rem 0.7rem;
   min-height: 44px;
   max-width: 100%;
+  /* Almeno 16px: sotto questa misura iOS ingrandisce la pagina quando il campo prende il focus. */
+  font-size: max(16px, 1rem);
 }
 
 .table {
@@ -376,6 +387,38 @@ select {
 .table th.num,
 .table td.num {
   text-align: right;
+}
+
+.table abbr {
+  text-decoration: none;
+}
+
+.table-sub {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+/* Tabella a molte colonne numeriche: su telefono si stringe invece di scorrere di lato. */
+.table-compact td.num {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 479px) {
+  .table-compact {
+    font-size: 0.75rem;
+  }
+
+  .table-compact th,
+  .table-compact td {
+    padding: 0.35rem 0.2rem;
+  }
+
+  .table-compact th {
+    font-size: 0.68rem;
+    vertical-align: bottom;
+  }
 }
 
 .table .is-weak td {
@@ -577,6 +620,8 @@ select {
   display: grid;
   gap: 0.75rem;
   grid-template-columns: 1fr;
+  /* La scelta del ruolo occupa una riga intera: le carte successive riempiono i posti rimasti liberi. */
+  grid-auto-flow: row dense;
 }
 
 .hero-card {
@@ -720,6 +765,10 @@ div.hero-card-main {
   white-space: nowrap;
 }
 
+.role-short {
+  display: none;
+}
+
 .roster-hero {
   appearance: none;
   background: none;
@@ -820,44 +869,41 @@ div.hero-card-main {
   font-size: 0.9rem;
 }
 
-.role-picker {
-  margin-top: 1rem;
+.role-panel {
+  grid-column: 1 / -1;
   background: var(--surface);
-  border: 1px solid var(--accent);
+  border: 2px solid var(--accent);
   border-radius: var(--radius);
-  padding: 0.75rem 0.75rem 0;
-  /* Pannello ancorato in basso: resta visibile mentre si confrontano i candidati. */
-  position: sticky;
-  bottom: 0;
-  z-index: 20;
-  box-shadow: 0 -10px 30px rgb(0 0 0 / 0.55);
-  max-height: 70vh;
-  overflow-y: auto;
+  box-shadow: var(--shadow);
+  padding: 0.75rem 0.85rem 0.85rem;
+  scroll-margin-bottom: 1rem;
 }
 
-.role-picker-head {
+.role-panel-title {
+  font-weight: 700;
+  margin: 0 0 0.5rem;
+}
+
+.role-panel-actions {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  flex-wrap: wrap;
   gap: 0.5rem;
-  margin-bottom: 0.5rem;
+  margin-top: 0.6rem;
 }
 
-.role-picker-head h2 {
-  margin: 0;
+.role-panel-actions .btn-primary {
+  flex: 1 1 12rem;
 }
 
-.role-picker .actions {
-  margin: 0.6rem 0 calc(0.6rem + env(safe-area-inset-bottom));
-}
-
-.role-picker h2 {
-  margin-top: 0;
+@media (min-width: 640px) {
+  .role-panel-actions .btn-primary {
+    flex: 0 1 22rem;
+  }
 }
 
 .role-options {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr));
   gap: 0.4rem;
 }
 
@@ -874,7 +920,7 @@ div.hero-card-main {
   flex-direction: column;
   gap: 0.15rem;
   cursor: pointer;
-  min-height: 56px;
+  min-height: 48px;
 }
 
 .role-option.is-checked {
@@ -1261,6 +1307,7 @@ div.hero-card-main {
 .modal-body {
   padding: 0.75rem 0.9rem 1rem;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .hero-detail-title {
@@ -1504,14 +1551,13 @@ div.hero-card-main {
 
   .draft > .screen-header,
   .draft > .roster,
-  .draft > .offer,
-  .draft > .role-picker {
+  .draft > .offer {
     grid-column: 1;
   }
 
   .draft > .preview {
     grid-column: 2;
-    grid-row: 1 / span 4;
+    grid-row: 1 / span 3;
     position: sticky;
     top: 1rem;
     margin-top: 0;
@@ -1537,26 +1583,28 @@ div.hero-card-main {
   transition-duration: 0.01ms !important;
 }
 
-.role-hint {
-  color: var(--muted);
-  font-size: 0.72rem;
+.show-more {
+  display: flex;
+  justify-content: center;
+  margin: 0.25rem 0 1rem;
 }
 
-@media (max-width: 639px) {
-  .role-hint {
-    display: none;
+/* Telefoni stretti: nomi brevi dei ruoli nella barra della squadra (il nome completo resta per i lettori di schermo). */
+@media (max-width: 479px) {
+  .roster-role {
+    letter-spacing: 0;
   }
 
-  .role-picker h2 {
-    font-size: 1rem;
+  .roster-role .role-full {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
   }
 
-  .role-options {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .role-option {
-    min-height: 48px;
-    padding: 0.4rem 0.5rem;
+  .roster-role .role-short {
+    display: inline;
   }
 }

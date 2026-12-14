@@ -15,7 +15,8 @@ export function ResultsScreen() {
   const result = state.result!;
   const a = result.analysis;
   const mode = getMode(result.modeId);
-  const [onlyFailures, setOnlyFailures] = useState(false);
+  // Con qualche sconfitta l'elenco parte da quelle: sono le missioni da capire, e la pagina resta corta.
+  const [onlyFailures, setOnlyFailures] = useState(a.losses > 0);
   const [missionDetail, setMissionDetail] = useState<MissionResult | null>(null);
   const [heroDetail, setHeroDetail] = useState<string | null>(null);
   const [copyState, setCopyState] = useState<'idle' | 'ok' | 'fail'>('idle');

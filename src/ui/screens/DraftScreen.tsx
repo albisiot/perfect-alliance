@@ -1,10 +1,10 @@
-import { useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { categoryPreview, teamSynergies } from '../../application/selectors';
 import { getHero } from '../../domain/catalog';
-import { canReroll, explainRoles, getValidRoles } from '../../domain/draft';
+import { canReroll, explainRoles, getValidRoles, type RoleExplanation } from '../../domain/draft';
 import { getMode } from '../../domain/modes';
 import { offerKey } from '../../domain/offers';
-import type { RosterSlot } from '../../domain/types';
+import type { Role, RosterSlot } from '../../domain/types';
 import { HeroCard } from '../components/HeroCard';
 import { HeroDetail } from '../components/HeroDetail';
 import { RosterBar } from '../components/RosterBar';
@@ -13,7 +13,7 @@ import { conditionText, name, roleName, signed } from '../format';
 import { MISSION_TYPE_ICONS, ROLE_HINTS, ROLE_STATUS_TEXT, T } from '../strings';
 
 export function DraftScreen() {
-  const { data, state, dispatch } = useGame();
+  const { data, state, dispatch, reducedMotion } = useGame();
   const run = state.run!;
   const offer = run.currentOffer;
   const mode = getMode(run.modeId);
@@ -76,15 +76,28 @@ export function DraftScreen() {
         <h2 className="section-title">{T.chooseHero}</h2>
         <div className="candidate-grid">
           {offer.candidates.map((id) => (
-            <HeroCard
-              key={id}
-              hero={getHero(data, id)}
-              selected={selected === id}
-              onSelect={() => dispatch({ type: 'SELECT_CANDIDATE', heroId: selected === id ? null : id })}
-              onDetails={() => setDetailId(id)}
-              hideStats={hide}
-              validRoles={getValidRoles(run, id, data)}
-            />
+            <Fragment key={id}>
+              <HeroCard
+                hero={getHero(data, id)}
+                selected={selected === id}
+                onSelect={() => dispatch({ type: 'SELECT_CANDIDATE', heroId: selected === id ? null : id })}
+                onDetails={() => setDetailId(id)}
+                hideStats={hide}
+                validRoles={getValidRoles(run, id, data)}
+              />
+              {selected === id && (
+                <RolePanel
+                  heroName={getHero(data, id).name}
+                  explanations={explanations}
+                  selectedRole={state.selectedRole}
+                  hide={hide}
+                  smooth={!reducedMotion}
+                  onRole={(role) => dispatch({ type: 'SELECT_ROLE', role })}
+                  onConfirm={() => dispatch({ type: 'CONFIRM_PICK' })}
+                  onCancel={() => dispatch({ type: 'SELECT_CANDIDATE', heroId: null })}
+                />
+              )}
+            </Fragment>
           ))}
         </div>
 
@@ -113,49 +126,6 @@ export function DraftScreen() {
           )}
         </div>
       </section>
-
-      {selected && (
-        <section className="role-picker" aria-labelledby="role-title">
-          <div className="role-picker-head">
-            <h2 id="role-title">
-              {T.chooseRole} per {getHero(data, selected).name}
-            </h2>
-            <button type="button" className="icon-btn" aria-label="Annulla la selezione" onClick={() => dispatch({ type: 'SELECT_CANDIDATE', heroId: null })}>
-              ×
-            </button>
-          </div>
-          <div className="role-options" role="radiogroup" aria-labelledby="role-title">
-            {explanations.map((e) => {
-              const ok = e.status === 'ok';
-              const checked = state.selectedRole === e.role;
-              return (
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={checked}
-                  key={e.role}
-                  className={`role-option${checked ? ' is-checked' : ''}${ok ? '' : ' is-disabled'}`}
-                  disabled={!ok}
-                  onClick={() => dispatch({ type: 'SELECT_ROLE', role: e.role })}
-                >
-                  <span className="role-name">{roleName(data, e.role)}</span>
-                  <span className="role-hint small">{ROLE_HINTS[e.role]}</span>
-                  <span className="role-status small">
-                    {ok ? (hide ? ROLE_STATUS_TEXT.ok : `Affinità ${e.affinity}`) : ROLE_STATUS_TEXT[e.status]}
-                    {!ok && e.status === 'affinity' && !hide ? ` (${e.affinity})` : ''}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-          <div className="actions">
-            <button type="button" className="btn btn-primary btn-large" disabled={!state.selectedRole} onClick={() => dispatch({ type: 'CONFIRM_PICK' })}>
-              {T.confirmPick}
-              {state.selectedRole && ` · ${roleName(data, state.selectedRole)}`}
-            </button>
-          </div>
-        </section>
-      )}
 
       <aside className="preview card" aria-labelledby="preview-title">
         <h2 id="preview-title">{T.preview}</h2>
@@ -203,5 +173,77 @@ export function DraftScreen() {
 
       {detailId && <HeroDetail heroId={detailId} onClose={() => setDetailId(null)} hideStats={hide} />}
     </main>
+  );
+}
+
+/**
+ * Scelta del ruolo: una riga a tutta larghezza nella griglia dei candidati, subito sotto la riga della carta
+ * selezionata (grid-auto-flow: dense riempie i posti accanto con le carte successive, l'ordine visivo non cambia).
+ * Niente pannelli sovrapposti agli altri candidati e niente scorrimenti interni; alla comparsa porta in vista
+ * solo il necessario (block: 'nearest').
+ */
+function RolePanel({
+  heroName,
+  explanations,
+  selectedRole,
+  hide,
+  smooth,
+  onRole,
+  onConfirm,
+  onCancel,
+}: {
+  heroName: string;
+  explanations: RoleExplanation[];
+  selectedRole: Role | null;
+  hide: boolean;
+  smooth: boolean;
+  onRole: (role: Role) => void;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  const { data } = useGame();
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    ref.current?.scrollIntoView({ block: 'nearest', behavior: smooth ? 'smooth' : 'auto' });
+  }, [smooth]);
+  return (
+    <section className="role-panel" ref={ref} aria-labelledby="role-title">
+      <p className="role-panel-title" id="role-title">
+        {T.chooseRole} per {heroName}
+      </p>
+      <div className="role-options" role="radiogroup" aria-labelledby="role-title">
+        {explanations.map((e) => {
+          const ok = e.status === 'ok';
+          const checked = selectedRole === e.role;
+          return (
+            <button
+              type="button"
+              role="radio"
+              aria-checked={checked}
+              key={e.role}
+              className={`role-option${checked ? ' is-checked' : ''}${ok ? '' : ' is-disabled'}`}
+              disabled={!ok}
+              title={ROLE_HINTS[e.role]}
+              onClick={() => onRole(e.role)}
+            >
+              <span className="role-name">{roleName(data, e.role)}</span>
+              <span className="role-status small">
+                {ok ? (hide ? ROLE_STATUS_TEXT.ok : `Affinità ${e.affinity}`) : ROLE_STATUS_TEXT[e.status]}
+                {!ok && e.status === 'affinity' && !hide ? ` (${e.affinity})` : ''}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <div className="role-panel-actions">
+        <button type="button" className="btn btn-primary" disabled={!selectedRole} onClick={onConfirm}>
+          {T.confirmPick}
+          {selectedRole && ` · ${roleName(data, selectedRole)}`}
+        </button>
+        <button type="button" className="btn btn-ghost" onClick={onCancel}>
+          {T.cancel}
+        </button>
+      </div>
+    </section>
   );
 }

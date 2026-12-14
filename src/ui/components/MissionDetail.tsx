@@ -32,14 +32,17 @@ export function MissionDetail({ result, onClose }: { result: MissionResult; onCl
       </p>
 
       <h3>{T.contributions}</h3>
-      <table className="table">
+      <table className="table table-compact">
         <thead>
           <tr>
-            <th scope="col">Eroe</th>
-            <th scope="col">Ruolo</th>
+            <th scope="col">Eroe · ruolo</th>
             <th scope="col" className="num">Base</th>
-            <th scope="col" className="num">× Ruolo</th>
-            <th scope="col" className="num">× Primario</th>
+            <th scope="col" className="num">
+              <abbr title="Moltiplicatore del ruolo">× Ruolo</abbr>
+            </th>
+            <th scope="col" className="num">
+              <abbr title="Moltiplicatore del ruolo primario della missione">× Prim.</abbr>
+            </th>
             <th scope="col" className="num">Valore</th>
             <th scope="col" className="num">Peso</th>
           </tr>
@@ -47,8 +50,10 @@ export function MissionDetail({ result, onClose }: { result: MissionResult; onCl
         <tbody>
           {ordered.map((c, i) => (
             <tr key={c.heroId ?? c.role}>
-              <td>{c.heroId ? getHero(data, c.heroId).name : '—'}</td>
-              <td>{roleName(data, c.role)}</td>
+              <td>
+                {c.heroId ? getHero(data, c.heroId).name : '—'}
+                <span className="table-sub">{roleName(data, c.role)}</span>
+              </td>
               <td className="num">{c.base.toFixed(1)}</td>
               <td className="num">{c.roleFit.toFixed(3)}</td>
               <td className="num">{c.primaryFactor.toFixed(2)}</td>

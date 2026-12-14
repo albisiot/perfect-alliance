@@ -9,6 +9,20 @@ import { MISSION_TYPE_ICONS, STAT_LABELS, T, UTILITY_LABELS } from '../strings';
 
 type Tab = 'heroes' | 'powers' | 'missions';
 const PAGE = 40;
+/** Eroi per pagina: multiplo di 2 e 3, così le righe della griglia restano complete. */
+const HERO_PAGE = 24;
+const MISSION_PAGE = 20;
+
+function ShowMore({ shown, total, onMore }: { shown: number; total: number; onMore: () => void }) {
+  if (shown >= total) return null;
+  return (
+    <div className="show-more">
+      <button type="button" className="btn" onClick={onMore}>
+        {T.showMore} ({total - shown})
+      </button>
+    </div>
+  );
+}
 
 const norm = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
@@ -52,6 +66,11 @@ function HeroesPanel() {
   const [faction, setFaction] = useState('');
   const [role, setRole] = useState('');
   const [detail, setDetail] = useState<string | null>(null);
+  const [limit, setLimit] = useState(HERO_PAGE);
+  const filter = (set: (v: string) => void) => (v: string) => {
+    set(v);
+    setLimit(HERO_PAGE);
+  };
   const list = useMemo(
     () =>
       data.heroes
@@ -65,8 +84,8 @@ function HeroesPanel() {
   return (
     <>
       <div className="filters">
-        <input type="search" aria-label={`${T.search} eroi`} placeholder={`${T.search}…`} value={q} onChange={(e) => setQ(e.target.value)} />
-        <select aria-label="Universo" value={universe} onChange={(e) => setUniverse(e.target.value)}>
+        <input type="search" aria-label={`${T.search} eroi`} placeholder={`${T.search}…`} value={q} onChange={(e) => filter(setQ)(e.target.value)} />
+        <select aria-label="Universo" value={universe} onChange={(e) => filter(setUniverse)(e.target.value)}>
           <option value="">Universo: {T.all.toLowerCase()}</option>
           {data.taxonomy.universes.map((u) => (
             <option key={u.id} value={u.id}>
@@ -74,7 +93,7 @@ function HeroesPanel() {
             </option>
           ))}
         </select>
-        <select aria-label="Fazione" value={faction} onChange={(e) => setFaction(e.target.value)}>
+        <select aria-label="Fazione" value={faction} onChange={(e) => filter(setFaction)(e.target.value)}>
           <option value="">Fazione: {T.all.toLowerCase()}</option>
           {data.taxonomy.factions.map((u) => (
             <option key={u.id} value={u.id}>
@@ -82,7 +101,7 @@ function HeroesPanel() {
             </option>
           ))}
         </select>
-        <select aria-label="Ruolo" value={role} onChange={(e) => setRole(e.target.value)}>
+        <select aria-label="Ruolo" value={role} onChange={(e) => filter(setRole)(e.target.value)}>
           <option value="">Ruolo: {T.all.toLowerCase()}</option>
           {ROLES.map((r) => (
             <option key={r} value={r}>
@@ -93,10 +112,11 @@ function HeroesPanel() {
       </div>
       <p className="muted small">{list.length} varianti</p>
       <div className="candidate-grid">
-        {list.map((h) => (
+        {list.slice(0, limit).map((h) => (
           <HeroCard key={h.id} hero={h} onDetails={() => setDetail(h.id)} validRoles={getDerived(data, h.id).eligibleRoles} />
         ))}
       </div>
+      <ShowMore shown={limit} total={list.length} onMore={() => setLimit((l) => l + HERO_PAGE)} />
       {detail && <HeroDetail heroId={detail} onClose={() => setDetail(null)} />}
     </>
   );
@@ -216,11 +236,7 @@ function PowersPanel() {
           );
         })}
       </ul>
-      {limit < list.length && (
-        <button type="button" className="btn" onClick={() => setLimit((l) => l + PAGE)}>
-          Mostra altri ({list.length - limit})
-        </button>
-      )}
+      <ShowMore shown={limit} total={list.length} onMore={() => setLimit((l) => l + PAGE)} />
     </>
   );
 }
@@ -228,11 +244,19 @@ function PowersPanel() {
 function MissionsPanel() {
   const { data } = useGame();
   const [type, setType] = useState('');
+  const [limit, setLimit] = useState(MISSION_PAGE);
   const list = data.missions.filter((m) => !type || m.type === type);
   return (
     <>
       <div className="filters">
-        <select aria-label="Tipo di missione" value={type} onChange={(e) => setType(e.target.value)}>
+        <select
+          aria-label="Tipo di missione"
+          value={type}
+          onChange={(e) => {
+            setType(e.target.value);
+            setLimit(MISSION_PAGE);
+          }}
+        >
           <option value="">Tipo: {T.all.toLowerCase()}</option>
           {MISSION_TYPES.map((t) => (
             <option key={t} value={t}>
@@ -243,7 +267,7 @@ function MissionsPanel() {
       </div>
       <p className="muted small">{list.length} missioni, ordinate per difficoltà</p>
       <ul className="mission-catalog">
-        {list.map((m) => (
+        {list.slice(0, limit).map((m) => (
           <li key={m.id} className="card">
             <div className="power-head">
               <strong>
@@ -270,6 +294,7 @@ function MissionsPanel() {
           </li>
         ))}
       </ul>
+      <ShowMore shown={limit} total={list.length} onMore={() => setLimit((l) => l + MISSION_PAGE)} />
     </>
   );
 }
