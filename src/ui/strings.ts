@@ -98,6 +98,7 @@ export const T = {
   back: 'Indietro',
   round: 'Round',
   conditions: 'Condizioni',
+  rollingConditions: 'Estrazione delle condizioni in corso…',
   fallbackOffer: 'Offerta di riserva: le condizioni sono state allentate per garantire una scelta valida.',
   chooseHero: 'Scegli un eroe',
   chooseRole: 'Scegli il ruolo',

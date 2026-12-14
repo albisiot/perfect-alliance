@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { getDerived } from '../../domain/catalog';
 import { STAT_KEYS, type HeroVariant, type Role } from '../../domain/types';
 import { useGame } from '../context';
@@ -12,6 +13,7 @@ export function HeroCard({
   onDetails,
   hideStats,
   validRoles,
+  style,
 }: {
   hero: HeroVariant;
   selected?: boolean;
@@ -19,6 +21,7 @@ export function HeroCard({
   onDetails: () => void;
   hideStats?: boolean;
   validRoles?: Role[];
+  style?: CSSProperties;
 }) {
   const { data } = useGame();
   const d = getDerived(data, hero.id);
@@ -87,7 +90,7 @@ export function HeroCard({
     </>
   );
   return (
-    <div className={`hero-card${selected ? ' is-selected' : ''}`}>
+    <div className={`hero-card${selected ? ' is-selected' : ''}`} style={style}>
       {onSelect ? (
         <button type="button" className="hero-card-main" aria-pressed={!!selected} onClick={onSelect}>
           {body}

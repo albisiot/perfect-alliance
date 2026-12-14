@@ -896,6 +896,84 @@ div.hero-card-main {
   }
 }
 
+/* Estrazione animata delle condizioni (ConditionRoll, D-032). */
+.condition {
+  max-width: 100%;
+  transition:
+    border-color 0.3s,
+    box-shadow 0.3s;
+}
+
+.condition-value {
+  display: grid;
+  overflow: hidden;
+}
+
+/* Tutti i valori possibili nella stessa cella: la casella prende la misura del più lungo e resta ferma. */
+.condition-value > span {
+  grid-area: 1 / 1;
+}
+
+.reel-sizer {
+  visibility: hidden;
+}
+
+.condition.is-rolling {
+  border-color: var(--accent);
+  box-shadow: 0 0 16px rgb(255 207 74 / 0.25);
+}
+
+.condition.is-rolling .condition-value {
+  color: var(--text);
+}
+
+.condition.is-rolling .reel-current {
+  animation: reel-tick 0.1s linear;
+}
+
+@keyframes reel-tick {
+  from {
+    opacity: 0.2;
+    transform: translateY(-60%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.condition.is-locked {
+  animation: lock-in 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+}
+
+@keyframes lock-in {
+  0% {
+    transform: scale(1.12);
+    box-shadow: 0 0 24px rgb(255 207 74 / 0.6);
+  }
+  100% {
+    transform: none;
+    box-shadow: none;
+  }
+}
+
+/* Le carte entrano una dopo l'altra, solo dopo l'estrazione. */
+.candidate-grid.appear > .hero-card {
+  animation: card-in 0.35s ease-out both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .reroll {
   margin: 0.75rem 0;
 }
@@ -1604,6 +1682,9 @@ div.hero-card-main {
   .draft {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 320px;
+    /* Ultima riga elastica: l'anteprima alta non allarga le righe di intestazione, squadra e offerta
+       (senza, durante l'estrazione delle condizioni, prima che compaiano le carte, la pagina si allungava a vuoto). */
+    grid-template-rows: auto auto auto 1fr;
     column-gap: 1.25rem;
     align-items: start;
   }
@@ -1616,7 +1697,7 @@ div.hero-card-main {
 
   .draft > .preview {
     grid-column: 2;
-    grid-row: 1 / span 3;
+    grid-row: 1 / span 4;
     position: sticky;
     top: 1rem;
     margin-top: 0;
@@ -1629,6 +1710,7 @@ div.hero-card-main {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
@@ -1638,6 +1720,7 @@ div.hero-card-main {
 .reduce-motion *::before,
 .reduce-motion *::after {
   animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
 }

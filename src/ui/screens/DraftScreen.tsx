@@ -1,16 +1,17 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { categoryPreview, teamSynergies } from '../../application/selectors';
 import { getHero } from '../../domain/catalog';
 import { canReroll, explainRoles, getValidRoles, type RoleExplanation } from '../../domain/draft';
 import { getMode } from '../../domain/modes';
 import { offerKey } from '../../domain/offers';
 import type { Role, RosterSlot } from '../../domain/types';
+import { ConditionRoll, wasRevealed } from '../components/ConditionRoll';
 import { HeroCard } from '../components/HeroCard';
 import { HeroDetail } from '../components/HeroDetail';
 import { RosterBar } from '../components/RosterBar';
 import { RunInfo } from '../components/RunInfo';
 import { useGame } from '../context';
-import { conditionText, name, roleName, signed } from '../format';
+import { name, roleName, signed } from '../format';
 import { MISSION_TYPE_ICONS, ROLE_HINTS, ROLE_STATUS_TEXT, T } from '../strings';
 
 export function DraftScreen() {
@@ -29,6 +30,11 @@ export function DraftScreen() {
   );
   const preview = useMemo(() => (hide ? [] : categoryPreview(previewRoster, data)), [hide, previewRoster, data]);
   const synergies = useMemo(() => teamSynergies(previewRoster, data), [previewRoster, data]);
+
+  // Prima si estraggono le condizioni (animazione), poi compaiono le carte. Con le animazioni ridotte tutto subito.
+  const revealKey = offer ? `${run.runId}:${offer.round}:${offer.rerollIndex}:${offerKey(offer)}` : '';
+  const [doneKey, setDoneKey] = useState<string | null>(null);
+  const revealed = reducedMotion || doneKey === revealKey || wasRevealed(revealKey);
 
   if (!offer) return null;
   const selected = state.selectedHeroId;
@@ -50,80 +56,77 @@ export function DraftScreen() {
 
       <RosterBar picks={run.picks} onDetails={setDetailId} />
 
-      <section className="offer" aria-labelledby="offer-title" key={offerKey(offer)}>
+      <section className="offer" aria-labelledby="offer-title" key={revealKey}>
         <h2 id="offer-title" className="sr-only">
           {T.conditions}
         </h2>
-        <div className="conditions" aria-live="polite">
-          {offer.conditions.length === 0 ? (
-            <span className="condition reveal">Scelta libera</span>
-          ) : (
-            offer.conditions.map((c, i) => {
-              const t = conditionText(data, c);
-              return (
-                <span className="condition reveal" style={{ animationDelay: `${i * 220}ms` }} key={`${c.dimension}:${c.value}`}>
-                  <span className="condition-label">{t.label}</span>
-                  <span className="condition-value">{t.value}</span>
-                </span>
-              );
-            })
-          )}
+        <ConditionRoll revealKey={revealKey} conditions={offer.conditions} animate={!revealed} onDone={() => setDoneKey(revealKey)}>
           {offer.strategyId === 'randomPack' && <span className="badge">{T.experimental}</span>}
-        </div>
-        {offer.fallback && <p className="notice small">{T.fallbackOffer}</p>}
+        </ConditionRoll>
+        {!revealed && (
+          <p className="sr-only" role="status">
+            {T.rollingConditions}
+          </p>
+        )}
+        {revealed && (
+          <>
+            {offer.fallback && <p className="notice small">{T.fallbackOffer}</p>}
 
-        <h2 className="section-title">{T.chooseHero}</h2>
-        <div className="candidate-grid">
-          {offer.candidates.map((id) => (
-            <Fragment key={id}>
-              <HeroCard
-                hero={getHero(data, id)}
-                selected={selected === id}
-                onSelect={() => dispatch({ type: 'SELECT_CANDIDATE', heroId: selected === id ? null : id })}
-                onDetails={() => setDetailId(id)}
-                hideStats={hide}
-                validRoles={getValidRoles(run, id, data)}
-              />
-              {selected === id && (
-                <RolePanel
-                  heroName={getHero(data, id).name}
-                  explanations={explanations}
-                  selectedRole={state.selectedRole}
-                  hide={hide}
-                  smooth={!reducedMotion}
-                  onRole={(role) => dispatch({ type: 'SELECT_ROLE', role })}
-                  onConfirm={() => dispatch({ type: 'CONFIRM_PICK' })}
-                  onCancel={() => dispatch({ type: 'SELECT_CANDIDATE', heroId: null })}
-                />
+            <h2 className="section-title">{T.chooseHero}</h2>
+            <div className="candidate-grid appear">
+              {offer.candidates.map((id, i) => (
+                <Fragment key={id}>
+                  <HeroCard
+                    style={{ '--i': i } as CSSProperties}
+                    hero={getHero(data, id)}
+                    selected={selected === id}
+                    onSelect={() => dispatch({ type: 'SELECT_CANDIDATE', heroId: selected === id ? null : id })}
+                    onDetails={() => setDetailId(id)}
+                    hideStats={hide}
+                    validRoles={getValidRoles(run, id, data)}
+                  />
+                  {selected === id && (
+                    <RolePanel
+                      heroName={getHero(data, id).name}
+                      explanations={explanations}
+                      selectedRole={state.selectedRole}
+                      hide={hide}
+                      smooth={!reducedMotion}
+                      onRole={(role) => dispatch({ type: 'SELECT_ROLE', role })}
+                      onConfirm={() => dispatch({ type: 'CONFIRM_PICK' })}
+                      onCancel={() => dispatch({ type: 'SELECT_CANDIDATE', heroId: null })}
+                    />
+                  )}
+                </Fragment>
+              ))}
+            </div>
+
+            <div className="reroll">
+              {!confirmReroll ? (
+                <button type="button" className="btn btn-ghost" disabled={!rerollAvailable} onClick={() => setConfirmReroll(true)}>
+                  {rerollAvailable ? T.reroll : run.rerollsUsed >= data.ruleset.draft.maxRerolls ? T.rerollUsed : T.rerollNone}
+                </button>
+              ) : (
+                <span className="confirm-inline">
+                  Cambiare le condizioni di questo round? Puoi farlo una sola volta.
+                  <button
+                    type="button"
+                    className="btn btn-small"
+                    onClick={() => {
+                      dispatch({ type: 'REROLL' });
+                      setConfirmReroll(false);
+                    }}
+                  >
+                    Sì
+                  </button>
+                  <button type="button" className="btn btn-small btn-ghost" onClick={() => setConfirmReroll(false)}>
+                    No
+                  </button>
+                </span>
               )}
-            </Fragment>
-          ))}
-        </div>
-
-        <div className="reroll">
-          {!confirmReroll ? (
-            <button type="button" className="btn btn-ghost" disabled={!rerollAvailable} onClick={() => setConfirmReroll(true)}>
-              {rerollAvailable ? T.reroll : run.rerollsUsed >= data.ruleset.draft.maxRerolls ? T.rerollUsed : T.rerollNone}
-            </button>
-          ) : (
-            <span className="confirm-inline">
-              Cambiare le condizioni di questo round? Puoi farlo una sola volta.
-              <button
-                type="button"
-                className="btn btn-small"
-                onClick={() => {
-                  dispatch({ type: 'REROLL' });
-                  setConfirmReroll(false);
-                }}
-              >
-                Sì
-              </button>
-              <button type="button" className="btn btn-small btn-ghost" onClick={() => setConfirmReroll(false)}>
-                No
-              </button>
-            </span>
-          )}
-        </div>
+            </div>
+          </>
+        )}
       </section>
 
       <aside className="preview card" aria-labelledby="preview-title">

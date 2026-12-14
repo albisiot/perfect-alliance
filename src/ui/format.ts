@@ -1,6 +1,6 @@
 /** Formattazione e ricerca nomi per la UI. Arrotondamenti solo in visualizzazione. */
 import type { GameData } from '../domain/catalog';
-import type { DraftCondition, Role } from '../domain/types';
+import type { DraftCondition, DraftDimension, Role } from '../domain/types';
 import { DIMENSION_LABELS } from './strings';
 
 type Named = { id: string; name: string };
@@ -48,9 +48,23 @@ export function roleNames(data: GameData): Record<Role, string> {
   return Object.fromEntries(data.taxonomy.roles.map((r) => [r.id, r.name])) as Record<Role, string>;
 }
 
+const DIMENSION_GROUPS = {
+  universe: 'universes',
+  faction: 'factions',
+  origin: 'origins',
+  power: 'powerCategories',
+  alignment: 'alignments',
+  powerTier: 'powerTiers',
+  role: 'roles',
+} as const satisfies Record<DraftDimension, string>;
+
 export function conditionText(data: GameData, c: DraftCondition): { label: string; value: string } {
-  const group = ({ universe: 'universes', faction: 'factions', origin: 'origins', power: 'powerCategories', alignment: 'alignments', powerTier: 'powerTiers', role: 'roles' } as const)[c.dimension];
-  return { label: DIMENSION_LABELS[c.dimension], value: name(data, group, c.value) };
+  return { label: DIMENSION_LABELS[c.dimension], value: name(data, DIMENSION_GROUPS[c.dimension], c.value) };
+}
+
+/** Nomi di tutti i valori possibili di una dimensione del draft (per l'estrazione animata delle condizioni). */
+export function dimensionValueNames(data: GameData, dimension: DraftDimension): string[] {
+  return data.taxonomy[DIMENSION_GROUPS[dimension]].map((e) => e.name);
 }
 
 export const pct = (p: number, digits = 0) => `${(p * 100).toFixed(digits)}%`;
