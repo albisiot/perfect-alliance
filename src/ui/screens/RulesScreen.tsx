@@ -1,12 +1,22 @@
 import { useGame } from '../context';
+import { FEATURES, visibleModes } from '../features';
 import { name } from '../format';
 import { DIMENSION_LABELS, T } from '../strings';
 import { DRAFT_DIMENSIONS, MISSION_TYPES } from '../../domain/types';
+
+/** Spiegazione delle modalità nelle regole; per quelle non elencate si usa la descrizione del registro. */
+const MODE_RULES: Record<string, string> = {
+  classic: 'le regole qui sopra.',
+  'hero-iq': 'statistiche, overall e anteprime sono nascosti durante il draft: conta la conoscenza dei personaggi.',
+  daily: 'seed del giorno (UTC) uguale per tutti.',
+  pack: 'ogni round propone 5 eroi assegnabili senza condizioni.',
+};
 
 export function RulesScreen() {
   const { data, dispatch } = useGame();
   const rs = data.ruleset;
   const counts = rs.classic.missionCounts;
+  const modes = visibleModes();
   return (
     <main className="screen rules prose" id="main">
       <header className="screen-header">
@@ -71,8 +81,8 @@ export function RulesScreen() {
           </li>
         </ol>
         <p>
-          Il punteggio di squadra (0–100) viene confrontato con la difficoltà: probabilità = 1 / (1 + e<sup>−(punteggio − difficoltà + {rs.probability.advantageBias}) / {rs.probability.temperature}</sup>), sempre tra {rs.probability.min * 100}% e {rs.probability.max * 100}%. Il
-          tiro di ogni missione dipende solo dal seed: con lo stesso seed e la stessa squadra il risultato è identico.
+          Il punteggio di squadra (0–100) viene confrontato con la difficoltà: probabilità = 1 / (1 + e<sup>−(punteggio − difficoltà + {rs.probability.advantageBias}) / {rs.probability.temperature}</sup>), sempre tra {rs.probability.min * 100}% e {rs.probability.max * 100}%.
+          {FEATURES.seeds && ' Il tiro di ogni missione dipende solo dal seed: con lo stesso seed e la stessa squadra il risultato è identico.'}
         </p>
       </section>
 
@@ -88,23 +98,19 @@ export function RulesScreen() {
         </p>
       </section>
 
-      <section>
-        <h2>Modalità</h2>
-        <ul>
-          <li>
-            <b>Classic Draft</b>: le regole qui sopra.
-          </li>
-          <li>
-            <b>Hero IQ</b>: statistiche, overall e anteprime sono nascosti durante il draft: conta la conoscenza dei personaggi.
-          </li>
-          <li>
-            <b>Daily Challenge</b>: seed del giorno (UTC) uguale per tutti.
-          </li>
-          <li>
-            <b>Pacchetto casuale</b> (sperimentale): ogni round propone 5 eroi assegnabili senza condizioni.
-          </li>
-        </ul>
-      </section>
+      {modes.length > 1 && (
+        <section>
+          <h2>Modalità</h2>
+          <ul>
+            {modes.map((m) => (
+              <li key={m.id}>
+                <b>{m.name}</b>
+                {m.experimental && ' (sperimentale)'}: {MODE_RULES[m.id] ?? m.description}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section>
         <h2>Note</h2>

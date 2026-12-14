@@ -63,6 +63,7 @@ export const GAME_MODES: GameModeDefinition[] = [
   { id: 'survival', name: 'Survival', description: 'Missioni senza fine fino al primo fallimento.', offerStrategyId: 'twoConditions', missionSetId: 'classic100', priority: 'P2', available: false },
   { id: 'reverse', name: 'Reverse Draft', description: 'Obiettivo: fallire più missioni possibile.', offerStrategyId: 'twoConditions', missionSetId: 'classic100', priority: 'P2', available: false },
   { id: 'pvp', name: 'Draft PvP', description: 'Due roster sulle stesse missioni.', offerStrategyId: 'twoConditions', missionSetId: 'classic100', priority: 'P2', available: false },
+  { id: 'theme', name: 'Draft a tema', description: 'Filtri globali: soli mutanti, soli villain, soli cosmici, una fazione…', offerStrategyId: 'twoConditions', missionSetId: 'classic100', priority: 'P2', available: false },
 ];
 
 export function getMode(id: string): GameModeDefinition {

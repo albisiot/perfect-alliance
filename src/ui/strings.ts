@@ -87,6 +87,8 @@ export const T = {
   abandon: 'Abbandona partita',
   play: 'Gioca',
   comingSoon: 'In arrivo',
+  devMode: 'Modalità sviluppo: vedi anche le funzioni nascoste ai giocatori. Togli ?dev dall’indirizzo per tornare alla versione normale.',
+  advancedStats: 'Statistiche avanzate',
   experimental: 'Sperimentale',
   seedLabel: 'Seed personalizzato (facoltativo)',
   seedHelp: 'Con lo stesso seed e le stesse scelte ottieni le stesse offerte e gli stessi risultati.',

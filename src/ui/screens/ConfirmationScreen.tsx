@@ -4,6 +4,7 @@ import { getDerived, getHero } from '../../domain/catalog';
 import { getMode } from '../../domain/modes';
 import { HeroAvatar } from '../components/HeroAvatar';
 import { HeroDetail } from '../components/HeroDetail';
+import { RunInfo } from '../components/RunInfo';
 import { useGame } from '../context';
 import { name, roleName, signed } from '../format';
 import { MISSION_TYPE_ICONS, T } from '../strings';
@@ -22,9 +23,7 @@ export function ConfirmationScreen() {
       <header className="screen-header">
         <div>
           <h1>La tua squadra</h1>
-          <p className="muted small">
-            {mode.name} · seed <code>{run.seed}</code>
-          </p>
+          <RunInfo modeId={run.modeId} seed={run.seed} />
         </div>
       </header>
 

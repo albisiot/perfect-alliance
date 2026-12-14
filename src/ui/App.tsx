@@ -15,6 +15,7 @@ import { HomeScreen } from './screens/HomeScreen';
 import { ResultsScreen } from './screens/ResultsScreen';
 import { RulesScreen } from './screens/RulesScreen';
 import { SimulationScreen } from './screens/SimulationScreen';
+import { FEATURES } from './features';
 import { APP_TITLE, T } from './strings';
 
 type Loaded = { data: GameData } | { error: string };
@@ -184,7 +185,8 @@ function Game({ data }: { data: GameData }) {
         )}
         {screen}
         <footer className="app-footer small muted">
-          {APP_TITLE} · personaggi originali e fittizi · dati {data.dataVersion} · regole {data.ruleset.version} · motore {ENGINE_VERSION}
+          {APP_TITLE} · personaggi originali e fittizi
+          {FEATURES.versionInfo && ` · dati ${data.dataVersion} · regole ${data.ruleset.version} · motore ${ENGINE_VERSION}`}
         </footer>
       </div>
     </GameContext.Provider>

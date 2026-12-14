@@ -535,14 +535,53 @@ select {
   margin: 1rem 0;
 }
 
+/* Una sola modalità visibile: un unico grande pulsante (vedi features.ts). */
+.quick-start {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.5rem 0 1rem;
+}
+
+.quick-start .btn-large {
+  max-width: 20rem;
+}
+
+/* Sezione apribile «In arrivo». */
 .upcoming {
-  margin: 0.75rem 0;
+  margin: 1rem 0;
+  padding: 0.5rem 0.9rem;
   color: var(--muted);
 }
 
 .upcoming summary {
   cursor: pointer;
   padding: 0.4rem 0;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.roadmap-group h3 {
+  margin: 0.75rem 0 0.3rem;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+
+.roadmap-group ul {
+  margin: 0 0 0.25rem;
+  padding-left: 1.1rem;
+}
+
+.roadmap-group li {
+  margin-bottom: 0.3rem;
+  font-size: 0.9rem;
+}
+
+.roadmap-group b {
+  color: var(--text);
 }
 
 .history-list {
@@ -1119,6 +1158,26 @@ div.hero-card-main {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.5rem;
   margin: 1rem 0;
+}
+
+/* Griglia con poche voci (risultati semplificati): colonne che si adattano invece di 2/3/5 fisse. */
+.kpi-grid.kpi-grid-fit {
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+}
+
+/* Statistiche avanzate dei risultati, chiuse per default (vedi features.ts). */
+.advanced-stats {
+  margin: 1rem 0;
+}
+
+.advanced-stats > summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding: 0.2rem 0;
+}
+
+.advanced-stats[open] > summary {
+  margin-bottom: 0.5rem;
 }
 
 .kpi {

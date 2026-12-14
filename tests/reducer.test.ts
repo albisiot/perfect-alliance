@@ -110,5 +110,11 @@ describe('Selettori', () => {
     const text = shareText(s.result!, data, roleNames, 'Perfect Alliance');
     expect(text).toContain(`${s.result!.analysis.wins}-${s.result!.analysis.losses}`);
     expect(text).toContain('SEL');
+    // Versione semplificata (seed e statistiche avanzate nascosti): niente seed né successi attesi.
+    const simple = shareText(s.result!, data, roleNames, 'Perfect Alliance', { seed: false, expected: false });
+    expect(simple).toContain(`${s.result!.analysis.wins}-${s.result!.analysis.losses}`);
+    expect(simple).not.toContain('SEL');
+    expect(simple).not.toContain('attese');
+    expect(simple.split('\n')).toHaveLength(2);
   });
 });

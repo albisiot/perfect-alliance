@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { bestKey } from '../../application/persistence';
 import { getHero } from '../../domain/catalog';
-import { GAME_MODES, getMode } from '../../domain/modes';
+import type { GameModeDefinition } from '../../domain/modes';
+import { runInfoParts } from '../components/RunInfo';
 import { useGame } from '../context';
+import { DEV_MODE, FEATURES, roadmap, visibleModes, type RoadmapEntry } from '../features';
 import { APP_TAGLINE, APP_TITLE, T } from '../strings';
 
 export function HomeScreen() {
@@ -12,8 +14,7 @@ export function HomeScreen() {
   const current = state.run && state.run.phase !== 'simulated' ? state.run : null;
   const finished = state.run && state.run.phase === 'simulated' ? state.run : null;
   const finishedSummary = finished ? save.history.find((h) => h.runId === finished.runId) : undefined;
-  const modes = GAME_MODES.filter((m) => m.available);
-  const upcoming = GAME_MODES.filter((m) => !m.available);
+  const modes = visibleModes();
   const cleanSeed = seed.trim().toUpperCase().replace(/\s+/g, '-').slice(0, 40);
 
   return (
@@ -26,14 +27,18 @@ export function HomeScreen() {
         </p>
       </header>
 
+      {DEV_MODE && (
+        <p className="notice small" role="status">
+          {T.devMode}
+        </p>
+      )}
+
       {!storageAvailable && <p className="notice">{T.storageUnavailable}</p>}
 
       {current && (
         <section className="card resume-card" aria-labelledby="resume-title">
           <h2 id="resume-title">Partita in corso</h2>
-          <p>
-            {getMode(current.modeId).name} · seed <code>{current.seed}</code> · {current.picks.length}/{data.ruleset.draft.rounds} eroi scelti
-          </p>
+          <p>{runInfoParts(current.modeId, current.seed, `${current.picks.length}/${data.ruleset.draft.rounds} eroi scelti`)}</p>
           <div className="actions">
             <button type="button" className="btn btn-primary" onClick={() => dispatch({ type: 'RESUME_RUN', run: current })}>
               {T.resume}
@@ -49,12 +54,14 @@ export function HomeScreen() {
         <section className="card resume-card" aria-labelledby="last-run-title">
           <h2 id="last-run-title">{T.lastRun}</h2>
           <p>
-            {getMode(finished.modeId).name} · seed <code>{finished.seed}</code>
-            {finishedSummary && (
-              <>
-                {' '}
-                · <strong>{finishedSummary.wins}‑{finishedSummary.losses}</strong>
-              </>
+            {runInfoParts(
+              finished.modeId,
+              finished.seed,
+              finishedSummary && (
+                <strong>
+                  {finishedSummary.wins}‑{finishedSummary.losses}
+                </strong>
+              ),
             )}
           </p>
           <div className="actions">
@@ -70,44 +77,42 @@ export function HomeScreen() {
 
       <section aria-labelledby="modes-title">
         <h2 id="modes-title">{T.newGame}</h2>
-        <div className="field">
-          <label htmlFor="seed-input">{T.seedLabel}</label>
-          <input id="seed-input" type="text" inputMode="text" autoComplete="off" spellCheck={false} value={seed} onChange={(e) => setSeed(e.target.value)} placeholder="es. ALBA-42" maxLength={40} />
-          <p className="help">{T.seedHelp} La Daily Challenge usa sempre il seed del giorno.</p>
-        </div>
-        <div className="mode-grid">
-          {modes.map((m) => {
-            const best = save.bests[bestKey(m.id, data.ruleset.version)];
-            const totals = save.totals[bestKey(m.id, data.ruleset.version)];
-            return (
+        {FEATURES.seeds && (
+          <div className="field">
+            <label htmlFor="seed-input">{T.seedLabel}</label>
+            <input id="seed-input" type="text" inputMode="text" autoComplete="off" spellCheck={false} value={seed} onChange={(e) => setSeed(e.target.value)} placeholder="es. ALBA-42" maxLength={40} />
+            <p className="help">
+              {T.seedHelp}
+              {modes.some((m) => m.dailySeed) && ' La Daily Challenge usa sempre il seed del giorno.'}
+            </p>
+          </div>
+        )}
+        {modes.length === 1 ? (
+          <div className="quick-start">
+            <button type="button" className="btn btn-primary btn-large" onClick={() => startRun(modes[0].id, cleanSeed || undefined)}>
+              {T.play}
+            </button>
+            <BestLine mode={modes[0]} />
+          </div>
+        ) : (
+          <div className="mode-grid">
+            {modes.map((m) => (
               <article className="card mode-card" key={m.id}>
                 <h3>
                   {m.name} {m.experimental && <span className="badge">{T.experimental}</span>}
                 </h3>
                 <p className="small">{m.description}</p>
-                {best && (
-                  <p className="small muted">
-                    {T.best}: {best.wins}-{100 - best.wins} · partite {totals?.games ?? 0}
-                  </p>
-                )}
+                <BestLine mode={m} />
                 <button type="button" className="btn btn-primary" onClick={() => startRun(m.id, m.dailySeed ? undefined : cleanSeed || undefined)}>
                   {T.play}
                 </button>
               </article>
-            );
-          })}
-        </div>
-        <details className="upcoming">
-          <summary>Modalità future ({upcoming.length})</summary>
-          <ul>
-            {upcoming.map((m) => (
-              <li key={m.id}>
-                <b>{m.name}</b> — {m.description} <span className="badge badge-muted">{T.comingSoon}</span>
-              </li>
             ))}
-          </ul>
-        </details>
+          </div>
+        )}
       </section>
+
+      <ComingSoon />
 
       <section aria-labelledby="history-title">
         <h2 id="history-title">{T.history}</h2>
@@ -122,7 +127,7 @@ export function HomeScreen() {
                 </span>
                 <span className="badge">{h.rating}</span>
                 <span className="small">
-                  {getModeName(h.modeId)} · {new Date(h.dateIso).toLocaleDateString('it-IT')} · seed <code>{h.seed}</code>
+                  {runInfoParts(h.modeId, h.seed, new Date(h.dateIso).toLocaleDateString('it-IT'))}
                   <br />
                   <span className="muted">{h.roster.map((r) => safeHeroName(data, r.heroId)).join(', ')}</span>
                 </span>
@@ -175,20 +180,62 @@ export function HomeScreen() {
             </div>
           </div>
         )}
-        <p className="small muted">
-          Dati {data.dataVersion} · regole {data.ruleset.version} · {data.heroes.length} varianti, {data.powers.length} poteri, {data.missions.length} missioni.
-        </p>
+        {FEATURES.versionInfo && (
+          <p className="small muted">
+            Dati {data.dataVersion} · regole {data.ruleset.version} · {data.heroes.length} varianti, {data.powers.length} poteri, {data.missions.length} missioni.
+          </p>
+        )}
       </section>
     </main>
   );
 }
 
-function getModeName(id: string): string {
-  try {
-    return getMode(id).name;
-  } catch {
-    return id;
-  }
+function BestLine({ mode }: { mode: GameModeDefinition }) {
+  const { data, save } = useGame();
+  const key = bestKey(mode.id, data.ruleset.version);
+  const best = save.bests[key];
+  if (!best) return null;
+  return (
+    <p className="small muted">
+      {T.best}: {best.wins}-{100 - best.wins} · partite {save.totals[key]?.games ?? 0}
+    </p>
+  );
+}
+
+/**
+ * Sezione apribile «In arrivo»: funzioni pronte ma nascoste, modalità future e idee.
+ * Si aggiorna da sola quando cambia `PLAYER_FEATURES` o il registro delle modalità (vedi `features.ts`).
+ */
+function ComingSoon() {
+  const { ready, modes, ideas } = roadmap();
+  const total = ready.length + modes.length + ideas.length;
+  if (total === 0) return null;
+  return (
+    <details className="upcoming card">
+      <summary>
+        {T.comingSoon} ({total})
+      </summary>
+      <RoadmapGroup title="Già pronte, arrivano presto" entries={ready} />
+      <RoadmapGroup title="Nuove modalità" entries={modes} />
+      <RoadmapGroup title="Idee in cantiere" entries={ideas} />
+    </details>
+  );
+}
+
+function RoadmapGroup({ title, entries }: { title: string; entries: RoadmapEntry[] }) {
+  if (entries.length === 0) return null;
+  return (
+    <section className="roadmap-group">
+      <h3>{title}</h3>
+      <ul>
+        {entries.map((e) => (
+          <li key={e.id}>
+            <b>{e.name}</b> — {e.description}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 }
 
 function safeHeroName(data: Parameters<typeof getHero>[0], id: string): string {

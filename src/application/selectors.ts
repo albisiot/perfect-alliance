@@ -65,7 +65,20 @@ export function roleOf(roster: RosterSlot[], heroId: string): Role | undefined {
   return roster.find((r) => r.heroId === heroId)?.role;
 }
 
-export function shareText(result: { analysis: { wins: number; losses: number; expectedWins: number; rating: string }; roster: RosterSlot[]; seed: string; modeId: string; rulesetVersion: string }, data: GameData, roleNames: Record<Role, string>, title: string): string {
+/**
+ * Testo da condividere. `seed: false` toglie la riga con seed, modalità e regole; `expected: false` toglie i
+ * successi attesi (si usano quando l'interfaccia nasconde seed e statistiche avanzate).
+ */
+export function shareText(
+  result: { analysis: { wins: number; losses: number; expectedWins: number; rating: string }; roster: RosterSlot[]; seed: string; modeId: string; rulesetVersion: string },
+  data: GameData,
+  roleNames: Record<Role, string>,
+  title: string,
+  opts: { seed?: boolean; expected?: boolean } = {},
+): string {
+  const { seed = true, expected = true } = opts;
   const team = result.roster.map((s) => `${roleNames[s.role]}: ${getHero(data, s.heroId).name}`).join(' · ');
-  return `${title} — ${result.analysis.wins}-${result.analysis.losses} (rating ${result.analysis.rating}, attese ${result.analysis.expectedWins.toFixed(1)})\n${team}\nSeed ${result.seed} · modalità ${result.modeId} · regole ${result.rulesetVersion}`;
+  const extra = expected ? `, attese ${result.analysis.expectedWins.toFixed(1)}` : '';
+  const head = `${title} — ${result.analysis.wins}-${result.analysis.losses} (rating ${result.analysis.rating}${extra})\n${team}`;
+  return seed ? `${head}\nSeed ${result.seed} · modalità ${result.modeId} · regole ${result.rulesetVersion}` : head;
 }

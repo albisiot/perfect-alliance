@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { shareText } from '../../application/selectors';
 import { getHero } from '../../domain/catalog';
-import { getMode } from '../../domain/modes';
 import type { MissionResult } from '../../domain/types';
 import { HeroDetail } from '../components/HeroDetail';
 import { MissionDetail } from '../components/MissionDetail';
 import { RosterBar } from '../components/RosterBar';
+import { RunInfo } from '../components/RunInfo';
 import { useGame } from '../context';
+import { DEFAULT_MODE_ID, FEATURES, isModeVisible } from '../features';
 import { name, pct, roleNames, signed, tinyProbability } from '../format';
 import { APP_TITLE, MISSION_TYPE_ICONS, T } from '../strings';
 
@@ -14,15 +15,91 @@ export function ResultsScreen() {
   const { data, state, dispatch, startRun, replaySeed } = useGame();
   const result = state.result!;
   const a = result.analysis;
-  const mode = getMode(result.modeId);
+  // Statistiche avanzate: aperte come sezioni normali, oppure raccolte in una sezione chiusa (features.ts).
+  const advanced = FEATURES.advancedStats;
   // Con qualche sconfitta l'elenco parte da quelle: sono le missioni da capire, e la pagina resta corta.
   const [onlyFailures, setOnlyFailures] = useState(a.losses > 0);
   const [missionDetail, setMissionDetail] = useState<MissionResult | null>(null);
   const [heroDetail, setHeroDetail] = useState<string | null>(null);
   const [copyState, setCopyState] = useState<'idle' | 'ok' | 'fail'>('idle');
-  const text = shareText(result, data, roleNames(data), APP_TITLE);
+  const text = shareText(result, data, roleNames(data), APP_TITLE, { seed: FEATURES.seeds, expected: advanced });
   const missions = onlyFailures ? result.missions.filter((m) => !m.success) : result.missions;
   const mvp = getHero(data, a.mvpId);
+
+  const expectedKpis = (
+    <>
+      <div className="kpi">
+        <dt>{T.expectedWins}</dt>
+        <dd>{a.expectedWins.toFixed(1)}</dd>
+      </div>
+      <div className="kpi">
+        <dt>{T.perfectRun}</dt>
+        <dd>{tinyProbability(a.perfectRunProbability)}</dd>
+      </div>
+    </>
+  );
+  const mvpKpi = (
+    <div className="kpi">
+      <dt>{T.mvp}</dt>
+      <dd>
+        <button type="button" className="link-btn" onClick={() => setHeroDetail(mvp.id)}>
+          {mvp.name}
+        </button>
+        {advanced && <span className="small muted"> {signed(a.marginal[mvp.id] * 100, 1)} succ. attesi</span>}
+      </dd>
+    </div>
+  );
+  const weakestKpi = (
+    <div className="kpi">
+      <dt>{T.weakest}</dt>
+      <dd>
+        {MISSION_TYPE_ICONS[a.weakestCategory]} {name(data, 'missionTypes', a.weakestCategory)}
+      </dd>
+    </div>
+  );
+  const perfectMissionsKpi = (
+    <div className="kpi">
+      <dt>{T.perfectMissions}</dt>
+      <dd>{a.perfectMissions}</dd>
+    </div>
+  );
+  const contribList = (
+    <ul className="contrib-list">
+      {result.roster.map((s) => (
+        <li key={s.heroId}>
+          <span>{getHero(data, s.heroId).name}</span>
+          <span className="small muted">contributo medio {a.averageContribution[s.heroId].toFixed(1)}</span>
+          <span className="small num">marginale {signed(a.marginal[s.heroId] * 100, 1)}</span>
+        </li>
+      ))}
+    </ul>
+  );
+  const categoryTable = (
+    <table className="table">
+      <thead>
+        <tr>
+          <th scope="col">Categoria</th>
+          <th scope="col" className="num">Esito</th>
+          <th scope="col" className="num">Attesi</th>
+          <th scope="col" className="num">Prob. media</th>
+        </tr>
+      </thead>
+      <tbody>
+        {a.byCategory.map((c) => (
+          <tr key={c.type} className={c.type === a.weakestCategory ? 'is-weak' : ''}>
+            <td>
+              {MISSION_TYPE_ICONS[c.type]} {name(data, 'missionTypes', c.type)}
+            </td>
+            <td className="num">
+              {c.wins}/{c.count}
+            </td>
+            <td className="num">{c.expected.toFixed(1)}</td>
+            <td className="num">{pct(c.avgProbability, 1)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
 
   async function copy() {
     try {
@@ -36,9 +113,7 @@ export function ResultsScreen() {
   return (
     <main className="screen results" id="main">
       <header className="results-header">
-        <p className="muted small">
-          {mode.name} · seed <code>{result.seed}</code>
-        </p>
+        <RunInfo modeId={result.modeId} seed={result.seed} />
         <h1 className="record">
           <span className="is-win">{a.wins}</span>
           <span aria-hidden="true">-</span>
@@ -52,77 +127,32 @@ export function ResultsScreen() {
         {a.wins === 100 && <p className="perfect-banner">Alleanza perfetta! 100-0</p>}
       </header>
 
-      <dl className="kpi-grid">
-        <div className="kpi">
-          <dt>{T.expectedWins}</dt>
-          <dd>{a.expectedWins.toFixed(1)}</dd>
-        </div>
-        <div className="kpi">
-          <dt>{T.perfectRun}</dt>
-          <dd>{tinyProbability(a.perfectRunProbability)}</dd>
-        </div>
-        <div className="kpi">
-          <dt>{T.mvp}</dt>
-          <dd>
-            <button type="button" className="link-btn" onClick={() => setHeroDetail(mvp.id)}>
-              {mvp.name}
-            </button>
-            <span className="small muted"> {signed(a.marginal[mvp.id] * 100, 1)} succ. attesi</span>
-          </dd>
-        </div>
-        <div className="kpi">
-          <dt>{T.weakest}</dt>
-          <dd>
-            {MISSION_TYPE_ICONS[a.weakestCategory]} {name(data, 'missionTypes', a.weakestCategory)}
-          </dd>
-        </div>
-        <div className="kpi">
-          <dt>{T.perfectMissions}</dt>
-          <dd>{a.perfectMissions}</dd>
-        </div>
-      </dl>
+      {advanced ? (
+        <dl className="kpi-grid">
+          {expectedKpis}
+          {mvpKpi}
+          {weakestKpi}
+          {perfectMissionsKpi}
+        </dl>
+      ) : (
+        <dl className="kpi-grid kpi-grid-fit">
+          {mvpKpi}
+          {weakestKpi}
+        </dl>
+      )}
 
       <section aria-labelledby="team-title">
         <h2 id="team-title">{T.team}</h2>
         <RosterBar picks={result.roster} captainId={result.captainId} onDetails={setHeroDetail} />
-        <ul className="contrib-list">
-          {result.roster.map((s) => (
-            <li key={s.heroId}>
-              <span>{getHero(data, s.heroId).name}</span>
-              <span className="small muted">contributo medio {a.averageContribution[s.heroId].toFixed(1)}</span>
-              <span className="small num">marginale {signed(a.marginal[s.heroId] * 100, 1)}</span>
-            </li>
-          ))}
-        </ul>
+        {advanced && contribList}
       </section>
 
-      <section aria-labelledby="cat-title">
-        <h2 id="cat-title">{T.byCategory}</h2>
-        <table className="table">
-          <thead>
-            <tr>
-              <th scope="col">Categoria</th>
-              <th scope="col" className="num">Esito</th>
-              <th scope="col" className="num">Attesi</th>
-              <th scope="col" className="num">Prob. media</th>
-            </tr>
-          </thead>
-          <tbody>
-            {a.byCategory.map((c) => (
-              <tr key={c.type} className={c.type === a.weakestCategory ? 'is-weak' : ''}>
-                <td>
-                  {MISSION_TYPE_ICONS[c.type]} {name(data, 'missionTypes', c.type)}
-                </td>
-                <td className="num">
-                  {c.wins}/{c.count}
-                </td>
-                <td className="num">{c.expected.toFixed(1)}</td>
-                <td className="num">{pct(c.avgProbability, 1)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
+      {advanced && (
+        <section aria-labelledby="cat-title">
+          <h2 id="cat-title">{T.byCategory}</h2>
+          {categoryTable}
+        </section>
+      )}
 
       <section aria-labelledby="missions-title">
         <div className="section-head">
@@ -153,6 +183,20 @@ export function ResultsScreen() {
         </ul>
       </section>
 
+      {!advanced && (
+        <details className="advanced-stats card">
+          <summary>{T.advancedStats}</summary>
+          <dl className="kpi-grid kpi-grid-fit">
+            {expectedKpis}
+            {perfectMissionsKpi}
+          </dl>
+          <h3>{T.contributions}</h3>
+          {contribList}
+          <h3>{T.byCategory}</h3>
+          {categoryTable}
+        </details>
+      )}
+
       <section className="share card" aria-labelledby="share-title">
         <h2 id="share-title">Condividi</h2>
         <pre className="share-text">{text}</pre>
@@ -165,12 +209,14 @@ export function ResultsScreen() {
       </section>
 
       <div className="actions results-actions">
-        <button type="button" className="btn btn-primary" onClick={() => startRun(result.modeId)}>
+        <button type="button" className="btn btn-primary" onClick={() => startRun(isModeVisible(result.modeId) ? result.modeId : DEFAULT_MODE_ID)}>
           {T.newDraft}
         </button>
-        <button type="button" className="btn" onClick={replaySeed}>
-          {T.replay}
-        </button>
+        {FEATURES.seeds && (
+          <button type="button" className="btn" onClick={replaySeed}>
+            {T.replay}
+          </button>
+        )}
         <button type="button" className="btn btn-ghost" onClick={() => dispatch({ type: 'NAVIGATE', screen: 'home' })}>
           {T.home}
         </button>

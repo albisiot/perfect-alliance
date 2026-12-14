@@ -8,6 +8,7 @@ import type { Role, RosterSlot } from '../../domain/types';
 import { HeroCard } from '../components/HeroCard';
 import { HeroDetail } from '../components/HeroDetail';
 import { RosterBar } from '../components/RosterBar';
+import { RunInfo } from '../components/RunInfo';
 import { useGame } from '../context';
 import { conditionText, name, roleName, signed } from '../format';
 import { MISSION_TYPE_ICONS, ROLE_HINTS, ROLE_STATUS_TEXT, T } from '../strings';
@@ -40,9 +41,7 @@ export function DraftScreen() {
           <h1>
             {T.round} {offer.round}/{data.ruleset.draft.rounds}
           </h1>
-          <p className="muted small">
-            {mode.name} · seed <code>{run.seed}</code>
-          </p>
+          <RunInfo modeId={run.modeId} seed={run.seed} />
         </div>
         <button type="button" className="btn btn-ghost" onClick={() => dispatch({ type: 'NAVIGATE', screen: 'home' })}>
           {T.home}

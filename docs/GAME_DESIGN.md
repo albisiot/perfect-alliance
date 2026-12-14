@@ -44,6 +44,7 @@ src/
   application/   reducer della macchina a stati, salvataggi, selettori per la UI
   data/          catalogo JSON (poteri generati dal master, eroi, missioni, sinergie, tassonomia)
   ui/            React: schermate, componenti, stili, testi
+    features.ts    cosa vedono i giocatori (modalità, seed, statistiche avanzate) e sezione «In arrivo»
 scripts/         import del master Excel, validazione dati, benchmark di bilanciamento
 tests/           test Vitest (D01–D08, S01–S12, V01–V06, P01–P03, reducer, RNG)
 ```
@@ -57,5 +58,7 @@ tests/           test Vitest (D01–D08, S01–S12, V01–V06, P01–P03, reduce
 | **Missioni** | Aggiungere/modificare `src/data/missions.json`. I pesi di statistiche e utilità devono sommare 1. Le quantità per categoria e fascia sono controllate dalla validazione. |
 | **Sinergie** | Regole dichiarative in `src/data/synergies.json` (coppie partner/rivali, combinazioni di tag). Per un *nuovo tipo* di regola: aggiungere il caso a `SynergyRule` (types.ts) e un valutatore in `synergies.ts`. |
 | **Modo di proporre gli eroi** | Implementare un `OfferStrategy` in `offers.ts` e registrarlo con `registerOfferStrategy`. |
-| **Modalità** | Aggiungere una voce a `GAME_MODES` (strategia di offerta, set di missioni, opzioni di presentazione). |
+| **Modalità** | Aggiungere una voce a `GAME_MODES` (strategia di offerta, set di missioni, opzioni di presentazione). Per mostrarla ai giocatori aggiungerne l'ID a `PLAYER_FEATURES.modes` in `src/ui/features.ts`; finché non c'è compare in «In arrivo». |
+| **Far uscire una funzione nascosta** | In `src/ui/features.ts`, `PLAYER_FEATURES`: aggiungere una modalità a `modes`, oppure passare a `true` `seeds`, `advancedStats` o `versionInfo`. La voce sparisce da sola da «In arrivo». Con `?dev` nell'indirizzo si vede già tutto. |
+| **Idee per il futuro** | Aggiungere o togliere voci da `ROADMAP_IDEAS` in `src/ui/features.ts` (sezione «In arrivo» della home). |
 | **Parametri di bilanciamento** | Modificare `DEFAULT_RULESET` e aumentarne la `version`; rieseguire `npm run balance`. I record salvati sono separati per versione del ruleset. |
