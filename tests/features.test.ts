@@ -33,7 +33,7 @@ describe('funzioni visibili ai giocatori (D-031)', () => {
   it('«In arrivo» elenca le funzioni pronte ma nascoste e le modalità future', () => {
     const r = roadmap(PLAYER_FEATURES);
     const hidden = GAME_MODES.filter((m) => m.available && !PLAYER_FEATURES.modes.includes(m.id)).map((m) => m.id);
-    expect(r.ready.map((e) => e.id)).toEqual([...hidden, ...(PLAYER_FEATURES.seeds ? [] : ['seeds'])]);
+    expect(r.ready.map((e) => e.id)).toEqual([...hidden, ...(PLAYER_FEATURES.seeds ? [] : ['seeds']), ...(PLAYER_FEATURES.catalog ? [] : ['catalog'])]);
     expect(r.modes.map((e) => e.id)).toEqual(GAME_MODES.filter((m) => !m.available).map((m) => m.id));
     expect(r.ideas.length).toBeGreaterThan(0);
     const ids = [...r.ready, ...r.modes, ...r.ideas].map((e) => e.id);
@@ -41,7 +41,7 @@ describe('funzioni visibili ai giocatori (D-031)', () => {
   });
 
   it('una funzione attivata sparisce da «In arrivo»', () => {
-    const all: FeatureSettings = { modes: GAME_MODES.filter((m) => m.available).map((m) => m.id), seeds: true, advancedStats: true, versionInfo: true };
+    const all: FeatureSettings = { modes: GAME_MODES.filter((m) => m.available).map((m) => m.id), seeds: true, advancedStats: true, versionInfo: true, catalog: true, draftCardDetails: true };
     expect(roadmap(all).ready).toEqual([]);
     expect(roadmap({ ...PLAYER_FEATURES, modes: [...PLAYER_FEATURES.modes, 'daily'] }).ready.map((e) => e.id)).not.toContain('daily');
   });

@@ -24,7 +24,8 @@ export function HeroCard({
   hero: HeroVariant;
   selected?: boolean;
   onSelect?: () => void;
-  onDetails: () => void;
+  /** Senza, la carta non ha il pulsante «Dettagli» (vedi `draftCardDetails` in features.ts). */
+  onDetails?: () => void;
   hideStats?: boolean;
   validRoles?: Role[];
   style?: CSSProperties;
@@ -100,7 +101,7 @@ export function HeroCard({
     </>
   );
   return (
-    <div className={`hero-card${selected ? ' is-selected' : ''}${validRoles ? ' has-roles' : ''}`} style={style}>
+    <div className={`hero-card${selected ? ' is-selected' : ''}${validRoles ? ' has-roles' : ''}${onDetails ? ' has-details' : ''}`} style={style}>
       {onSelect ? (
         <button type="button" className="hero-card-main" aria-pressed={!!selected} onClick={onSelect}>
           {body}
@@ -108,10 +109,12 @@ export function HeroCard({
       ) : (
         <div className="hero-card-main">{body}</div>
       )}
-      <button type="button" className="link-btn hero-details-btn" onClick={onDetails}>
-        {T.details}
-        <span className="sr-only"> di {hero.name}</span>
-      </button>
+      {onDetails && (
+        <button type="button" className="link-btn hero-details-btn" onClick={onDetails}>
+          {T.details}
+          <span className="sr-only"> di {hero.name}</span>
+        </button>
+      )}
     </div>
   );
 }

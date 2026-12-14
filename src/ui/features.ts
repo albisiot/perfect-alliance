@@ -19,6 +19,10 @@ export type FeatureSettings = {
   advancedStats: boolean;
   /** Versioni di dati, regole e motore nel piè di pagina e nelle impostazioni. */
   versionInfo: boolean;
+  /** Pagina «Catalogo» (eroi, poteri, missioni) raggiungibile dalla home. */
+  catalog: boolean;
+  /** Pulsante «Dettagli» sulle carte da scegliere nel draft (la scheda resta apribile dalla squadra in alto). */
+  draftCardDetails: boolean;
 };
 
 /** Versione dei giocatori: modificare qui per far uscire una funzione. */
@@ -27,6 +31,8 @@ export const PLAYER_FEATURES: FeatureSettings = {
   seeds: false,
   advancedStats: false,
   versionInfo: false,
+  catalog: false,
+  draftCardDetails: false,
 };
 
 /** Versione di sviluppo (`?dev`): tutto visibile. */
@@ -35,6 +41,8 @@ const DEV_FEATURES: FeatureSettings = {
   seeds: true,
   advancedStats: true,
   versionInfo: true,
+  catalog: true,
+  draftCardDetails: true,
 };
 
 /** `?dev`, `?dev=1` attivano la modalità sviluppo; `?dev=0` e `?dev=false` no. */
@@ -77,6 +85,12 @@ export const ROADMAP_IDEAS: RoadmapEntry[] = [
   { id: 'pwa', name: 'App installabile', description: 'Gioca dal telefono anche senza connessione.' },
 ];
 
+const CATALOG_ENTRY: RoadmapEntry = {
+  id: 'catalog',
+  name: 'Catalogo',
+  description: 'Sfoglia tutti i personaggi, i poteri e le missioni.',
+};
+
 const SEED_ENTRY: RoadmapEntry = {
   id: 'seeds',
   name: 'Seed personalizzati',
@@ -96,6 +110,7 @@ export function roadmap(features: FeatureSettings = PLAYER_FEATURES): Roadmap {
     description: m.description,
   }));
   if (!features.seeds) ready.push(SEED_ENTRY);
+  if (!features.catalog) ready.push(CATALOG_ENTRY);
   const modes = GAME_MODES.filter((m) => !m.available).map((m) => ({ id: m.id, name: m.name, description: m.description }));
   return { ready, modes, ideas: ROADMAP_IDEAS };
 }

@@ -112,8 +112,6 @@ export function HomeScreen() {
         )}
       </section>
 
-      <ComingSoon />
-
       <section aria-labelledby="history-title">
         <h2 id="history-title">{T.history}</h2>
         {save.history.length === 0 ? (
@@ -138,9 +136,11 @@ export function HomeScreen() {
       </section>
 
       <nav className="home-links" aria-label="Altre pagine">
-        <button type="button" className="btn" onClick={() => dispatch({ type: 'NAVIGATE', screen: 'catalog' })}>
-          {T.catalog}
-        </button>
+        {FEATURES.catalog && (
+          <button type="button" className="btn" onClick={() => dispatch({ type: 'NAVIGATE', screen: 'catalog' })}>
+            {T.catalog}
+          </button>
+        )}
         <button type="button" className="btn" onClick={() => dispatch({ type: 'NAVIGATE', screen: 'rules' })}>
           {T.rules}
         </button>
@@ -186,6 +186,8 @@ export function HomeScreen() {
           </p>
         )}
       </section>
+
+      <ComingSoon />
     </main>
   );
 }

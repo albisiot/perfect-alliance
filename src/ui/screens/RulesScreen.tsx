@@ -38,7 +38,10 @@ export function RulesScreen() {
         <h2>Il draft</h2>
         <ol>
           <li>A ogni round vengono estratte due condizioni (per esempio «Fazione: Guardiani» e «Origine: Mutazione»). Sono candidati solo gli eroi che le soddisfano entrambe.</li>
-          <li>Scegli un eroe e il ruolo da fargli occupare. Ogni ruolo può essere occupato una sola volta e serve un'affinità di almeno {rs.roles.minAffinity}.</li>
+          <li>
+            Tocca un eroe: i ruoli che può occupare si illuminano nella squadra in alto (e sotto la carta). Tocca un ruolo illuminato per sceglierlo. Ogni ruolo può essere occupato una sola volta e serve un'affinità di almeno{' '}
+            {rs.roles.minAffinity}.
+          </li>
           <li>Le scelte sono definitive. Una sola volta per partita puoi cambiare l'offerta del round.</li>
           <li>Il motore garantisce sempre che la squadra si possa completare: se un ruolo è bloccato te ne spiega il motivo.</li>
           <li>A draft concluso scegli il capitano e avvia la simulazione.</li>

@@ -4,7 +4,7 @@ Riassunto operativo di come funziona il gioco e di come estenderlo. Le scelte ri
 
 ## Ciclo di gioco
 
-1. **Draft** — 5 round. A ogni round il motore estrae due condizioni (universo, fazione, origine, categoria di potere, allineamento, livello di potere, ruolo) e propone gli eroi che le soddisfano entrambe. Le condizioni compaiono con un'estrazione animata (i valori scorrono e si fermano uno dopo l'altro; un tocco o Invio la salta), poi arrivano le carte. Il giocatore sceglie un eroe e il ruolo che occuperà (Tank, Assaltatore, Specialista, Stratega, Supporto; affinità minima 50). Le scelte sono definitive; un reroll per partita.
+1. **Draft** — 5 round. A ogni round il motore estrae due condizioni (universo, fazione, origine, categoria di potere, allineamento, livello di potere, ruolo) e propone gli eroi che le soddisfano entrambe. Le condizioni compaiono con un'estrazione animata (i valori scorrono e si fermano uno dopo l'altro; un tocco o Invio la salta), poi arrivano le carte. Il giocatore tocca un eroe: nella squadra in alto (che resta visibile mentre si scorrono le carte) e nel pannello sotto la carta si illuminano i ruoli che può occupare (Tank, Assaltatore, Specialista, Stratega, Supporto; affinità minima 50), e un tocco su uno di questi lo mette in squadra. Le scelte sono definitive; un reroll per partita.
 2. **Conferma** — scelta del capitano.
 3. **Simulazione** — 100 missioni in 9 categorie, ognuna con pesi propri su statistiche, utilità dei poteri e ruoli chiave.
 4. **Risultati** — record, successi attesi, probabilità teorica del 100-0, MVP, categoria più debole, dettaglio riconciliato di ogni missione.
@@ -59,6 +59,6 @@ tests/           test Vitest (D01–D08, S01–S12, V01–V06, P01–P03, reduce
 | **Sinergie** | Regole dichiarative in `src/data/synergies.json` (coppie partner/rivali, combinazioni di tag). Per un *nuovo tipo* di regola: aggiungere il caso a `SynergyRule` (types.ts) e un valutatore in `synergies.ts`. |
 | **Modo di proporre gli eroi** | Implementare un `OfferStrategy` in `offers.ts` e registrarlo con `registerOfferStrategy`. |
 | **Modalità** | Aggiungere una voce a `GAME_MODES` (strategia di offerta, set di missioni, opzioni di presentazione). Per mostrarla ai giocatori aggiungerne l'ID a `PLAYER_FEATURES.modes` in `src/ui/features.ts`; finché non c'è compare in «In arrivo». |
-| **Far uscire una funzione nascosta** | In `src/ui/features.ts`, `PLAYER_FEATURES`: aggiungere una modalità a `modes`, oppure passare a `true` `seeds`, `advancedStats` o `versionInfo`. La voce sparisce da sola da «In arrivo». Con `?dev` nell'indirizzo si vede già tutto. |
+| **Far uscire una funzione nascosta** | In `src/ui/features.ts`, `PLAYER_FEATURES`: aggiungere una modalità a `modes`, oppure passare a `true` `seeds`, `advancedStats`, `versionInfo`, `catalog` (pagina Catalogo) o `draftCardDetails` (pulsante «Dettagli» sulle carte del draft). La voce sparisce da sola da «In arrivo». Con `?dev` nell'indirizzo si vede già tutto. |
 | **Idee per il futuro** | Aggiungere o togliere voci da `ROADMAP_IDEAS` in `src/ui/features.ts` (sezione «In arrivo» della home). |
 | **Parametri di bilanciamento** | Modificare `DEFAULT_RULESET` e aumentarne la `version`; rieseguire `npm run balance`. I record salvati sono separati per versione del ruleset. |

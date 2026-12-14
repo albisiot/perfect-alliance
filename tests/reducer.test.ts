@@ -49,6 +49,26 @@ describe('Macchina a stati home → draft → conferma → simulazione → risul
     if (invalid) expect(apply(sel, { type: 'SELECT_ROLE', role: invalid })).toBe(sel);
   });
 
+  it('un tocco sul ruolo illuminato sceglie e conferma (PICK_ROLE)', () => {
+    const s = apply(initialAppState, { type: 'NEW_RUN', runId: 'x', seed: 'PICK', modeId: 'classic' });
+    const heroId = s.run!.currentOffer!.candidates[0];
+    const valid = getValidRoles(s.run!, heroId, data);
+    // Senza eroe selezionato non succede nulla.
+    expect(apply(s, { type: 'PICK_ROLE', role: valid[0] })).toBe(s);
+    const sel = apply(s, { type: 'SELECT_CANDIDATE', heroId });
+    // Un ruolo non valido non conferma e lascia la selezione com'era.
+    const invalid = ROLES.find((r) => !valid.includes(r));
+    if (invalid) expect(apply(sel, { type: 'PICK_ROLE', role: invalid })).toBe(sel);
+    const picked = apply(sel, { type: 'PICK_ROLE', role: valid[valid.length - 1] });
+    expect(picked.run!.picks).toEqual([{ heroId, role: valid[valid.length - 1] }]);
+    expect(picked.selectedHeroId).toBeNull();
+    expect(picked.selectedRole).toBeNull();
+    expect(picked.run!.currentOffer!.round).toBe(2);
+    // Stesso risultato del percorso in due passi (seleziona ruolo, poi conferma).
+    const twoSteps = apply(sel, { type: 'SELECT_ROLE', role: valid[valid.length - 1] }, { type: 'CONFIRM_PICK' });
+    expect(picked.run).toEqual(twoSteps.run);
+  });
+
   it('con un solo ruolo valido il ruolo viene preselezionato', () => {
     for (let i = 0; i < 40; i++) {
       const s = apply(initialAppState, { type: 'NEW_RUN', runId: 'x', seed: `ONE-${i}`, modeId: 'classic' });

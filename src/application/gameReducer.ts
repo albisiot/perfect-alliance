@@ -24,6 +24,8 @@ export type Action =
   | { type: 'SELECT_CANDIDATE'; heroId: string | null }
   | { type: 'SELECT_ROLE'; role: Role | null }
   | { type: 'CONFIRM_PICK' }
+  /** Sceglie il ruolo dell'eroe selezionato e conferma subito (tocco su un ruolo illuminato). */
+  | { type: 'PICK_ROLE'; role: Role }
   | { type: 'REROLL' }
   | { type: 'SET_CAPTAIN'; heroId: string }
   | { type: 'START_SIMULATION' }
@@ -69,6 +71,10 @@ export function createGameReducer(data: GameData) {
         if (!run || run.phase !== 'draft' || !selectedHeroId || !selectedRole) return state;
         const next = commitPick(run, selectedHeroId, selectedRole, data);
         return { ...state, run: next, selectedHeroId: null, selectedRole: null, screen: next.phase === 'confirmation' ? 'confirmation' : 'draft' };
+      }
+      case 'PICK_ROLE': {
+        const selected = reduce(state, { type: 'SELECT_ROLE', role: action.role });
+        return selected.selectedRole === action.role ? reduce(selected, { type: 'CONFIRM_PICK' }) : state;
       }
       case 'REROLL': {
         if (!state.run || !canReroll(state.run, data)) return state;
