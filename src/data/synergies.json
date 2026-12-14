@@ -1,5 +1,5 @@
 {
- "meta": { "dataVersion": "0.6.0" },
+ "meta": { "dataVersion": "0.7.0" },
  "rules": [
   { "id": "affiliation", "type": "sharedFaction", "label": "Affiliazione", "minMembers": 2, "delta": 2 },
   { "id": "tight-team", "type": "sharedFaction", "label": "Squadra affiatata", "minMembers": 3, "delta": 1 },
@@ -131,7 +131,41 @@
   ["ritornello", "clessidra"],
   ["inquisitrice-saal", "mira-esh"],
   ["brakk", "tor-velun"],
-  ["riflessa", "soglia"]
+  ["riflessa", "soglia"],
+  ["chiromante", "imbonitore"],
+  ["trapezista", "funambola"],
+  ["cartapesta", "inchiostra"],
+  ["diga", "idrante"],
+  ["cercapersone", "argano"],
+  ["paravento", "tregua"],
+  ["pettegola", "spiffero"],
+  ["ferro-freddo", "fucina"],
+  ["galaverna", "menhir"],
+  ["santona", "cartografa"],
+  ["risorgiva", "brina"],
+  ["micelia", "vecchio-faggio"],
+  ["chiodo", "lanterna"],
+  ["fosforo", "spettro-lieve"],
+  ["lucerna", "stoppino"],
+  ["barelliera", "pila"],
+  ["diapason", "sinapsi"],
+  ["cursore", "cifra"],
+  ["fessura", "sussurro"],
+  ["deltaplano", "turbina"],
+  ["oen-sa", "ammiraglio-sereno"],
+  ["astrolabio", "meridiana"],
+  ["contrattempo", "lancetta"],
+  ["asceta-ilun", "ysel"],
+  ["scialuppa", "cerotto"],
+  ["asteroide", "ventura"],
+  ["domatrice-xel", "inquisitrice-saal"],
+  ["veth-kar", "tor-velun"],
+  ["censore", "madama-cromo"],
+  ["blindato", "martello"],
+  ["ossaia", "strega-di-cenere"],
+  ["megafono", "panico"],
+  ["pantomima", "maschera"],
+  ["protocollo", "zecca"]
  ],
  "rivals": [
   ["bastione", "mastino"],
@@ -176,7 +210,18 @@
   ["banchiera", "madama-cromo"],
   ["entropia", "ritornello"],
   ["brakk", "zavorra"],
-  ["inquisitrice-saal", "sinapsi"]
+  ["inquisitrice-saal", "sinapsi"],
+  ["pantomima", "imbonitore"],
+  ["megafono", "tregua"],
+  ["labirinto", "cartografa"],
+  ["ossaia", "chiodo"],
+  ["censore", "diapason"],
+  ["blindato", "pila"],
+  ["domatrice-xel", "oen-sa"],
+  ["veth-kar", "asteroide"],
+  ["protocollo", "dravh"],
+  ["gigante-rossa", "entropia"],
+  ["spiffero", "grimaldello"]
  ],
  "cooperativeBonds": [
   ["doc-sutura", "vipera"],
@@ -201,6 +246,8 @@
   { "id": "animals-plants", "label": "Richiamo della foresta", "tagsA": ["animals"], "tagsB": ["plants"], "missionTypes": ["rescue", "investigation", "combat"], "missionTags": ["environment"] },
   { "id": "hacking-telepathy", "label": "Rete neurale", "tagsA": ["hacking"], "tagsB": ["telepathy"], "missionTypes": ["investigation", "infiltration"] },
   { "id": "sleep-stealth", "label": "Notte silenziosa", "tagsA": ["sleep"], "tagsB": ["stealth"], "missionTypes": ["infiltration"] },
-  { "id": "telekinesis-shield", "label": "Rete di sicurezza", "tagsA": ["telekinesis"], "tagsB": ["shield"], "missionTypes": ["rescue", "catastrophe"], "missionTags": ["collapse"] }
+  { "id": "telekinesis-shield", "label": "Rete di sicurezza", "tagsA": ["telekinesis"], "tagsB": ["shield"], "missionTypes": ["rescue", "catastrophe"], "missionTags": ["collapse"] },
+  { "id": "languages-telepathy", "label": "Primo contatto", "tagsA": ["languages"], "tagsB": ["telepathy"], "missionTypes": ["cosmic", "investigation", "infiltration"], "missionTags": ["alien"] },
+  { "id": "dimensional-precognition", "label": "Mappa delle soglie", "tagsA": ["dimensional"], "tagsB": ["precognition"], "missionTypes": ["magic", "cosmic", "rescue"], "missionTags": ["dimensional"] }
  ]
 }
