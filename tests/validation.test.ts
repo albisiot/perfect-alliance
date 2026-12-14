@@ -1,11 +1,11 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { COLUMN_MAP, importPowerRows, redactEditorial } from '../scripts/lib/powers-import.ts';
 import { XlsxWorkbook } from '../scripts/lib/xlsx.ts';
 import { RAW_CATALOG } from '../src/data/index.ts';
 import { DEFAULT_RULESET } from '../src/domain/config.ts';
-import { UTILITY_KEYS, type Taxonomy } from '../src/domain/types.ts';
+import { UTILITY_KEYS, type PowerDefinition, type Taxonomy } from '../src/domain/types.ts';
 import { loadGameData, validateCatalog } from '../src/domain/validation.ts';
 import { rawCopy } from './helpers.ts';
 
@@ -137,10 +137,16 @@ describe('V05 poteri dei personaggi', () => {
 
 const xlsxPath = resolve(root, 'Hero_Draft_Master_Database_Superpoteri.xlsx');
 
+// Il master resta nella cartella locale dell'autore (non è nel repository pubblico):
+// senza il file questi test vengono saltati, quindi la lettura avviene solo in beforeAll.
 describe.skipIf(!existsSync(xlsxPath))('V04 import del master Excel', () => {
-  const taxonomy = JSON.parse(readFileSync(resolve(root, 'src/data/taxonomy.json'), 'utf8')) as Taxonomy;
-  const wb = new XlsxWorkbook(new Uint8Array(readFileSync(xlsxPath)));
-  const { powers, errors } = importPowerRows(wb.sheet('Database poteri'), taxonomy);
+  let powers: PowerDefinition[] = [];
+  let errors: unknown[] = [];
+  beforeAll(() => {
+    const taxonomy = JSON.parse(readFileSync(resolve(root, 'src/data/taxonomy.json'), 'utf8')) as Taxonomy;
+    const wb = new XlsxWorkbook(new Uint8Array(readFileSync(xlsxPath)));
+    ({ powers, errors } = importPowerRows(wb.sheet('Database poteri'), taxonomy));
+  });
 
   it('506 ID univoci, 20 categorie, nessun errore', () => {
     expect(errors).toEqual([]);
