@@ -178,7 +178,11 @@ describe('D06 catalogo piccolo ma fattibile', () => {
 describe('D07 catalogo senza quintetto fattibile', () => {
   it('la validazione fallisce con un errore chiaro', () => {
     const raw = rawCopy();
-    for (const h of raw.heroes.heroes) h.roleAffinity.support = 10;
+    for (const h of raw.heroes.heroes) {
+      h.roleAffinity.support = 10;
+      // Gli eroi solo-supporto restano validi singolarmente (altrimenti l'errore sarebbe un altro).
+      if (Object.values(h.roleAffinity).every((v) => v < 50)) h.roleAffinity.strategist = 50;
+    }
     const res = validateCatalog(raw, DEFAULT_RULESET);
     expect(res.ok).toBe(false);
     expect(res.errors.some((e) => /quintetto/.test(e.message))).toBe(true);

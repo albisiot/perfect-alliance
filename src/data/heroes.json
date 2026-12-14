@@ -1,6 +1,6 @@
 {
  "meta": {
-  "dataVersion": "0.3.0",
+  "dataVersion": "0.4.0",
   "note": "Personaggi originali e fittizi creati per il prototipo. Statistiche 0–99."
  },
  "heroes": [
@@ -5274,6 +5274,2568 @@
     "scoreDelta": 4
    },
    "bio": "Un vecchio robot minerario abbandonato su un asteroide, che si è riparato da solo mangiando i rottami intorno. Ora vende pezzi di ricambio e non fa domande."
+  },
+  {
+   "id": "risacca",
+   "characterId": "risacca",
+   "name": "Risacca",
+   "variantName": "Classica",
+   "universeId": "rift",
+   "factionIds": [
+    "tide_folk"
+   ],
+   "originIds": [
+    "magic"
+   ],
+   "powers": [
+    {
+     "powerId": "controllo_dell_acqua",
+     "mastery": 88
+    },
+    {
+     "powerId": "generazione_di_acqua",
+     "mastery": 80
+    },
+    {
+     "powerId": "camminare_sull_acqua",
+     "mastery": 70
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 45,
+    "VEL": 70,
+    "RES": 60,
+    "INT": 60,
+    "VOL": 80,
+    "PER": 70,
+    "ENE": 88,
+    "MAG": 55,
+    "PSI": 0,
+    "COM": 70,
+    "TEC": 15,
+    "FUR": 35
+   },
+   "roleAffinity": {
+    "tank": 40,
+    "assault": 88,
+    "specialist": 60,
+    "strategist": 55,
+    "support": 50
+   },
+   "passive": {
+    "id": "undertow",
+    "name": "Onda di ritorno",
+    "description": "Nelle inondazioni rimanda indietro la corrente.",
+    "missionTypes": [
+     "rescue",
+     "catastrophe"
+    ],
+    "requiredMissionTags": [
+     "flood"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Figlia del capo del Popolo delle Maree, cresciuta sulle palafitte di un mare che entra ed esce dalle fratture. Comanda la corrente come altri comandano un cane da pastore."
+  },
+  {
+   "id": "brina",
+   "characterId": "brina",
+   "name": "Brina",
+   "variantName": "Classica",
+   "universeId": "rift",
+   "factionIds": [
+    "tide_folk"
+   ],
+   "originIds": [
+    "magic"
+   ],
+   "powers": [
+    {
+     "powerId": "controllo_della_neve",
+     "mastery": 85
+    },
+    {
+     "powerId": "generazione_di_freddo",
+     "mastery": 80
+    },
+    {
+     "powerId": "immunita_al_freddo",
+     "mastery": 75
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 30,
+    "VEL": 50,
+    "RES": 65,
+    "INT": 70,
+    "VOL": 85,
+    "PER": 75,
+    "ENE": 80,
+    "MAG": 65,
+    "PSI": 0,
+    "COM": 35,
+    "TEC": 10,
+    "FUR": 40
+   },
+   "roleAffinity": {
+    "tank": 45,
+    "assault": 30,
+    "specialist": 50,
+    "strategist": 55,
+    "support": 88
+   },
+   "passive": {
+    "id": "snow-shelter",
+    "name": "Rifugio di neve",
+    "description": "Alza ripari di neve intorno ai civili.",
+    "missionTypes": [
+     "rescue",
+     "catastrophe"
+    ],
+    "requiredMissionTags": [
+     "civilians"
+    ],
+    "scoreDelta": 4
+   },
+   "bio": "Sciamana delle Maree del nord: parla con le tempeste di neve e le convince, quasi sempre, a cambiare strada. Porta in tasca un sasso caldo per ogni bambino che incontra."
+  },
+  {
+   "id": "salmastra",
+   "characterId": "salmastra",
+   "name": "Vecchia Salmastra",
+   "variantName": "Classica",
+   "universeId": "rift",
+   "factionIds": [
+    "tide_folk"
+   ],
+   "originIds": [
+    "magic",
+    "divine"
+   ],
+   "powers": [
+    {
+     "powerId": "sogni_premonitori",
+     "mastery": 85
+    },
+    {
+     "powerId": "controllo_dell_umidita",
+     "mastery": 75
+    },
+    {
+     "powerId": "comunicazione_con_gli_animali",
+     "mastery": 70
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 20,
+    "VEL": 30,
+    "RES": 50,
+    "INT": 85,
+    "VOL": 90,
+    "PER": 88,
+    "ENE": 50,
+    "MAG": 80,
+    "PSI": 30,
+    "COM": 20,
+    "TEC": 5,
+    "FUR": 45
+   },
+   "roleAffinity": {
+    "tank": 10,
+    "assault": 10,
+    "specialist": 60,
+    "strategist": 90,
+    "support": 75
+   },
+   "passive": {
+    "id": "tide-reading",
+    "name": "Leggere le maree",
+    "description": "Sa in anticipo dove colpiranno le acque e le tempeste.",
+    "missionTypes": [
+     "catastrophe",
+     "investigation",
+     "rescue"
+    ],
+    "requiredMissionTags": [
+     "environment"
+    ],
+    "scoreDelta": 4
+   },
+   "bio": "La più anziana del Popolo delle Maree. Sogna le tempeste tre notti prima che arrivino, e i gabbiani le portano le notizie dalle isole lontane."
+  },
+  {
+   "id": "gorgo",
+   "characterId": "gorgo",
+   "name": "Gorgo",
+   "variantName": "Classico",
+   "universeId": "rift",
+   "factionIds": [
+    "tide_folk"
+   ],
+   "originIds": [
+    "mutation"
+   ],
+   "powers": [
+    {
+     "powerId": "trasformazione_in_acqua",
+     "mastery": 85
+    },
+    {
+     "powerId": "assorbimento_di_acqua",
+     "mastery": 80
+    },
+    {
+     "powerId": "nuoto_sovrumano",
+     "mastery": 70
+    }
+   ],
+   "alignment": "antihero",
+   "powerTier": "enhanced",
+   "stats": {
+    "FOR": 70,
+    "VEL": 55,
+    "RES": 90,
+    "INT": 40,
+    "VOL": 70,
+    "PER": 55,
+    "ENE": 60,
+    "MAG": 0,
+    "PSI": 0,
+    "COM": 65,
+    "TEC": 10,
+    "FUR": 45
+   },
+   "roleAffinity": {
+    "tank": 90,
+    "assault": 65,
+    "specialist": 55,
+    "strategist": 15,
+    "support": 30
+   },
+   "passive": {
+    "id": "whirlpool",
+    "name": "Vortice",
+    "description": "Sott'acqua diventa un muro che nessuno attraversa.",
+    "missionTypes": [
+     "combat",
+     "rescue",
+     "investigation"
+    ],
+    "requiredMissionTags": [
+     "underwater"
+    ],
+    "scoreDelta": 4
+   },
+   "bio": "Pescatore inghiottito da un vortice dimensionale e risputato fuori fatto d'acqua. Burbero, odia la terraferma, ma si mette sempre tra la tempesta e il villaggio."
+  },
+  {
+   "id": "re-basalto",
+   "characterId": "re-basalto",
+   "name": "Re Basalto",
+   "variantName": "Classico",
+   "universeId": "rift",
+   "factionIds": [
+    "stone_kingdom"
+   ],
+   "originIds": [
+    "divine"
+   ],
+   "powers": [
+    {
+     "powerId": "controllo_della_terra",
+     "mastery": 88
+    },
+    {
+     "powerId": "generazione_di_terremoti",
+     "mastery": 75
+    },
+    {
+     "powerId": "scheletro_rinforzato",
+     "mastery": 80
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "global",
+   "stats": {
+    "FOR": 88,
+    "VEL": 25,
+    "RES": 96,
+    "INT": 70,
+    "VOL": 90,
+    "PER": 65,
+    "ENE": 75,
+    "MAG": 40,
+    "PSI": 0,
+    "COM": 70,
+    "TEC": 30,
+    "FUR": 10
+   },
+   "roleAffinity": {
+    "tank": 96,
+    "assault": 55,
+    "specialist": 30,
+    "strategist": 75,
+    "support": 45
+   },
+   "passive": {
+    "id": "mountain-king",
+    "name": "Re della montagna",
+    "description": "Quando la terra trema, la tiene ferma.",
+    "missionTypes": [
+     "catastrophe",
+     "rescue",
+     "combat"
+    ],
+    "requiredMissionTags": [
+     "earthquake"
+    ],
+    "scoreDelta": 6
+   },
+   "bio": "Sovrano del Regno di Pietra, scavato dentro le montagne di Rift. Si dice che sia nato da una frana benedetta, e che non si sia mai seduto su un trono che non avesse costruito da sé."
+  },
+  {
+   "id": "duna",
+   "characterId": "duna",
+   "name": "Duna",
+   "variantName": "Classica",
+   "universeId": "rift",
+   "factionIds": [
+    "stone_kingdom"
+   ],
+   "originIds": [
+    "magic"
+   ],
+   "powers": [
+    {
+     "powerId": "controllo_della_sabbia",
+     "mastery": 88
+    },
+    {
+     "powerId": "trasformazione_in_sabbia",
+     "mastery": 80
+    },
+    {
+     "powerId": "generazione_di_sabbia",
+     "mastery": 70
+    }
+   ],
+   "alignment": "antihero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 40,
+    "VEL": 75,
+    "RES": 55,
+    "INT": 60,
+    "VOL": 65,
+    "PER": 70,
+    "ENE": 80,
+    "MAG": 45,
+    "PSI": 0,
+    "COM": 60,
+    "TEC": 20,
+    "FUR": 85
+   },
+   "roleAffinity": {
+    "tank": 35,
+    "assault": 60,
+    "specialist": 90,
+    "strategist": 40,
+    "support": 30
+   },
+   "passive": {
+    "id": "sandstorm",
+    "name": "Tempesta di sabbia",
+    "description": "Entra nelle fortezze passando dalle crepe più sottili.",
+    "missionTypes": [
+     "infiltration"
+    ],
+    "requiredMissionTags": [
+     "fortress"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Esploratrice del Regno di Pietra mandata ai confini del deserto, e mai tornata del tutto: metà di lei è rimasta sabbia. Vende la sua discrezione a chi paga in acqua."
+  },
+  {
+   "id": "scalpello",
+   "characterId": "scalpello",
+   "name": "Scalpello",
+   "variantName": "Classico",
+   "universeId": "rift",
+   "factionIds": [
+    "stone_kingdom"
+   ],
+   "originIds": [
+    "training",
+    "magic"
+   ],
+   "powers": [
+    {
+     "powerId": "scavo_sovrumano",
+     "mastery": 88
+    },
+    {
+     "powerId": "pietrificazione",
+     "mastery": 70
+    },
+    {
+     "powerId": "superforza",
+     "mastery": 75
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "enhanced",
+   "stats": {
+    "FOR": 85,
+    "VEL": 55,
+    "RES": 80,
+    "INT": 65,
+    "VOL": 75,
+    "PER": 70,
+    "ENE": 0,
+    "MAG": 40,
+    "PSI": 0,
+    "COM": 75,
+    "TEC": 60,
+    "FUR": 25
+   },
+   "roleAffinity": {
+    "tank": 70,
+    "assault": 85,
+    "specialist": 60,
+    "strategist": 30,
+    "support": 45
+   },
+   "passive": {
+    "id": "tunnel-rescue",
+    "name": "Galleria di soccorso",
+    "description": "Scava una via d'uscita sotto i crolli.",
+    "missionTypes": [
+     "rescue",
+     "catastrophe"
+    ],
+    "requiredMissionTags": [
+     "collapse"
+    ],
+    "scoreDelta": 6
+   },
+   "bio": "Capomastro del Regno di Pietra: ha scavato metà delle gallerie della capitale e ne conosce ogni crepa. Parla poco, misura due volte, colpisce una."
+  },
+  {
+   "id": "gemma",
+   "characterId": "gemma",
+   "name": "Gemma",
+   "variantName": "Classica",
+   "universeId": "rift",
+   "factionIds": [
+    "stone_kingdom"
+   ],
+   "originIds": [
+    "divine"
+   ],
+   "powers": [
+    {
+     "powerId": "generazione_di_cristalli",
+     "mastery": 85
+    },
+    {
+     "powerId": "trasformazione_in_cristallo",
+     "mastery": 75
+    },
+    {
+     "powerId": "guarigione_altrui",
+     "mastery": 75
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 35,
+    "VEL": 45,
+    "RES": 75,
+    "INT": 70,
+    "VOL": 85,
+    "PER": 70,
+    "ENE": 75,
+    "MAG": 55,
+    "PSI": 0,
+    "COM": 30,
+    "TEC": 20,
+    "FUR": 30
+   },
+   "roleAffinity": {
+    "tank": 50,
+    "assault": 25,
+    "specialist": 45,
+    "strategist": 50,
+    "support": 92
+   },
+   "passive": {
+    "id": "stone-choir",
+    "name": "Coro di pietra",
+    "description": "Il suo cristallo canta più forte accanto a chi comanda la terra.",
+    "missionTypes": [
+     "rescue",
+     "catastrophe",
+     "combat"
+    ],
+    "requiredAllyTags": [
+     "earth"
+    ],
+    "scoreDelta": 4
+   },
+   "bio": "Sacerdotessa del Regno di Pietra, nata con una vena di quarzo al posto del cuore. I suoi cristalli guariscono le ferite e si spezzano al posto di chi li porta."
+  },
+  {
+   "id": "vincola",
+   "characterId": "vincola",
+   "name": "Vincola",
+   "variantName": "Classica",
+   "universeId": "rift",
+   "factionIds": [
+    "arcane_order"
+   ],
+   "originIds": [
+    "magic"
+   ],
+   "powers": [
+    {
+     "powerId": "vincolo_magico",
+     "mastery": 88
+    },
+    {
+     "powerId": "contratti_soprannaturali",
+     "mastery": 85
+    },
+    {
+     "powerId": "resistenza_alla_magia",
+     "mastery": 70
+    }
+   ],
+   "alignment": "antihero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 20,
+    "VEL": 40,
+    "RES": 50,
+    "INT": 88,
+    "VOL": 92,
+    "PER": 75,
+    "ENE": 0,
+    "MAG": 92,
+    "PSI": 20,
+    "COM": 35,
+    "TEC": 15,
+    "FUR": 55
+   },
+   "roleAffinity": {
+    "tank": 15,
+    "assault": 35,
+    "specialist": 70,
+    "strategist": 90,
+    "support": 60
+   },
+   "passive": {
+    "id": "binding-pact",
+    "name": "Patto vincolante",
+    "description": "Nessun demone infrange un contratto firmato con lei.",
+    "missionTypes": [
+     "magic",
+     "superboss",
+     "combat"
+    ],
+    "requiredMissionTags": [
+     "demonic"
+    ],
+    "scoreDelta": 6
+   },
+   "bio": "La notaia dell'Ordine Arcano: redige i patti tra il nostro mondo e ciò che sta oltre le fratture. Chi firma con lei rispetta i termini, che lo voglia o no."
+  },
+  {
+   "id": "lanterna",
+   "characterId": "lanterna",
+   "name": "Lanterna",
+   "variantName": "Classica",
+   "universeId": "rift",
+   "factionIds": [
+    "threshold_hunters"
+   ],
+   "originIds": [
+    "divine"
+   ],
+   "powers": [
+    {
+     "powerId": "trasformazione_in_ombra",
+     "mastery": 85
+    },
+    {
+     "powerId": "bioluminescenza",
+     "mastery": 80
+    },
+    {
+     "powerId": "viaggio_attraverso_le_ombre",
+     "mastery": 70
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "enhanced",
+   "stats": {
+    "FOR": 35,
+    "VEL": 70,
+    "RES": 50,
+    "INT": 55,
+    "VOL": 70,
+    "PER": 80,
+    "ENE": 70,
+    "MAG": 35,
+    "PSI": 0,
+    "COM": 60,
+    "TEC": 15,
+    "FUR": 85
+   },
+   "roleAffinity": {
+    "tank": 20,
+    "assault": 55,
+    "specialist": 92,
+    "strategist": 40,
+    "support": 45
+   },
+   "passive": {
+    "id": "lamp-in-dark",
+    "name": "Lume nel buio",
+    "description": "Guida la squadra nelle missioni notturne.",
+    "missionTypes": [
+     "investigation",
+     "infiltration",
+     "magic"
+    ],
+    "requiredMissionTags": [
+     "night"
+    ],
+    "scoreDelta": 4
+   },
+   "bio": "Una cacciatrice che vive a metà tra luce e ombra: di notte diventa buio, e il buio la porta ovunque. Si accende solo quando vuole farsi trovare."
+  },
+  {
+   "id": "sciame",
+   "characterId": "sciame",
+   "name": "Sciame",
+   "variantName": "Classico",
+   "universeId": "rift",
+   "factionIds": [
+    "verdant_court"
+   ],
+   "originIds": [
+    "biological",
+    "magic"
+   ],
+   "powers": [
+    {
+     "powerId": "controllo_degli_insetti",
+     "mastery": 88
+    },
+    {
+     "powerId": "trasformazione_in_sciame",
+     "mastery": 85
+    },
+    {
+     "powerId": "produzione_di_feromoni",
+     "mastery": 70
+    }
+   ],
+   "alignment": "villain",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 30,
+    "VEL": 70,
+    "RES": 55,
+    "INT": 60,
+    "VOL": 75,
+    "PER": 80,
+    "ENE": 60,
+    "MAG": 40,
+    "PSI": 0,
+    "COM": 55,
+    "TEC": 10,
+    "FUR": 80
+   },
+   "roleAffinity": {
+    "tank": 30,
+    "assault": 70,
+    "specialist": 88,
+    "strategist": 45,
+    "support": 20
+   },
+   "passive": {
+    "id": "swarm-panic",
+    "name": "Panico da sciame",
+    "description": "Lo sciame semina il panico tra la folla: rischioso nei salvataggi.",
+    "missionTypes": [
+     "rescue",
+     "mental"
+    ],
+    "requiredMissionTags": [
+     "crowd"
+    ],
+    "scoreDelta": -4
+   },
+   "bio": "Uno sciame di vespe e falene che ha imparato a pensare come una persona sola. Nella Corte Verde lo tollerano; fuori dai boschi, nessuno lo invita due volte."
+  },
+  {
+   "id": "quiete",
+   "characterId": "quiete",
+   "name": "Quiete",
+   "variantName": "Classica",
+   "universeId": "eclipse",
+   "factionIds": [
+    "psyche_circle"
+   ],
+   "originIds": [
+    "psychic"
+   ],
+   "powers": [
+    {
+     "powerId": "occultamento_alla_telepatia",
+     "mastery": 85
+    },
+    {
+     "powerId": "soppressione_delle_emozioni",
+     "mastery": 85
+    },
+    {
+     "powerId": "scudi_mentali",
+     "mastery": 75
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 25,
+    "VEL": 40,
+    "RES": 55,
+    "INT": 80,
+    "VOL": 95,
+    "PER": 80,
+    "ENE": 0,
+    "MAG": 0,
+    "PSI": 88,
+    "COM": 25,
+    "TEC": 35,
+    "FUR": 40
+   },
+   "roleAffinity": {
+    "tank": 55,
+    "assault": 15,
+    "specialist": 50,
+    "strategist": 75,
+    "support": 92
+   },
+   "passive": {
+    "id": "still-mind",
+    "name": "Mente quieta",
+    "description": "Protegge la squadra dagli attacchi telepatici.",
+    "missionTypes": [
+     "mental"
+    ],
+    "requiredMissionTags": [
+     "psychic"
+    ],
+    "scoreDelta": 6
+   },
+   "bio": "Direttrice del Circolo Psiche, la scuola di Eclipse per ragazzi con poteri mentali. Insegna prima di tutto a chiudere la mente: aprirla, dice, lo sanno fare tutti."
+  },
+  {
+   "id": "leva",
+   "characterId": "leva",
+   "name": "Leva",
+   "variantName": "Classica",
+   "universeId": "eclipse",
+   "factionIds": [
+    "psyche_circle"
+   ],
+   "originIds": [
+    "psychic"
+   ],
+   "powers": [
+    {
+     "powerId": "telecinesi",
+     "mastery": 85
+    },
+    {
+     "powerId": "animazione_di_oggetti",
+     "mastery": 70
+    },
+    {
+     "powerId": "levitazione",
+     "mastery": 65
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "street",
+   "stats": {
+    "FOR": 25,
+    "VEL": 60,
+    "RES": 45,
+    "INT": 55,
+    "VOL": 70,
+    "PER": 65,
+    "ENE": 0,
+    "MAG": 0,
+    "PSI": 85,
+    "COM": 50,
+    "TEC": 30,
+    "FUR": 45
+   },
+   "roleAffinity": {
+    "tank": 45,
+    "assault": 85,
+    "specialist": 65,
+    "strategist": 25,
+    "support": 35
+   },
+   "passive": {
+    "id": "move-the-world",
+    "name": "Sposta il mondo",
+    "description": "Solleva macerie, auto e travi con la mente.",
+    "missionTypes": [
+     "rescue",
+     "catastrophe",
+     "combat"
+    ],
+    "requiredMissionTags": [
+     "infrastructure"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Quattordici anni e una telecinesi che fa tremare i palazzi quando si arrabbia. Il Circolo Psiche le insegna la pazienza; le strade di Eclipse le insegnano il resto."
+  },
+  {
+   "id": "babele",
+   "characterId": "babele",
+   "name": "Babele",
+   "variantName": "Classico",
+   "universeId": "eclipse",
+   "factionIds": [
+    "psyche_circle"
+   ],
+   "originIds": [
+    "psychic"
+   ],
+   "powers": [
+    {
+     "powerId": "traduzione_telepatica",
+     "mastery": 88
+    },
+    {
+     "powerId": "comunicazione_mentale",
+     "mastery": 80
+    },
+    {
+     "powerId": "lettura_del_pensiero",
+     "mastery": 70
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "enhanced",
+   "stats": {
+    "FOR": 20,
+    "VEL": 45,
+    "RES": 45,
+    "INT": 85,
+    "VOL": 80,
+    "PER": 80,
+    "ENE": 0,
+    "MAG": 0,
+    "PSI": 82,
+    "COM": 30,
+    "TEC": 45,
+    "FUR": 50
+   },
+   "roleAffinity": {
+    "tank": 10,
+    "assault": 15,
+    "specialist": 70,
+    "strategist": 80,
+    "support": 85
+   },
+   "passive": {
+    "id": "every-tongue",
+    "name": "Ogni lingua",
+    "description": "Parla con chiunque, alieni compresi.",
+    "missionTypes": [
+     "investigation",
+     "cosmic",
+     "infiltration"
+    ],
+    "requiredMissionTags": [
+     "alien"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Insegnante di lingue del Circolo Psiche: capisce ogni idioma, umano o no, e lo traduce direttamente nella testa di chi ascolta. Detesta le parolacce in qualsiasi lingua."
+  },
+  {
+   "id": "sonnambula",
+   "characterId": "sonnambula",
+   "name": "Sonnambula",
+   "variantName": "Classica",
+   "universeId": "eclipse",
+   "factionIds": [
+    "psyche_circle"
+   ],
+   "originIds": [
+    "psychic"
+   ],
+   "powers": [
+    {
+     "powerId": "manipolazione_del_sonno_biologico",
+     "mastery": 88
+    },
+    {
+     "powerId": "proiezione_astrale",
+     "mastery": 75
+    },
+    {
+     "powerId": "esoscheletro_psichico",
+     "mastery": 70
+    }
+   ],
+   "alignment": "antihero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 25,
+    "VEL": 40,
+    "RES": 60,
+    "INT": 75,
+    "VOL": 88,
+    "PER": 70,
+    "ENE": 30,
+    "MAG": 0,
+    "PSI": 90,
+    "COM": 30,
+    "TEC": 20,
+    "FUR": 75
+   },
+   "roleAffinity": {
+    "tank": 40,
+    "assault": 30,
+    "specialist": 85,
+    "strategist": 55,
+    "support": 70
+   },
+   "passive": {
+    "id": "sleepwalk",
+    "name": "Passeggiata notturna",
+    "description": "Di notte il suo corpo dorme e lei entra ovunque.",
+    "missionTypes": [
+     "infiltration",
+     "mental"
+    ],
+    "requiredMissionTags": [
+     "night"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Ex paziente di una clinica del sonno, oggi istruttrice del Circolo. Mentre il suo corpo dorme lei cammina per la città; mentre gli altri dormono, decide lei per quanto."
+  },
+  {
+   "id": "disturbo",
+   "characterId": "disturbo",
+   "name": "Disturbo",
+   "variantName": "Classico",
+   "universeId": "eclipse",
+   "factionIds": [
+    "ghost_net"
+   ],
+   "originIds": [
+    "experiment"
+   ],
+   "powers": [
+    {
+     "powerId": "hacking_sovrumano",
+     "mastery": 85
+    },
+    {
+     "powerId": "percezione_elettromagnetica",
+     "mastery": 80
+    },
+    {
+     "powerId": "occultamento_ai_sensori",
+     "mastery": 75
+    }
+   ],
+   "alignment": "antihero",
+   "powerTier": "street",
+   "stats": {
+    "FOR": 20,
+    "VEL": 65,
+    "RES": 40,
+    "INT": 85,
+    "VOL": 60,
+    "PER": 75,
+    "ENE": 40,
+    "MAG": 0,
+    "PSI": 0,
+    "COM": 35,
+    "TEC": 92,
+    "FUR": 80
+   },
+   "roleAffinity": {
+    "tank": 5,
+    "assault": 35,
+    "specialist": 90,
+    "strategist": 65,
+    "support": 40
+   },
+   "passive": {
+    "id": "signal-noise",
+    "name": "Rumore sul segnale",
+    "description": "Acceca telecamere e sensori di un intero quartiere.",
+    "missionTypes": [
+     "infiltration",
+     "investigation"
+    ],
+    "requiredMissionTags": [
+     "technology"
+    ],
+    "scoreDelta": 4
+   },
+   "bio": "Un esperimento di ricezione neurale finito male: sente le onde radio come una musica stonata. La Rete Fantasma lo usa per far sparire le cose dagli schermi."
+  },
+  {
+   "id": "lusinga",
+   "characterId": "lusinga",
+   "name": "Lusinga",
+   "variantName": "Classica",
+   "universeId": "eclipse",
+   "factionIds": [
+    "chrome_cartel"
+   ],
+   "originIds": [
+    "biological"
+   ],
+   "powers": [
+    {
+     "powerId": "manipolazione_dei_feromoni",
+     "mastery": 88
+    },
+    {
+     "powerId": "ipnosi_sovrumana",
+     "mastery": 80
+    },
+    {
+     "powerId": "controllo_a_distanza_del_corpo",
+     "mastery": 70
+    }
+   ],
+   "alignment": "villain",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 25,
+    "VEL": 50,
+    "RES": 45,
+    "INT": 85,
+    "VOL": 85,
+    "PER": 80,
+    "ENE": 0,
+    "MAG": 0,
+    "PSI": 75,
+    "COM": 40,
+    "TEC": 50,
+    "FUR": 70
+   },
+   "roleAffinity": {
+    "tank": 5,
+    "assault": 25,
+    "specialist": 75,
+    "strategist": 90,
+    "support": 55
+   },
+   "passive": {
+    "id": "sweet-talk",
+    "name": "Parole di miele",
+    "description": "Convince le guardie ad aprirle le porte da sole.",
+    "missionTypes": [
+     "infiltration"
+    ],
+    "requiredMissionTags": [
+     "guards"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "La negoziatrice del Cartello Cromo. Non minaccia mai: sorride, e dopo un minuto sei convinto che l'idea di firmare fosse tua."
+  },
+  {
+   "id": "lega",
+   "characterId": "lega",
+   "name": "Lega",
+   "variantName": "Classica",
+   "universeId": "eclipse",
+   "factionIds": [
+    "vanguard"
+   ],
+   "originIds": [
+    "technology"
+   ],
+   "powers": [
+    {
+     "powerId": "creazione_di_metalli",
+     "mastery": 88
+    },
+    {
+     "powerId": "controllo_dei_metalli",
+     "mastery": 75
+    },
+    {
+     "powerId": "resistenza_agli_attacchi_energetici",
+     "mastery": 70
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 75,
+    "VEL": 45,
+    "RES": 92,
+    "INT": 80,
+    "VOL": 80,
+    "PER": 65,
+    "ENE": 60,
+    "MAG": 0,
+    "PSI": 0,
+    "COM": 65,
+    "TEC": 88,
+    "FUR": 15
+   },
+   "roleAffinity": {
+    "tank": 94,
+    "assault": 60,
+    "specialist": 40,
+    "strategist": 55,
+    "support": 50
+   },
+   "passive": {
+    "id": "alloy-wall",
+    "name": "Muro di lega",
+    "description": "Contro le macchine nemiche fa da scudo all'intera squadra.",
+    "missionTypes": [
+     "combat",
+     "superboss"
+    ],
+    "requiredMissionTags": [
+     "machines"
+    ],
+    "scoreDelta": 4
+   },
+   "bio": "Metallurgista dell'Avanguardia che indossa un'armatura viva: la lega si rigenera e cambia forma a ogni colpo. Ha brevettato più metalli di quanti ne conosca la tavola periodica."
+  },
+  {
+   "id": "isotopo",
+   "characterId": "isotopo",
+   "name": "Isotopo",
+   "variantName": "Classico",
+   "universeId": "eclipse",
+   "factionIds": [
+    "nightfall"
+   ],
+   "originIds": [
+    "experiment"
+   ],
+   "powers": [
+    {
+     "powerId": "emissione_di_radiazioni",
+     "mastery": 88
+    },
+    {
+     "powerId": "controllo_delle_radiazioni",
+     "mastery": 80
+    },
+    {
+     "powerId": "resistenza_alle_radiazioni",
+     "mastery": 85
+    }
+   ],
+   "alignment": "villain",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 55,
+    "VEL": 55,
+    "RES": 80,
+    "INT": 65,
+    "VOL": 75,
+    "PER": 60,
+    "ENE": 92,
+    "MAG": 0,
+    "PSI": 0,
+    "COM": 70,
+    "TEC": 50,
+    "FUR": 30
+   },
+   "roleAffinity": {
+    "tank": 55,
+    "assault": 92,
+    "specialist": 50,
+    "strategist": 20,
+    "support": 10
+   },
+   "passive": {
+    "id": "half-life",
+    "name": "Emivita",
+    "description": "Nelle zone contaminate si muove a suo agio e assorbe le radiazioni.",
+    "missionTypes": [
+     "catastrophe",
+     "cosmic"
+    ],
+    "requiredMissionTags": [
+     "radiation"
+    ],
+    "scoreDelta": 6
+   },
+   "bio": "Tecnico di una centrale di Eclipse sopravvissuto alla fusione del nocciolo. La Notte Eterna gli ha offerto una tuta che contiene la sua luce; lui ha offerto i suoi servizi."
+  },
+  {
+   "id": "ambra",
+   "characterId": "ambra",
+   "name": "Ambra",
+   "variantName": "Classica",
+   "universeId": "eclipse",
+   "factionIds": [
+    "independent"
+   ],
+   "originIds": [
+    "mutation"
+   ],
+   "powers": [
+    {
+     "powerId": "assorbimento_delle_malattie",
+     "mastery": 85
+    },
+    {
+     "powerId": "guarigione_altrui",
+     "mastery": 70
+    },
+    {
+     "powerId": "immunita_alle_malattie",
+     "mastery": 80
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "street",
+   "stats": {
+    "FOR": 30,
+    "VEL": 55,
+    "RES": 70,
+    "INT": 70,
+    "VOL": 80,
+    "PER": 75,
+    "ENE": 50,
+    "MAG": 0,
+    "PSI": 0,
+    "COM": 40,
+    "TEC": 40,
+    "FUR": 35
+   },
+   "roleAffinity": {
+    "tank": 30,
+    "assault": 20,
+    "specialist": 45,
+    "strategist": 40,
+    "support": 92
+   },
+   "passive": {
+    "id": "night-shift",
+    "name": "Turno di notte",
+    "description": "In città conosce ogni pronto soccorso e ogni scorciatoia.",
+    "missionTypes": [
+     "rescue"
+    ],
+    "requiredMissionTags": [
+     "urban"
+    ],
+    "scoreDelta": 4
+   },
+   "bio": "Infermiera del turno di notte in un ospedale di periferia di Eclipse. Assorbe le malattie dei pazienti e le smaltisce con la febbre, un giorno al mese, chiusa in casa."
+  },
+  {
+   "id": "nebbia",
+   "characterId": "nebbia",
+   "name": "Nebbia",
+   "variantName": "Classica",
+   "universeId": "eclipse",
+   "factionIds": [
+    "sentinels"
+   ],
+   "originIds": [
+    "mutation"
+   ],
+   "powers": [
+    {
+     "powerId": "trasformazione_in_nebbia",
+     "mastery": 88
+    },
+    {
+     "powerId": "generazione_di_nebbia",
+     "mastery": 80
+    },
+    {
+     "powerId": "occultamento_ai_sensori",
+     "mastery": 70
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "enhanced",
+   "stats": {
+    "FOR": 30,
+    "VEL": 70,
+    "RES": 55,
+    "INT": 70,
+    "VOL": 70,
+    "PER": 80,
+    "ENE": 60,
+    "MAG": 0,
+    "PSI": 0,
+    "COM": 55,
+    "TEC": 45,
+    "FUR": 92
+   },
+   "roleAffinity": {
+    "tank": 15,
+    "assault": 45,
+    "specialist": 92,
+    "strategist": 55,
+    "support": 40
+   },
+   "passive": {
+    "id": "fogbank",
+    "name": "Banco di nebbia",
+    "description": "Attraversa porte e sensori come foschia.",
+    "missionTypes": [
+     "infiltration"
+    ],
+    "requiredMissionTags": [
+     "security"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Agente delle Sentinelle distaccata a Eclipse: diventa nebbia e passa sotto le porte blindate. Il suo unico punto debole è il vento, e lo sa tutto il dipartimento."
+  },
+  {
+   "id": "meridiana",
+   "characterId": "meridiana",
+   "name": "Meridiana",
+   "variantName": "Classica",
+   "universeId": "astral",
+   "factionIds": [
+    "hour_keepers"
+   ],
+   "originIds": [
+    "cosmic"
+   ],
+   "powers": [
+    {
+     "powerId": "controllo_del_tempo",
+     "mastery": 80
+    },
+    {
+     "powerId": "percezione_del_tempo_alterato",
+     "mastery": 80
+    },
+    {
+     "powerId": "precognizione",
+     "mastery": 75
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "cosmic",
+   "stats": {
+    "FOR": 35,
+    "VEL": 60,
+    "RES": 70,
+    "INT": 88,
+    "VOL": 95,
+    "PER": 88,
+    "ENE": 88,
+    "MAG": 30,
+    "PSI": 50,
+    "COM": 40,
+    "TEC": 60,
+    "FUR": 50
+   },
+   "roleAffinity": {
+    "tank": 40,
+    "assault": 45,
+    "specialist": 70,
+    "strategist": 95,
+    "support": 70
+   },
+   "passive": {
+    "id": "right-moment",
+    "name": "Il momento giusto",
+    "description": "Sa esattamente quando colpire il nemico più forte.",
+    "missionTypes": [
+     "superboss"
+    ],
+    "scoreDelta": 4
+   },
+   "bio": "Prima custode dell'Ora, l'ordine che sorveglia i punti in cui il tempo dell'universo si piega. Ha visto mille finali per ogni battaglia, e ne sceglie uno."
+  },
+  {
+   "id": "clessidra",
+   "characterId": "clessidra",
+   "name": "Clessidra",
+   "variantName": "Classica",
+   "universeId": "astral",
+   "factionIds": [
+    "hour_keepers"
+   ],
+   "originIds": [
+    "cosmic"
+   ],
+   "powers": [
+    {
+     "powerId": "inversione_temporale",
+     "mastery": 80
+    },
+    {
+     "powerId": "accelerazione_del_tempo",
+     "mastery": 75
+    },
+    {
+     "powerId": "ricostruzione_molecolare",
+     "mastery": 70
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 30,
+    "VEL": 55,
+    "RES": 60,
+    "INT": 80,
+    "VOL": 88,
+    "PER": 75,
+    "ENE": 80,
+    "MAG": 0,
+    "PSI": 30,
+    "COM": 30,
+    "TEC": 40,
+    "FUR": 40
+   },
+   "roleAffinity": {
+    "tank": 30,
+    "assault": 20,
+    "specialist": 55,
+    "strategist": 65,
+    "support": 92
+   },
+   "passive": {
+    "id": "rewind",
+    "name": "Riavvolgere",
+    "description": "Riporta indietro di pochi secondi chi sta per farsi male.",
+    "missionTypes": [
+     "rescue"
+    ],
+    "scoreDelta": 3
+   },
+   "bio": "Custode dell'Ora con una clessidra incisa nel palmo. Riavvolge il tempo per pochi istanti e su pochi metri: abbastanza per salvare una vita, mai abbastanza per salvarle tutte."
+  },
+  {
+   "id": "pendolo",
+   "characterId": "pendolo",
+   "name": "Pendolo",
+   "variantName": "Classico",
+   "universeId": "astral",
+   "factionIds": [
+    "hour_keepers"
+   ],
+   "originIds": [
+    "cosmic",
+    "training"
+   ],
+   "powers": [
+    {
+     "powerId": "creazione_di_dimensioni_tascabili",
+     "mastery": 75
+    },
+    {
+     "powerId": "intrappolamento_in_una_dimensione",
+     "mastery": 75
+    },
+    {
+     "powerId": "campi_di_forza",
+     "mastery": 80
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 75,
+    "VEL": 50,
+    "RES": 92,
+    "INT": 65,
+    "VOL": 85,
+    "PER": 70,
+    "ENE": 75,
+    "MAG": 0,
+    "PSI": 0,
+    "COM": 70,
+    "TEC": 40,
+    "FUR": 20
+   },
+   "roleAffinity": {
+    "tank": 92,
+    "assault": 70,
+    "specialist": 45,
+    "strategist": 40,
+    "support": 50
+   },
+   "passive": {
+    "id": "pocket-prison",
+    "name": "Prigione tascabile",
+    "description": "Chiude i nemici in una dimensione tascabile.",
+    "missionTypes": [
+     "combat",
+     "superboss",
+     "magic"
+    ],
+    "requiredMissionTags": [
+     "dimensional"
+    ],
+    "scoreDelta": 4
+   },
+   "bio": "Guardiano dei Custodi dell'Ora: oscilla avanti e indietro tra le dimensioni e porta con sé una cella grande quanto un pianeta, nascosta in una tasca."
+  },
+  {
+   "id": "eone",
+   "characterId": "eone",
+   "name": "Eone",
+   "variantName": "Classico",
+   "universeId": "astral",
+   "factionIds": [
+    "hour_keepers"
+   ],
+   "originIds": [
+    "cosmic"
+   ],
+   "powers": [
+    {
+     "powerId": "retrocognizione",
+     "mastery": 85
+    },
+    {
+     "powerId": "chiaroveggenza",
+     "mastery": 80
+    },
+    {
+     "powerId": "manipolazione_delle_linee_temporali",
+     "mastery": 70
+    }
+   ],
+   "alignment": "antihero",
+   "powerTier": "global",
+   "stats": {
+    "FOR": 20,
+    "VEL": 30,
+    "RES": 60,
+    "INT": 92,
+    "VOL": 90,
+    "PER": 95,
+    "ENE": 70,
+    "MAG": 40,
+    "PSI": 60,
+    "COM": 20,
+    "TEC": 50,
+    "FUR": 60
+   },
+   "roleAffinity": {
+    "tank": 15,
+    "assault": 15,
+    "specialist": 88,
+    "strategist": 85,
+    "support": 55
+   },
+   "passive": {
+    "id": "saw-it-happen",
+    "name": "L'ho già visto",
+    "description": "Ricostruisce il passato di ogni scena del crimine.",
+    "missionTypes": [
+     "investigation"
+    ],
+    "requiredMissionTags": [
+     "mystery"
+    ],
+    "scoreDelta": 6
+   },
+   "bio": "Il più vecchio dei Custodi dell'Ora, cacciato e riammesso tre volte per aver ritoccato piccoli dettagli della storia. Vede ogni passato possibile e ne ricorda soprattutto gli errori."
+  },
+  {
+   "id": "ventura",
+   "characterId": "ventura",
+   "name": "Capitana Ventura",
+   "variantName": "Classica",
+   "universeId": "astral",
+   "factionIds": [
+    "corsair_fleet"
+   ],
+   "originIds": [
+    "training"
+   ],
+   "powers": [
+    {
+     "powerId": "controllo_della_massa",
+     "mastery": 80
+    },
+    {
+     "powerId": "adattamento_tattico_sovrumano",
+     "mastery": 85
+    },
+    {
+     "powerId": "sopravvivenza_nel_vuoto",
+     "mastery": 70
+    }
+   ],
+   "alignment": "antihero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 45,
+    "VEL": 65,
+    "RES": 55,
+    "INT": 80,
+    "VOL": 85,
+    "PER": 75,
+    "ENE": 60,
+    "MAG": 0,
+    "PSI": 0,
+    "COM": 80,
+    "TEC": 65,
+    "FUR": 60
+   },
+   "roleAffinity": {
+    "tank": 30,
+    "assault": 75,
+    "specialist": 55,
+    "strategist": 92,
+    "support": 45
+   },
+   "passive": {
+    "id": "corsair-code",
+    "name": "Codice corsaro",
+    "description": "La sua ciurma rende di più: bonus con un altro membro della Flotta Corsara.",
+    "missionTypes": [
+     "combat",
+     "cosmic",
+     "infiltration"
+    ],
+    "requiredAllyTags": [
+     "faction:corsair_fleet"
+    ],
+    "scoreDelta": 4
+   },
+   "bio": "Capitana della Flotta Corsara: svaligia le navi da guerra di Vharn e restituisce il carico ai pianeti saccheggiati, tenendo una piccola percentuale. Diciamo media."
+  },
+  {
+   "id": "ancora",
+   "characterId": "ancora",
+   "name": "Ancora",
+   "variantName": "Classico",
+   "universeId": "astral",
+   "factionIds": [
+    "corsair_fleet"
+   ],
+   "originIds": [
+    "experiment"
+   ],
+   "powers": [
+    {
+     "powerId": "aumento_della_gravita",
+     "mastery": 80
+    },
+    {
+     "powerId": "controllo_della_densita_corporea",
+     "mastery": 85
+    },
+    {
+     "powerId": "superforza",
+     "mastery": 70
+    }
+   ],
+   "alignment": "antihero",
+   "powerTier": "enhanced",
+   "stats": {
+    "FOR": 85,
+    "VEL": 35,
+    "RES": 90,
+    "INT": 45,
+    "VOL": 75,
+    "PER": 55,
+    "ENE": 55,
+    "MAG": 0,
+    "PSI": 0,
+    "COM": 75,
+    "TEC": 30,
+    "FUR": 15
+   },
+   "roleAffinity": {
+    "tank": 95,
+    "assault": 65,
+    "specialist": 25,
+    "strategist": 20,
+    "support": 40
+   },
+   "passive": {
+    "id": "hold-fast",
+    "name": "Tieni duro",
+    "description": "Quando pianta i piedi, la nave non si muove.",
+    "missionTypes": [
+     "rescue",
+     "cosmic"
+    ],
+    "requiredMissionTags": [
+     "space"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Nostromo della Flotta Corsara, uscito da un laboratorio di Vharn con una densità dieci volte quella di un uomo. Lo usano come ancora, letteralmente, e lui ne va fiero."
+  },
+  {
+   "id": "fiocina",
+   "characterId": "fiocina",
+   "name": "Fiocina",
+   "variantName": "Classica",
+   "universeId": "astral",
+   "factionIds": [
+    "corsair_fleet"
+   ],
+   "originIds": [
+    "alien"
+   ],
+   "powers": [
+    {
+     "powerId": "generazione_di_portali_tramite_pugni",
+     "mastery": 85
+    },
+    {
+     "powerId": "superagilita",
+     "mastery": 75
+    },
+    {
+     "powerId": "destrezza_sovrumana",
+     "mastery": 75
+    }
+   ],
+   "alignment": "antihero",
+   "powerTier": "enhanced",
+   "stats": {
+    "FOR": 55,
+    "VEL": 85,
+    "RES": 55,
+    "INT": 55,
+    "VOL": 65,
+    "PER": 85,
+    "ENE": 45,
+    "MAG": 0,
+    "PSI": 0,
+    "COM": 85,
+    "TEC": 40,
+    "FUR": 70
+   },
+   "roleAffinity": {
+    "tank": 25,
+    "assault": 92,
+    "specialist": 70,
+    "strategist": 25,
+    "support": 20
+   },
+   "passive": {
+    "id": "boarding",
+    "name": "Arrembaggio",
+    "description": "Apre un portale nello scafo nemico e ci salta dentro per prima.",
+    "missionTypes": [
+     "combat",
+     "infiltration"
+    ],
+    "requiredMissionTags": [
+     "alien"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Arpionatrice aliena che apre portali a pugni. Nella Flotta Corsara è la prima ad abbordare e l'ultima a tornare a bordo, di solito con qualcosa che non le appartiene."
+  },
+  {
+   "id": "zecca",
+   "characterId": "zecca",
+   "name": "Zecca",
+   "variantName": "Classica",
+   "universeId": "astral",
+   "factionIds": [
+    "corsair_fleet"
+   ],
+   "originIds": [
+    "technology"
+   ],
+   "powers": [
+    {
+     "powerId": "interfaccia_neurale_con_dispositivi",
+     "mastery": 80
+    },
+    {
+     "powerId": "controllo_delle_macchine",
+     "mastery": 80
+    },
+    {
+     "powerId": "apprendimento_accelerato",
+     "mastery": 70
+    }
+   ],
+   "alignment": "antihero",
+   "powerTier": "street",
+   "stats": {
+    "FOR": 20,
+    "VEL": 60,
+    "RES": 40,
+    "INT": 88,
+    "VOL": 60,
+    "PER": 75,
+    "ENE": 0,
+    "MAG": 0,
+    "PSI": 0,
+    "COM": 45,
+    "TEC": 95,
+    "FUR": 70
+   },
+   "roleAffinity": {
+    "tank": 10,
+    "assault": 30,
+    "specialist": 90,
+    "strategist": 65,
+    "support": 55
+   },
+   "passive": {
+    "id": "jury-rig",
+    "name": "Riparazione di fortuna",
+    "description": "Rimette in moto qualsiasi macchina con un cacciavite e una preghiera.",
+    "missionTypes": [
+     "catastrophe",
+     "rescue",
+     "cosmic"
+    ],
+    "requiredMissionTags": [
+     "technology"
+    ],
+    "scoreDelta": 4
+   },
+   "bio": "Meccanica di bordo della Flotta Corsara, alta un metro e mezzo con gli stivali. Parla con le navi attraverso un innesto nella nuca, e le navi, dice, rispondono con gentilezza."
+  },
+  {
+   "id": "zenit",
+   "characterId": "zenit",
+   "name": "Zenit",
+   "variantName": "Classico",
+   "universeId": "astral",
+   "factionIds": [
+    "star_legion"
+   ],
+   "originIds": [
+    "cosmic"
+   ],
+   "powers": [
+    {
+     "powerId": "controllo_dell_energia_cosmica",
+     "mastery": 85
+    },
+    {
+     "powerId": "volo",
+     "mastery": 80
+    },
+    {
+     "powerId": "trasformazione_in_energia",
+     "mastery": 70
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "global",
+   "stats": {
+    "FOR": 70,
+    "VEL": 85,
+    "RES": 75,
+    "INT": 60,
+    "VOL": 85,
+    "PER": 70,
+    "ENE": 92,
+    "MAG": 0,
+    "PSI": 0,
+    "COM": 75,
+    "TEC": 35,
+    "FUR": 25
+   },
+   "roleAffinity": {
+    "tank": 60,
+    "assault": 94,
+    "specialist": 40,
+    "strategist": 45,
+    "support": 35
+   },
+   "passive": {
+    "id": "star-charge",
+    "name": "Carica stellare",
+    "description": "Nello spazio aperto la sua energia raddoppia.",
+    "missionTypes": [
+     "cosmic",
+     "combat"
+    ],
+    "requiredMissionTags": [
+     "space"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Il pilota più veloce della Legione Stellare, che da anni non usa più una nave: è diventato lui stesso la nave. Lascia una scia di luce dove passa e si scusa sempre per il rumore."
+  },
+  {
+   "id": "ul-mar",
+   "characterId": "ul-mar",
+   "name": "Ul-Mar",
+   "variantName": "Classica",
+   "universeId": "astral",
+   "factionIds": [
+    "vharn_empire"
+   ],
+   "originIds": [
+    "alien",
+    "divine"
+   ],
+   "powers": [
+    {
+     "powerId": "controllo_mentale",
+     "mastery": 80
+    },
+    {
+     "powerId": "possessione_spirituale",
+     "mastery": 80
+    },
+    {
+     "powerId": "assorbimento_della_disperazione",
+     "mastery": 70
+    }
+   ],
+   "alignment": "villain",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 30,
+    "VEL": 45,
+    "RES": 55,
+    "INT": 80,
+    "VOL": 92,
+    "PER": 80,
+    "ENE": 0,
+    "MAG": 70,
+    "PSI": 88,
+    "COM": 40,
+    "TEC": 20,
+    "FUR": 60
+   },
+   "roleAffinity": {
+    "tank": 20,
+    "assault": 35,
+    "specialist": 70,
+    "strategist": 92,
+    "support": 50
+   },
+   "passive": {
+    "id": "imperial-cult",
+    "name": "Culto imperiale",
+    "description": "Le menti della folla si piegano alla sua voce.",
+    "missionTypes": [
+     "mental",
+     "combat"
+    ],
+    "requiredMissionTags": [
+     "crowd"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Gran sacerdotessa dell'Impero di Vharn: le sue preghiere entrano nelle menti dei soldati nemici e le svuotano. L'Imperatore la teme più di qualsiasi esercito."
+  },
+  {
+   "id": "pulviscolo",
+   "characterId": "pulviscolo",
+   "name": "Pulviscolo",
+   "variantName": "Classica",
+   "universeId": "astral",
+   "factionIds": [
+    "void_pilgrims"
+   ],
+   "originIds": [
+    "cosmic"
+   ],
+   "powers": [
+    {
+     "powerId": "creazione_di_avatar_energetici",
+     "mastery": 80
+    },
+    {
+     "powerId": "trasferimento_di_energia",
+     "mastery": 85
+    },
+    {
+     "powerId": "sopravvivenza_nel_vuoto",
+     "mastery": 70
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 25,
+    "VEL": 70,
+    "RES": 60,
+    "INT": 70,
+    "VOL": 88,
+    "PER": 80,
+    "ENE": 85,
+    "MAG": 20,
+    "PSI": 40,
+    "COM": 25,
+    "TEC": 20,
+    "FUR": 75
+   },
+   "roleAffinity": {
+    "tank": 45,
+    "assault": 30,
+    "specialist": 70,
+    "strategist": 50,
+    "support": 88
+   },
+   "passive": {
+    "id": "shared-light",
+    "name": "Luce condivisa",
+    "description": "Divide la sua energia con gli alleati che usano l'energia.",
+    "missionTypes": [
+     "cosmic",
+     "combat",
+     "superboss"
+    ],
+    "requiredAllyTags": [
+     "energy"
+    ],
+    "scoreDelta": 4
+   },
+   "bio": "Una pellegrina che si è sciolta in polvere di stelle durante una traversata e si è ricomposta in mille copie luminose. Presta energia a chiunque cammini con lei."
+  },
+  {
+   "id": "pilastro",
+   "characterId": "pilastro",
+   "name": "Pilastro",
+   "variantName": "Classico",
+   "universeId": "prime",
+   "factionIds": [
+    "guardians"
+   ],
+   "originIds": [
+    "mutation"
+   ],
+   "powers": [
+    {
+     "powerId": "campi_di_forza",
+     "mastery": 85
+    },
+    {
+     "powerId": "generazione_di_bolle_energetiche",
+     "mastery": 80
+    },
+    {
+     "powerId": "scheletro_rinforzato",
+     "mastery": 70
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 80,
+    "VEL": 45,
+    "RES": 95,
+    "INT": 60,
+    "VOL": 88,
+    "PER": 65,
+    "ENE": 80,
+    "MAG": 0,
+    "PSI": 0,
+    "COM": 70,
+    "TEC": 30,
+    "FUR": 15
+   },
+   "roleAffinity": {
+    "tank": 96,
+    "assault": 55,
+    "specialist": 35,
+    "strategist": 45,
+    "support": 60
+   },
+   "passive": {
+    "id": "last-wall",
+    "name": "Ultimo muro",
+    "description": "Contro il nemico più grande la sua barriera regge per tutti.",
+    "missionTypes": [
+     "superboss"
+    ],
+    "requiredMissionTags": [
+     "boss"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Il più grosso dei Guardiani e il più tranquillo: quando apre le braccia, una cupola di forza copre un isolato. Lo chiamano per i crolli, gli uragani e i traslochi."
+  },
+  {
+   "id": "maestrale",
+   "characterId": "maestrale",
+   "name": "Maestrale",
+   "variantName": "Classico",
+   "universeId": "prime",
+   "factionIds": [
+    "guardians"
+   ],
+   "originIds": [
+    "mutation"
+   ],
+   "powers": [
+    {
+     "powerId": "generazione_di_tornado",
+     "mastery": 85
+    },
+    {
+     "powerId": "generazione_di_vento",
+     "mastery": 85
+    },
+    {
+     "powerId": "volo",
+     "mastery": 75
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 40,
+    "VEL": 92,
+    "RES": 55,
+    "INT": 60,
+    "VOL": 75,
+    "PER": 75,
+    "ENE": 88,
+    "MAG": 0,
+    "PSI": 0,
+    "COM": 70,
+    "TEC": 25,
+    "FUR": 40
+   },
+   "roleAffinity": {
+    "tank": 25,
+    "assault": 92,
+    "specialist": 60,
+    "strategist": 30,
+    "support": 50
+   },
+   "passive": {
+    "id": "clear-skies",
+    "name": "Cielo sgombro",
+    "description": "Spazza via fumo e nubi tossiche con una raffica.",
+    "missionTypes": [
+     "rescue",
+     "catastrophe"
+    ],
+    "requiredMissionTags": [
+     "toxic"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Un ragazzo dei Guardiani che ha imparato a volare prima di camminare, letteralmente. Arriva con una raffica e se ne va lasciando in ordine tutti i fogli dell'ufficio, ma altrove."
+  },
+  {
+   "id": "talpa",
+   "characterId": "talpa",
+   "name": "Talpa",
+   "variantName": "Classica",
+   "universeId": "prime",
+   "factionIds": [
+    "sentinels"
+   ],
+   "originIds": [
+    "training",
+    "mutation"
+   ],
+   "powers": [
+    {
+     "powerId": "transito_attraverso_il_proprio_corpo",
+     "mastery": 80
+    },
+    {
+     "powerId": "superudito",
+     "mastery": 85
+    },
+    {
+     "powerId": "visione_notturna",
+     "mastery": 70
+    }
+   ],
+   "alignment": "antihero",
+   "powerTier": "enhanced",
+   "stats": {
+    "FOR": 45,
+    "VEL": 65,
+    "RES": 60,
+    "INT": 75,
+    "VOL": 70,
+    "PER": 88,
+    "ENE": 0,
+    "MAG": 0,
+    "PSI": 0,
+    "COM": 65,
+    "TEC": 60,
+    "FUR": 90
+   },
+   "roleAffinity": {
+    "tank": 20,
+    "assault": 50,
+    "specialist": 92,
+    "strategist": 60,
+    "support": 30
+   },
+   "passive": {
+    "id": "double-agent",
+    "name": "Doppio gioco",
+    "description": "Conosce turni, codici e vicoli di tutta la città.",
+    "missionTypes": [
+     "infiltration",
+     "investigation"
+    ],
+    "requiredMissionTags": [
+     "urban"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "La talpa delle Sentinelle dentro la Notte Eterna, da sei anni. Entra ed esce dalle stanze passando attraverso il proprio corpo, e non ha mai detto a nessuno da che parte sta davvero."
+  },
+  {
+   "id": "idrante",
+   "characterId": "idrante",
+   "name": "Idrante",
+   "variantName": "Classico",
+   "universeId": "prime",
+   "factionIds": [
+    "civic_brigade"
+   ],
+   "originIds": [
+    "experiment"
+   ],
+   "powers": [
+    {
+     "powerId": "generazione_di_acqua",
+     "mastery": 85
+    },
+    {
+     "powerId": "assorbimento_di_fuoco",
+     "mastery": 80
+    },
+    {
+     "powerId": "immunita_al_calore",
+     "mastery": 75
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "enhanced",
+   "stats": {
+    "FOR": 70,
+    "VEL": 50,
+    "RES": 85,
+    "INT": 55,
+    "VOL": 80,
+    "PER": 65,
+    "ENE": 75,
+    "MAG": 0,
+    "PSI": 0,
+    "COM": 60,
+    "TEC": 45,
+    "FUR": 20
+   },
+   "roleAffinity": {
+    "tank": 88,
+    "assault": 45,
+    "specialist": 35,
+    "strategist": 30,
+    "support": 75
+   },
+   "passive": {
+    "id": "firewall",
+    "name": "Muro d'acqua",
+    "description": "Entra negli incendi e ne esce con tutti.",
+    "missionTypes": [
+     "rescue",
+     "catastrophe"
+    ],
+    "requiredMissionTags": [
+     "fire"
+    ],
+    "scoreDelta": 6
+   },
+   "bio": "Ex vigile del fuoco di Porto Vela: dopo un incidente in un impianto chimico, il suo corpo produce acqua sotto pressione. In caserma lo chiamano quando i pompieri non bastano."
+  },
+  {
+   "id": "ottavia",
+   "characterId": "ottavia",
+   "name": "Ottavia",
+   "variantName": "Classica",
+   "universeId": "prime",
+   "factionIds": [
+    "deep_court"
+   ],
+   "originIds": [
+    "biological"
+   ],
+   "powers": [
+    {
+     "powerId": "allungamento_degli_arti",
+     "mastery": 85
+    },
+    {
+     "powerId": "mimetismo_visivo",
+     "mastery": 80
+    },
+    {
+     "powerId": "respirazione_subacquea",
+     "mastery": 80
+    }
+   ],
+   "alignment": "antihero",
+   "powerTier": "enhanced",
+   "stats": {
+    "FOR": 55,
+    "VEL": 65,
+    "RES": 65,
+    "INT": 80,
+    "VOL": 65,
+    "PER": 80,
+    "ENE": 0,
+    "MAG": 0,
+    "PSI": 0,
+    "COM": 75,
+    "TEC": 35,
+    "FUR": 88
+   },
+   "roleAffinity": {
+    "tank": 35,
+    "assault": 70,
+    "specialist": 92,
+    "strategist": 50,
+    "support": 25
+   },
+   "passive": {
+    "id": "eight-arms",
+    "name": "Otto braccia",
+    "description": "Svuota una cassaforte mentre stringe la mano al custode.",
+    "missionTypes": [
+     "infiltration",
+     "investigation"
+    ],
+    "requiredMissionTags": [
+     "security"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Ladra gentiluomo della Corte Abissale, metà donna e metà polpo. Ruba alla superficie i tesori affondati che la superficie aveva rubato al mare, e lo considera un rimborso."
+  },
+  {
+   "id": "panico",
+   "characterId": "panico",
+   "name": "Panico",
+   "variantName": "Classico",
+   "universeId": "prime",
+   "factionIds": [
+    "nightfall"
+   ],
+   "originIds": [
+    "psychic"
+   ],
+   "powers": [
+    {
+     "powerId": "induzione_del_panico",
+     "mastery": 88
+    },
+    {
+     "powerId": "materializzazione_delle_paure",
+     "mastery": 80
+    },
+    {
+     "powerId": "assorbimento_della_paura",
+     "mastery": 70
+    }
+   ],
+   "alignment": "villain",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 35,
+    "VEL": 70,
+    "RES": 55,
+    "INT": 70,
+    "VOL": 80,
+    "PER": 75,
+    "ENE": 0,
+    "MAG": 0,
+    "PSI": 88,
+    "COM": 60,
+    "TEC": 30,
+    "FUR": 75
+   },
+   "roleAffinity": {
+    "tank": 15,
+    "assault": 80,
+    "specialist": 85,
+    "strategist": 40,
+    "support": 10
+   },
+   "passive": {
+    "id": "stampede",
+    "name": "Fuggi fuggi",
+    "description": "La folla terrorizzata intralcia i soccorsi.",
+    "missionTypes": [
+     "rescue",
+     "catastrophe"
+    ],
+    "requiredMissionTags": [
+     "civilians"
+    ],
+    "scoreDelta": -5
+   },
+   "bio": "Uno psicologo di Porto Vela che studiava le fobie e ha finito per collezionarle. Nella Notte Eterna lo chiamano quando serve una città vuota in cinque minuti."
+  },
+  {
+   "id": "molla",
+   "characterId": "molla",
+   "name": "Molla",
+   "variantName": "Classico",
+   "universeId": "prime",
+   "factionIds": [
+    "independent"
+   ],
+   "originIds": [
+    "experiment"
+   ],
+   "powers": [
+    {
+     "powerId": "trasformazione_in_gomma",
+     "mastery": 85
+    },
+    {
+     "powerId": "elasticita",
+     "mastery": 80
+    },
+    {
+     "powerId": "salto_sovrumano",
+     "mastery": 70
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "street",
+   "stats": {
+    "FOR": 55,
+    "VEL": 70,
+    "RES": 85,
+    "INT": 45,
+    "VOL": 70,
+    "PER": 55,
+    "ENE": 0,
+    "MAG": 0,
+    "PSI": 0,
+    "COM": 70,
+    "TEC": 25,
+    "FUR": 40
+   },
+   "roleAffinity": {
+    "tank": 85,
+    "assault": 70,
+    "specialist": 50,
+    "strategist": 15,
+    "support": 30
+   },
+   "passive": {
+    "id": "safety-net",
+    "name": "Rete di sicurezza",
+    "description": "Si stende come un telone sotto chi cade dall'alto.",
+    "missionTypes": [
+     "rescue"
+    ],
+    "requiredMissionTags": [
+     "aerial"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Fattorino in bicicletta caduto in una vasca di polimeri sperimentali. Ora rimbalza: sui muri, sui proiettili, sulle cattive notizie. Fa ancora le consegne, ma molto più in fretta."
+  },
+  {
+   "id": "malasorte",
+   "characterId": "malasorte",
+   "name": "Malasorte",
+   "variantName": "Classica",
+   "universeId": "prime",
+   "factionIds": [
+    "independent"
+   ],
+   "originIds": [
+    "magic"
+   ],
+   "powers": [
+    {
+     "powerId": "manipolazione_della_fortuna_negativa",
+     "mastery": 88
+    },
+    {
+     "powerId": "immunita_alla_precognizione",
+     "mastery": 70
+    },
+    {
+     "powerId": "percezione_delle_emozioni",
+     "mastery": 70
+    }
+   ],
+   "alignment": "antihero",
+   "powerTier": "enhanced",
+   "stats": {
+    "FOR": 30,
+    "VEL": 60,
+    "RES": 50,
+    "INT": 70,
+    "VOL": 75,
+    "PER": 75,
+    "ENE": 0,
+    "MAG": 80,
+    "PSI": 20,
+    "COM": 50,
+    "TEC": 30,
+    "FUR": 75
+   },
+   "roleAffinity": {
+    "tank": 20,
+    "assault": 55,
+    "specialist": 88,
+    "strategist": 60,
+    "support": 45
+   },
+   "passive": {
+    "id": "black-cat",
+    "name": "Gatto nero",
+    "description": "La sfortuna colpisce soprattutto i boss nemici.",
+    "missionTypes": [
+     "superboss",
+     "combat"
+    ],
+    "requiredMissionTags": [
+     "boss"
+    ],
+    "scoreDelta": 4
+   },
+   "bio": "Porta sfortuna, e lo sa: a chi la guarda storto cade un vaso in testa. Ha imparato a puntarla sui nemici, ma tiene comunque gli specchi coperti."
   }
  ]
 }

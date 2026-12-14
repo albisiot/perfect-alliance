@@ -1,5 +1,5 @@
 {
-  "meta": { "dataVersion": "0.3.0" },
+  "meta": { "dataVersion": "0.4.0" },
   "universes": [
     { "id": "prime", "name": "Prime", "description": "La Terra contemporanea, dove i supereroi sono una realtà pubblica." },
     { "id": "rift", "name": "Rift", "description": "Un mondo attraversato da fratture dimensionali e antiche magie." },
@@ -21,6 +21,11 @@
     { "id": "chrome_cartel", "name": "Cartello Cromo", "generic": false, "description": "Multinazionale di mercenari potenziati al servizio del miglior offerente." },
     { "id": "vharn_empire", "name": "Impero di Vharn", "generic": false, "description": "Impero alieno espansionista governato da una casta guerriera." },
     { "id": "void_pilgrims", "name": "Pellegrini del Vuoto", "generic": false, "description": "Mistici che attraversano lo spazio seguendo le energie tra le stelle." },
+    { "id": "tide_folk", "name": "Popolo delle Maree", "generic": false, "description": "Clan di navigatori e sciamani che vivono sui mari in tempesta di Rift." },
+    { "id": "stone_kingdom", "name": "Regno di Pietra", "generic": false, "description": "Antico regno scavato nelle montagne di Rift: lento a muoversi, impossibile da spostare." },
+    { "id": "psyche_circle", "name": "Circolo Psiche", "generic": false, "description": "Scuola di Eclipse dove i giovani con poteri mentali imparano a controllarli." },
+    { "id": "hour_keepers", "name": "Custodi dell'Ora", "generic": false, "description": "Ordine cosmico che sorveglia i punti in cui il tempo dell'universo si piega." },
+    { "id": "corsair_fleet", "name": "Flotta Corsara", "generic": false, "description": "Ciurme di contrabbandieri spaziali che vivono assaltando le navi dell'Impero di Vharn." },
     { "id": "independent", "name": "Indipendenti", "generic": true, "description": "Nessuna affiliazione stabile." }
   ],
   "origins": [

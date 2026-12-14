@@ -1,5 +1,5 @@
 {
- "meta": { "dataVersion": "0.3.0" },
+ "meta": { "dataVersion": "0.4.0" },
  "rules": [
   { "id": "affiliation", "type": "sharedFaction", "label": "Affiliazione", "minMembers": 2, "delta": 2 },
   { "id": "tight-team", "type": "sharedFaction", "label": "Squadra affiatata", "minMembers": 3, "delta": 1 },
@@ -40,7 +40,33 @@
   ["ysel", "coro"],
   ["riverbero", "nulla"],
   ["vela-solare", "kor-vath"],
-  ["ruggine", "gravis"]
+  ["ruggine", "gravis"],
+  ["risacca", "gorgo"],
+  ["brina", "salmastra"],
+  ["re-basalto", "gemma"],
+  ["scalpello", "duna"],
+  ["vincola", "oren"],
+  ["lanterna", "ilse"],
+  ["sciame", "spora"],
+  ["quiete", "leva"],
+  ["babele", "sonnambula"],
+  ["disturbo", "rumore-bianco"],
+  ["lusinga", "madama-cromo"],
+  ["lega", "isobara"],
+  ["ambra", "doc-sutura"],
+  ["isotopo", "fuliggine"],
+  ["meridiana", "clessidra"],
+  ["pendolo", "eone"],
+  ["ventura", "ancora"],
+  ["fiocina", "zecca"],
+  ["zenit", "vela-solare"],
+  ["ul-mar", "tor-velun"],
+  ["pulviscolo", "ysel"],
+  ["pilastro", "maestrale"],
+  ["talpa", "lince-grigia"],
+  ["idrante", "airone-bianco"],
+  ["ottavia", "murena"],
+  ["brina", "gelo"]
  ],
  "rivals": [
   ["bastione", "mastino"],
@@ -56,7 +82,18 @@
   ["spora", "linfa"],
   ["traghettatore", "fratello-sale"],
   ["mirino", "lama-neon"],
-  ["rumore-bianco", "madama-cromo"]
+  ["rumore-bianco", "madama-cromo"],
+  ["re-basalto", "duna"],
+  ["vincola", "strega-di-cenere"],
+  ["lanterna", "traghettatore"],
+  ["quiete", "dottor-morfeo"],
+  ["nebbia", "fuliggine"],
+  ["eone", "meridiana"],
+  ["ventura", "tor-velun"],
+  ["ul-mar", "nulla"],
+  ["ottavia", "corallina"],
+  ["panico", "silenzio"],
+  ["lusinga", "agente-zero"]
  ],
  "cooperativeBonds": [
   ["doc-sutura", "vipera"],
@@ -74,6 +111,9 @@
   { "id": "gravity-flight", "label": "Manovre orbitali", "tagsA": ["gravity"], "tagsB": ["flight"], "missionTypes": ["cosmic"] },
   { "id": "light-spirits", "label": "Luce e spiriti contro i non morti", "tagsA": ["light"], "tagsB": ["spirits", "necromancy"], "missionTypes": ["magic", "combat"], "missionTags": ["undead"] },
   { "id": "sound-detection", "label": "Ascolto tra le macerie", "tagsA": ["sound"], "tagsB": ["detection"], "missionTypes": ["rescue", "catastrophe"], "missionTags": ["collapse", "trapped"] },
-  { "id": "fire-air", "label": "Tempesta di fuoco", "tagsA": ["fire"], "tagsB": ["air", "weather"], "missionTypes": ["combat", "superboss"] }
+  { "id": "fire-air", "label": "Tempesta di fuoco", "tagsA": ["fire"], "tagsB": ["air", "weather"], "missionTypes": ["combat", "superboss"] },
+  { "id": "earth-water", "label": "Argini e canali", "tagsA": ["earth"], "tagsB": ["water"], "missionTypes": ["catastrophe", "rescue"], "missionTags": ["flood"] },
+  { "id": "time-precognition", "label": "Prevedere e correggere", "tagsA": ["time"], "tagsB": ["precognition"], "missionTypes": ["investigation", "cosmic", "superboss"] },
+  { "id": "shield-telepathy", "label": "Rete mentale protetta", "tagsA": ["mental_shield"], "tagsB": ["telepathy"], "missionTypes": ["mental"] }
  ]
 }
