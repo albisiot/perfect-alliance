@@ -13,7 +13,9 @@ import {
   setCaptain,
   type RunState,
 } from '../src/domain/draft.ts';
+import { canCompleteRoster, RosterFeasibility } from '../src/domain/matching.ts';
 import { RANDOM_PACK_SIZE, satisfiesCondition } from '../src/domain/offers.ts';
+import { streamFor } from '../src/domain/rng.ts';
 import { ROLES, type Role } from '../src/domain/types.ts';
 import { validateCatalog } from '../src/domain/validation.ts';
 import { DEFAULT_RULESET } from '../src/domain/config.ts';
@@ -186,6 +188,28 @@ describe('D07 catalogo senza quintetto fattibile', () => {
     const res = validateCatalog(raw, DEFAULT_RULESET);
     expect(res.ok).toBe(false);
     expect(res.errors.some((e) => /quintetto/.test(e.message))).toBe(true);
+  });
+});
+
+describe('D09 indice di fattibilità', () => {
+  it('dà sempre la stessa risposta del matching per cammini aumentanti', () => {
+    const rng = streamFor('d09', 'fattibilita');
+    const ids = [...new Set(data.heroes.map((h) => h.characterId))];
+    const draftable = (h: { id: string }) => getDerived(data, h.id).draftable;
+    let infeasible = 0;
+    for (let t = 0; t < 400; t++) {
+      // Metà dei casi lascia al massimo 12 identità libere: così compaiono spesso anche stati impossibili.
+      const left = t % 2 ? 1 + rng.int(12) : 1 + rng.int(ids.length);
+      const used = new Set(rng.shuffle(ids).slice(0, ids.length - left));
+      const free = rng.shuffle(ROLES).slice(0, 1 + rng.int(5)) as Role[];
+      const without = rng.pick(ids);
+      const index = new RosterFeasibility(data, used, draftable);
+      const expected = canCompleteRoster(free, new Set(used).add(without), data, draftable);
+      expect(index.canComplete(free, without)).toBe(expected);
+      expect(index.canComplete(free)).toBe(canCompleteRoster(free, used, data, draftable));
+      if (!expected) infeasible++;
+    }
+    expect(infeasible).toBeGreaterThan(40);
   });
 });
 

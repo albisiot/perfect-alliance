@@ -34,7 +34,7 @@ src/
     rng.ts         RNG deterministico a stream
     catalog.ts     indicizzazione del catalogo e valori derivati (tag, overall, CaptainFit)
     validation.ts  validazione completa del catalogo con messaggi leggibili
-    matching.ts    fattibilità del roster (matching bipartito)
+    matching.ts    fattibilità del roster (matching bipartito; indice di Hall per le verifiche in blocco)
     offers.ts      strategie di offerta ("come arrivano gli eroi")
     modes.ts       registro delle modalità
     draft.ts       stato della partita, scelte, reroll, capitano

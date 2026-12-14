@@ -1,9 +1,9 @@
 /**
  * Fattibilità del roster: matching bipartito ruoli liberi -> identità (characterId) residue.
- * Algoritmo di Kuhn (cammini aumentanti): al massimo 5 ruoli, quindi costo trascurabile.
+ * Algoritmo di Kuhn (cammini aumentanti) per la verifica singola; `RosterFeasibility` per le verifiche in blocco.
  */
 import type { GameData } from './catalog';
-import type { HeroVariant, Role } from './types';
+import { ROLES, type HeroVariant, type Role } from './types';
 
 /** Ruoli coperti da ciascuna identità (unione delle varianti ammesse). */
 export function identityRoleMap(
@@ -52,4 +52,56 @@ export function canCompleteRoster(
   heroFilter?: (h: HeroVariant) => boolean,
 ): boolean {
   return hasPerfectMatching(freeRoles, identityRoleMap(data, usedCharacterIds, heroFilter));
+}
+
+/** Maschera di bit dei ruoli (un bit per ruolo). */
+export function roleMask(roles: Iterable<Role>): number {
+  let m = 0;
+  for (const r of roles) m |= 1 << ROLES.indexOf(r);
+  return m;
+}
+
+const popcount = (x: number) => {
+  let n = 0;
+  for (; x; x &= x - 1) n++;
+  return n;
+};
+
+/**
+ * Indice di fattibilità equivalente a `canCompleteRoster`, pensato per valutare molti eroi sullo stesso stato.
+ * Conta le identità per insieme di ruoli coperti (con 5 ruoli al massimo 32 combinazioni) e applica la
+ * condizione di Hall: esiste un'assegnazione dei ruoli liberi a identità distinte se e solo se, per ogni
+ * sottoinsieme S di quei ruoli, almeno |S| identità coprono un ruolo di S.
+ * Costruzione O(eroi), poi ogni domanda costa al più 32 × 32 passi ed è memorizzata: valutare tutto il
+ * catalogo diventa lineare invece che quadratico.
+ */
+export class RosterFeasibility {
+  private readonly counts = new Array<number>(1 << ROLES.length).fill(0);
+  private readonly maskOfIdentity = new Map<string, number>();
+  private readonly memo = new Map<number, boolean>();
+
+  constructor(data: GameData, usedCharacterIds: ReadonlySet<string>, heroFilter?: (h: HeroVariant) => boolean) {
+    for (const [id, roles] of identityRoleMap(data, usedCharacterIds, heroFilter)) {
+      const m = roleMask(roles);
+      this.maskOfIdentity.set(id, m);
+      this.counts[m]++;
+    }
+  }
+
+  /** true se i ruoli liberi restano completabili senza usare l'identità indicata. */
+  canComplete(freeRoles: readonly Role[], withoutIdentity?: string): boolean {
+    const free = roleMask(freeRoles);
+    const removed = withoutIdentity === undefined ? -1 : (this.maskOfIdentity.get(withoutIdentity) ?? -1);
+    const key = free * 64 + removed + 1;
+    const cached = this.memo.get(key);
+    if (cached !== undefined) return cached;
+    let ok = true;
+    for (let s = free; s > 0 && ok; s = (s - 1) & free) {
+      let covering = 0;
+      for (let m = 1; m < this.counts.length; m++) if (m & s) covering += this.counts[m] - (m === removed ? 1 : 0);
+      if (covering < popcount(s)) ok = false;
+    }
+    this.memo.set(key, ok);
+    return ok;
+  }
 }

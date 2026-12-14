@@ -1,5 +1,5 @@
 {
- "meta": { "dataVersion": "0.4.0" },
+ "meta": { "dataVersion": "0.5.0" },
  "rules": [
   { "id": "affiliation", "type": "sharedFaction", "label": "Affiliazione", "minMembers": 2, "delta": 2 },
   { "id": "tight-team", "type": "sharedFaction", "label": "Squadra affiatata", "minMembers": 3, "delta": 1 },
@@ -66,7 +66,40 @@
   ["talpa", "lince-grigia"],
   ["idrante", "airone-bianco"],
   ["ottavia", "murena"],
-  ["brina", "gelo"]
+  ["brina", "gelo"],
+  ["sirena", "scafandro"],
+  ["narvalo", "abissa"],
+  ["perla", "cantore-profondo"],
+  ["prisma", "pilastro"],
+  ["glossa", "velo"],
+  ["grimaldello", "talpa"],
+  ["maschera", "panico"],
+  ["nonno-tuono", "voltaria"],
+  ["vespa", "molla"],
+  ["libeccio", "risacca"],
+  ["banchisa", "brina"],
+  ["mina", "scalpello"],
+  ["fucina", "re-basalto"],
+  ["nadir", "fratello-sale"],
+  ["morva", "lanterna"],
+  ["edera", "vecchio-faggio"],
+  ["cervo-bianco", "linfa"],
+  ["elementa", "sefira"],
+  ["miraggio", "scheggia"],
+  ["antenna", "disturbo"],
+  ["inerzia", "martello"],
+  ["siero", "lusinga"],
+  ["turbina", "bullone"],
+  ["usbergo", "carezza"],
+  ["oblio", "dottor-morfeo"],
+  ["dravh", "vesk"],
+  ["raxa", "quell"],
+  ["orizzonte", "nulla"],
+  ["soglia", "ysel"],
+  ["lancetta", "memento"],
+  ["bordata", "fiocina"],
+  ["cerotto", "zecca"],
+  ["egida", "ammiraglio-sereno"]
  ],
  "rivals": [
   ["bastione", "mastino"],
@@ -93,7 +126,16 @@
   ["ul-mar", "nulla"],
   ["ottavia", "corallina"],
   ["panico", "silenzio"],
-  ["lusinga", "agente-zero"]
+  ["lusinga", "agente-zero"],
+  ["narvalo", "ottavia"],
+  ["maschera", "specchio"],
+  ["calice", "morva"],
+  ["elementa", "strega-di-cenere"],
+  ["oblio", "memento"],
+  ["siero", "ambra"],
+  ["raxa", "cervo-bianco"],
+  ["dravh", "ammiraglio-sereno"],
+  ["vibrato", "sirena"]
  ],
  "cooperativeBonds": [
   ["doc-sutura", "vipera"],
@@ -114,6 +156,8 @@
   { "id": "fire-air", "label": "Tempesta di fuoco", "tagsA": ["fire"], "tagsB": ["air", "weather"], "missionTypes": ["combat", "superboss"] },
   { "id": "earth-water", "label": "Argini e canali", "tagsA": ["earth"], "tagsB": ["water"], "missionTypes": ["catastrophe", "rescue"], "missionTags": ["flood"] },
   { "id": "time-precognition", "label": "Prevedere e correggere", "tagsA": ["time"], "tagsB": ["precognition"], "missionTypes": ["investigation", "cosmic", "superboss"] },
-  { "id": "shield-telepathy", "label": "Rete mentale protetta", "tagsA": ["mental_shield"], "tagsB": ["telepathy"], "missionTypes": ["mental"] }
+  { "id": "shield-telepathy", "label": "Rete mentale protetta", "tagsA": ["mental_shield"], "tagsB": ["telepathy"], "missionTypes": ["mental"] },
+  { "id": "animals-plants", "label": "Richiamo della foresta", "tagsA": ["animals"], "tagsB": ["plants"], "missionTypes": ["rescue", "investigation", "combat"], "missionTags": ["environment"] },
+  { "id": "hacking-telepathy", "label": "Rete neurale", "tagsA": ["hacking"], "tagsB": ["telepathy"], "missionTypes": ["investigation", "infiltration"] }
  ]
 }

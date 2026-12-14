@@ -5,7 +5,7 @@
  */
 import { DomainError, getDerived, getHero, type GameData } from './catalog';
 import { ENGINE_VERSION } from './config';
-import { canCompleteRoster } from './matching';
+import { RosterFeasibility } from './matching';
 import { getMode } from './modes';
 import { getOfferStrategy, offerKey, satisfiesCondition, type AssignableHero } from './offers';
 import { streamFor } from './rng';
@@ -46,20 +46,29 @@ export function usedCharacterIds(state: Pick<RunState, 'picks'>, data: GameData)
   return new Set(state.picks.map((p) => getHero(data, p.heroId).characterId));
 }
 
+/** Ruoli liberi che l'eroe può occupare lasciando completabili gli altri, senza la sua identità. */
+function rolesKeepingRosterFeasible(index: RosterFeasibility, free: Role[], hero: HeroVariant, minAffinity: number): Role[] {
+  return free.filter((r) => hero.roleAffinity[r] >= minAffinity && index.canComplete(free.filter((x) => x !== r), hero.characterId));
+}
+
 /** Ruoli che l'eroe può occupare ora senza rendere impossibile il completamento (ignora le condizioni dell'offerta). */
 export function feasibleRoles(state: Pick<RunState, 'picks'>, hero: HeroVariant, data: GameData): Role[] {
   const used = usedCharacterIds(state, data);
   if (used.has(hero.characterId) || !getDerived(data, hero.id).draftable) return [];
-  const free = freeRoles(state);
-  const minAff = data.ruleset.roles.minAffinity;
-  const usedAfter = new Set(used).add(hero.characterId);
-  return free.filter((r) => hero.roleAffinity[r] >= minAff && canCompleteRoster(free.filter((x) => x !== r), usedAfter, data, isDraftable(data)));
+  const index = new RosterFeasibility(data, used, isDraftable(data));
+  return rolesKeepingRosterFeasible(index, freeRoles(state), hero, data.ruleset.roles.minAffinity);
 }
 
+/** Tutti gli eroi proponibili nello stato attuale, con i ruoli validi. Lineare nel numero di eroi. */
 export function assignableHeroes(state: Pick<RunState, 'picks'>, data: GameData): AssignableHero[] {
+  const used = usedCharacterIds(state, data);
+  const free = freeRoles(state);
+  const minAffinity = data.ruleset.roles.minAffinity;
+  const index = new RosterFeasibility(data, used, isDraftable(data));
   const out: AssignableHero[] = [];
   for (const hero of data.heroes) {
-    const validRoles = feasibleRoles(state, hero, data);
+    if (used.has(hero.characterId) || !getDerived(data, hero.id).draftable) continue;
+    const validRoles = rolesKeepingRosterFeasible(index, free, hero, minAffinity);
     if (validRoles.length) out.push({ hero, derived: getDerived(data, hero.id), validRoles });
   }
   return out;

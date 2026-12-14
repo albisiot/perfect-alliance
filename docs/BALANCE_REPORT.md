@@ -2,10 +2,10 @@
 
 Generato da `npm run balance` (scripts/balance.ts) — 2026-12-14.
 
-- Ruleset `0.3.0-s99`, motore `1.0.0`, dati `0.4.0`.
-- Catalogo: 123 varianti, 120 identità, 506 poteri, 100 missioni.
+- Ruleset `0.3.0-s99`, motore `1.0.0`, dati `0.5.0`.
+- Catalogo: 163 varianti, 160 identità, 506 poteri, 100 missioni.
 - Probabilità: logistic((score − difficoltà + 17) / 3.5), limiti 0.005–0.9995.
-- 10.000 draft per strategia con seed fisse `BAL-0 … BAL-9999` (le stesse per tutte le strategie); durata totale 1446.1 s su 8 core.
+- 10.000 draft per strategia con seed fisse `BAL-0 … BAL-9999` (le stesse per tutte le strategie); durata totale 1728.7 s su 8 core.
 - Balanced valuta ogni (candidato, ruolo) su un campione stratificato di 30 missioni, con gli slot vuoti riempiti da un profilo neutro (statistiche 50, affinità 75, nessun tag/potere/sinergia) e sceglie il capitano migliore; le altre strategie usano il capitano predefinito.
 - Le strategie vedono solo l’offerta del round corrente. L’oracle è una ricerca offline sull’intero catalogo e non è un avversario giocabile.
 
@@ -13,10 +13,10 @@ Generato da `npm run balance` (scripts/balance.ts) — 2026-12-14.
 
 | Strategia | Draft validi | Successi medi | Attesi medi | Dev. std | P5 | P25 | P50 | P75 | P95 | ≥90 | ≥95 | ≥99 | 100-0 reali | P(100-0) teorica media |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Random | 100.00% | 82.10 | 82.10 | 5.76 | 72 | 78 | 82 | 86 | 91 | 8.90% | 0.67% | 0.01% | 0.00% | 1.42e-5 |
-| Overall greedy | 100.00% | 88.97 | 88.97 | 4.28 | 82 | 86 | 89 | 92 | 96 | 47.67% | 8.92% | 0.48% | 0.10% | 6.00e-4 |
-| Role greedy | 100.00% | 85.09 | 85.08 | 5.62 | 75 | 81 | 85 | 89 | 94 | 22.27% | 3.60% | 0.29% | 0.06% | 6.44e-4 |
-| Balanced | 100.00% | 91.43 | 91.45 | 3.74 | 85 | 89 | 92 | 94 | 97 | 72.02% | 21.38% | 1.19% | 0.27% | 0.242% |
+| Random | 100.00% | 82.10 | 82.09 | 5.62 | 72 | 78 | 82 | 86 | 91 | 8.63% | 0.57% | 0.01% | 0.00% | 5.62e-6 |
+| Overall greedy | 100.00% | 88.88 | 88.88 | 4.23 | 82 | 86 | 89 | 92 | 96 | 46.16% | 8.67% | 0.25% | 0.03% | 4.65e-4 |
+| Role greedy | 100.00% | 84.91 | 84.94 | 5.50 | 76 | 81 | 85 | 89 | 94 | 20.50% | 3.24% | 0.16% | 0.03% | 4.68e-4 |
+| Balanced | 100.00% | 91.37 | 91.39 | 3.76 | 85 | 89 | 92 | 94 | 97 | 70.87% | 20.99% | 1.14% | 0.18% | 0.226% |
 
 ## Obiettivi orientativi (sezione 12)
 
@@ -26,35 +26,35 @@ Generato da `npm run balance` (scripts/balance.ts) — 2026-12-14.
 | Offerte con almeno 3 identità disponibili | ≥ 70% (catalogo a regime 200+) | 100.0% | raggiunto |
 | Frequenza fallback | < 1% (catalogo a regime) | 0.00% | raggiunto |
 | Media successi random | 65–85 | 82.10 | raggiunto |
-| Balanced vs random | ≥ +3 | +9.33 | raggiunto |
-| Balanced vs overall greedy | ≥ +1 | +2.46 | raggiunto |
-| Frequenza 100-0 con balanced | ≈ 0,1–2% | 0.27% | raggiunto |
-| 100-0 random inferiore a balanced | random < balanced | 0.00% < 0.27% | raggiunto |
-| Simulazione pura (100 missioni) | < 250 ms | 10.00 ms | raggiunto |
+| Balanced vs random | ≥ +3 | +9.27 | raggiunto |
+| Balanced vs overall greedy | ≥ +1 | +2.49 | raggiunto |
+| Frequenza 100-0 con balanced | ≈ 0,1–2% | 0.18% | raggiunto |
+| 100-0 random inferiore a balanced | random < balanced | 0.00% < 0.18% | raggiunto |
+| Simulazione pura (100 missioni) | < 250 ms | 10.28 ms | raggiunto |
 | Influenza della specializzazione | un eroe a basso overall può superare uno a overall alto nelle missioni pertinenti | 85/100 missioni | raggiunto |
 
 ## Tempi del motore
 
 | Strategia | Draft + scelte (ms/partita) | Simulazione 100 missioni (ms) |
 |---|---|---|
-| Random | 154.07 | 10.00 |
-| Overall greedy | 145.46 | 9.32 |
-| Role greedy | 150.33 | 9.30 |
-| Balanced | 233.49 | 7.76 |
+| Random | 78.65 | 10.28 |
+| Overall greedy | 92.11 | 12.17 |
+| Role greedy | 102.88 | 12.90 |
+| Balanced | 227.14 | 9.98 |
 
 ## Successo per categoria (tasso reale / atteso)
 
 | Categoria | Random | Overall greedy | Role greedy | Balanced |
 |---|---|---|---|---|
-| combat (25) | 86.9% / 86.9% | 93.3% / 93.2% | 88.7% / 88.6% | 94.1% / 94.0% |
-| rescue (15) | 92.8% / 92.8% | 95.8% / 95.8% | 94.0% / 94.0% | 96.4% / 96.4% |
-| infiltration (10) | 88.3% / 88.2% | 93.3% / 93.3% | 92.1% / 92.0% | 94.5% / 94.5% |
-| investigation (10) | 91.8% / 91.8% | 95.5% / 95.5% | 94.6% / 94.6% | 97.0% / 96.9% |
-| magic (10) | 75.5% / 75.5% | 80.2% / 80.4% | 79.3% / 79.4% | 90.0% / 90.1% |
-| cosmic (10) | 81.3% / 81.3% | 93.2% / 93.2% | 83.9% / 83.9% | 93.1% / 93.2% |
-| mental (10) | 77.7% / 77.7% | 86.3% / 86.4% | 82.6% / 82.7% | 91.8% / 91.9% |
-| catastrophe (5) | 80.7% / 80.7% | 89.9% / 89.9% | 85.0% / 84.9% | 91.6% / 91.6% |
-| superboss (5) | 19.2% / 19.3% | 38.6% / 38.6% | 26.4% / 26.3% | 44.8% / 44.8% |
+| combat (25) | 87.7% / 87.7% | 93.6% / 93.5% | 88.5% / 88.5% | 94.2% / 94.2% |
+| rescue (15) | 92.8% / 92.8% | 95.7% / 95.7% | 94.2% / 94.2% | 96.2% / 96.2% |
+| infiltration (10) | 87.3% / 87.2% | 92.5% / 92.4% | 91.9% / 91.9% | 93.6% / 93.6% |
+| investigation (10) | 91.5% / 91.5% | 94.9% / 94.9% | 94.4% / 94.4% | 97.2% / 97.1% |
+| magic (10) | 74.5% / 74.6% | 82.1% / 82.2% | 79.0% / 79.1% | 89.2% / 89.3% |
+| cosmic (10) | 81.8% / 81.9% | 93.5% / 93.5% | 83.8% / 83.8% | 93.0% / 93.0% |
+| mental (10) | 77.5% / 77.6% | 84.4% / 84.4% | 82.8% / 82.9% | 92.2% / 92.3% |
+| catastrophe (5) | 80.2% / 80.2% | 88.8% / 89.0% | 84.1% / 84.2% | 91.0% / 91.0% |
+| superboss (5) | 19.4% / 19.4% | 39.2% / 39.2% | 25.3% / 25.3% | 46.3% / 46.3% |
 
 ## Offerte (stessa generazione per tutte le strategie fino alla prima scelta divergente; dati della strategia Random)
 
@@ -62,162 +62,202 @@ Generato da `npm run balance` (scripts/balance.ts) — 2026-12-14.
 
 | Coppia di dimensioni | Frequenza |
 |---|---|
-| faction + power | 7.01% |
-| faction + origin | 6.87% |
-| faction + universe | 6.86% |
-| power + universe | 5.73% |
-| origin + universe | 5.68% |
-| origin + power | 5.64% |
+| faction + power | 6.96% |
+| faction + universe | 6.88% |
+| faction + origin | 6.86% |
+| power + universe | 5.71% |
+| origin + universe | 5.64% |
+| origin + power | 5.61% |
 | faction + role | 5.61% |
-| faction + powerTier | 5.15% |
-| origin + role | 4.87% |
-| power + powerTier | 4.68% |
+| faction + powerTier | 5.52% |
+| origin + role | 4.86% |
+| power + powerTier | 4.63% |
 | powerTier + universe | 4.62% |
-| power + role | 4.61% |
-| role + universe | 4.52% |
-| origin + powerTier | 4.47% |
-| alignment + faction | 4.04% |
-| powerTier + role | 3.66% |
-| alignment + power | 3.57% |
-| alignment + origin | 3.51% |
-| alignment + universe | 3.40% |
+| power + role | 4.60% |
+| role + universe | 4.50% |
+| origin + powerTier | 4.46% |
+| alignment + faction | 4.02% |
+| powerTier + role | 3.64% |
+| alignment + power | 3.58% |
+| alignment + origin | 3.48% |
+| alignment + universe | 3.36% |
 | alignment + powerTier | 2.83% |
-| alignment + role | 2.65% |
+| alignment + role | 2.64% |
 
 ## Utilizzo degli eroi (percentuale di draft in cui l’identità è scelta)
 
 | Identità | Random | Overall greedy | Role greedy | Balanced | Ruolo più usato (Balanced) |
 |---|---|---|---|---|---|
-| Ingegno | 8.4% | 23.8% | 7.4% | 21.6% | tank |
-| Regina Nox | 8.0% | 35.1% | 6.0% | 21.2% | specialist |
-| Abissa | 6.1% | 20.1% | 2.8% | 18.4% | tank |
-| Ysel | 3.9% | 14.6% | 3.5% | 14.8% | support |
-| Tor-Velun | 4.2% | 15.0% | 1.4% | 13.2% | tank |
-| Balestriera Ilse | 5.7% | 16.9% | 5.8% | 11.6% | specialist |
-| Astra Nova | 6.5% | 18.2% | 11.4% | 11.2% | assault |
-| Pilastro | 5.2% | 7.6% | 6.4% | 10.8% | tank |
-| Arcanista Veyra | 3.8% | 7.9% | 3.1% | 10.4% | support |
-| Cardo | 3.8% | 0.6% | 1.3% | 10.3% | specialist |
-| Meridiana | 4.6% | 19.2% | 9.3% | 10.2% | strategist |
-| Vecchia Salmastra | 5.9% | 0.0% | 8.2% | 9.8% | strategist |
-| Kor-Vath | 4.9% | 5.0% | 13.6% | 9.8% | tank |
-| Velo | 3.8% | 12.9% | 5.8% | 9.3% | specialist |
-| Sussurro | 3.5% | 8.9% | 2.5% | 9.3% | specialist |
-| Traghettatore | 5.2% | 12.7% | 0.2% | 8.9% | assault |
-| Faro | 4.3% | 15.8% | 1.8% | 8.9% | tank |
-| Lega | 5.0% | 12.8% | 1.9% | 8.1% | tank |
-| Re Frattura | 3.0% | 7.6% | 3.0% | 8.1% | strategist |
-| Vincola | 3.6% | 0.9% | 2.0% | 7.8% | strategist |
-| Agente Zero | 3.5% | 5.8% | 4.2% | 7.6% | specialist |
-| Madre Aurel | 2.3% | 1.1% | 7.6% | 7.4% | support |
-| Pendolo | 4.6% | 1.5% | 3.6% | 7.1% | tank |
-| Lama Neon | 4.7% | 11.7% | 7.9% | 7.1% | assault |
-| Babele | 3.8% | 0.2% | 1.2% | 7.1% | strategist |
-| Ul-Mar | 4.9% | 9.3% | 3.8% | 6.6% | strategist |
-| Ruggine | 5.9% | 10.7% | 1.4% | 6.6% | tank |
-| Idrante | 5.3% | 3.6% | 1.4% | 6.6% | tank |
-| Rumore Bianco | 5.1% | 3.0% | 5.0% | 6.6% | specialist |
-| Silenzio | 3.8% | 0.0% | 7.0% | 6.3% | support |
-| Fratello Sale | 6.5% | 1.6% | 1.2% | 6.3% | support |
-| Divoratrice | 4.3% | 8.5% | 5.0% | 6.1% | assault |
-| Sonnambula | 3.8% | 7.7% | 1.8% | 5.9% | support |
-| Lupo d'Argento | 6.5% | 0.8% | 7.7% | 5.8% | assault |
-| Vecchio Faggio | 5.3% | 11.5% | 2.2% | 5.7% | tank |
-| Madama Cromo | 4.5% | 8.9% | 10.0% | 5.6% | strategist |
-| Capitana Ventura | 3.7% | 12.0% | 5.8% | 5.5% | strategist |
-| Risacca | 4.7% | 12.5% | 2.3% | 5.5% | assault |
-| Cavaliere Runico | 4.5% | 0.0% | 5.7% | 5.4% | tank |
-| Isotopo | 4.4% | 6.1% | 5.0% | 5.2% | assault |
-| Mira-Esh | 3.2% | 7.4% | 9.3% | 5.1% | specialist |
-| Re Basalto | 3.6% | 8.4% | 4.1% | 5.0% | tank |
-| Polarità | 5.1% | 3.1% | 6.3% | 5.0% | assault |
-| Pulviscolo | 4.3% | 7.3% | 5.3% | 4.5% | support |
-| Stormo | 4.0% | 5.5% | 2.3% | 4.4% | strategist |
-| Eone | 5.1% | 4.3% | 3.3% | 4.3% | specialist |
-| Cantore Profondo | 2.7% | 1.1% | 0.6% | 4.3% | support |
-| Sorella Lumen | 3.2% | 2.7% | 9.9% | 3.9% | support |
-| Colosso d'Acciaio | 5.2% | 1.6% | 13.8% | 3.9% | tank |
-| Ancora | 3.8% | 0.6% | 9.3% | 3.6% | tank |
-| Linfa | 5.0% | 0.4% | 11.5% | 3.5% | support |
-| Nebbia | 3.4% | 3.1% | 3.3% | 3.4% | specialist |
-| Quiete | 4.5% | 0.6% | 6.7% | 3.4% | support |
-| Gorgo | 3.2% | 0.0% | 1.4% | 3.3% | tank |
-| Spettro Lieve | 3.7% | 0.0% | 10.0% | 3.2% | specialist |
-| Vela Solare | 7.6% | 3.5% | 2.6% | 3.2% | support |
-| Riverbero | 4.3% | 0.0% | 1.1% | 3.1% | tank |
-| Voltaria | 4.3% | 7.7% | 12.1% | 3.1% | assault |
-| Malasorte | 3.8% | 4.0% | 0.7% | 2.8% | specialist |
-| Doc Sutura | 4.9% | 0.0% | 11.0% | 2.6% | support |
-| Airone Bianco | 3.9% | 0.4% | 12.2% | 2.5% | support |
-| Ottavia | 4.3% | 1.3% | 3.6% | 2.5% | specialist |
-| Maestrale | 3.4% | 3.2% | 1.5% | 2.4% | assault |
-| Zenit | 5.1% | 4.2% | 1.2% | 2.3% | assault |
-| Talpa | 4.4% | 2.4% | 1.4% | 2.3% | specialist |
-| Coro | 3.6% | 0.0% | 3.2% | 2.3% | strategist |
-| Mastino | 4.6% | 0.0% | 3.5% | 2.2% | assault |
-| Mirino | 4.5% | 0.0% | 4.5% | 2.2% | specialist |
-| Muta | 5.8% | 3.3% | 1.3% | 2.1% | assault |
-| Vipera | 3.8% | 0.7% | 4.9% | 1.9% | assault |
-| Alchimista Tessa | 4.2% | 5.9% | 3.0% | 1.9% | specialist |
-| Circuito | 3.5% | 0.7% | 7.4% | 1.8% | strategist |
-| Nulla | 5.8% | 5.1% | 0.5% | 1.8% | tank |
-| Gemma | 4.2% | 0.0% | 1.5% | 1.6% | support |
-| Disturbo | 3.8% | 0.0% | 0.1% | 1.4% | specialist |
-| Lanterna | 2.1% | 1.0% | 3.6% | 1.4% | specialist |
-| Lusinga | 3.6% | 0.9% | 1.3% | 1.4% | strategist |
-| Strega di Cenere | 2.1% | 0.0% | 7.1% | 1.4% | assault |
-| Oracolo Sefira | 3.0% | 0.0% | 7.8% | 1.3% | support |
-| Sciame | 4.9% | 4.6% | 2.9% | 1.3% | specialist |
-| Vesk | 3.8% | 0.7% | 5.5% | 1.3% | assault |
-| Fiocina | 2.4% | 3.5% | 3.1% | 1.3% | assault |
-| Varco | 3.1% | 1.6% | 0.7% | 1.2% | specialist |
-| Specchio | 4.3% | 0.0% | 1.5% | 1.2% | specialist |
-| Fuliggine | 3.0% | 3.5% | 0.1% | 1.2% | assault |
-| Corallina | 4.4% | 0.0% | 5.5% | 1.2% | assault |
-| Scalpello | 4.8% | 4.7% | 1.2% | 1.1% | assault |
-| Cronista | 3.4% | 0.9% | 1.9% | 1.1% | strategist |
-| Scheggia | 3.8% | 0.7% | 1.6% | 1.0% | specialist |
-| Zecca | 3.0% | 0.1% | 1.0% | 1.0% | specialist |
-| Clessidra | 3.8% | 0.0% | 4.5% | 1.0% | support |
-| Brina | 4.1% | 0.1% | 2.3% | 0.9% | support |
-| Lince Grigia | 4.3% | 0.5% | 10.4% | 0.9% | assault |
-| Ala Cremisi | 3.0% | 2.6% | 4.7% | 0.8% | specialist |
-| Martello | 4.5% | 0.0% | 2.0% | 0.8% | tank |
-| Ambra | 2.2% | 0.6% | 1.9% | 0.8% | support |
-| Zephyra | 3.5% | 0.0% | 1.3% | 0.7% | specialist |
-| Murena | 3.1% | 0.0% | 1.6% | 0.7% | assault |
-| Scia | 2.9% | 0.0% | 5.9% | 0.7% | specialist |
-| Tecnoprete Ixil | 3.4% | 0.0% | 7.4% | 0.6% | strategist |
-| Rovo | 5.4% | 0.5% | 1.0% | 0.6% | support |
-| Argano | 4.7% | 0.9% | 1.8% | 0.6% | assault |
-| Golem di Fonte | 3.6% | 0.0% | 10.5% | 0.5% | tank |
-| Spora | 5.3% | 0.5% | 0.9% | 0.5% | assault |
-| Scriba Oren | 3.2% | 0.0% | 0.6% | 0.5% | strategist |
-| Isobara | 4.0% | 0.5% | 0.6% | 0.5% | strategist |
-| Duna | 2.1% | 5.9% | 1.1% | 0.4% | assault |
-| Viandante | 3.0% | 1.8% | 5.3% | 0.4% | specialist |
-| Quell | 3.0% | 0.0% | 2.3% | 0.4% | support |
-| Bastione | 3.7% | 0.0% | 7.7% | 0.4% | assault |
-| Brace | 2.4% | 0.3% | 5.7% | 0.4% | assault |
-| Gravis | 4.5% | 0.0% | 0.5% | 0.3% | assault |
-| Leva | 3.1% | 0.0% | 0.7% | 0.3% | assault |
-| Molla | 4.4% | 0.0% | 0.0% | 0.3% | tank |
-| Dottor Morfeo | 2.8% | 0.0% | 1.6% | 0.3% | support |
-| Rintocco | 2.7% | 0.0% | 0.9% | 0.3% | assault |
-| Panico | 1.6% | 2.1% | 0.4% | 0.2% | assault |
-| Titanella | 4.3% | 0.0% | 7.3% | 0.1% | tank |
-| Krill | 3.7% | 0.5% | 2.6% | 0.0% | tank |
-| Gelo | 4.4% | 0.0% | 0.3% | 0.0% | tank |
+| Ingegno | 6.1% | 19.2% | 6.8% | 16.4% | tank |
+| Regina Nox | 5.1% | 27.8% | 5.1% | 16.3% | specialist |
+| Abissa | 5.0% | 18.1% | 3.0% | 16.2% | tank |
+| Tor-Velun | 3.6% | 15.3% | 1.4% | 12.2% | tank |
+| Ysel | 2.4% | 12.2% | 2.4% | 11.5% | support |
+| Glossa | 3.8% | 0.2% | 1.6% | 11.0% | specialist |
+| Fucina | 4.7% | 21.7% | 1.3% | 10.6% | support |
+| Traghettatore | 4.2% | 11.9% | 0.7% | 8.6% | assault |
+| Kor-Vath | 3.6% | 3.9% | 9.3% | 8.6% | tank |
+| Meridiana | 3.0% | 15.5% | 8.6% | 8.3% | strategist |
+| Morva | 4.9% | 14.4% | 9.4% | 8.3% | assault |
+| Astra Nova | 4.3% | 13.6% | 8.2% | 8.2% | assault |
+| Sussurro | 2.5% | 6.6% | 2.6% | 8.0% | specialist |
+| Pilastro | 3.2% | 3.8% | 5.2% | 7.9% | tank |
+| Cardo | 2.9% | 0.4% | 1.2% | 7.9% | specialist |
+| Faro | 3.1% | 12.6% | 2.4% | 7.9% | tank |
+| Lega | 3.9% | 6.2% | 2.7% | 7.7% | tank |
+| Arcanista Veyra | 2.3% | 4.8% | 2.9% | 7.5% | support |
+| Ammiraglio Sereno | 2.9% | 3.9% | 5.3% | 7.5% | strategist |
+| Balestriera Ilse | 4.0% | 7.4% | 1.8% | 7.5% | specialist |
+| Vecchia Salmastra | 4.5% | 0.0% | 4.7% | 7.3% | strategist |
+| Idrante | 4.3% | 5.1% | 0.1% | 7.1% | tank |
+| Re Frattura | 2.6% | 7.4% | 2.2% | 6.8% | strategist |
+| Orizzonte | 4.1% | 7.4% | 2.2% | 6.6% | assault |
+| Nonno Tuono | 3.8% | 9.0% | 2.5% | 6.5% | strategist |
+| Rumore Bianco | 4.2% | 2.0% | 3.3% | 6.2% | specialist |
+| Madre Aurel | 2.3% | 0.6% | 7.1% | 6.0% | support |
+| Vincola | 2.6% | 0.2% | 1.8% | 5.8% | strategist |
+| Pendolo | 3.3% | 2.1% | 3.4% | 5.6% | tank |
+| Babele | 2.8% | 0.1% | 1.0% | 5.5% | strategist |
+| Velo | 3.1% | 12.0% | 5.6% | 5.4% | specialist |
+| Divoratrice | 3.6% | 7.9% | 4.9% | 5.3% | assault |
+| Ul-Mar | 3.3% | 6.0% | 3.2% | 5.2% | strategist |
+| Fratello Sale | 5.1% | 0.7% | 1.2% | 4.9% | support |
+| Vecchio Faggio | 4.3% | 1.2% | 3.7% | 4.6% | tank |
+| Cantore Profondo | 2.7% | 1.4% | 0.5% | 4.5% | support |
+| Lama Neon | 3.4% | 8.6% | 6.1% | 4.5% | assault |
+| Risacca | 3.5% | 9.0% | 1.8% | 4.5% | assault |
+| Polarità | 4.9% | 2.0% | 6.5% | 4.5% | assault |
+| Madama Cromo | 3.3% | 7.9% | 8.8% | 4.5% | strategist |
+| Silenzio | 3.2% | 0.4% | 7.0% | 4.4% | support |
+| Stormo | 3.4% | 4.9% | 1.9% | 4.3% | specialist |
+| Isotopo | 3.6% | 5.0% | 4.6% | 4.3% | assault |
+| Ruggine | 4.3% | 7.7% | 1.0% | 4.2% | tank |
+| Sonnambula | 2.5% | 5.9% | 1.1% | 4.1% | specialist |
+| Antenna | 3.5% | 0.9% | 1.2% | 4.0% | strategist |
+| Re Basalto | 3.7% | 1.8% | 5.6% | 4.0% | tank |
+| Mira-Esh | 2.4% | 6.3% | 7.3% | 4.0% | specialist |
+| Capitana Ventura | 2.7% | 8.9% | 4.2% | 3.9% | strategist |
+| Calice | 3.1% | 5.8% | 0.8% | 3.9% | specialist |
+| Agente Zero | 2.2% | 5.8% | 4.3% | 3.7% | strategist |
+| Maschera | 2.4% | 0.8% | 1.6% | 3.7% | specialist |
+| Colosso d'Acciaio | 3.6% | 1.1% | 10.0% | 3.7% | tank |
+| Cervo Bianco | 5.7% | 18.5% | 2.2% | 3.6% | support |
+| Cavaliere Runico | 2.6% | 0.0% | 4.1% | 3.2% | tank |
+| Narvalo | 3.3% | 2.6% | 0.5% | 3.0% | tank |
+| Pulviscolo | 2.5% | 5.6% | 2.0% | 3.0% | support |
+| Eone | 3.1% | 2.1% | 2.7% | 2.8% | specialist |
+| Nebbia | 2.2% | 1.3% | 2.2% | 2.8% | specialist |
+| Spettro Lieve | 2.9% | 0.0% | 9.1% | 2.7% | specialist |
+| Airone Bianco | 2.8% | 0.2% | 10.8% | 2.7% | support |
+| Lupo d'Argento | 5.0% | 0.1% | 3.0% | 2.7% | assault |
+| Quiete | 3.5% | 0.0% | 1.1% | 2.6% | support |
+| Elementa | 2.1% | 2.2% | 0.9% | 2.6% | assault |
+| Ancora | 3.4% | 0.6% | 8.3% | 2.6% | tank |
+| Voltaria | 3.2% | 6.0% | 8.9% | 2.6% | assault |
+| Sorella Lumen | 1.9% | 0.8% | 6.9% | 2.6% | support |
+| Linfa | 3.4% | 0.5% | 11.2% | 2.6% | support |
+| Egida | 4.9% | 1.2% | 2.5% | 2.5% | tank |
+| Riverbero | 3.3% | 0.0% | 1.2% | 2.5% | tank |
+| Ottavia | 3.0% | 1.4% | 3.3% | 2.5% | specialist |
+| Gorgo | 2.7% | 0.0% | 1.1% | 2.4% | tank |
+| Usbergo | 3.1% | 1.4% | 1.8% | 2.4% | tank |
+| Banchisa | 4.0% | 0.3% | 4.5% | 2.3% | tank |
+| Edera | 4.2% | 3.4% | 0.3% | 2.3% | tank |
+| Professor Oblio | 1.8% | 0.0% | 3.6% | 2.2% | strategist |
+| Prisma | 2.8% | 4.5% | 0.2% | 2.2% | specialist |
+| Soglia | 3.0% | 0.2% | 3.1% | 2.1% | support |
+| Coro | 2.6% | 0.0% | 2.9% | 2.1% | strategist |
+| Bordata | 2.5% | 0.2% | 0.8% | 2.0% | assault |
+| Mirino | 3.3% | 0.2% | 2.5% | 1.9% | assault |
+| Vela Solare | 4.9% | 1.8% | 1.9% | 1.9% | support |
+| Alchimista Tessa | 3.4% | 3.3% | 2.3% | 1.8% | specialist |
+| Grimaldello | 2.5% | 0.6% | 0.3% | 1.8% | specialist |
+| Nadir | 2.3% | 0.0% | 1.6% | 1.8% | support |
+| Mastino | 4.2% | 0.0% | 4.5% | 1.7% | assault |
+| Fiocina | 2.7% | 5.5% | 4.1% | 1.7% | specialist |
+| Talpa | 3.2% | 1.7% | 1.6% | 1.7% | specialist |
+| Cerotto | 2.1% | 0.0% | 2.5% | 1.7% | support |
+| Nulla | 4.5% | 3.6% | 0.7% | 1.6% | tank |
+| Doc Sutura | 3.6% | 0.0% | 9.7% | 1.6% | support |
+| Muta | 4.6% | 1.4% | 0.9% | 1.6% | assault |
+| Malasorte | 2.8% | 1.9% | 0.6% | 1.6% | specialist |
+| Zenit | 3.0% | 3.1% | 1.1% | 1.5% | assault |
+| Perla | 3.0% | 0.2% | 2.5% | 1.5% | support |
+| Memento | 3.1% | 1.7% | 0.3% | 1.5% | strategist |
+| Dravh | 3.5% | 2.4% | 0.8% | 1.4% | tank |
+| Bullone | 2.9% | 0.4% | 1.3% | 1.4% | support |
+| Varco | 2.6% | 1.8% | 0.6% | 1.4% | specialist |
+| Inerzia | 3.6% | 1.5% | 3.0% | 1.3% | tank |
+| Lanterna | 1.8% | 1.4% | 3.7% | 1.3% | specialist |
+| Disturbo | 2.6% | 0.0% | 0.1% | 1.3% | specialist |
+| Circuito | 2.1% | 0.0% | 6.6% | 1.2% | strategist |
+| Vipera | 2.3% | 0.6% | 3.4% | 1.2% | specialist |
+| Scalpello | 4.1% | 3.6% | 0.5% | 1.1% | assault |
+| Vespa | 2.7% | 0.7% | 1.5% | 1.1% | specialist |
+| Turbina | 3.2% | 13.0% | 2.5% | 1.1% | assault |
+| Raxa | 2.2% | 0.0% | 0.3% | 1.1% | specialist |
+| Ambra | 2.0% | 0.8% | 3.3% | 1.1% | support |
+| Oracolo Sefira | 2.4% | 0.0% | 6.7% | 1.1% | strategist |
+| Maestrale | 2.5% | 0.9% | 1.3% | 1.0% | assault |
+| Fuliggine | 2.5% | 2.2% | 0.1% | 1.0% | assault |
+| Zecca | 2.4% | 0.0% | 0.9% | 1.0% | specialist |
+| Vesk | 3.3% | 0.3% | 6.0% | 0.9% | assault |
+| Lusinga | 2.6% | 0.8% | 1.0% | 0.9% | strategist |
+| Specchio | 3.2% | 0.0% | 1.4% | 0.9% | specialist |
+| Gemma | 3.5% | 0.0% | 2.6% | 0.9% | support |
+| Scafandro | 3.9% | 1.3% | 0.4% | 0.9% | tank |
+| Scheggia | 2.4% | 0.1% | 0.8% | 0.8% | assault |
+| Miraggio | 2.1% | 4.7% | 5.3% | 0.8% | specialist |
+| Siero | 2.8% | 0.0% | 1.0% | 0.8% | specialist |
+| Sirena | 3.1% | 0.9% | 1.9% | 0.7% | support |
+| Martello | 3.8% | 0.0% | 1.7% | 0.7% | tank |
+| Cronista | 2.2% | 0.0% | 1.5% | 0.7% | strategist |
+| Brina | 2.4% | 0.0% | 1.7% | 0.7% | support |
+| Lancetta | 2.0% | 1.0% | 1.2% | 0.7% | specialist |
+| Sciame | 3.3% | 1.3% | 2.6% | 0.7% | specialist |
+| Ala Cremisi | 2.2% | 2.3% | 4.1% | 0.6% | specialist |
+| Vibrato | 2.2% | 1.3% | 0.6% | 0.6% | assault |
+| Murena | 2.3% | 0.1% | 1.1% | 0.6% | assault |
+| Zephyra | 2.4% | 0.0% | 1.1% | 0.5% | specialist |
+| Duna | 1.9% | 2.2% | 1.7% | 0.5% | specialist |
+| Clessidra | 2.6% | 0.0% | 4.0% | 0.5% | support |
+| Argano | 4.2% | 0.0% | 2.9% | 0.5% | assault |
+| Mina | 2.3% | 2.8% | 2.6% | 0.5% | assault |
+| Lince Grigia | 3.1% | 0.2% | 8.8% | 0.5% | assault |
+| Isobara | 2.8% | 0.4% | 0.3% | 0.4% | strategist |
+| Tecnoprete Ixil | 2.5% | 0.0% | 6.6% | 0.4% | strategist |
+| Corallina | 4.1% | 0.0% | 6.3% | 0.4% | support |
+| Libeccio | 2.1% | 0.1% | 0.7% | 0.4% | assault |
+| Viandante | 2.6% | 1.4% | 4.4% | 0.4% | specialist |
+| Rintocco | 2.1% | 0.3% | 1.1% | 0.3% | specialist |
+| Scriba Oren | 1.9% | 0.0% | 0.7% | 0.3% | strategist |
+| Dottor Morfeo | 2.4% | 0.0% | 1.3% | 0.3% | support |
+| Spora | 3.9% | 0.0% | 0.3% | 0.3% | assault |
+| Panico | 2.3% | 4.8% | 0.6% | 0.3% | assault |
+| Scia | 2.1% | 0.0% | 5.8% | 0.3% | specialist |
+| Quell | 2.4% | 0.0% | 1.0% | 0.3% | support |
+| Leva | 2.2% | 0.0% | 0.9% | 0.3% | assault |
+| Golem di Fonte | 2.7% | 0.0% | 7.6% | 0.2% | tank |
+| Strega di Cenere | 2.0% | 0.0% | 7.0% | 0.2% | assault |
+| Molla | 3.2% | 0.0% | 0.0% | 0.2% | tank |
+| Carezza | 2.2% | 0.0% | 5.2% | 0.2% | support |
+| Rovo | 4.0% | 0.3% | 0.5% | 0.2% | support |
+| Gravis | 3.6% | 0.0% | 0.4% | 0.2% | support |
+| Bastione | 2.6% | 0.0% | 5.9% | 0.2% | tank |
+| Brace | 1.7% | 0.0% | 4.3% | 0.1% | assault |
+| Titanella | 2.8% | 0.0% | 5.1% | 0.1% | tank |
+| Krill | 2.5% | 0.1% | 1.3% | 0.0% | assault |
+| Gelo | 3.4% | 0.0% | 0.2% | 0.0% | support |
 
 ## Oracle (ricerca offline, intero catalogo)
 
 | # | Squadra (ruolo) | Capitano | Successi attesi | P(100-0) teorica |
 |---|---|---|---|---|
-| 1 | Madre Aurel (support), Meridiana (strategist), Astra Nova (assault), Kor-Vath (tank), Regina Nox (specialist) | Kor-Vath | 99.60 | 66.643% |
-| 2 | Regina Nox (specialist), Ysel (strategist), Kor-Vath (tank), Madre Aurel (support), Astra Nova (assault) | Kor-Vath | 99.60 | 66.716% |
-| 3 | Regina Nox (specialist), Astra Nova (assault), Kor-Vath (tank), Meridiana (support), Ul-Mar (strategist) | Kor-Vath | 99.42 | 55.394% |
-| 4 | Ysel (support), Meridiana (strategist), Kor-Vath (tank), Cardo (specialist), Astra Nova (assault) | Kor-Vath | 99.37 | 52.312% |
-| 5 | Astra Nova (assault), Traghettatore (strategist), Regina Nox (specialist), Sussurro (support), Kor-Vath (tank) | Kor-Vath | 99.26 | 46.306% |
+| 1 | Madre Aurel (support), Astra Nova (assault), Kor-Vath (tank), Ammiraglio Sereno (strategist), Regina Nox (specialist) | Ammiraglio Sereno | 99.65 | 69.987% |
+| 2 | Astra Nova (support), Kor-Vath (tank), Regina Nox (specialist), Ammiraglio Sereno (strategist), Traghettatore (assault) | Ammiraglio Sereno | 99.52 | 61.092% |
+| 3 | Regina Nox (specialist), Tor-Velun (assault), Ul-Mar (support), Orizzonte (strategist), Dravh (tank) | Tor-Velun | 99.49 | 59.705% |
+| 4 | Ul-Mar (strategist), Regina Nox (specialist), Kor-Vath (tank), Meridiana (support), Astra Nova (assault) | Kor-Vath | 99.42 | 55.394% |
+| 5 | Astra Nova (assault), Meridiana (strategist), Kor-Vath (tank), Ysel (specialist), Soglia (support) | Kor-Vath | 99.41 | 54.247% |
 
 
 ## Influenza della specializzazione
@@ -225,7 +265,7 @@ Generato da `npm run balance` (scripts/balance.ts) — 2026-12-14.
 Ogni eroe viene inserito, nel suo ruolo migliore, in una squadra di quattro segnaposto neutri (senza capitano); si misura quanto aumenta la probabilità di successo di ogni missione. Overall mediano del catalogo: 51. Eroe di overall più alto: Regina Nox (64).
 
 - Missioni in cui un eroe sotto la mediana di overall aumenta la probabilità più dell’eroe di overall più alto: **85/100**.
-- Missioni in cui l’eroe più utile in assoluto è sotto la mediana di overall: **37/100**.
+- Missioni in cui l’eroe più utile in assoluto è sotto la mediana di overall: **38/100**.
 
 Esempi con lo scarto maggiore:
 
@@ -233,12 +273,12 @@ Esempi con lo scarto maggiore:
 |---|---|---|---|---|---|
 | Il patto infernale | magic | Vincola (49) | +96.8% | Regina Nox (64) | +3.2% |
 | Rituale dell'eclissi rossa | magic | Vincola (49) | +92.8% | Regina Nox (64) | +0.5% |
+| Il sigillo spezzato | magic | Nadir (49) | +92.8% | Regina Nox (64) | +1.9% |
 | La città senza memoria | mental | Silenzio (48) | +91.3% | Regina Nox (64) | +0.7% |
 | Guerra psichica | mental | Silenzio (48) | +91.3% | Regina Nox (64) | +0.7% |
 | Il burattinaio | mental | Silenzio (48) | +96.9% | Regina Nox (64) | +6.4% |
 | Invasione demoniaca a Rift | combat | Cavaliere Runico (48) | +91.0% | Regina Nox (64) | +2.5% |
-| Il sigillo spezzato | magic | Strega di Cenere (50) | +88.6% | Regina Nox (64) | +1.9% |
-| Fusione del reattore | catastrophe | Ingegno (45) | +77.0% | Regina Nox (64) | +2.7% |
+| Il ladro di ricordi | investigation | Glossa (50) | +87.6% | Regina Nox (64) | +12.1% |
 
 ## Errori
 
