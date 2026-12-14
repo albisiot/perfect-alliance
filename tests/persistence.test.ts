@@ -84,6 +84,36 @@ describe('P02 ricarica dopo il risultato', () => {
     expect(again.bests[key].wins).toBe(result.analysis.wins);
   });
 
+  it('refresh sulla schermata risultati: la partita conclusa si riapre identica e non viene ricontata', () => {
+    const reduce = createGameReducer(data);
+    let run = createRun({ runId: 'p02r', seed: 'P02R', modeId: 'classic' }, data);
+    while (run.phase === 'draft') run = pickFirst(run);
+    const simulated = reduce({ ...initialAppState, run, screen: 'confirmation' }, { type: 'START_SIMULATION' });
+    expect(simulated.run!.phase).toBe('simulated');
+    const save = withCurrentRun(recordResult(emptySave(), simulated.result!, '2026-12-14T10:00:00Z'), simulated.run);
+    const storage = memoryStorage();
+    writeSave(storage, save);
+
+    const loaded = loadSave(storage, versions);
+    expect(loaded.notices).toEqual([]);
+    expect(loaded.save.currentRun).toEqual(simulated.run);
+    const reopened = reduce(initialAppState, { type: 'RESUME_RUN', run: loaded.save.currentRun! });
+    expect(reopened.screen).toBe('results');
+    expect(reopened.result!.analysis.wins).toBe(simulated.result!.analysis.wins);
+    expect(reopened.result!.missions.map((m) => m.success)).toEqual(simulated.result!.missions.map((m) => m.success));
+    expect(recordResult(loaded.save, reopened.result!, '2026-12-14T11:00:00Z').history).toHaveLength(1);
+  });
+
+  it('una partita conclusa di una versione precedente viene scartata senza avviso', () => {
+    const storage = memoryStorage();
+    let run = createRun({ runId: 'oldsim', seed: 'OLDSIM', modeId: 'classic' }, data);
+    while (run.phase === 'draft') run = pickFirst(run);
+    writeSave(storage, withCurrentRun(emptySave(), { ...run, phase: 'simulated', rulesetVersion: '0.0.1-old' }));
+    const loaded = loadSave(storage, versions);
+    expect(loaded.save.currentRun).toBeNull();
+    expect(loaded.notices).toEqual([]);
+  });
+
   it('il record migliore si aggiorna solo con un risultato migliore e lo storico è limitato', () => {
     let save = emptySave();
     const results = Array.from({ length: 6 }, (_, i) => resultOf(`BEST-${i}`));

@@ -85,7 +85,8 @@ function Game({ data }: { data: GameData }) {
   useEffect(() => {
     setSave((prev) => {
       const run = state.run;
-      if (run && run.phase === 'simulated' && state.result) return withCurrentRun(recordResult(prev, state.result, new Date().toISOString()), null);
+      // La partita conclusa resta salvata: dopo un refresh i risultati si possono rivedere (ricalcolati dal seed).
+      if (run && run.phase === 'simulated' && state.result) return withCurrentRun(recordResult(prev, state.result, new Date().toISOString()), run);
       return prev.currentRun === run ? prev : withCurrentRun(prev, run);
     });
   }, [state.run, state.result]);

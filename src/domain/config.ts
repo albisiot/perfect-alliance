@@ -55,7 +55,7 @@ export type Ruleset = {
  */
 export const DEFAULT_RULESET: Ruleset = {
   id: 'classic',
-  version: '0.2.0-s99',
+  version: '0.3.0-s99',
   stats: { min: 0, max: 99, engineMultiplier: 1 },
   roles: { minAffinity: 50 },
   roleFit: { base: 0.85, affinityWeight: 0.15 },
@@ -67,7 +67,9 @@ export const DEFAULT_RULESET: Ruleset = {
   passiveCap: { min: -10, max: 10 },
   passiveDelta: { min: -8, max: 8 },
   teamScoreClamp: { min: 0, max: 100 },
-  probability: { advantageBias: 12, temperature: 5, min: 0.005, max: 0.9995 },
+  // Calibrato col benchmark (docs/BALANCE_REPORT.md): la specifica partiva da bias 12 / temperatura 5,
+  // con cui il 100-0 della strategia Balanced risultava ~0,001% (target 0,1–2%).
+  probability: { advantageBias: 17, temperature: 3.5, min: 0.005, max: 0.9995 },
   mastery: { min: 1, max: 100 },
   draft: {
     rounds: 5,

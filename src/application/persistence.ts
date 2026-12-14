@@ -133,7 +133,9 @@ export function loadSave(storage: StorageLike | null, versions: Versions): LoadR
   if (isObj(parsed.prefs)) save.prefs = { ...save.prefs, ...(parsed.prefs as Partial<Preferences>) };
   if (parsed.currentRun) {
     if (looksLikeRun(parsed.currentRun) && isRunCompatible(parsed.currentRun, versions)) save.currentRun = parsed.currentRun;
-    else {
+    else if (looksLikeRun(parsed.currentRun) && parsed.currentRun.phase === 'simulated') {
+      // Partita già conclusa e registrata nello storico: non serve conservarla né avvisare.
+    } else {
       save.legacy.push({ kind: 'incompatible-run', run: parsed.currentRun });
       notices.push('La partita in corso apparteneva a una versione precedente delle regole: avvia un nuovo draft. I record sono stati conservati.');
     }

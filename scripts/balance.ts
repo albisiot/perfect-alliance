@@ -140,6 +140,44 @@ export function draftWith(strategy: StrategyId, seed: string): { picks: RosterSl
 }
 
 // ---------------------------------------------------------------------------
+// Influenza della specializzazione (sezione 12)
+// ---------------------------------------------------------------------------
+
+type Pick = { name: string; overall: number; gain: number };
+type SpecializationRow = { mission: Mission; best: Pick; topOverall: Pick; bestLow: Pick | null };
+
+/**
+ * Per ogni missione: guadagno di probabilità di ciascun eroe inserito (nel suo ruolo migliore)
+ * in una squadra di quattro segnaposto neutri, senza capitano. Confronta il migliore fra gli eroi
+ * sotto la mediana di overall con l'eroe di overall più alto del catalogo.
+ */
+function specialization(): { median: number; rows: SpecializationRow[] } {
+  const heroes = data.heroes.filter((h) => getDerived(data, h.id).draftable);
+  const overalls = heroes.map((h) => getDerived(data, h.id).overall).sort((a, b) => a - b);
+  const median = overalls[Math.floor(overalls.length / 2)];
+  const top = argmax(heroes, (h) => [getDerived(data, h.id).overall]);
+  const probWith = (mission: Mission, hero: HeroVariant | null, role: Role | null) => {
+    const team: TeamSlot[] = hero && role ? buildTeam([{ heroId: hero.id, role }], data) : [];
+    for (const r of ROLES) if (r !== role) team.push({ role: r, member: placeholder(r) });
+    return successProbability(calculateMissionScore(team, null, mission, data).total, mission.difficulty, data.ruleset);
+  };
+  const rows = data.missions.map((mission) => {
+    const base = probWith(mission, null, null);
+    const gainOf = (h: HeroVariant): Pick => ({
+      name: heroName(h.characterId),
+      overall: getDerived(data, h.id).overall,
+      gain: Math.max(...getDerived(data, h.id).eligibleRoles.map((r) => probWith(mission, h, r) - base)),
+    });
+    const picks = heroes.map(gainOf);
+    const best = picks.reduce((a, b) => (b.gain > a.gain ? b : a));
+    const low = picks.filter((x) => x.overall < median);
+    const bestLow = low.length ? low.reduce((a, b) => (b.gain > a.gain ? b : a)) : null;
+    return { mission, best, topOverall: gainOf(top), bestLow };
+  });
+  return { median, rows };
+}
+
+// ---------------------------------------------------------------------------
 // Esecuzione di un blocco di draft (processo worker)
 // ---------------------------------------------------------------------------
 
@@ -359,7 +397,7 @@ function heroName(characterId: string): string {
   return data.heroes.find((h) => h.characterId === characterId)?.name ?? characterId;
 }
 
-function report(results: Record<StrategyId, Chunk>, oracleTeams: OracleTeam[], drafts: number, elapsedS: number): string {
+function report(results: Record<StrategyId, Chunk>, oracleTeams: OracleTeam[], drafts: number, elapsedS: number, spec: ReturnType<typeof specialization>): string {
   const L: string[] = [];
   const rs = data.ruleset;
   L.push('# Report di bilanciamento', '');
@@ -392,6 +430,7 @@ function report(results: Record<StrategyId, Chunk>, oracleTeams: OracleTeam[], d
   const fallback = r.fallbacks / r.offers;
   const perfB = b.wins.filter((x) => x === 100).length / b.wins.length;
   const perfR = r.wins.filter((x) => x === 100).length / r.wins.length;
+  const specWins = spec.rows.filter((x) => x.bestLow && x.bestLow.gain > x.topOverall.gain);
   const rows: [string, string, string, boolean | null][] = [
     ['Draft validi che arrivano a cinque scelte', '100%', STRATEGIES.map((s) => pc(results[s].valid / results[s].drafts, 2)).join(' / '), STRATEGIES.every((s) => results[s].valid === results[s].drafts)],
     ['Offerte con almeno 3 identità disponibili', '≥ 70% (catalogo a regime 200+)', pc(offersGe3), offersGe3 >= 0.7],
@@ -402,6 +441,7 @@ function report(results: Record<StrategyId, Chunk>, oracleTeams: OracleTeam[], d
     ['Frequenza 100-0 con balanced', '≈ 0,1–2%', pc(perfB, 2), perfB >= 0.001 && perfB <= 0.02],
     ['100-0 random inferiore a balanced', 'random < balanced', `${pc(perfR, 2)} < ${pc(perfB, 2)}`, perfR < perfB || (perfR === 0 && perfB === 0 ? null : false)],
     ['Simulazione pura (100 missioni)', '< 250 ms', `${f2(r.simMs / r.drafts)} ms`, r.simMs / r.drafts < 250],
+    ['Influenza della specializzazione', 'un eroe a basso overall può superare uno a overall alto nelle missioni pertinenti', `${specWins.length}/100 missioni`, specWins.length > 0],
   ];
   L.push('| Metrica | Target | Misurato | Esito |', '|---|---|---|---|');
   for (const [m, t, v, ok] of rows) L.push(`| ${m} | ${t} | ${v} | ${ok === null ? 'n/d' : ok ? 'raggiunto' : '**non raggiunto**'} |`);
@@ -442,11 +482,27 @@ function report(results: Record<StrategyId, Chunk>, oracleTeams: OracleTeam[], d
   });
   L.push('');
 
+  L.push('', '## Influenza della specializzazione', '');
+  L.push(
+    `Ogni eroe viene inserito, nel suo ruolo migliore, in una squadra di quattro segnaposto neutri (senza capitano); si misura quanto aumenta la probabilità di successo di ogni missione. Overall mediano del catalogo: ${spec.median}. Eroe di overall più alto: ${spec.rows[0].topOverall.name} (${spec.rows[0].topOverall.overall}).`,
+    '',
+    `- Missioni in cui un eroe sotto la mediana di overall aumenta la probabilità più dell’eroe di overall più alto: **${specWins.length}/100**.`,
+    `- Missioni in cui l’eroe più utile in assoluto è sotto la mediana di overall: **${spec.rows.filter((x) => x.best.overall < spec.median).length}/100**.`,
+    '',
+    'Esempi con lo scarto maggiore:',
+    '',
+    '| Missione | Categoria | Eroe a basso overall | Guadagno | Eroe a overall più alto | Guadagno |',
+    '|---|---|---|---|---|---|',
+  );
+  for (const x of [...specWins].sort((a, b) => b.bestLow!.gain - b.topOverall.gain - (a.bestLow!.gain - a.topOverall.gain)).slice(0, 8))
+    L.push(`| ${x.mission.title} | ${x.mission.type} | ${x.bestLow!.name} (${x.bestLow!.overall}) | +${pc(x.bestLow!.gain)} | ${x.topOverall.name} (${x.topOverall.overall}) | +${pc(x.topOverall.gain)} |`);
+  L.push('');
   const errors = STRATEGIES.flatMap((s) => results[s].errors);
   L.push('## Errori', '', errors.length ? errors.slice(0, 20).map((e) => `- ${e}`).join('\n') : 'Nessun errore durante i draft.', '');
   L.push('## Note', '');
   L.push('- I target sono orientativi e riferiti a un catalogo a regime (200+ eroi): con ~40 identità le metriche di varietà delle offerte possono non essere raggiungibili; sono riportate senza correzioni a posteriori.');
   L.push('- Gli esiti non vengono mai alterati per forzare i target: eventuali ritocchi vanno fatti in configurazione (bias, temperatura, difficoltà, limiti) e il benchmark va rieseguito.');
+  L.push('- Storia della calibrazione (valori iniziali della specifica, combinazioni provate, scelta finale): `docs/DECISIONS.md`, voce D-022.');
   return L.join('\n') + '\n';
 }
 
@@ -481,7 +537,7 @@ async function main() {
   process.stderr.write('\n  oracle…\n');
   const results = Object.fromEntries(STRATEGIES.map((s) => [s, mergeChunks(chunks.filter((c) => c.strategy === s))])) as Record<StrategyId, Chunk>;
   const oracleTeams = oracle(drafts >= 10000 ? 24 : 8);
-  const md = report(results, oracleTeams, drafts, (performance.now() - t0) / 1000);
+  const md = report(results, oracleTeams, drafts, (performance.now() - t0) / 1000, specialization());
   writeFileSync(out, md);
   for (const s of STRATEGIES) console.log(`${STRATEGY_LABEL[s].padEnd(15)} successi medi ${f2(mean(results[s].wins))}  attesi ${f2(mean(results[s].expected))}  100-0 ${results[s].wins.filter((x) => x === 100).length}`);
   console.log(`Oracle migliore: ${f2(oracleTeams[0].expected)} successi attesi`);

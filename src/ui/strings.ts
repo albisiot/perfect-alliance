@@ -72,6 +72,9 @@ export const ROLE_STATUS_TEXT = {
 export const T = {
   newGame: 'Nuova partita',
   resume: 'Riprendi partita',
+  lastRun: 'Ultima partita',
+  reviewResults: 'Rivedi i risultati',
+  dismiss: 'Chiudi',
   abandon: 'Abbandona partita',
   play: 'Gioca',
   comingSoon: 'In arrivo',

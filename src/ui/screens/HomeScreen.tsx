@@ -10,6 +10,8 @@ export function HomeScreen() {
   const [seed, setSeed] = useState('');
   const [confirmReset, setConfirmReset] = useState(false);
   const current = state.run && state.run.phase !== 'simulated' ? state.run : null;
+  const finished = state.run && state.run.phase === 'simulated' ? state.run : null;
+  const finishedSummary = finished ? save.history.find((h) => h.runId === finished.runId) : undefined;
   const modes = GAME_MODES.filter((m) => m.available);
   const upcoming = GAME_MODES.filter((m) => !m.available);
   const cleanSeed = seed.trim().toUpperCase().replace(/\s+/g, '-').slice(0, 40);
@@ -38,6 +40,29 @@ export function HomeScreen() {
             </button>
             <button type="button" className="btn" onClick={() => dispatch({ type: 'ABANDON_RUN' })}>
               {T.abandon}
+            </button>
+          </div>
+        </section>
+      )}
+
+      {finished && (
+        <section className="card resume-card" aria-labelledby="last-run-title">
+          <h2 id="last-run-title">{T.lastRun}</h2>
+          <p>
+            {getMode(finished.modeId).name} · seed <code>{finished.seed}</code>
+            {finishedSummary && (
+              <>
+                {' '}
+                · <strong>{finishedSummary.wins}‑{finishedSummary.losses}</strong>
+              </>
+            )}
+          </p>
+          <div className="actions">
+            <button type="button" className="btn btn-primary" onClick={() => dispatch({ type: 'RESUME_RUN', run: finished })}>
+              {T.reviewResults}
+            </button>
+            <button type="button" className="btn" onClick={() => dispatch({ type: 'ABANDON_RUN' })}>
+              {T.dismiss}
             </button>
           </div>
         </section>
