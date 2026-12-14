@@ -1,5 +1,5 @@
 {
- "meta": { "dataVersion": "0.5.0" },
+ "meta": { "dataVersion": "0.6.0" },
  "rules": [
   { "id": "affiliation", "type": "sharedFaction", "label": "Affiliazione", "minMembers": 2, "delta": 2 },
   { "id": "tight-team", "type": "sharedFaction", "label": "Squadra affiatata", "minMembers": 3, "delta": 1 },
@@ -99,7 +99,39 @@
   ["lancetta", "memento"],
   ["bordata", "fiocina"],
   ["cerotto", "zecca"],
-  ["egida", "ammiraglio-sereno"]
+  ["egida", "ammiraglio-sereno"],
+  ["funambola", "bombo"],
+  ["inchiostra", "imbonitore"],
+  ["contrafforte", "scafandro"],
+  ["gabbiano", "airone-bianco"],
+  ["ghiandaia", "grimaldello"],
+  ["seppia", "narvalo"],
+  ["tregua", "maestrale"],
+  ["becchino", "traghettatore"],
+  ["segugio", "lanterna"],
+  ["tramontana", "libeccio"],
+  ["conchiglia", "risacca"],
+  ["menhir", "re-basalto"],
+  ["portinaia", "veyra"],
+  ["tessitrice", "edera"],
+  ["mano-lunga", "usbergo"],
+  ["sinapsi", "carezza"],
+  ["cifra", "disturbo"],
+  ["ninnananna", "sussurro"],
+  ["scarica", "miraggio"],
+  ["neutrino", "isotopo"],
+  ["vetraia", "gemma"],
+  ["calamita", "martello"],
+  ["plotone", "mirino"],
+  ["zavorra", "ventura"],
+  ["mozzo", "fiocina"],
+  ["messaggera-tal", "ammiraglio-sereno"],
+  ["solstizio", "egida"],
+  ["cometa", "vela-solare"],
+  ["ritornello", "clessidra"],
+  ["inquisitrice-saal", "mira-esh"],
+  ["brakk", "tor-velun"],
+  ["riflessa", "soglia"]
  ],
  "rivals": [
   ["bastione", "mastino"],
@@ -135,7 +167,16 @@
   ["siero", "ambra"],
   ["raxa", "cervo-bianco"],
   ["dravh", "ammiraglio-sereno"],
-  ["vibrato", "sirena"]
+  ["vibrato", "sirena"],
+  ["babau", "dottor-morfeo"],
+  ["zolfo", "nadir"],
+  ["inquilino", "tregua"],
+  ["comare-malocchio", "malasorte"],
+  ["calamita", "polarita"],
+  ["banchiera", "madama-cromo"],
+  ["entropia", "ritornello"],
+  ["brakk", "zavorra"],
+  ["inquisitrice-saal", "sinapsi"]
  ],
  "cooperativeBonds": [
   ["doc-sutura", "vipera"],
@@ -158,6 +199,8 @@
   { "id": "time-precognition", "label": "Prevedere e correggere", "tagsA": ["time"], "tagsB": ["precognition"], "missionTypes": ["investigation", "cosmic", "superboss"] },
   { "id": "shield-telepathy", "label": "Rete mentale protetta", "tagsA": ["mental_shield"], "tagsB": ["telepathy"], "missionTypes": ["mental"] },
   { "id": "animals-plants", "label": "Richiamo della foresta", "tagsA": ["animals"], "tagsB": ["plants"], "missionTypes": ["rescue", "investigation", "combat"], "missionTags": ["environment"] },
-  { "id": "hacking-telepathy", "label": "Rete neurale", "tagsA": ["hacking"], "tagsB": ["telepathy"], "missionTypes": ["investigation", "infiltration"] }
+  { "id": "hacking-telepathy", "label": "Rete neurale", "tagsA": ["hacking"], "tagsB": ["telepathy"], "missionTypes": ["investigation", "infiltration"] },
+  { "id": "sleep-stealth", "label": "Notte silenziosa", "tagsA": ["sleep"], "tagsB": ["stealth"], "missionTypes": ["infiltration"] },
+  { "id": "telekinesis-shield", "label": "Rete di sicurezza", "tagsA": ["telekinesis"], "tagsB": ["shield"], "missionTypes": ["rescue", "catastrophe"], "missionTags": ["collapse"] }
  ]
 }

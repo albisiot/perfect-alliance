@@ -1,5 +1,5 @@
 {
-  "meta": { "dataVersion": "0.5.0" },
+  "meta": { "dataVersion": "0.6.0" },
   "universes": [
     { "id": "prime", "name": "Prime", "description": "La Terra contemporanea, dove i supereroi sono una realtà pubblica." },
     { "id": "rift", "name": "Rift", "description": "Un mondo attraversato da fratture dimensionali e antiche magie." },
@@ -26,6 +26,7 @@
     { "id": "psyche_circle", "name": "Circolo Psiche", "generic": false, "description": "Scuola di Eclipse dove i giovani con poteri mentali imparano a controllarli." },
     { "id": "hour_keepers", "name": "Custodi dell'Ora", "generic": false, "description": "Ordine cosmico che sorveglia i punti in cui il tempo dell'universo si piega." },
     { "id": "corsair_fleet", "name": "Flotta Corsara", "generic": false, "description": "Ciurme di contrabbandieri spaziali che vivono assaltando le navi dell'Impero di Vharn." },
+    { "id": "circus_prodigies", "name": "Circo dei Prodigi", "generic": false, "description": "Compagnia itinerante di artisti con poteri: di giorno spettacoli, di notte salvataggi che nessuno vede." },
     { "id": "independent", "name": "Indipendenti", "generic": true, "description": "Nessuna affiliazione stabile." }
   ],
   "origins": [
