@@ -6,6 +6,12 @@ import { name, roleName, shownVariant } from '../format';
 import { STAT_LABELS, T } from '../strings';
 import { HeroAvatar } from './HeroAvatar';
 
+/**
+ * Carta eroe compatta (D-033), per confrontare a colpo d'occhio i candidati anche su telefono:
+ * intestazione (ritratto, nome, universo · livello · allineamento, overall), fazioni e origini con le tre
+ * statistiche migliori sulla stessa riga, poteri di seguito invece che uno per riga, ruoli con «Dettagli» accanto.
+ * Il contenuto è fatto di soli `span` perché sta dentro il pulsante di selezione.
+ */
 export function HeroCard({
   hero,
   selected,
@@ -31,66 +37,70 @@ export function HeroCard({
     .slice(0, 3);
   const body = (
     <>
-      <div className="hero-head">
-        <HeroAvatar hero={hero} />
-        <div className="hero-title">
-          <strong className="hero-name">{hero.name}</strong>
-          {variant && <span className="hero-variant">{variant}</span>}
+      <span className="hero-head">
+        <HeroAvatar hero={hero} size="sm" />
+        <span className="hero-title">
+          <span className="hero-name-line">
+            <strong className="hero-name">{hero.name}</strong>
+            {variant && <span className="hero-variant"> {variant}</span>}
+          </span>
           <span className="hero-meta">
             {name(data, 'universes', hero.universeId)} · {name(data, 'powerTiers', hero.powerTier)} · {name(data, 'alignments', hero.alignment)}
           </span>
-        </div>
+        </span>
         {!hideStats && (
           <span className="overall" title={T.overall}>
             {Math.round(d.overall)}
           </span>
         )}
-      </div>
-      <div className="chips">
-        {hero.factionIds.map((f) => (
-          <span className="chip chip-faction" key={f}>
-            {name(data, 'factions', f)}
-          </span>
-        ))}
-        {hero.originIds.map((o) => (
-          <span className="chip chip-origin" key={o}>
-            {name(data, 'origins', o)}
-          </span>
-        ))}
-      </div>
-      {!hideStats && (
-        <p className="top-stats">
-          {top.map((k) => (
-            <span key={k} title={STAT_LABELS[k].name}>
-              {STAT_LABELS[k].short} <b>{hero.stats[k]}</b>
+      </span>
+      <span className="hero-tags">
+        <span className="hero-chips">
+          {hero.factionIds.map((f) => (
+            <span className="chip chip-faction" key={f}>
+              {name(data, 'factions', f)}
             </span>
           ))}
-        </p>
-      )}
-      <ul className="power-list">
+          {hero.originIds.map((o) => (
+            <span className="chip chip-origin" key={o}>
+              {name(data, 'origins', o)}
+            </span>
+          ))}
+        </span>
+        {!hideStats && (
+          <span className="top-stats">
+            {top.map((k) => (
+              <span key={k} title={STAT_LABELS[k].name}>
+                {STAT_LABELS[k].short} <b>{hero.stats[k]}</b>
+              </span>
+            ))}
+          </span>
+        )}
+      </span>
+      <span className="power-inline">
         {hero.powers.map((p) => {
           const def = data.powersById.get(p.powerId);
           return (
-            <li key={p.powerId}>
-              <span>{def?.nameIt ?? p.powerId}</span>
-              {!hideStats && <span className="muted"> · {p.mastery}</span>}
-            </li>
+            <span className="power-item" key={p.powerId}>
+              {def?.nameIt ?? p.powerId}
+              {!hideStats && <span className="power-mastery"> {p.mastery}</span>}
+            </span>
           );
         })}
-      </ul>
+      </span>
       {validRoles && (
-        <div className="chips" aria-label="Ruoli disponibili">
+        <span className="hero-roles" aria-label="Ruoli disponibili">
           {validRoles.map((r) => (
             <span className="chip chip-role" key={r}>
               {roleName(data, r)}
             </span>
           ))}
-        </div>
+        </span>
       )}
     </>
   );
   return (
-    <div className={`hero-card${selected ? ' is-selected' : ''}`} style={style}>
+    <div className={`hero-card${selected ? ' is-selected' : ''}${validRoles ? ' has-roles' : ''}`} style={style}>
       {onSelect ? (
         <button type="button" className="hero-card-main" aria-pressed={!!selected} onClick={onSelect}>
           {body}

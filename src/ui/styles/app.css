@@ -657,12 +657,13 @@ select {
 
 .candidate-grid {
   display: grid;
-  gap: 0.75rem;
+  gap: 0.5rem;
   grid-template-columns: 1fr;
   /* La scelta del ruolo occupa una riga intera: le carte successive riempiono i posti rimasti liberi. */
   grid-auto-flow: row dense;
 }
 
+/* Carta eroe compatta (D-033): circa 150 px invece di 260 su telefono. */
 .hero-card {
   position: relative;
   background: var(--surface);
@@ -690,26 +691,37 @@ select {
   color: inherit;
   font: inherit;
   text-align: left;
-  padding: 0.85rem 0.85rem 0.2rem;
+  padding: 0.6rem 0.7rem;
   cursor: pointer;
   width: 100%;
-  border-radius: var(--radius) var(--radius) 0 0;
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  flex: 1;
 }
 
 div.hero-card-main {
   cursor: default;
 }
 
+/* «Dettagli» sta sulla riga dei ruoli, in basso a destra (fuori dal pulsante di selezione). */
 .hero-details-btn {
-  align-self: flex-start;
-  margin: 0 0.85rem 0.6rem;
-  font-size: 0.85rem;
+  position: absolute;
+  right: 0.45rem;
+  bottom: 0.3rem;
+  font-size: 0.8rem;
+  padding: 0.35rem 0.3rem;
+}
+
+.hero-card:not(.has-roles) .hero-card-main {
+  padding-bottom: 2rem;
 }
 
 .hero-head {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.55rem;
 }
 
 .hero-title {
@@ -719,12 +731,19 @@ div.hero-card-main {
   flex: 1;
 }
 
+.hero-name-line,
+.hero-card .hero-meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .hero-name {
-  font-size: 1.05rem;
+  font-size: 1rem;
 }
 
 .hero-variant {
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   color: var(--accent);
 }
 
@@ -733,38 +752,78 @@ div.hero-card-main {
   color: var(--muted);
 }
 
+.hero-card .hero-meta {
+  font-size: 0.72rem;
+}
+
 .overall {
-  font-size: 1.4rem;
+  font-size: 1.15rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   color: var(--accent);
   background: var(--bg-2);
   border-radius: var(--radius-sm);
-  padding: 0.15rem 0.45rem;
+  padding: 0.1rem 0.4rem;
+}
+
+/* Fazioni e origini a sinistra, tre statistiche migliori a destra; se non c'è posto le statistiche vanno a capo, allineate a sinistra. */
+.hero-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.5rem;
+}
+
+.hero-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.3rem;
+}
+
+.hero-card .chip {
+  font-size: 0.68rem;
+  padding: 0.08rem 0.42rem;
 }
 
 .top-stats {
-  display: flex;
-  gap: 0.8rem;
-  font-size: 0.85rem;
+  display: inline-flex;
+  gap: 0.55rem;
+  font-size: 0.75rem;
   color: var(--muted);
-  margin: 0.2rem 0;
+  white-space: nowrap;
 }
 
 .top-stats b {
   color: var(--text);
 }
 
-.power-list {
-  list-style: none;
-  padding: 0;
-  margin: 0.3rem 0;
-  font-size: 0.85rem;
+/* Poteri di seguito, non uno per riga. */
+.power-inline {
+  font-size: 0.8rem;
+  line-height: 1.35;
 }
 
-.power-list li::before {
+.power-item {
+  margin-right: 0.55rem;
+}
+
+.power-item::before {
   content: '◆ ';
   color: var(--accent-2);
+  font-size: 0.85em;
+}
+
+.power-mastery {
+  color: var(--muted);
+}
+
+.hero-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  /* Spazio per «Dettagli» a destra. */
+  padding-right: 4.2rem;
 }
 
 /* --- Roster --------------------------------------------------------- */
