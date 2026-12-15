@@ -60,5 +60,5 @@ tests/           test Vitest (D01–D08, S01–S12, V01–V06, P01–P03, reduce
 | **Modo di proporre gli eroi** | Implementare un `OfferStrategy` in `offers.ts` e registrarlo con `registerOfferStrategy`. |
 | **Modalità** | Aggiungere una voce a `GAME_MODES` (strategia di offerta, set di missioni, opzioni di presentazione). Per mostrarla ai giocatori aggiungerne l'ID a `PLAYER_FEATURES.modes` in `src/ui/features.ts`; finché non c'è compare in «In arrivo». |
 | **Far uscire una funzione nascosta** | In `src/ui/features.ts`, `PLAYER_FEATURES`: aggiungere una modalità a `modes`, oppure passare a `true` `seeds`, `advancedStats`, `versionInfo`, `catalog` (pagina Catalogo) o `draftCardDetails` (pulsante «Dettagli» sulle carte del draft). La voce sparisce da sola da «In arrivo». Con `?dev` nell'indirizzo si vede già tutto. |
-| **Idee per il futuro** | Aggiungere o togliere voci da `ROADMAP_IDEAS` in `src/ui/features.ts` (sezione «In arrivo» della home). |
+| **Idee per il futuro** | Aggiungere o togliere voci da `ROADMAP_IDEAS` in `src/ui/features.ts` (finestra «In arrivo» della home). |
 | **Parametri di bilanciamento** | Modificare `DEFAULT_RULESET` e aumentarne la `version`; rieseguire `npm run balance`. I record salvati sono separati per versione del ruleset. |

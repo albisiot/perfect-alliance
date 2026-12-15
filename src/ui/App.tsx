@@ -164,7 +164,8 @@ function Game({ data }: { data: GameData }) {
       <a className="skip-link" href="#main">
         Vai al contenuto
       </a>
-      <div className="app">
+      {/* Sulla home l'app occupa esattamente lo schermo e la pagina non scorre (D-038). */}
+      <div className={state.screen === 'home' ? 'app app-home' : 'app'}>
         {notices.length > 0 && (
           <div className="notice" role="status">
             {notices.map((n) => (

@@ -141,6 +141,8 @@ export const T = {
   copyFailed: 'Copia non riuscita',
   best: 'Record',
   history: 'Ultime partite',
+  historyShort: 'Storico',
+  settings: 'Impostazioni',
   noHistory: 'Nessuna partita conclusa',
   resetData: 'Cancella dati salvati',
   resetConfirm: 'Cancellare partita in corso, storico e record? L’operazione non è reversibile.',
