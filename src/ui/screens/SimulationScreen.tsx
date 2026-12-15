@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useGame } from '../context';
+import { name, pct } from '../format';
 import { MISSION_TYPE_ICONS, T } from '../strings';
 
 const STEP_MS = 45;
@@ -20,6 +21,8 @@ export function SimulationScreen() {
   const revealed = result.missions.slice(0, shown);
   const wins = revealed.filter((m) => m.success).length;
   const done = shown >= total;
+  const last = shown > 0 ? result.missions[shown - 1] : undefined;
+  const lastMission = last ? data.missionsById.get(last.missionId) : undefined;
 
   return (
     <main className="screen simulation" id="main">
@@ -33,6 +36,10 @@ export function SimulationScreen() {
           ({shown}/{total})
         </span>
       </p>
+      {/* Avanzamento a blocchi (tocco arcade): il numero è già nel contatore sopra. */}
+      <span className="bar sim-progress" aria-hidden="true">
+        <span className="bar-fill" style={{ width: `${(shown / total) * 100}%` }} />
+      </span>
       <ol className="mission-grid" aria-label="Esiti delle missioni in ordine di difficoltà">
         {result.missions.map((m, i) => {
           const mission = data.missionsById.get(m.missionId)!;
@@ -49,6 +56,35 @@ export function SimulationScreen() {
           );
         })}
       </ol>
+      {/* Legenda solo visiva: ogni cella ha già il suo esito per i lettori di schermo. */}
+      <ul className="sim-legend" aria-hidden="true">
+        <li>
+          <span className="sim-key is-win" />
+          {T.success}
+        </li>
+        <li>
+          <span className="sim-key is-loss" />
+          {T.failure}
+        </li>
+        <li>
+          <span className="sim-key" />
+          {T.toPlay}
+        </li>
+      </ul>
+      {/* Ultima missione rivelata: cambia a ogni passo, quindi non è una regione annunciata (lo è già il contatore). */}
+      {last && lastMission && (
+        <div className={`sim-last ${last.success ? 'is-win' : 'is-loss'}`}>
+          <span className="sim-last-label">
+            {T.mission} {shown} · {name(data, 'missionTypes', last.type)}
+          </span>
+          <strong className="sim-last-title">
+            {lastMission.title} <span className="sim-last-outcome">— {last.success ? T.missionWon : T.missionLost}</span>
+          </strong>
+          <span className="small muted">
+            {T.difficulty} {lastMission.difficulty} · {T.teamScore.toLowerCase()} {last.teamScore.toFixed(1)} · {T.probability.toLowerCase()} {pct(last.probability)}
+          </span>
+        </div>
+      )}
       <div className="actions sticky-actions">
         {!done ? (
           <button type="button" className="btn" onClick={() => setShown(total)}>

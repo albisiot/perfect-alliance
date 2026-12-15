@@ -1437,6 +1437,90 @@ div.hero-card-main {
   }
 }
 
+/* Barra di avanzamento a blocchi, larga quanto la griglia. */
+.bar.sim-progress {
+  --seg: 9px;
+  display: block;
+  max-width: 520px;
+  margin: 0 auto 0.9rem;
+}
+
+.sim-legend {
+  list-style: none;
+  margin: 0.75rem auto 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.3rem 1rem;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.sim-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.sim-key {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+}
+
+.sim-key.is-win {
+  background: rgb(46 230 255 / 0.3);
+  border-color: var(--win);
+}
+
+.sim-key.is-loss {
+  background: #2a0a22;
+  border: 2px solid var(--loss);
+}
+
+/* Ultima missione rivelata. */
+.sim-last {
+  max-width: 520px;
+  margin: 0.9rem auto 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--win);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.sim-last.is-loss {
+  border-left-color: var(--loss);
+}
+
+.sim-last-label {
+  font-family: var(--font-pixel);
+  font-size: 0.5rem;
+  line-height: 1.6;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.sim-last-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sim-last.is-win .sim-last-outcome {
+  color: var(--win);
+}
+
+.sim-last.is-loss .sim-last-outcome {
+  color: var(--loss);
+}
+
 /* --- Risultati ---------------------------------------------------------- */
 .results-header {
   text-align: center;
