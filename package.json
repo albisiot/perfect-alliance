@@ -19,6 +19,10 @@
     "balance": "tsx scripts/balance.ts"
   },
   "dependencies": {
+    "@fontsource/exo-2": "^5.3.1",
+    "@fontsource/orbitron": "^5.3.1",
+    "@fontsource/pixelify-sans": "^5.3.1",
+    "@fontsource/press-start-2p": "^5.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
