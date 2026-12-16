@@ -54,13 +54,15 @@ export type PowerDefinition = {
   utility: Record<UtilityKey, number>; // 0–100
   complementaryIds: string[];
   antagonistIds: string[];
-  examplesMarvel: string;
-  examplesDC: string;
+  /** Vuoti nel catalogo pubblicato (D-019); nel file del gioco si tolgono se vuoti (D-042). */
+  examplesMarvel?: string;
+  examplesDC?: string;
   primaryStat: StatKey;
-  origin: string;
-  evidence: string;
-  source: string;
-  notes: string;
+  // Documentazione del master Excel: presenti in powers.json, assenti nel file del gioco (D-042).
+  origin?: string;
+  evidence?: string;
+  source?: string;
+  notes?: string;
 };
 
 export type PowersFile = {

@@ -12,6 +12,8 @@
  *   installata; se mancano, dalla rete.
  * - Nuova pubblicazione: cambia la versione, quindi questo file; il browser installa la nuova versione in
  *   sottofondo e cancella le cache vecchie del gioco (non quelle di altri siti sullo stesso dominio).
+ *   I file in assets/ hanno l'impronta del contenuto nel nome: quelli già salvati dalla versione prima sono
+ *   identici e si copiano invece di riscaricarli, così si scarica solo ciò che è cambiato (D-042).
  */
 const VERSION = __VERSION__;
 const PRECACHE = __PRECACHE__;
@@ -22,6 +24,8 @@ const NETWORK_TIMEOUT_MS = 4000;
 
 const scope = self.registration.scope;
 const SHELL = new URL('./', scope).href;
+// Cartella dei file generati da Vite, tutti con l'impronta nel nome (in public/ non c'è una cartella assets).
+const ASSETS = new URL('./assets/', scope).href;
 // Alcuni server rispondono con «Vary: Origin»: senza ignoreVary script e stili salvati non verrebbero riconosciuti,
 // perché la pagina li chiede in modalità crossorigin. È sicuro ignorarlo: sono sempre i nostri file statici.
 const MATCH = { ignoreVary: true };
@@ -29,9 +33,14 @@ const MATCH = { ignoreVary: true };
 self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
+      const previous = (await caches.keys()).filter((key) => key.startsWith(PREFIX) && key !== CACHE);
       const cache = await caches.open(CACHE);
-      // cache: 'reload' salta la cache HTTP del browser, che potrebbe avere ancora un index.html della versione prima.
-      await cache.addAll(PRECACHE.map((path) => new Request(new URL(path, scope).href, { cache: 'reload' })));
+      try {
+        await Promise.all(PRECACHE.map((path) => saveFile(cache, new URL(path, scope).href, previous)));
+      } catch (error) {
+        await caches.delete(CACHE); // niente versioni a metà: resta quella di prima e si riproverà
+        throw error;
+      }
       await self.skipWaiting();
     })(),
   );
@@ -52,6 +61,20 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || !request.url.startsWith(scope)) return;
   event.respondWith(request.mode === 'navigate' ? openGame(request) : fromCacheOrNetwork(event));
 });
+
+/** Salva un file della versione: copiato da una versione precedente se è in assets/ e c'è già, altrimenti dalla rete. */
+async function saveFile(cache, url, previous) {
+  if (url.startsWith(ASSETS)) {
+    for (const key of previous) {
+      const saved = await (await caches.open(key)).match(url, MATCH);
+      if (saved) return cache.put(url, saved);
+    }
+  }
+  // cache: 'reload' salta la cache HTTP del browser, che potrebbe avere ancora un index.html della versione prima.
+  const response = await fetch(new Request(url, { cache: 'reload' }));
+  if (!response.ok) throw new Error(`${url}: ${response.status}`);
+  await cache.put(url, response);
+}
 
 /** Pagina del gioco: dalla rete se risponde in tempo, altrimenti la copia salvata. */
 async function openGame(request) {

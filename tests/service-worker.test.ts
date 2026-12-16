@@ -30,10 +30,9 @@ function siteNetwork(files: Record<string, string>, headers: Record<string, stri
   return async (url) => (url in files ? page(files[url], 200, headers) : page('non trovato', 404));
 }
 
-/** Carica sw.js in un ambiente minimo e restituisce gli strumenti per pilotarlo. */
-function loadWorker(source: string, network: Network) {
+/** Carica sw.js in un ambiente minimo e restituisce gli strumenti per pilotarlo; `stores` sono le cache già sul dispositivo. */
+function loadWorker(source: string, network: Network, stores = new Map<string, Map<string, Response>>()) {
   const listeners = new Map<string, (e: FakeEvent) => void>();
-  const stores = new Map<string, Map<string, Response>>();
   const requests: { url: string; cache?: string }[] = [];
   type FakeRequest = { url: string; headers?: Record<string, string> };
   const keyOf = (r: Request | string | FakeRequest) => (typeof r === 'string' ? r : r.url);
@@ -42,12 +41,6 @@ function loadWorker(source: string, network: Network) {
       if (!stores.has(name)) stores.set(name, new Map());
       const store = stores.get(name)!;
       return {
-        addAll: async (list: Request[]) => {
-          for (const r of list) {
-            requests.push({ url: r.url, cache: r.cache });
-            store.set(r.url, await network(r.url));
-          }
-        },
         // Come il browser: con «Vary» la richiesta deve avere le stesse intestazioni di quella salvata (che non ne ha).
         match: async (r: string | FakeRequest, opts?: { ignoreVary?: boolean }) => {
           const res = store.get(keyOf(r));
@@ -56,7 +49,7 @@ function loadWorker(source: string, network: Network) {
           if (!opts?.ignoreVary && varies.some((h) => h in sent)) return undefined;
           return res?.clone();
         },
-        put: async (r: Request, res: Response) => void store.set(keyOf(r), res),
+        put: async (r: Request | string, res: Response) => void store.set(keyOf(r), res),
       };
     },
     keys: async () => [...stores.keys()],
@@ -68,8 +61,9 @@ function loadWorker(source: string, network: Network) {
     skipWaiting: vi.fn(async () => {}),
     clients: { claim: vi.fn(async () => {}) },
   };
-  const fetchFn = (r: { url: string } | string) => {
-    requests.push({ url: keyOf(r) });
+  const fetchFn = (r: Request | FakeRequest | string) => {
+    const cache = typeof r === 'string' ? undefined : (r as Request).cache;
+    requests.push(cache ? { url: keyOf(r), cache } : { url: keyOf(r) });
     return network(keyOf(r));
   };
   new Function('self', 'caches', 'fetch', source)(self, caches, fetchFn);
@@ -220,6 +214,36 @@ describe('service worker', () => {
     expect(await (await w.request(woff))!.text()).toBe('woff');
     expect(w.requests).toEqual([{ url: woff }]);
     expect(w.cache.has(woff)).toBe(true);
+  });
+
+  // Seconda pubblicazione: cambiano la pagina e lo script; carattere e icona restano uguali.
+  const FILES_V2: BuiltFile[] = [{ name: 'index.html', content: '<html>v2</html>' }, { name: 'assets/index-def456.js', content: 'console.log(2)' }, ...FILES.slice(2)];
+  const V2 = { [SCOPE]: '<html>v2</html>', [`${SCOPE}assets/index-def456.js`]: 'console.log(2)', [`${SCOPE}assets/font-xyz.woff2`]: 'woff2', [`${SCOPE}icons/icon-192.png`]: 'png' };
+
+  it('a un aggiornamento riscarica solo i file cambiati e copia quelli in assets/ già salvati', async () => {
+    const v1 = await installed();
+    const { source, version } = renderServiceWorker(TEMPLATE, FILES_V2);
+    const w = loadWorker(source, siteNetwork(V2), v1.stores);
+    await w.lifecycle('install');
+    // L'icona è fuori da assets/ (nome senza impronta): si riscarica anche se è uguale.
+    const fetched = [SCOPE, `${SCOPE}assets/index-def456.js`, `${SCOPE}icons/icon-192.png`];
+    expect(w.requests.sort((a, b) => (a.url < b.url ? -1 : 1))).toEqual(fetched.sort().map((url) => ({ url, cache: 'reload' })));
+    const cache = w.stores.get(`perfect-alliance-${version}`)!;
+    expect([...cache.keys()].sort()).toEqual(Object.keys(V2).sort());
+    expect(await cache.get(`${SCOPE}assets/font-xyz.woff2`)!.text()).toBe('woff2');
+    await w.lifecycle('activate');
+    expect([...w.stores.keys()]).toEqual([`perfect-alliance-${version}`]);
+  });
+
+  it('se un file non si scarica l’aggiornamento non si installa e resta la versione di prima', async () => {
+    const v1 = await installed();
+    const before = [...v1.stores.keys()];
+    const { source } = renderServiceWorker(TEMPLATE, FILES_V2);
+    const { [`${SCOPE}assets/index-def456.js`]: _missing, ...partial } = V2;
+    const w = loadWorker(source, siteNetwork(partial), v1.stores);
+    await expect(w.lifecycle('install')).rejects.toThrow(/index-def456\.js: 404/);
+    expect([...w.stores.keys()]).toEqual(before);
+    expect(w.self.skipWaiting).not.toHaveBeenCalled();
   });
 
   it('lascia al browser le richieste fuori dal gioco e quelle che non sono letture', async () => {

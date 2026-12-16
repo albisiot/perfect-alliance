@@ -49,7 +49,7 @@ L'import si blocca con l'elenco degli errori per riga se il master contiene ID d
 
 Ogni push su `main` esegue test e build e pubblica `dist/` su GitHub Pages (`.github/workflows/deploy.yml`).
 
-La build genera anche `dist/sw.js`, il service worker per l'uso offline, da `src/service-worker.js` (plugin in `scripts/lib/service-worker-plugin.ts`): la versione è l'impronta dei file pubblicati, quindi a ogni pubblicazione i giocatori ricevono la nuova versione da soli. In sviluppo (`npm run dev`) il service worker non viene registrato; `npm run preview` lo registra su localhost.
+La build genera anche `dist/sw.js`, il service worker per l'uso offline, da `src/service-worker.js` (plugin in `scripts/lib/service-worker-plugin.ts`): la versione è l'impronta dei file pubblicati, quindi a ogni pubblicazione i giocatori ricevono la nuova versione da soli. Il gioco è diviso in tre file (React, catalogo, codice del gioco): a un aggiornamento il service worker riscarica solo quelli cambiati e copia gli altri dalla versione già salvata. Nel file del catalogo i poteri non hanno i campi di sola documentazione del master (`origin`, `evidence`, `source`, `notes`), che restano in `src/data/powers.json` (plugin in `scripts/lib/catalog-bundle-plugin.ts`). In sviluppo (`npm run dev`) il service worker non viene registrato; `npm run preview` lo registra su localhost.
 
 ## Contenuti
 

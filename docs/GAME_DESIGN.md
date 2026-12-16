@@ -46,7 +46,8 @@ src/
   service-worker.js  uso senza connessione (modello di dist/sw.js, D-040)
   ui/            React: schermate, componenti, stili, testi
     features.ts    cosa vedono i giocatori (modalità, seed, statistiche avanzate) e sezione «In arrivo»
-scripts/         import del master Excel, validazione dati, benchmark di bilanciamento, generazione di sw.js
+scripts/         import del master Excel, validazione dati, benchmark di bilanciamento, generazione di sw.js,
+                 catalogo alleggerito nella build (D-042)
 tests/           test Vitest (D01–D08, S01–S12, V01–V06, P01–P03, reducer, RNG)
 ```
 
