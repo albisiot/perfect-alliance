@@ -17,3 +17,11 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 );
+
+// Gioco disponibile anche senza connessione (D-040): il service worker (dist/sw.js) salva i file sul dispositivo.
+// Solo nella versione pubblicata: in sviluppo i file cambiano di continuo.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch((e: unknown) => console.warn('Uso offline non disponibile:', e));
+  });
+}

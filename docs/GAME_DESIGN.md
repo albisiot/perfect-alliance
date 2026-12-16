@@ -43,9 +43,10 @@ src/
     analytics.ts   record, successi attesi, MVP, rating
   application/   reducer della macchina a stati, salvataggi, selettori per la UI
   data/          catalogo JSON (poteri generati dal master, eroi, missioni, sinergie, tassonomia)
+  service-worker.js  uso senza connessione (modello di dist/sw.js, D-040)
   ui/            React: schermate, componenti, stili, testi
     features.ts    cosa vedono i giocatori (modalità, seed, statistiche avanzate) e sezione «In arrivo»
-scripts/         import del master Excel, validazione dati, benchmark di bilanciamento
+scripts/         import del master Excel, validazione dati, benchmark di bilanciamento, generazione di sw.js
 tests/           test Vitest (D01–D08, S01–S12, V01–V06, P01–P03, reducer, RNG)
 ```
 

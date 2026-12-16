@@ -9,6 +9,7 @@ Gioco web di **draft strategico di supereroi**: in cinque estrazioni componi una
 - Partite riproducibili tramite seed; modalità Classic, Hero IQ, Daily Challenge e *Pacchetto casuale* (sperimentale).
 - Per ora i giocatori vedono una versione semplificata: solo Classic, senza seed né Catalogo, senza «Dettagli» sulle carte del draft e con le statistiche avanzate in una sezione chiusa. Le altre funzioni sono pronte e si attivano da `src/ui/features.ts`; aggiungendo `?dev` all'indirizzo si vede tutto. La home elenca ciò che è nascosto o in programma nella finestra «In arrivo», che si apre dalla barra in basso.
 - Funziona interamente nel browser, senza account né server; salvataggio locale.
+- Funziona anche senza connessione: dopo la prima apertura con la rete il gioco resta salvato sul dispositivo (service worker), anche quando è aperto dall'icona sulla schermata Home.
 
 ## Requisiti
 
@@ -47,6 +48,8 @@ L'import si blocca con l'elenco degli errori per riga se il master contiene ID d
 ## Pubblicazione
 
 Ogni push su `main` esegue test e build e pubblica `dist/` su GitHub Pages (`.github/workflows/deploy.yml`).
+
+La build genera anche `dist/sw.js`, il service worker per l'uso offline, da `src/service-worker.js` (plugin in `scripts/lib/service-worker-plugin.ts`): la versione è l'impronta dei file pubblicati, quindi a ogni pubblicazione i giocatori ricevono la nuova versione da soli. In sviluppo (`npm run dev`) il service worker non viene registrato; `npm run preview` lo registra su localhost.
 
 ## Contenuti
 

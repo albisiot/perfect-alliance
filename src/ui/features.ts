@@ -82,7 +82,6 @@ export const ROADMAP_IDEAS: RoadmapEntry[] = [
   { id: 'base', name: 'Base operativa', description: 'Un quartier generale che dà un piccolo bonus.' },
   { id: 'events', name: 'Eventi', description: 'Condizioni temporanee che cambiano lo scenario.' },
   { id: 'leaderboard', name: 'Classifiche online', description: 'Confronta i risultati con gli altri giocatori.' },
-  { id: 'pwa', name: 'App installabile', description: 'Gioca dal telefono anche senza connessione.' },
 ];
 
 const CATALOG_ENTRY: RoadmapEntry = {
