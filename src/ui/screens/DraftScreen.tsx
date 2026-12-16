@@ -23,7 +23,13 @@ export function DraftScreen() {
   const hide = !!mode.hideStatsDuringDraft;
   const [detailId, setDetailId] = useState<string | null>(null);
   const [confirmReroll, setConfirmReroll] = useState(false);
-  const rerollAvailable = canReroll(run, data);
+  const selected = state.selectedHeroId;
+
+  // Calcoli che dipendono solo dalla partita: una volta per round o cambio offerta, non a ogni tocco (D-039).
+  // canReroll genera un'intera offerta alternativa e da solo valeva circa l'80% del tempo di ogni selezione.
+  const rerollAvailable = useMemo(() => canReroll(run, data), [run, data]);
+  const validRoles = useMemo(() => new Map((run.currentOffer?.candidates ?? []).map((id) => [id, getValidRoles(run, id, data)])), [run, data]);
+  const explanations = useMemo(() => (selected ? explainRoles(run, selected, data) : []), [run, selected, data]);
 
   const previewRoster: RosterSlot[] = useMemo(
     () => (state.selectedHeroId && state.selectedRole ? [...run.picks, { heroId: state.selectedHeroId, role: state.selectedRole }] : run.picks),
@@ -38,8 +44,6 @@ export function DraftScreen() {
   const revealed = reducedMotion || doneKey === revealKey || wasRevealed(revealKey);
 
   if (!offer) return null;
-  const selected = state.selectedHeroId;
-  const explanations = selected ? explainRoles(run, selected, data) : [];
   // Eroe selezionato: i ruoli che può occupare si illuminano nella squadra in alto e nel pannello sotto la carta; un tocco conferma.
   const pickRole = (role: Role) => dispatch({ type: 'PICK_ROLE', role });
   const previewRole = (role: Role) => dispatch({ type: 'SELECT_ROLE', role });
@@ -89,7 +93,7 @@ export function DraftScreen() {
                       onSelect={() => dispatch({ type: 'SELECT_CANDIDATE', heroId: selected === id ? null : id })}
                       onDetails={FEATURES.draftCardDetails ? () => setDetailId(id) : undefined}
                       hideStats={hide}
-                      validRoles={getValidRoles(run, id, data)}
+                      validRoles={validRoles.get(id) ?? []}
                     />
                     {selected === id && (
                       <RolePanel

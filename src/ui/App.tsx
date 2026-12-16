@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useReducer, useState } from 'react';
 import { createGameReducer, initialAppState } from '../application/gameReducer';
 import { browserStorage, loadSave, recordResult, resetSave, withCurrentRun, writeSave, type SaveData } from '../application/persistence';
 import { RAW_CATALOG } from '../data';
-import type { GameData } from '../domain/catalog';
+import { buildGameData, type GameData } from '../domain/catalog';
 import { DEFAULT_RULESET, ENGINE_VERSION } from '../domain/config';
 import { dailySeedFor, getMode } from '../domain/modes';
 import { makeSeedString } from '../domain/rng';
@@ -22,7 +22,11 @@ type Loaded = { data: GameData } | { error: string };
 
 function loadCatalog(): Loaded {
   try {
-    return { data: loadGameData(RAW_CATALOG, DEFAULT_RULESET) };
+    // La validazione completa vale circa 3/4 del tempo di avvio e gira già in `npm run build` (validate:data), che
+    // blocca la pubblicazione se il catalogo ha errori: nella versione pubblicata si costruiscono solo gli indici.
+    // In sviluppo (`npm run dev`) resta, così un errore nei dati si vede subito nella pagina (D-039).
+    const data = import.meta.env.DEV ? loadGameData(RAW_CATALOG, DEFAULT_RULESET) : buildGameData(RAW_CATALOG, DEFAULT_RULESET);
+    return { data };
   } catch (e) {
     return { error: e instanceof Error ? e.message : String(e) };
   }
