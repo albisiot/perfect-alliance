@@ -5,7 +5,8 @@
  * inserendo in VERSION l'impronta di tutti i file pubblicati e in PRECACHE l'elenco dei file da salvare.
  * In sviluppo non viene registrato.
  *
- * - Prima apertura con la rete: salva tutti i file del gioco in una cache con il nome della versione.
+ * - Prima apertura con la rete: salva tutti i file del gioco in una cache con il nome della versione. Quelli
+ *   in assets/ appena caricati dalla pagina li prende dalla cache HTTP del browser, senza riscaricarli (D-045).
  * - Pagina del gioco: dalla rete se risponde entro NETWORK_TIMEOUT_MS (così online si vede subito l'ultima
  *   versione), altrimenti la copia salvata.
  * - Altri file (script, stili, caratteri, icone): dalla copia salvata, che corrisponde sempre alla versione
@@ -62,16 +63,24 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(request.mode === 'navigate' ? openGame(request) : fromCacheOrNetwork(event));
 });
 
-/** Salva un file della versione: copiato da una versione precedente se è in assets/ e c'è già, altrimenti dalla rete. */
+/**
+ * Salva un file della versione. I file in assets/ (impronta del contenuto nel nome, quindi sempre uguali):
+ * copiati da una versione precedente se c'è già, altrimenti dalla cache HTTP del browser, dove alla prima
+ * apertura li ha appena messi la pagina (D-045); solo se mancano anche lì, dalla rete. Gli altri file (pagina,
+ * icone, manifest) hanno sempre lo stesso nome: si saltano la cache HTTP, che potrebbe avere ancora un
+ * index.html della versione prima.
+ */
 async function saveFile(cache, url, previous) {
-  if (url.startsWith(ASSETS)) {
+  const immutable = url.startsWith(ASSETS);
+  if (immutable) {
     for (const key of previous) {
       const saved = await (await caches.open(key)).match(url, MATCH);
       if (saved) return cache.put(url, saved);
     }
   }
-  // cache: 'reload' salta la cache HTTP del browser, che potrebbe avere ancora un index.html della versione prima.
-  const response = await fetch(new Request(url, { cache: 'reload' }));
+  let response = await fetch(new Request(url, { cache: immutable ? 'default' : 'reload' }));
+  // Un errore rimasto nella cache HTTP (es. un file chiesto prima che la pubblicazione fosse completa) non conta.
+  if (!response.ok && immutable) response = await fetch(new Request(url, { cache: 'reload' }));
   if (!response.ok) throw new Error(`${url}: ${response.status}`);
   await cache.put(url, response);
 }

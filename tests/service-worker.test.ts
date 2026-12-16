@@ -16,7 +16,8 @@ const FILES: BuiltFile[] = [
   { name: 'icons/icon-192.png', content: new Uint8Array([1, 2, 3]) },
 ];
 
-type Network = (url: string) => Promise<Response>;
+/** Rete finta; `cache` è la modalità chiesta dal service worker (es. 'reload' salta la cache HTTP del browser). */
+type Network = (url: string, cache?: string) => Promise<Response>;
 type FakeEvent = { waitUntil: (p: Promise<unknown>) => void; respondWith?: (r: Promise<Response>) => void; request?: unknown };
 
 /** Risposta come la darebbe il browser per un file dello stesso sito. */
@@ -64,7 +65,7 @@ function loadWorker(source: string, network: Network, stores = new Map<string, M
   const fetchFn = (r: Request | FakeRequest | string) => {
     const cache = typeof r === 'string' ? undefined : (r as Request).cache;
     requests.push(cache ? { url: keyOf(r), cache } : { url: keyOf(r) });
-    return network(keyOf(r));
+    return network(keyOf(r), cache);
   };
   new Function('self', 'caches', 'fetch', source)(self, caches, fetchFn);
 
@@ -141,11 +142,13 @@ describe('generazione di sw.js', () => {
 });
 
 describe('service worker', () => {
-  it('all’installazione salva i file dalla rete, saltando la cache HTTP del browser', async () => {
+  it('all’installazione salva tutti i file: quelli in assets/ anche dalla cache HTTP del browser, gli altri dalla rete', async () => {
     const { source, version, precache } = renderServiceWorker(TEMPLATE, FILES);
     const w = loadWorker(source, ONLINE_V1);
     await w.lifecycle('install');
-    expect(w.requests).toEqual(precache.map((p) => ({ url: new URL(p, SCOPE).href, cache: 'reload' })));
+    // Alla prima apertura la pagina ha appena scaricato script, stili e caratteri: 'default' li riprende da lì.
+    const mode = (p: string) => (p.startsWith('assets/') ? 'default' : 'reload');
+    expect(w.requests).toEqual(precache.map((p) => ({ url: new URL(p, SCOPE).href, cache: mode(p) })));
     expect([...w.stores.get(`perfect-alliance-${version}`)!.keys()].sort()).toEqual(precache.map((p) => new URL(p, SCOPE).href).sort());
     expect(w.self.skipWaiting).toHaveBeenCalled();
   });
@@ -226,13 +229,30 @@ describe('service worker', () => {
     const w = loadWorker(source, siteNetwork(V2), v1.stores);
     await w.lifecycle('install');
     // L'icona è fuori da assets/ (nome senza impronta): si riscarica anche se è uguale.
-    const fetched = [SCOPE, `${SCOPE}assets/index-def456.js`, `${SCOPE}icons/icon-192.png`];
-    expect(w.requests.sort((a, b) => (a.url < b.url ? -1 : 1))).toEqual(fetched.sort().map((url) => ({ url, cache: 'reload' })));
+    expect(w.requests.sort((a, b) => (a.url < b.url ? -1 : 1))).toEqual([
+      { url: SCOPE, cache: 'reload' },
+      { url: `${SCOPE}assets/index-def456.js`, cache: 'default' },
+      { url: `${SCOPE}icons/icon-192.png`, cache: 'reload' },
+    ]);
     const cache = w.stores.get(`perfect-alliance-${version}`)!;
     expect([...cache.keys()].sort()).toEqual(Object.keys(V2).sort());
     expect(await cache.get(`${SCOPE}assets/font-xyz.woff2`)!.text()).toBe('woff2');
     await w.lifecycle('activate');
     expect([...w.stores.keys()]).toEqual([`perfect-alliance-${version}`]);
+  });
+
+  it('se la cache HTTP del browser ha un errore per un file in assets/, lo riscarica dalla rete', async () => {
+    // Es. un 404 salvato dal browser chiedendo il file prima che la pubblicazione fosse completa.
+    const js = `${SCOPE}assets/index-abc123.js`;
+    const network: Network = (url, cache) => (url === js && cache === 'default' ? Promise.resolve(page('non trovato', 404)) : ONLINE_V1(url));
+    const { source, version } = renderServiceWorker(TEMPLATE, FILES);
+    const w = loadWorker(source, network);
+    await w.lifecycle('install');
+    expect(w.requests.filter((r) => r.url === js)).toEqual([
+      { url: js, cache: 'default' },
+      { url: js, cache: 'reload' },
+    ]);
+    expect(await w.stores.get(`perfect-alliance-${version}`)!.get(js)!.text()).toBe('console.log(1)');
   });
 
   it('se un file non si scarica l’aggiornamento non si installa e resta la versione di prima', async () => {
