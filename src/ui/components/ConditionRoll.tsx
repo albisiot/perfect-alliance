@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import type { ComponentChildren } from 'preact';
+import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import type { DraftCondition } from '../../domain/types';
 import { useGame } from '../context';
 import { conditionText, dimensionValueNames } from '../format';
@@ -13,7 +14,7 @@ export const wasRevealed = (key: string) => revealed.has(key);
  * Estrazione animata delle condizioni di un round (D-032): i valori scorrono come i rulli di una slot machine
  * e si fermano uno dopo l'altro; solo alla fine il draft mostra le carte (tempi e rullo in `reel.ts`).
  */
-export function ConditionRoll({ revealKey, conditions, animate, onDone, children }: { revealKey: string; conditions: DraftCondition[]; animate: boolean; onDone: () => void; children?: ReactNode }) {
+export function ConditionRoll({ revealKey, conditions, animate, onDone, children }: { revealKey: string; conditions: DraftCondition[]; animate: boolean; onDone: () => void; children?: ComponentChildren }) {
   const { data } = useGame();
   const total = rollDuration(conditions.length);
   const [clock, setClock] = useState(animate ? 0 : Infinity);

@@ -28,7 +28,7 @@ Tutti i parametri sono in `src/domain/config.ts` (`DEFAULT_RULESET`, versionato)
 
 ```
 src/
-  domain/        motore puro (nessuna dipendenza da React/DOM/storage)
+  domain/        motore puro (nessuna dipendenza da Preact/DOM/storage)
     types.ts       contratti dati
     config.ts      ruleset versionato (formule, limiti, draft, missioni, rating)
     rng.ts         RNG deterministico a stream
@@ -44,7 +44,7 @@ src/
   application/   reducer della macchina a stati, salvataggi, selettori per la UI
   data/          catalogo JSON (poteri generati dal master, eroi, missioni, sinergie, tassonomia)
   service-worker.js  uso senza connessione (modello di dist/sw.js, D-040)
-  ui/            React: schermate, componenti, stili, testi
+  ui/            Preact: schermate, componenti, stili, testi
     features.ts    cosa vedono i giocatori (modalità, seed, statistiche avanzate) e sezione «In arrivo»
 scripts/         import del master Excel, validazione dati, benchmark di bilanciamento, generazione di sw.js,
                  catalogo alleggerito nella build (D-042)

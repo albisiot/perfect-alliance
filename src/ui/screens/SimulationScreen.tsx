@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { useGame } from '../context';
 import { name, pct } from '../format';
 import { MISSION_TYPE_ICONS, T } from '../strings';
@@ -21,6 +21,11 @@ export function SimulationScreen() {
   const revealed = result.missions.slice(0, shown);
   const wins = revealed.filter((m) => m.success).length;
   const done = shown >= total;
+  // A fine simulazione il pulsante dei risultati prende il fuoco (Invio per proseguire), come faceva autoFocus.
+  const resultsButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (done) resultsButton.current?.focus();
+  }, [done]);
   const last = shown > 0 ? result.missions[shown - 1] : undefined;
   const lastMission = last ? data.missionsById.get(last.missionId) : undefined;
 
@@ -91,7 +96,7 @@ export function SimulationScreen() {
             {T.skip}
           </button>
         ) : (
-          <button type="button" className="btn btn-primary btn-large" onClick={() => dispatch({ type: 'SHOW_RESULTS' })} autoFocus>
+          <button type="button" className="btn btn-primary btn-large" onClick={() => dispatch({ type: 'SHOW_RESULTS' })} ref={resultsButton}>
             {T.seeResults}
           </button>
         )}

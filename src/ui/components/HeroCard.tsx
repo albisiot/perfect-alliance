@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties } from 'preact';
 import { getDerived } from '../../domain/catalog';
 import { STAT_KEYS, type HeroVariant, type Role } from '../../domain/types';
 import { useGame } from '../context';

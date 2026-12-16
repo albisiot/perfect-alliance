@@ -1,4 +1,5 @@
-import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { Fragment, type CSSProperties } from 'preact';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { categoryPreview, teamSynergies } from '../../application/selectors';
 import { getHero } from '../../domain/catalog';
 import { canReroll, explainRoles, getValidRoles, type RoleExplanation } from '../../domain/draft';

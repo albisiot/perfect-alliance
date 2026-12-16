@@ -1,4 +1,5 @@
-import { createContext, useContext } from 'react';
+import { createContext } from 'preact';
+import { useContext } from 'preact/hooks';
 import type { Action, AppState } from '../application/gameReducer';
 import type { SaveData } from '../application/persistence';
 import type { GameData } from '../domain/catalog';

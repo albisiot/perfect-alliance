@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useReducer, useState } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useState } from 'preact/hooks';
 import { createGameReducer, initialAppState } from '../application/gameReducer';
 import { browserStorage, loadSave, recordResult, resetSave, withCurrentRun, writeSave, type SaveData } from '../application/persistence';
 import { RAW_CATALOG } from '../data';

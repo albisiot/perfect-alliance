@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react';
+import type { ComponentChildren } from 'preact';
+import { useState } from 'preact/hooks';
 import { bestKey } from '../../application/persistence';
 import { getHero } from '../../domain/catalog';
 import type { GameModeDefinition } from '../../domain/modes';
@@ -94,7 +95,7 @@ export function HomeScreen() {
             {FEATURES.seeds && (
               <div className="field">
                 <label htmlFor="seed-input">{T.seedLabel}</label>
-                <input id="seed-input" type="text" inputMode="text" autoComplete="off" spellCheck={false} value={seed} onChange={(e) => setSeed(e.target.value)} placeholder="es. ALBA-42" maxLength={40} />
+                <input id="seed-input" type="text" inputMode="text" autoComplete="off" spellcheck={false} value={seed} onInput={(e) => setSeed(e.currentTarget.value)} placeholder="es. ALBA-42" maxLength={40} />
                 <p className="help">
                   {T.seedHelp}
                   {modes.some((m) => m.dailySeed) && ' La Daily Challenge usa sempre il seed del giorno.'}
@@ -157,7 +158,7 @@ export function HomeScreen() {
   );
 }
 
-function MenuButton({ label, icon, count, onClick, opensDialog }: { label: string; icon: ReactNode; count?: number; onClick: () => void; opensDialog?: boolean }) {
+function MenuButton({ label, icon, count, onClick, opensDialog }: { label: string; icon: ComponentChildren; count?: number; onClick: () => void; opensDialog?: boolean }) {
   return (
     <button type="button" className="menu-btn" onClick={onClick} aria-haspopup={opensDialog ? 'dialog' : undefined}>
       {icon}
@@ -203,7 +204,7 @@ function Settings() {
     <div className="settings">
       <div className="field">
         <label htmlFor="motion-select">{T.reducedMotion}</label>
-        <select id="motion-select" value={save.prefs.reducedMotion} onChange={(e) => setReducedMotion(e.target.value as 'system' | 'on' | 'off')}>
+        <select id="motion-select" value={save.prefs.reducedMotion} onChange={(e) => setReducedMotion(e.currentTarget.value as 'system' | 'on' | 'off')}>
           <option value="system">Come il sistema ({reducedMotion ? 'attive' : 'disattive'})</option>
           <option value="on">Sempre ridotte</option>
           <option value="off">Animazioni complete</option>
@@ -272,9 +273,9 @@ function RoadmapGroup({ title, entries }: { title: string; entries: RoadmapEntry
 }
 
 /* Icone della barra in basso: tratti semplici nel colore del testo, solo decorative. */
-function Icon({ children }: { children: ReactNode }) {
+function Icon({ children }: { children: ComponentChildren }) {
   return (
-    <svg className="menu-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+    <svg className="menu-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
       {children}
     </svg>
   );

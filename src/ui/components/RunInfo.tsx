@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from 'react';
+import { Fragment, type ComponentChildren } from 'preact';
 import { getMode } from '../../domain/modes';
 import { FEATURES } from '../features';
 
@@ -16,8 +16,8 @@ export function modeName(id: string): string {
  * il nome della modalità compare solo se c'è più di una modalità visibile o se la partita è di
  * un'altra modalità; il seed solo se i seed sono visibili. Restituisce un array vuoto se non resta nulla.
  */
-export function runInfoParts(modeId: string, seed: string, ...extra: ReactNode[]): ReactNode[] {
-  const parts: ReactNode[] = [];
+export function runInfoParts(modeId: string, seed: string, ...extra: ComponentChildren[]): ComponentChildren[] {
+  const parts: ComponentChildren[] = [];
   if (FEATURES.modes.length > 1 || !FEATURES.modes.includes(modeId)) parts.push(modeName(modeId));
   if (FEATURES.seeds)
     parts.push(

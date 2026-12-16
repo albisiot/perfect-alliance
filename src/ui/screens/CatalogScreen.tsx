@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState } from 'preact/hooks';
 import { getDerived } from '../../domain/catalog';
 import { MISSION_TYPES, ROLES, UTILITY_KEYS } from '../../domain/types';
 import { HeroCard } from '../components/HeroCard';
@@ -84,8 +84,8 @@ function HeroesPanel() {
   return (
     <>
       <div className="filters">
-        <input type="search" aria-label={`${T.search} eroi`} placeholder={`${T.search}…`} value={q} onChange={(e) => filter(setQ)(e.target.value)} />
-        <select aria-label="Universo" value={universe} onChange={(e) => filter(setUniverse)(e.target.value)}>
+        <input type="search" aria-label={`${T.search} eroi`} placeholder={`${T.search}…`} value={q} onInput={(e) => filter(setQ)(e.currentTarget.value)} />
+        <select aria-label="Universo" value={universe} onChange={(e) => filter(setUniverse)(e.currentTarget.value)}>
           <option value="">Universo: {T.all.toLowerCase()}</option>
           {data.taxonomy.universes.map((u) => (
             <option key={u.id} value={u.id}>
@@ -93,7 +93,7 @@ function HeroesPanel() {
             </option>
           ))}
         </select>
-        <select aria-label="Fazione" value={faction} onChange={(e) => filter(setFaction)(e.target.value)}>
+        <select aria-label="Fazione" value={faction} onChange={(e) => filter(setFaction)(e.currentTarget.value)}>
           <option value="">Fazione: {T.all.toLowerCase()}</option>
           {data.taxonomy.factions.map((u) => (
             <option key={u.id} value={u.id}>
@@ -101,7 +101,7 @@ function HeroesPanel() {
             </option>
           ))}
         </select>
-        <select aria-label="Ruolo" value={role} onChange={(e) => filter(setRole)(e.target.value)}>
+        <select aria-label="Ruolo" value={role} onChange={(e) => filter(setRole)(e.currentTarget.value)}>
           <option value="">Ruolo: {T.all.toLowerCase()}</option>
           {ROLES.map((r) => (
             <option key={r} value={r}>
@@ -148,8 +148,8 @@ function PowersPanel() {
           aria-label={`${T.search} poteri`}
           placeholder={`${T.search}…`}
           value={q}
-          onChange={(e) => {
-            setQ(e.target.value);
+          onInput={(e) => {
+            setQ(e.currentTarget.value);
             setLimit(PAGE);
           }}
         />
@@ -157,7 +157,7 @@ function PowersPanel() {
           aria-label="Categoria"
           value={category}
           onChange={(e) => {
-            setCategory(e.target.value);
+            setCategory(e.currentTarget.value);
             setLimit(PAGE);
           }}
         >
@@ -172,7 +172,7 @@ function PowersPanel() {
           aria-label="Rarità"
           value={rarity}
           onChange={(e) => {
-            setRarity(e.target.value);
+            setRarity(e.currentTarget.value);
             setLimit(PAGE);
           }}
         >
@@ -253,7 +253,7 @@ function MissionsPanel() {
           aria-label="Tipo di missione"
           value={type}
           onChange={(e) => {
-            setType(e.target.value);
+            setType(e.currentTarget.value);
             setLimit(MISSION_PAGE);
           }}
         >

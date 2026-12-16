@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState } from 'preact/hooks';
 import { categoryPreview, teamSynergies } from '../../application/selectors';
 import { getDerived, getHero } from '../../domain/catalog';
 import { getMode } from '../../domain/modes';

@@ -1,6 +1,6 @@
 /**
  * Contratti dati del dominio (sezione 4.3 della specifica, adattati).
- * Nessuna dipendenza da React, DOM o storage: solo tipi e costanti.
+ * Nessuna dipendenza da Preact, DOM o storage: solo tipi e costanti.
  */
 
 export const ROLES = ['tank', 'assault', 'specialist', 'strategist', 'support'] as const;

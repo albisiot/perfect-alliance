@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState } from 'preact/hooks';
 import { shareText } from '../../application/selectors';
 import { getHero } from '../../domain/catalog';
 import type { MissionResult } from '../../domain/types';
@@ -158,7 +158,7 @@ export function ResultsScreen() {
         <div className="section-head">
           <h2 id="missions-title">{T.missions}</h2>
           <label className="toggle">
-            <input type="checkbox" checked={onlyFailures} onChange={(e) => setOnlyFailures(e.target.checked)} /> {T.onlyFailures} ({a.losses})
+            <input type="checkbox" checked={onlyFailures} onChange={(e) => setOnlyFailures(e.currentTarget.checked)} /> {T.onlyFailures} ({a.losses})
           </label>
         </div>
         <ul className="mission-list">
