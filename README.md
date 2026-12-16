@@ -20,7 +20,7 @@ Node.js 22.12 o successivo (testato con Node 24) e npm.
 ```bash
 npm install            # dipendenze
 npm run dev            # server di sviluppo su http://localhost:5173
-npm test               # test automatici (Vitest)
+npm test               # test automatici (Vitest), anche delle schermate in un browser simulato
 npm run typecheck      # controllo dei tipi
 npm run build          # validazione dati + typecheck + build di produzione in dist/
 npm run preview        # serve la build di produzione in locale

@@ -49,7 +49,8 @@ src/
     features.ts    cosa vedono i giocatori (modalità, seed, statistiche avanzate) e sezione «In arrivo»
 scripts/         import del master Excel, validazione dati, benchmark di bilanciamento, generazione di sw.js,
                  catalogo alleggerito nella build (D-042, D-044)
-tests/           test Vitest (D01–D08, S01–S12, V01–V06, P01–P03, reducer, RNG)
+tests/           test Vitest (D01–D08, S01–S12, V01–V06, P01–P03, reducer, RNG); ui-*.test.tsx: le schermate nel
+                 browser simulato happy-dom, usate con tocchi e tasti come farebbe una persona (D-046)
 ```
 
 ## Come estendere senza toccare il motore
