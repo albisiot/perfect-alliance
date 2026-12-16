@@ -61,6 +61,14 @@ export function roleMask(roles: Iterable<Role>): number {
   return m;
 }
 
+/** Maschera dei ruoli idonei di ogni variante, calcolata una volta per catalogo. */
+const eligibleMasks = new WeakMap<GameData, Map<string, number>>();
+function eligibleMask(data: GameData, heroId: string): number {
+  let masks = eligibleMasks.get(data);
+  if (!masks) eligibleMasks.set(data, (masks = new Map([...data.derived].map(([id, d]) => [id, roleMask(d.eligibleRoles)]))));
+  return masks.get(heroId)!;
+}
+
 const popcount = (x: number) => {
   let n = 0;
   for (; x; x &= x - 1) n++;
@@ -81,11 +89,12 @@ export class RosterFeasibility {
   private readonly memo = new Map<number, boolean>();
 
   constructor(data: GameData, usedCharacterIds: ReadonlySet<string>, heroFilter?: (h: HeroVariant) => boolean) {
-    for (const [id, roles] of identityRoleMap(data, usedCharacterIds, heroFilter)) {
-      const m = roleMask(roles);
-      this.maskOfIdentity.set(id, m);
-      this.counts[m]++;
+    // Come identityRoleMap, ma con maschere di bit invece di insiemi: si costruisce a ogni scelta e a ogni offerta (D-041).
+    for (const h of data.heroes) {
+      if (usedCharacterIds.has(h.characterId) || (heroFilter && !heroFilter(h))) continue;
+      this.maskOfIdentity.set(h.characterId, (this.maskOfIdentity.get(h.characterId) ?? 0) | eligibleMask(data, h.id));
     }
+    for (const m of this.maskOfIdentity.values()) this.counts[m]++;
   }
 
   /** true se i ruoli liberi restano completabili senza usare l'identità indicata. */

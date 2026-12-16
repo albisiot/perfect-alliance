@@ -68,15 +68,101 @@ export function satisfiesCondition(entry: AssignableHero, condition: DraftCondit
   return dimensionValues(condition.dimension, entry).includes(condition.value);
 }
 
-type Bucket = { key: string; conditions: DraftCondition[]; identities: Map<string, string[]> };
+/**
+ * Gruppo di eroi che rispettano le stesse condizioni: chiave (`conditionKey`), dimensioni unite da «+»
+ * (es. "faction+origin") e numero di identità distinte. Gli eroi del gruppo si raccolgono solo per quello
+ * estratto (`identitiesMatching`).
+ */
+type Bucket = { key: string; group: string; conditions: DraftCondition[]; size: number };
 
-function addToBucket(buckets: Map<string, Bucket>, conditions: DraftCondition[], entry: AssignableHero) {
-  const key = conditionKey(conditions);
-  let b = buckets.get(key);
-  if (!b) buckets.set(key, (b = { key, conditions, identities: new Map() }));
-  const list = b.identities.get(entry.hero.characterId);
-  if (list) list.push(entry.hero.id);
-  else b.identities.set(entry.hero.characterId, [entry.hero.id]);
+const byKey = (a: Bucket, b: Bucket) => (a.key < b.key ? -1 : 1);
+
+/** Varianti che rispettano tutte le condizioni, raggruppate per identità (nessuna condizione: tutte). */
+function identitiesMatching(assignable: AssignableHero[], conditions: DraftCondition[]): Map<string, string[]> {
+  const identities = new Map<string, string[]>();
+  for (const entry of assignable) {
+    if (!conditions.every((c) => satisfiesCondition(entry, c))) continue;
+    const list = identities.get(entry.hero.characterId);
+    if (list) list.push(entry.hero.id);
+    else identities.set(entry.hero.characterId, [entry.hero.id]);
+  }
+  return identities;
+}
+
+/**
+ * Tutte le coppie di condizioni su dimensioni diverse (in ordine di DRAFT_DIMENSIONS) con le identità che le
+ * rispettano. Con 240 identità sono decine di migliaia di combinazioni per offerta: per
+ * contarle si usano indici numerici dei valori e un contatore per coppia, invece di chiavi testuali e mappe di
+ * eroi per ogni gruppo, che erano la parte più lenta del draft (D-041).
+ */
+function pairBuckets(assignable: AssignableHero[], dims: DraftDimension[]): Bucket[] {
+  const valueIds = dims.map(() => new Map<string, number>());
+  const valueNames: string[][] = dims.map(() => []);
+  const idOf = (d: number, v: string) => {
+    let id = valueIds[d].get(v);
+    if (id === undefined) {
+      id = valueNames[d].length;
+      valueIds[d].set(v, id);
+      valueNames[d].push(v);
+    }
+    return id;
+  };
+  const values = assignable.map((entry) => dims.map((dim, d) => dimensionValues(dim, entry).map((v) => idOf(d, v))));
+  // Varianti in ordine di identità: così ogni identità si conta una volta sola per gruppo (vedi `last`).
+  const identityIds = new Map<string, number>();
+  const identityOf = assignable.map((e) => {
+    let k = identityIds.get(e.hero.characterId);
+    if (k === undefined) identityIds.set(e.hero.characterId, (k = identityIds.size));
+    return k;
+  });
+  const order = assignable.map((_, e) => e).sort((x, y) => identityOf[x] - identityOf[y] || x - y);
+
+  const buckets: Bucket[] = [];
+  for (let i = 0; i < dims.length; i++) {
+    for (let j = i + 1; j < dims.length; j++) {
+      const nB = valueNames[j].length;
+      const size = new Int32Array(valueNames[i].length * nB);
+      const last = new Int32Array(size.length).fill(-1);
+      for (const e of order) {
+        const k = identityOf[e];
+        for (const a of values[e][i]) {
+          for (const b of values[e][j]) {
+            const slot = a * nB + b;
+            if (last[slot] !== k) {
+              last[slot] = k;
+              size[slot]++;
+            }
+          }
+        }
+      }
+      const dA = dims[i];
+      const dB = dims[j];
+      const group = `${dA}+${dB}`;
+      size.forEach((n, slot) => {
+        if (n === 0) return;
+        const va = valueNames[i][Math.floor(slot / nB)];
+        const vb = valueNames[j][slot % nB];
+        buckets.push({ key: `${dA}=${va}&${dB}=${vb}`, group, conditions: [{ dimension: dA, value: va }, { dimension: dB, value: vb }], size: n });
+      });
+    }
+  }
+  return buckets;
+}
+
+/** Condizioni singole con le identità che le rispettano (solo per il fallback). */
+function singleBuckets(assignable: AssignableHero[], dims: DraftDimension[]): Bucket[] {
+  const found = new Map<string, { bucket: Bucket; identities: Set<string> }>();
+  for (const d of dims) {
+    for (const entry of assignable) {
+      for (const v of dimensionValues(d, entry)) {
+        const key = `${d}=${v}`;
+        let f = found.get(key);
+        if (!f) found.set(key, (f = { bucket: { key, group: d, conditions: [{ dimension: d, value: v }], size: 0 }, identities: new Set() }));
+        f.identities.add(entry.hero.characterId);
+      }
+    }
+  }
+  return [...found.values()].map(({ bucket, identities }) => ({ ...bucket, size: identities.size }));
 }
 
 /** Estrae al massimo `max` identità (una variante casuale per identità) e ordina per nome. */
@@ -109,12 +195,7 @@ function pickGrouped<T>(items: T[], groupOf: (t: T) => string, groupWeight: (g: 
 }
 
 function freeChoiceOffer(ctx: OfferContext, strategyId: string): DraftOffer {
-  const identities = new Map<string, string[]>();
-  for (const e of ctx.assignable) {
-    const l = identities.get(e.hero.characterId);
-    if (l) l.push(e.hero.id);
-    else identities.set(e.hero.characterId, [e.hero.id]);
-  }
+  const identities = identitiesMatching(ctx.assignable, []);
   return {
     round: ctx.round,
     strategyId,
@@ -138,14 +219,14 @@ export const twoConditionsStrategy: OfferStrategy = {
     const weights = cfg.dimensionWeights;
     const tiers = [...new Set([cfg.preferredMinIdentities, 2, 1])].filter((t) => t >= 1).sort((a, b) => b - a);
 
-    const choose = (buckets: Bucket[], dimsOf: (b: Bucket) => DraftDimension[], allowUsed: boolean): Bucket | null => {
+    const choose = (buckets: Bucket[], allowUsed: boolean): Bucket | null => {
       const pool = buckets.filter((b) => !ctx.excludeKeys.has(b.key) && (allowUsed || !ctx.usedConditionKeys.has(b.key)));
       for (const tier of tiers) {
-        const eligible = pool.filter((b) => b.identities.size >= tier);
+        const eligible = pool.filter((b) => b.size >= tier);
         if (eligible.length) {
           return pickGrouped(
-            eligible.sort((a, b) => (a.key < b.key ? -1 : 1)),
-            (b) => dimsOf(b).join('+'),
+            eligible.sort(byKey),
+            (b) => b.group,
             (g) => g.split('+').reduce((p, d) => p * (weights[d as DraftDimension] ?? 1), 1),
             rng,
           );
@@ -154,48 +235,30 @@ export const twoConditionsStrategy: OfferStrategy = {
       return null;
     };
 
+    const dims = DRAFT_DIMENSIONS.filter((d) => (weights[d] ?? 0) > 0);
+
     // 1) Coppie di condizioni
-    const pairBuckets = new Map<string, Bucket>();
-    for (let i = 0; i < DRAFT_DIMENSIONS.length; i++) {
-      for (let j = i + 1; j < DRAFT_DIMENSIONS.length; j++) {
-        const dA = DRAFT_DIMENSIONS[i];
-        const dB = DRAFT_DIMENSIONS[j];
-        if ((weights[dA] ?? 0) <= 0 || (weights[dB] ?? 0) <= 0) continue;
-        for (const entry of ctx.assignable) {
-          for (const a of dimensionValues(dA, entry)) {
-            for (const b of dimensionValues(dB, entry)) {
-              addToBucket(pairBuckets, [{ dimension: dA, value: a }, { dimension: dB, value: b }], entry);
-            }
-          }
-        }
-      }
-    }
-    const pairs = [...pairBuckets.values()];
-    const dimsOf = (b: Bucket) => b.conditions.map((c) => c.dimension);
-    let chosen = choose(pairs, dimsOf, false) ?? choose(pairs, dimsOf, true);
+    const pairs = pairBuckets(ctx.assignable, dims);
+    let chosen = choose(pairs, false) ?? choose(pairs, true);
     let fallback = false;
 
     // 2) Fallback: una sola condizione
     if (!chosen) {
-      const singleBuckets = new Map<string, Bucket>();
-      for (const d of DRAFT_DIMENSIONS) {
-        if ((weights[d] ?? 0) <= 0) continue;
-        for (const entry of ctx.assignable) for (const v of dimensionValues(d, entry)) addToBucket(singleBuckets, [{ dimension: d, value: v }], entry);
-      }
-      const singles = [...singleBuckets.values()];
-      chosen = choose(singles, dimsOf, false) ?? choose(singles, dimsOf, true);
+      const singles = singleBuckets(ctx.assignable, dims);
+      chosen = choose(singles, false) ?? choose(singles, true);
       fallback = true;
     }
 
     // 3) Fallback: scelta libera
     if (!chosen) return freeChoiceOffer(ctx, this.id);
 
+    const identities = identitiesMatching(ctx.assignable, chosen.conditions);
     return {
       round: ctx.round,
       strategyId: this.id,
       conditions: chosen.conditions,
-      candidates: sampleCandidates(chosen.identities, cfg.maxCandidates, rng, data),
-      eligibleIdentities: chosen.identities.size,
+      candidates: sampleCandidates(identities, cfg.maxCandidates, rng, data),
+      eligibleIdentities: identities.size,
       fallback,
       rerollIndex: ctx.rerollIndex,
     };
@@ -211,12 +274,7 @@ export const RANDOM_PACK_SIZE = 5;
 export const randomPackStrategy: OfferStrategy = {
   id: 'randomPack',
   generate(ctx) {
-    const identities = new Map<string, string[]>();
-    for (const e of ctx.assignable) {
-      const l = identities.get(e.hero.characterId);
-      if (l) l.push(e.hero.id);
-      else identities.set(e.hero.characterId, [e.hero.id]);
-    }
+    const identities = identitiesMatching(ctx.assignable, []);
     let candidates = sampleCandidates(identities, RANDOM_PACK_SIZE, ctx.rng, ctx.data);
     // In caso di reroll evita di riproporre lo stesso pacchetto, se possibile.
     for (let attempt = 0; attempt < 5 && ctx.excludeKeys.has(`${this.id}:${candidates.slice().sort().join(',')}`); attempt++) {
