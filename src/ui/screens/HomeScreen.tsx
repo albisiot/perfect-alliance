@@ -3,9 +3,9 @@ import { useState } from 'preact/hooks';
 import { bestKey, dailyAttemptNumber, dailyAttemptsLeft, dailyDay } from '../../application/persistence';
 import { dayLabel } from '../../application/selectors';
 import { getHero } from '../../domain/catalog';
-import { dailyDayOfSeed, utcDay, type GameModeDefinition } from '../../domain/modes';
+import { dailyDayOfSeed, dailyMode, utcDay, type GameModeDefinition } from '../../domain/modes';
 import { Modal } from '../components/Modal';
-import { runInfoParts } from '../components/RunInfo';
+import { modeName, runInfoParts } from '../components/RunInfo';
 import { useGame } from '../context';
 import { DEV_MODE, FEATURES, roadmap, visibleModes, type RoadmapEntry } from '../features';
 import { APP_TAGLINE, APP_TITLE, T } from '../strings';
@@ -33,6 +33,9 @@ export function HomeScreen() {
   const upcoming = roadmap();
   const upcomingTotal = upcoming.ready.length + upcoming.modes.length + upcoming.ideas.length;
   const close = () => setPanel(null);
+  // Con una partita in corso, «Gioca» chiede prima conferma: iniziarne una nuova abbandona quella in corso (D-048).
+  const [pendingStart, setPendingStart] = useState<{ modeId: string; seed?: string } | null>(null);
+  const requestStart = (modeId: string, seed?: string) => (current ? setPendingStart({ modeId, seed }) : startRun(modeId, seed));
 
   return (
     <main className="screen home" id="main">
@@ -108,7 +111,7 @@ export function HomeScreen() {
             )}
             {regular.length === 1 ? (
               <div className="quick-start">
-                <button type="button" className="btn btn-primary btn-large" onClick={() => startRun(regular[0].id, cleanSeed || undefined)}>
+                <button type="button" className="btn btn-primary btn-large" onClick={() => requestStart(regular[0].id, cleanSeed || undefined)}>
                   {T.play}
                 </button>
                 <BestLine mode={regular[0]} />
@@ -122,14 +125,14 @@ export function HomeScreen() {
                     </h3>
                     <p className="small">{m.description}</p>
                     <BestLine mode={m} />
-                    <button type="button" className="btn btn-primary" onClick={() => startRun(m.id, m.dailySeed ? undefined : cleanSeed || undefined)}>
+                    <button type="button" className="btn btn-primary" onClick={() => requestStart(m.id, m.dailySeed ? undefined : cleanSeed || undefined)}>
                       {T.play}
                     </button>
                   </article>
                 ))}
               </div>
             )}
-            {daily && <DailyCard mode={daily} />}
+            {daily && <DailyCard mode={daily} onPlay={() => requestStart(daily.id)} />}
           </section>
         </div>
       </div>
@@ -142,6 +145,36 @@ export function HomeScreen() {
         {upcomingTotal > 0 && <MenuButton label={T.comingSoon} icon={<IconUpcoming />} count={upcomingTotal} onClick={() => setPanel('upcoming')} opensDialog />}
       </nav>
 
+      {pendingStart && current && (
+        <Modal title={T.newGameConfirm} onClose={() => setPendingStart(null)}>
+          <p>
+            La partita in corso ({runInfoParts(current.modeId, current.seed, `${current.picks.length}/${data.ruleset.draft.rounds} eroi scelti`)}) verrà abbandonata.
+            {dailyMode(current.modeId) && ` È un tentativo della ${modeName(current.modeId)}: anche abbandonandola resta usato.`}
+          </p>
+          <div className="actions">
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => {
+                setPendingStart(null);
+                dispatch({ type: 'RESUME_RUN', run: current });
+              }}
+            >
+              {T.resumeCurrent}
+            </button>
+            <button
+              type="button"
+              className="btn btn-danger"
+              onClick={() => {
+                setPendingStart(null);
+                startRun(pendingStart.modeId, pendingStart.seed);
+              }}
+            >
+              {T.startAnyway}
+            </button>
+          </div>
+        </Modal>
+      )}
       {panel === 'history' && (
         <Modal title={T.history} onClose={close}>
           <HistoryList />
@@ -204,8 +237,8 @@ function HistoryList() {
 }
 
 /** Daily Challenge in home: risultato migliore di oggi, tentativi usati, record e pulsante per giocare o riprendere. */
-function DailyCard({ mode }: { mode: GameModeDefinition }) {
-  const { data, state, dispatch, save, startRun } = useGame();
+function DailyCard({ mode, onPlay }: { mode: GameModeDefinition; onPlay: () => void }) {
+  const { data, state, dispatch, save } = useGame();
   const now = new Date();
   const day = utcDay(now.toISOString());
   const today = dailyDay(save, day);
@@ -242,7 +275,7 @@ function DailyCard({ mode }: { mode: GameModeDefinition }) {
           {max !== undefined && ` ${dailyAttemptNumber(save, day, inProgress.runId) ?? used}/${max}`}
         </button>
       ) : left > 0 ? (
-        <button type="button" className="btn" onClick={() => startRun(mode.id)}>
+        <button type="button" className="btn" onClick={onPlay}>
           {T.playDaily}
           {max !== undefined && ` (${used + 1}/${max})`}
         </button>

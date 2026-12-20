@@ -82,6 +82,30 @@ describe('Daily Challenge nella versione dei giocatori', () => {
     expect(within(dailyCard()).getByRole('button', { name: 'Gioca la sfida di oggi (2/5)' })).toBeTruthy();
   });
 
+  it('con un tentativo della Daily in corso, «Gioca» di Classic avvisa che il tentativo resta usato', async () => {
+    const user = openGame();
+    await user.click(within(dailyCard()).getByRole('button', { name: 'Gioca la sfida di oggi (1/5)' }));
+    await user.click(screen.getByRole('button', { name: 'Home' }));
+
+    await user.click(screen.getByRole('button', { name: 'Gioca' }));
+    const dialog = screen.getByRole('dialog', { name: 'Iniziare una nuova partita?' });
+    expect(dialog.textContent).toContain('La partita in corso (Daily Challenge · 0/5 eroi scelti) verrà abbandonata.');
+    expect(dialog.textContent).toContain('È un tentativo della Daily Challenge: anche abbandonandola resta usato.');
+    await user.click(within(dialog).getByRole('button', { name: 'Sì, nuova partita' }));
+    expect(savedRun().modeId).toBe('classic');
+
+    await user.click(screen.getByRole('button', { name: 'Home' }));
+    expect(cardText()).toContain('Oggi non ancora giocata · tentativi 1/5');
+    // Con Classic in corso, anche la sfida di oggi chiede conferma prima di partire.
+    await user.click(within(dailyCard()).getByRole('button', { name: 'Gioca la sfida di oggi (2/5)' }));
+    const again = screen.getByRole('dialog', { name: 'Iniziare una nuova partita?' });
+    expect(again.textContent).toContain('Classic Draft · 0/5 eroi scelti');
+    await user.click(within(again).getByRole('button', { name: 'Sì, nuova partita' }));
+    expect(savedRun().modeId).toBe('daily');
+    await user.click(screen.getByRole('button', { name: 'Home' }));
+    expect(cardText()).toContain('tentativi 2/5');
+  });
+
   it('dopo 5 tentativi la sfida di oggi non si gioca più; dopo la mezzanotte UTC ne arriva una nuova', async () => {
     attemptsUsedToday(5);
     openGame();

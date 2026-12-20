@@ -130,6 +130,47 @@ describe('home e draft (versione dei giocatori)', () => {
     expect(document.activeElement).toBe(opener);
   });
 
+  it('con una partita in corso «Gioca» chiede conferma: si può riprendere quella in corso o iniziarne una nuova', async () => {
+    const user = await startDraft();
+    const run = savedRun();
+    const heroId = run.currentOffer!.candidates[0];
+    await user.click(candidateCards()[0]);
+    await pickRoleInPanel(user, data, getValidRoles(run, heroId, data)[0]);
+    await user.click(screen.getByRole('button', { name: 'Home' }));
+
+    // «Riprendi quella in corso»: si torna al round raggiunto, con la stessa partita.
+    await user.click(playButton());
+    let dialog = screen.getByRole('dialog', { name: 'Iniziare una nuova partita?' });
+    expect(dialog.textContent).toContain('La partita in corso (Classic Draft · 1/5 eroi scelti) verrà abbandonata.');
+    expect(dialog.textContent).not.toContain('tentativo');
+    await user.click(within(dialog).getByRole('button', { name: 'Riprendi quella in corso' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(heading()).toBe('Round 2/5');
+    expect(savedRun().runId).toBe(run.runId);
+
+    // Chiudendo la finestra (Esc) non succede nulla.
+    await user.click(screen.getByRole('button', { name: 'Home' }));
+    await user.click(playButton());
+    fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Partita in corso' })).toBeTruthy();
+    expect(savedRun().runId).toBe(run.runId);
+
+    // «Sì, nuova partita»: parte un nuovo draft e quella in corso è abbandonata.
+    await user.click(playButton());
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Sì, nuova partita' }));
+    expect(heading()).toBe('Round 1/5');
+    expect(savedRun().runId).not.toBe(run.runId);
+    expect(savedRun().picks).toEqual([]);
+  });
+
+  it('senza partite in corso «Gioca» parte subito, senza conferma', async () => {
+    const user = openGame();
+    await user.click(playButton());
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(heading()).toBe('Round 1/5');
+  });
+
   it('le regole si aprono dalla home e «Home» riporta indietro', async () => {
     const user = openGame();
     await user.click(screen.getByRole('button', { name: 'Regole' }));
