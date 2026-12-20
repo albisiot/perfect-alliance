@@ -7,7 +7,8 @@ Gioco web di **draft strategico di supereroi**: in cinque estrazioni componi una
 - 240 personaggi originali (243 varianti) in 21 fazioni (più gli Indipendenti) e 4 universi, 506 superpoteri dal master database, 100 missioni in 9 categorie.
 - Motore matematico trasparente: ogni missione mostra contributi, copertura dei poteri, capitano, sinergie, passive, probabilità e tiro.
 - Partite riproducibili tramite seed; modalità Classic, Hero IQ, Daily Challenge e *Pacchetto casuale* (sperimentale).
-- Per ora i giocatori vedono una versione semplificata: solo Classic, senza seed né Catalogo, senza «Dettagli» sulle carte del draft e con le statistiche avanzate in una sezione chiusa. Le altre funzioni sono pronte e si attivano da `src/ui/features.ts`; aggiungendo `?dev` all'indirizzo si vede tutto. La home elenca ciò che è nascosto o in programma nella finestra «In arrivo», che si apre dalla barra in basso.
+- Daily Challenge: ogni giorno la stessa partita per tutti, 5 tentativi, vale il migliore. In home c'è il risultato di oggi, nello storico il record di ogni giorno, e il testo da condividere dice di quale giorno è la sfida.
+- Per ora i giocatori vedono una versione semplificata: Classic e Daily Challenge, senza seed né Catalogo, senza «Dettagli» sulle carte del draft e con le statistiche avanzate in una sezione chiusa. Le altre funzioni sono pronte e si attivano da `src/ui/features.ts`; aggiungendo `?dev` all'indirizzo si vede tutto. La home elenca ciò che è nascosto o in programma nella finestra «In arrivo», che si apre dalla barra in basso.
 - Funziona interamente nel browser, senza account né server; salvataggio locale.
 - Funziona anche senza connessione: dopo la prima apertura con la rete il gioco resta salvato sul dispositivo (service worker), anche quando è aperto dall'icona sulla schermata Home.
 

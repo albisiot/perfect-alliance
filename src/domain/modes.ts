@@ -16,6 +16,8 @@ export type GameModeDefinition = {
   hideStatsDuringDraft?: boolean;
   /** Seed derivata dalla data UTC (Daily Challenge). */
   dailySeed?: boolean;
+  /** Daily Challenge: partite che si possono iniziare ogni giorno (D-047). Senza valore, nessun limite. */
+  dailyAttempts?: number;
 };
 
 export const GAME_MODES: GameModeDefinition[] = [
@@ -41,12 +43,13 @@ export const GAME_MODES: GameModeDefinition[] = [
   {
     id: 'daily',
     name: 'Daily Challenge',
-    description: 'Seed comune del giorno (UTC): stesse offerte e stessi roll per tutti a parità di scelte.',
+    description: 'Seed comune del giorno (UTC): stesse offerte e stessi roll per tutti a parità di scelte. 5 tentativi al giorno, vale il migliore.',
     offerStrategyId: 'twoConditions',
     missionSetId: 'classic100',
     priority: 'P1',
     available: true,
     dailySeed: true,
+    dailyAttempts: 5,
   },
   {
     id: 'pack',
@@ -72,7 +75,23 @@ export function getMode(id: string): GameModeDefinition {
   return m;
 }
 
+/** Giorno UTC (AAAA-MM-GG) di una data ISO: la Daily Challenge cambia a mezzanotte UTC. */
+export function utcDay(dateIso: string): string {
+  return dateIso.slice(0, 10);
+}
+
 /** Seed della Daily Challenge per una data ISO (UTC). */
 export function dailySeedFor(dateIso: string): string {
-  return `DAILY-${dateIso.slice(0, 10)}`;
+  return `DAILY-${utcDay(dateIso)}`;
+}
+
+/** Giorno della Daily Challenge a cui appartiene un seed (AAAA-MM-GG), oppure null se il seed non è di una Daily. */
+export function dailyDayOfSeed(seed: string): string | null {
+  return /^DAILY-(\d{4}-\d{2}-\d{2})$/.exec(seed)?.[1] ?? null;
+}
+
+/** Modalità con il seed del giorno (Daily Challenge); undefined per le altre e per modalità sconosciute. */
+export function dailyMode(modeId: string): GameModeDefinition | undefined {
+  const m = GAME_MODES.find((x) => x.id === modeId);
+  return m?.dailySeed ? m : undefined;
 }

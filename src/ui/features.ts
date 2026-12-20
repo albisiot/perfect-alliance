@@ -27,7 +27,7 @@ export type FeatureSettings = {
 
 /** Versione dei giocatori: modificare qui per far uscire una funzione. */
 export const PLAYER_FEATURES: FeatureSettings = {
-  modes: ['classic'],
+  modes: ['classic', 'daily'],
   seeds: false,
   advancedStats: false,
   versionInfo: false,

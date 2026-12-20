@@ -7,6 +7,7 @@ import { getDerived, getHero } from '../domain/catalog';
 import { baseScore, buildTeam, coverageScore, roleFit } from '../domain/simulation';
 import { evaluateTeamSynergies, type TeamMember } from '../domain/synergies';
 import { MISSION_TYPES, STAT_KEYS, type MissionType, type Modifier, type Role, type RosterSlot, type StatKey } from '../domain/types';
+import { dailyDayOfSeed, dailyMode } from '../domain/modes';
 
 export type CategoryPreview = {
   type: MissionType;
@@ -65,9 +66,18 @@ export function roleOf(roster: RosterSlot[], heroId: string): Role | undefined {
   return roster.find((r) => r.heroId === heroId)?.role;
 }
 
+const MONTHS = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+
+/** Giorno AAAA-MM-GG in italiano, es. «20 dicembre 2026». Nessun fuso orario: è già il giorno della Daily. */
+export function dayLabel(day: string): string {
+  const [y, m, d] = day.split('-').map(Number);
+  return `${d} ${MONTHS[m - 1]} ${y}`;
+}
+
 /**
  * Testo da condividere. `seed: false` toglie la riga con seed, modalità e regole; `expected: false` toglie i
- * successi attesi (si usano quando l'interfaccia nasconde seed e statistiche avanzate).
+ * successi attesi (si usano quando l'interfaccia nasconde seed e statistiche avanzate). Per la Daily Challenge
+ * la prima riga dice sempre di quale giorno è la sfida (D-047), così il risultato si può confrontare.
  */
 export function shareText(
   result: { analysis: { wins: number; losses: number; expectedWins: number; rating: string }; roster: RosterSlot[]; seed: string; modeId: string; rulesetVersion: string },
@@ -79,6 +89,9 @@ export function shareText(
   const { seed = true, expected = true } = opts;
   const team = result.roster.map((s) => `${roleNames[s.role]}: ${getHero(data, s.heroId).name}`).join(' · ');
   const extra = expected ? `, attese ${result.analysis.expectedWins.toFixed(1)}` : '';
-  const head = `${title} — ${result.analysis.wins}-${result.analysis.losses} (rating ${result.analysis.rating}${extra})\n${team}`;
+  const daily = dailyMode(result.modeId);
+  const day = daily ? dailyDayOfSeed(result.seed) : null;
+  const challenge = daily && day ? ` · ${daily.name} del ${dayLabel(day)}` : '';
+  const head = `${title}${challenge} — ${result.analysis.wins}-${result.analysis.losses} (rating ${result.analysis.rating}${extra})\n${team}`;
   return seed ? `${head}\nSeed ${result.seed} · modalità ${result.modeId} · regole ${result.rulesetVersion}` : head;
 }

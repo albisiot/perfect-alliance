@@ -6,11 +6,10 @@
  */
 import { screen, within } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { simulateRun, type RunResult } from '../src/domain/analytics.ts';
-import { getHero } from '../src/domain/catalog.ts';
-import { canReroll, commitPick, createRun, getValidRoles, rerollOffer, setCaptain, type RunState } from '../src/domain/draft.ts';
+import type { RunResult } from '../src/domain/analytics.ts';
+import { canReroll, createRun, rerollOffer, type RunState } from '../src/domain/draft.ts';
 import { realData } from './helpers.ts';
-import { candidateCards, candidateNames, heading, offerNames, openGame, pickRoleInPanel, playButton, resetBrowser, rolePanel, skipRoll, type User } from './ui-helpers.tsx';
+import { candidateCards, candidateNames, heading, offerNames, openGame, playButton, playToResults, resetBrowser, rolePanel, skipRoll, type User } from './ui-helpers.tsx';
 
 const data = realData();
 const SEED = 'BENCH-1';
@@ -23,40 +22,10 @@ async function startWithSeed(user: User, seed: string, modeName = 'Classic Draft
   await user.click(playButton(modeName));
 }
 
-/**
- * Gioca una partita intera toccando lo schermo e, in parallelo, con le funzioni del motore; a ogni round controlla
- * che le carte mostrate siano quelle dell'offerta. Per non scegliere sempre la prima carta e il primo ruolo, al
- * round n parte dalla carta n e prende l'ultimo ruolo valido. Capitano: il primo eroe scelto diverso da quello proposto.
- */
+/** Partita intera in Classic con il seed indicato, dalla home ai risultati (vedi `playToResults`). */
 async function playWholeGame(user: User, seed: string): Promise<{ run: RunState; result: RunResult }> {
   await startWithSeed(user, seed);
-  let run = createRun({ runId: 'ui-test', seed, modeId: 'classic' }, data);
-  for (let round = 1; round <= data.ruleset.draft.rounds; round++) {
-    await skipRoll(user);
-    expect(heading()).toBe(`Round ${round}/${data.ruleset.draft.rounds}`);
-    expect(candidateNames()).toEqual(offerNames(run, data));
-    const candidates = run.currentOffer!.candidates;
-    const index = candidates.map((_, k) => (k + round - 1) % candidates.length).find((k) => getValidRoles(run, candidates[k], data).length > 0)!;
-    const heroId = candidates[index];
-    const role = getValidRoles(run, heroId, data).at(-1)!;
-    await user.click(candidateCards()[index]);
-    await pickRoleInPanel(user, data, role);
-    run = commitPick(run, heroId, role, data);
-  }
-
-  expect(heading()).toBe('La tua squadra');
-  // Il capitano proposto è quello del motore; poi se ne sceglie un altro.
-  const radio = (heroId: string) => screen.getByRole('radio', { name: new RegExp(`^${getHero(data, heroId).name}`) });
-  expect(screen.getAllByRole('radio', { checked: true })).toEqual([radio(run.captainId!)]);
-  const captainId = run.picks.map((p) => p.heroId).find((id) => id !== run.captainId)!;
-  await user.click(radio(captainId));
-  expect(radio(captainId).getAttribute('aria-checked')).toBe('true');
-  run = setCaptain(run, captainId);
-  await user.click(screen.getByRole('button', { name: 'Simula 100 missioni' }));
-  await user.click(screen.getByRole('button', { name: 'Salta animazione' }));
-  await user.click(screen.getByRole('button', { name: 'Vedi risultati' }));
-  const result = simulateRun({ runId: run.runId, seed, modeId: run.modeId, roster: run.picks, captainId }, data);
-  return { run, result };
+  return playToResults(user, data, seed, 'classic');
 }
 
 const missionRows = () => [...document.querySelectorAll('.mission-list .mission-row')];

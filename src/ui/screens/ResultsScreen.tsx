@@ -1,6 +1,8 @@
 import { useState } from 'preact/hooks';
-import { shareText } from '../../application/selectors';
+import { dailyAttemptNumber, dailyAttemptsLeft, dailyDay } from '../../application/persistence';
+import { dayLabel, shareText } from '../../application/selectors';
 import { getHero } from '../../domain/catalog';
+import { dailyDayOfSeed, dailyMode, utcDay } from '../../domain/modes';
 import type { MissionResult } from '../../domain/types';
 import { HeroDetail } from '../components/HeroDetail';
 import { MissionDetail } from '../components/MissionDetail';
@@ -12,9 +14,17 @@ import { name, pct, roleNames, signed, tinyProbability } from '../format';
 import { APP_TITLE, MISSION_TYPE_ICONS, T } from '../strings';
 
 export function ResultsScreen() {
-  const { data, state, dispatch, startRun, replaySeed } = useGame();
+  const { data, state, dispatch, save, startRun, replaySeed } = useGame();
   const result = state.result!;
   const a = result.analysis;
+  // Daily Challenge (D-047): giorno della sfida, tentativo, migliore del giorno e tentativi rimasti oggi.
+  const daily = dailyMode(result.modeId);
+  const resultDay = daily ? dailyDayOfSeed(result.seed) : null;
+  const today = utcDay(new Date().toISOString());
+  const attempt = resultDay ? dailyAttemptNumber(save, resultDay, result.runId) : null;
+  const dayBest = resultDay ? dailyDay(save, resultDay).best : undefined;
+  const usedToday = dailyDay(save, today).runIds.length;
+  const leftToday = daily ? dailyAttemptsLeft(save, today, daily.dailyAttempts) : Infinity;
   // Statistiche avanzate: aperte come sezioni normali, oppure raccolte in una sezione chiusa (features.ts).
   const advanced = FEATURES.advancedStats;
   // Con qualche sconfitta l'elenco parte da quelle: sono le missioni da capire, e la pagina resta corta.
@@ -125,6 +135,13 @@ export function ResultsScreen() {
           {a.rating}
         </p>
         {a.wins === 100 && <p className="perfect-banner">Alleanza perfetta! 100-0</p>}
+        {daily && resultDay && (
+          <p className="daily-line small">
+            Sfida del {dayLabel(resultDay)}
+            {attempt !== null && ` · tentativo ${attempt}${daily.dailyAttempts ? `/${daily.dailyAttempts}` : ''}`}
+            {dayBest && ` · migliore del giorno ${dayBest.wins}-${dayBest.losses}`}
+          </p>
+        )}
       </header>
 
       {advanced ? (
@@ -209,10 +226,24 @@ export function ResultsScreen() {
       </section>
 
       <div className="actions results-actions">
-        <button type="button" className="btn btn-primary" onClick={() => startRun(isModeVisible(result.modeId) ? result.modeId : DEFAULT_MODE_ID)}>
-          {T.newDraft}
-        </button>
-        {FEATURES.seeds && (
+        {daily && isModeVisible(daily.id) ? (
+          leftToday > 0 ? (
+            <button type="button" className="btn btn-primary" onClick={() => startRun(daily.id)}>
+              {resultDay === today ? T.newAttempt : T.playDaily}
+              {daily.dailyAttempts !== undefined && ` (${usedToday + 1}/${daily.dailyAttempts})`}
+            </button>
+          ) : (
+            <button type="button" className="btn btn-primary" disabled>
+              {T.attemptsOver}
+            </button>
+          )
+        ) : (
+          <button type="button" className="btn btn-primary" onClick={() => startRun(isModeVisible(result.modeId) ? result.modeId : DEFAULT_MODE_ID)}>
+            {T.newDraft}
+          </button>
+        )}
+        {/* La Daily non si rigioca con lo stesso seed: ogni partita è uno dei tentativi del giorno. */}
+        {FEATURES.seeds && !daily && (
           <button type="button" className="btn" onClick={replaySeed}>
             {T.replay}
           </button>

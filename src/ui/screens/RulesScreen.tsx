@@ -3,12 +3,17 @@ import { FEATURES, visibleModes } from '../features';
 import { name } from '../format';
 import { DIMENSION_LABELS, T } from '../strings';
 import { DRAFT_DIMENSIONS, MISSION_TYPES } from '../../domain/types';
+import { dailyMode } from '../../domain/modes';
+
+const DAILY_ATTEMPTS = dailyMode('daily')?.dailyAttempts;
 
 /** Spiegazione delle modalità nelle regole; per quelle non elencate si usa la descrizione del registro. */
 const MODE_RULES: Record<string, string> = {
   classic: 'le regole qui sopra.',
   'hero-iq': 'statistiche, overall e anteprime sono nascosti durante il draft: conta la conoscenza dei personaggi.',
-  daily: 'seed del giorno (UTC) uguale per tutti.',
+  daily:
+    'la stessa partita per tutti, con il seed del giorno: cambia a mezzanotte UTC (l’1:00 in Italia, le 2:00 con l’ora legale).' +
+    (DAILY_ATTEMPTS ? ` ${DAILY_ATTEMPTS} tentativi al giorno: un tentativo iniziato conta anche se lo abbandoni, e vale il risultato migliore.` : ''),
   pack: 'ogni round propone 5 eroi assegnabili senza condizioni.',
 };
 

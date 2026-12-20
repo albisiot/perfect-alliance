@@ -5,8 +5,10 @@
  */
 import { cleanup, render, screen, within } from '@testing-library/preact';
 import userEvent from '@testing-library/user-event';
+import { expect } from 'vitest';
+import { simulateRun, type RunResult } from '../src/domain/analytics.ts';
 import { getHero, type GameData } from '../src/domain/catalog.ts';
-import type { RunState } from '../src/domain/draft.ts';
+import { commitPick, createRun, getValidRoles, setCaptain, type RunState } from '../src/domain/draft.ts';
 import type { Role } from '../src/domain/types.ts';
 import { App } from '../src/ui/App.tsx';
 import { roleName } from '../src/ui/format.ts';
@@ -67,3 +69,47 @@ export function playButton(modeName?: string): HTMLElement {
   const card = screen.getByRole('heading', { name: modeName }).closest('article')!;
   return within(card).getByRole('button', { name: 'Gioca' });
 }
+
+/**
+ * Dal primo round del draft ai risultati, toccando lo schermo e, in parallelo, con le funzioni del motore; a ogni
+ * round controlla che le carte mostrate siano quelle dell'offerta. Per non scegliere sempre la prima carta e il primo
+ * ruolo, al round n parte dalla carta n e prende l'ultimo ruolo valido. Capitano: il primo eroe scelto diverso da
+ * quello proposto. Restituisce la partita e il risultato calcolati dal motore.
+ */
+export async function playToResults(user: User, data: GameData, seed: string, modeId: string): Promise<{ run: RunState; result: RunResult }> {
+  let run = createRun({ runId: 'ui-test', seed, modeId }, data);
+  for (let round = 1; round <= data.ruleset.draft.rounds; round++) {
+    await skipRoll(user);
+    expect(heading()).toBe(`Round ${round}/${data.ruleset.draft.rounds}`);
+    expect(candidateNames()).toEqual(offerNames(run, data));
+    const candidates = run.currentOffer!.candidates;
+    const index = candidates.map((_, k) => (k + round - 1) % candidates.length).find((k) => getValidRoles(run, candidates[k], data).length > 0)!;
+    const heroId = candidates[index];
+    const role = getValidRoles(run, heroId, data).at(-1)!;
+    await user.click(candidateCards()[index]);
+    await pickRoleInPanel(user, data, role);
+    run = commitPick(run, heroId, role, data);
+  }
+
+  expect(heading()).toBe('La tua squadra');
+  // Il capitano proposto è quello del motore; poi se ne sceglie un altro.
+  const radio = (heroId: string) => screen.getByRole('radio', { name: new RegExp(`^${getHero(data, heroId).name}`) });
+  expect(screen.getAllByRole('radio', { checked: true })).toEqual([radio(run.captainId!)]);
+  const captainId = run.picks.map((p) => p.heroId).find((id) => id !== run.captainId)!;
+  await user.click(radio(captainId));
+  expect(radio(captainId).getAttribute('aria-checked')).toBe('true');
+  run = setCaptain(run, captainId);
+  await user.click(screen.getByRole('button', { name: 'Simula 100 missioni' }));
+  await user.click(screen.getByRole('button', { name: 'Salta animazione' }));
+  await user.click(screen.getByRole('button', { name: 'Vedi risultati' }));
+  const result = simulateRun({ runId: run.runId, seed, modeId, roster: run.picks, captainId }, data);
+  return { run, result };
+}
+
+/** Vittorie e sconfitte mostrate nel titolo dei risultati. */
+export function shownRecord(): string {
+  const record = screen.getByRole('heading', { level: 1 });
+  return `${record.querySelector('.is-win')!.textContent}-${record.querySelector('.is-loss')!.textContent}`;
+}
+
+export const winsOf = (result: RunResult) => result.missions.filter((m) => m.success).length;

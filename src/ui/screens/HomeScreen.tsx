@@ -1,8 +1,9 @@
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
-import { bestKey } from '../../application/persistence';
+import { bestKey, dailyAttemptNumber, dailyAttemptsLeft, dailyDay } from '../../application/persistence';
+import { dayLabel } from '../../application/selectors';
 import { getHero } from '../../domain/catalog';
-import type { GameModeDefinition } from '../../domain/modes';
+import { dailyDayOfSeed, utcDay, type GameModeDefinition } from '../../domain/modes';
 import { Modal } from '../components/Modal';
 import { runInfoParts } from '../components/RunInfo';
 import { useGame } from '../context';
@@ -25,6 +26,9 @@ export function HomeScreen() {
   const finished = state.run && state.run.phase === 'simulated' ? state.run : null;
   const finishedSummary = finished ? save.history.find((h) => h.runId === finished.runId) : undefined;
   const modes = visibleModes();
+  // La Daily Challenge ha una scheda sua sotto il pulsante «Gioca», con il risultato di oggi (D-047).
+  const regular = modes.filter((m) => !m.dailySeed);
+  const daily = modes.find((m) => m.dailySeed);
   const cleanSeed = seed.trim().toUpperCase().replace(/\s+/g, '-').slice(0, 40);
   const upcoming = roadmap();
   const upcomingTotal = upcoming.ready.length + upcoming.modes.length + upcoming.ideas.length;
@@ -102,16 +106,16 @@ export function HomeScreen() {
                 </p>
               </div>
             )}
-            {modes.length === 1 ? (
+            {regular.length === 1 ? (
               <div className="quick-start">
-                <button type="button" className="btn btn-primary btn-large" onClick={() => startRun(modes[0].id, cleanSeed || undefined)}>
+                <button type="button" className="btn btn-primary btn-large" onClick={() => startRun(regular[0].id, cleanSeed || undefined)}>
                   {T.play}
                 </button>
-                <BestLine mode={modes[0]} />
+                <BestLine mode={regular[0]} />
               </div>
             ) : (
               <div className="mode-grid">
-                {modes.map((m) => (
+                {regular.map((m) => (
                   <article className="card mode-card" key={m.id}>
                     <h3>
                       {m.name} {m.experimental && <span className="badge">{T.experimental}</span>}
@@ -125,6 +129,7 @@ export function HomeScreen() {
                 ))}
               </div>
             )}
+            {daily && <DailyCard mode={daily} />}
           </section>
         </div>
       </div>
@@ -140,6 +145,7 @@ export function HomeScreen() {
       {panel === 'history' && (
         <Modal title={T.history} onClose={close}>
           <HistoryList />
+          {daily && <DailyHistory mode={daily} />}
         </Modal>
       )}
       {panel === 'settings' && (
@@ -194,6 +200,94 @@ function HistoryList() {
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Daily Challenge in home: risultato migliore di oggi, tentativi usati, record e pulsante per giocare o riprendere. */
+function DailyCard({ mode }: { mode: GameModeDefinition }) {
+  const { data, state, dispatch, save, startRun } = useGame();
+  const now = new Date();
+  const day = utcDay(now.toISOString());
+  const today = dailyDay(save, day);
+  const used = today.runIds.length;
+  const max = mode.dailyAttempts;
+  const left = dailyAttemptsLeft(save, day, max);
+  const run = state.run;
+  const inProgress = run && run.modeId === mode.id && run.phase !== 'simulated' && dailyDayOfSeed(run.seed) === day ? run : null;
+  const record = save.bests[bestKey(mode.id, data.ruleset.version)];
+  return (
+    <section className="card daily-card" aria-labelledby="daily-title">
+      <div className="daily-head">
+        <h3 id="daily-title">{mode.name}</h3>
+        <span className="daily-date">{dayLabel(day)}</span>
+      </div>
+      <p className="small daily-status">
+        {today.best ? (
+          <>
+            Oggi{' '}
+            <strong>
+              {today.best.wins}-{today.best.losses}
+            </strong>
+          </>
+        ) : (
+          'Oggi non ancora giocata'
+        )}
+        {' · '}
+        {max === undefined ? `partite ${used}` : `tentativi ${used}/${max}`}
+        {record && ` · record ${record.wins}-${100 - record.wins}`}
+      </p>
+      {inProgress ? (
+        <button type="button" className="btn" onClick={() => dispatch({ type: 'RESUME_RUN', run: inProgress })}>
+          {T.resumeAttempt}
+          {max !== undefined && ` ${dailyAttemptNumber(save, day, inProgress.runId) ?? used}/${max}`}
+        </button>
+      ) : left > 0 ? (
+        <button type="button" className="btn" onClick={() => startRun(mode.id)}>
+          {T.playDaily}
+          {max !== undefined && ` (${used + 1}/${max})`}
+        </button>
+      ) : (
+        <p className="small muted daily-over">
+          {T.attemptsOver}: nuova sfida domani alle {nextDailyTime(now)}.
+        </p>
+      )}
+    </section>
+  );
+}
+
+/** Ora locale in cui inizia la prossima Daily (mezzanotte UTC), es. «01:00» in Italia d'inverno. */
+function nextDailyTime(now: Date): string {
+  const next = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
+  return next.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+}
+
+/** Storico della Daily: il miglior risultato di ogni giorno giocato (record per giorno). */
+function DailyHistory({ mode }: { mode: GameModeDefinition }) {
+  const { save } = useGame();
+  const days = Object.keys(save.daily).sort().reverse().slice(0, 10);
+  if (days.length === 0) return null;
+  return (
+    <section className="daily-history" aria-labelledby="daily-history-title">
+      <h3 id="daily-history-title">
+        {mode.name}: {T.dailyByDay}
+      </h3>
+      <ul className="history-list">
+        {days.map((day) => {
+          const d = save.daily[day];
+          const n = d.runIds.length;
+          return (
+            <li key={day}>
+              <span className="history-record">{d.best ? `${d.best.wins}-${d.best.losses}` : '—'}</span>
+              <span className="small">
+                {dayLabel(day)}
+                <br />
+                <span className="muted">{n === 1 ? '1 tentativo' : `${n} tentativi`}</span>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 

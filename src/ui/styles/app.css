@@ -679,6 +679,55 @@ html:has(.app-home) {
   margin: 0;
 }
 
+/* Daily Challenge in home (D-047): risultato di oggi, tentativi e pulsante, in un riquadro compatto. */
+.daily-card {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.9rem 0 0;
+  padding: 0.7rem 0.9rem;
+  border-color: var(--accent-2);
+  text-align: left;
+}
+
+.daily-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.daily-head h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.daily-date {
+  font-family: var(--font-pixel);
+  font-size: 0.55rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-2);
+}
+
+.daily-card p {
+  margin: 0;
+}
+
+.daily-card .btn {
+  margin-top: 0.15rem;
+}
+
+.daily-line {
+  margin: 0.4rem 0 0;
+  color: var(--accent-2);
+}
+
+.daily-history h3 {
+  margin: 1rem 0 0.2rem;
+  font-size: 0.85rem;
+}
+
 /* Barra in basso della home: storico, regole, impostazioni, «In arrivo». */
 .home-menu {
   flex: none;
@@ -764,6 +813,15 @@ html:has(.app-home) {
 @media (max-height: 700px) {
   .home:has(.resume-card) .lead {
     display: none;
+  }
+}
+
+/* Schermi bassi: la scheda della Daily si stringe. */
+@media (max-height: 640px) {
+  .daily-card {
+    margin-top: 0.6rem;
+    padding: 0.55rem 0.8rem;
+    gap: 0.25rem;
   }
 }
 

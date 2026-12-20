@@ -3,17 +3,21 @@
  * - Partita in corso: lo stato del draft (seed, scelte, offerta corrente, capitano, versioni).
  * - Storico: ultime 50 partite concluse (solo riepilogo; il dettaglio è ricostruibile se le versioni coincidono).
  * - Record per modalità e ruleset, totali, preferenze.
+ * - Daily Challenge: per ogni giorno, i tentativi iniziati e il miglior risultato (D-047).
  * Storage non disponibile o danneggiato: recupero controllato, mai blocco dell'avvio.
  */
 import type { RunResult } from '../domain/analytics';
 import type { RunState } from '../domain/draft';
 import { RUN_SCHEMA_VERSION } from '../domain/draft';
+import { dailyDayOfSeed, dailyMode } from '../domain/modes';
 import type { RosterSlot } from '../domain/types';
 
 export const SAVE_KEY = 'perfect-alliance/save';
 export const CORRUPT_BACKUP_KEY = 'perfect-alliance/save-corrupt';
 export const SAVE_SCHEMA_VERSION = 1;
 export const HISTORY_LIMIT = 50;
+/** Giorni della Daily Challenge conservati (i più recenti). */
+export const DAILY_DAYS_LIMIT = 30;
 
 export interface StorageLike {
   getItem(key: string): string | null;
@@ -42,6 +46,9 @@ export type RunSummary = {
 
 export type BestRecord = { wins: number; expectedWins: number; runId: string; dateIso: string; seed: string };
 
+/** Un giorno della Daily Challenge: partite iniziate in ordine (ogni partita è un tentativo) e risultato migliore. */
+export type DailyDay = { runIds: string[]; best?: { wins: number; losses: number; expectedWins: number; runId: string } };
+
 export type SaveData = {
   schemaVersion: number;
   currentRun: RunState | null;
@@ -49,6 +56,8 @@ export type SaveData = {
   bests: Record<string, BestRecord>;
   totals: Record<string, { games: number; wins: number }>;
   prefs: Preferences;
+  /** Daily Challenge per giorno UTC (AAAA-MM-GG). */
+  daily: Record<string, DailyDay>;
   /** Dati di versioni incompatibili conservati senza perdita silenziosa. */
   legacy: unknown[];
 };
@@ -57,7 +66,7 @@ export type Versions = { dataVersion: string; rulesetVersion: string; engineVers
 export type LoadResult = { save: SaveData; notices: string[]; available: boolean };
 
 export function emptySave(): SaveData {
-  return { schemaVersion: SAVE_SCHEMA_VERSION, currentRun: null, history: [], bests: {}, totals: {}, prefs: { reducedMotion: 'system', language: 'it' }, legacy: [] };
+  return { schemaVersion: SAVE_SCHEMA_VERSION, currentRun: null, history: [], bests: {}, totals: {}, prefs: { reducedMotion: 'system', language: 'it' }, daily: {}, legacy: [] };
 }
 
 export const bestKey = (modeId: string, rulesetVersion: string) => `${modeId}@${rulesetVersion}`;
@@ -90,6 +99,29 @@ const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object
 
 function isRunCompatible(run: RunState, v: Versions): boolean {
   return run.schemaVersion === RUN_SCHEMA_VERSION && run.dataVersion === v.dataVersion && run.rulesetVersion === v.rulesetVersion && run.engineVersion === v.engineVersion;
+}
+
+const isDay = (k: string) => /^\d{4}-\d{2}-\d{2}$/.test(k);
+
+/** Giorni della Daily letti dal salvataggio: si tengono solo le voci ben formate (i salvataggi precedenti non ne hanno). */
+function readDaily(v: unknown): Record<string, DailyDay> {
+  if (!isObj(v)) return {};
+  const out: Record<string, DailyDay> = {};
+  for (const [day, d] of Object.entries(v)) {
+    if (!isDay(day) || !isObj(d) || !Array.isArray(d.runIds)) continue;
+    const entry: DailyDay = { runIds: d.runIds.filter((id): id is string => typeof id === 'string') };
+    const b = d.best;
+    if (isObj(b) && typeof b.wins === 'number' && typeof b.losses === 'number' && typeof b.expectedWins === 'number' && typeof b.runId === 'string')
+      entry.best = { wins: b.wins, losses: b.losses, expectedWins: b.expectedWins, runId: b.runId };
+    out[day] = entry;
+  }
+  return keepRecentDays(out);
+}
+
+function keepRecentDays(daily: Record<string, DailyDay>): Record<string, DailyDay> {
+  const days = Object.keys(daily).sort().reverse();
+  if (days.length <= DAILY_DAYS_LIMIT) return daily;
+  return Object.fromEntries(days.slice(0, DAILY_DAYS_LIMIT).map((d) => [d, daily[d]]));
 }
 
 function looksLikeRun(v: unknown): v is RunState {
@@ -130,6 +162,7 @@ export function loadSave(storage: StorageLike | null, versions: Versions): LoadR
   save.bests = isObj(parsed.bests) ? (parsed.bests as SaveData['bests']) : {};
   save.totals = isObj(parsed.totals) ? (parsed.totals as SaveData['totals']) : {};
   save.legacy = Array.isArray(parsed.legacy) ? parsed.legacy : [];
+  save.daily = readDaily(parsed.daily);
   if (isObj(parsed.prefs)) save.prefs = { ...save.prefs, ...(parsed.prefs as Partial<Preferences>) };
   if (parsed.currentRun) {
     if (looksLikeRun(parsed.currentRun) && isRunCompatible(parsed.currentRun, versions)) save.currentRun = parsed.currentRun;
@@ -172,20 +205,61 @@ export function summarize(result: RunResult, dateIso: string): RunSummary {
   };
 }
 
+/** Un risultato è migliore di un altro se vince più missioni; a parità, se ne aveva più attese. */
+const isBetter = (a: { wins: number; expectedWins: number }, b: { wins: number; expectedWins: number } | undefined) =>
+  !b || a.wins > b.wins || (a.wins === b.wins && a.expectedWins > b.expectedWins);
+
 /** Registra un risultato. Idempotente: lo stesso runId viene conteggiato una sola volta. */
 export function recordResult(save: SaveData, result: RunResult, dateIso: string): SaveData {
   if (save.history.some((h) => h.runId === result.runId)) return save;
   const summary = summarize(result, dateIso);
   const key = bestKey(result.modeId, result.rulesetVersion);
   const prevBest = save.bests[key];
-  const better = !prevBest || summary.wins > prevBest.wins || (summary.wins === prevBest.wins && summary.expectedWins > prevBest.expectedWins);
   const totals = save.totals[key] ?? { games: 0, wins: 0 };
   return {
     ...save,
     history: [summary, ...save.history].slice(0, HISTORY_LIMIT),
-    bests: better ? { ...save.bests, [key]: { wins: summary.wins, expectedWins: summary.expectedWins, runId: summary.runId, dateIso, seed: summary.seed } } : save.bests,
+    bests: isBetter(summary, prevBest) ? { ...save.bests, [key]: { wins: summary.wins, expectedWins: summary.expectedWins, runId: summary.runId, dateIso, seed: summary.seed } } : save.bests,
     totals: { ...save.totals, [key]: { games: totals.games + 1, wins: totals.wins + summary.wins } },
+    daily: recordDailyResult(save.daily, summary),
   };
+}
+
+/** Daily Challenge: aggiorna il miglior risultato del giorno del seed (non del giorno in cui la partita finisce). */
+function recordDailyResult(daily: Record<string, DailyDay>, summary: RunSummary): Record<string, DailyDay> {
+  const day = dailyMode(summary.modeId) ? dailyDayOfSeed(summary.seed) : null;
+  if (!day) return daily;
+  const prev = daily[day] ?? { runIds: [] };
+  // Partita iniziata prima che i tentativi venissero contati: diventa un tentativo ora.
+  const runIds = prev.runIds.includes(summary.runId) ? prev.runIds : [...prev.runIds, summary.runId];
+  const best = isBetter(summary, prev.best) ? { wins: summary.wins, losses: summary.losses, expectedWins: summary.expectedWins, runId: summary.runId } : prev.best;
+  return keepRecentDays({ ...daily, [day]: { runIds, best } });
+}
+
+/** Giorno della Daily Challenge (vuoto se non ancora giocato). */
+export function dailyDay(save: SaveData, day: string): DailyDay {
+  return save.daily[day] ?? { runIds: [] };
+}
+
+/** Tentativi rimasti per la Daily del giorno; Infinity se la modalità non ha limite. */
+export function dailyAttemptsLeft(save: SaveData, day: string, maxAttempts: number | undefined): number {
+  return maxAttempts === undefined ? Infinity : Math.max(0, maxAttempts - dailyDay(save, day).runIds.length);
+}
+
+/**
+ * Conta una nuova partita della Daily del giorno. Il tentativo vale dall'inizio: abbandonare una partita non lo
+ * restituisce, altrimenti si potrebbero guardare le offerte e ricominciare. Null se i tentativi sono finiti.
+ */
+export function startDailyAttempt(save: SaveData, day: string, runId: string, maxAttempts: number | undefined): SaveData | null {
+  if (dailyAttemptsLeft(save, day, maxAttempts) <= 0) return null;
+  const prev = dailyDay(save, day);
+  return { ...save, daily: keepRecentDays({ ...save.daily, [day]: { ...prev, runIds: [...prev.runIds, runId] } }) };
+}
+
+/** Numero del tentativo (da 1) di una partita della Daily, oppure null se non è tra quelle contate. */
+export function dailyAttemptNumber(save: SaveData, day: string, runId: string): number | null {
+  const i = dailyDay(save, day).runIds.indexOf(runId);
+  return i < 0 ? null : i + 1;
 }
 
 export function withCurrentRun(save: SaveData, run: RunState | null): SaveData {

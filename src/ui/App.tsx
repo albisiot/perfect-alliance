@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useMemo, useReducer, useState } from 'preact/hooks';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'preact/hooks';
 import { createGameReducer, initialAppState } from '../application/gameReducer';
-import { browserStorage, loadSave, recordResult, resetSave, withCurrentRun, writeSave, type SaveData } from '../application/persistence';
+import { browserStorage, loadSave, recordResult, resetSave, startDailyAttempt, withCurrentRun, writeSave, type SaveData } from '../application/persistence';
 import { RAW_CATALOG } from '../data';
 import { buildGameData, type GameData } from '../domain/catalog';
 import { DEFAULT_RULESET, ENGINE_VERSION } from '../domain/config';
-import { dailySeedFor, getMode } from '../domain/modes';
+import { dailyMode, dailySeedFor, getMode, utcDay } from '../domain/modes';
 import { makeSeedString } from '../domain/rng';
 import { loadGameData } from '../domain/validation';
 import { GameContext, type GameContextValue } from './context';
@@ -116,10 +116,23 @@ function Game({ data }: { data: GameData }) {
     }
   }, [state.screen, round, offerRerolls]);
 
+  // Salvataggio più recente, per i controlli fatti al tocco (startRun non cambia tra un render e l'altro).
+  const saveRef = useRef(save);
+  saveRef.current = save;
+
   const startRun = useCallback((modeId: string, seed?: string) => {
     const mode = getMode(modeId);
-    const s = mode.dailySeed ? dailySeedFor(new Date().toISOString()) : seed || randomSeed();
-    dispatch({ type: 'NEW_RUN', runId: newRunId(), seed: s, modeId });
+    const runId = newRunId();
+    if (mode.dailySeed) {
+      // Daily Challenge: seed del giorno UTC e al massimo `dailyAttempts` partite al giorno (D-047).
+      const now = new Date().toISOString();
+      const day = utcDay(now);
+      if (!startDailyAttempt(saveRef.current, day, runId, mode.dailyAttempts)) return;
+      setSave((prev) => startDailyAttempt(prev, day, runId, mode.dailyAttempts) ?? prev);
+      dispatch({ type: 'NEW_RUN', runId, seed: dailySeedFor(now), modeId });
+      return;
+    }
+    dispatch({ type: 'NEW_RUN', runId, seed: seed || randomSeed(), modeId });
   }, []);
 
   const value: GameContextValue = {
@@ -130,7 +143,8 @@ function Game({ data }: { data: GameData }) {
     storageAvailable: initial.available,
     reducedMotion,
     startRun,
-    replaySeed: () => dispatch({ type: 'REPLAY_SEED', runId: newRunId() }),
+    // La Daily non si rigioca con lo stesso seed fuori dai tentativi: si inizia un nuovo tentativo del giorno.
+    replaySeed: () => (state.run && dailyMode(state.run.modeId) ? startRun(state.run.modeId) : dispatch({ type: 'REPLAY_SEED', runId: newRunId() })),
     resetAll: () => {
       setSave(resetSave(storage));
       dispatch({ type: 'ABANDON_RUN' });
