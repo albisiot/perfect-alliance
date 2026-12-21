@@ -39,7 +39,7 @@ export function HeroCard({
   const body = (
     <>
       <span className="hero-head">
-        <HeroAvatar hero={hero} size="sm" />
+        <HeroAvatar hero={hero} size="card" />
         <span className="hero-title">
           <span className="hero-name-line">
             <strong className="hero-name">{hero.name}</strong>

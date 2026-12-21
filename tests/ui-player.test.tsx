@@ -37,6 +37,8 @@ describe('home e draft (versione dei giocatori)', () => {
     await user.click(screen.getByText('Tocca per saltare'));
     expect(screen.queryByText('Tocca per saltare')).toBeNull();
     expect(candidateCards()).toHaveLength(savedRun().currentOffer!.candidates.length);
+    // L'avatar delle carte è quello da 40 px (D-050), non quello piccolo della squadra.
+    for (const card of candidateCards()) expect(card.querySelector('.avatar')!.classList.contains('avatar-card')).toBe(true);
     // Nella versione dei giocatori le carte del draft non hanno «Dettagli».
     expect(screen.queryByRole('button', { name: /^Dettagli/ })).toBeNull();
   });

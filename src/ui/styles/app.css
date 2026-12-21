@@ -997,6 +997,12 @@ html:has(.app-home) {
   border: 2px solid rgb(255 255 255 / 0.15);
 }
 
+/* Ritratto illustrato (D-049): riempie il cerchio; lo sfondo scuro copre l'attesa del caricamento. */
+.avatar-img {
+  object-fit: cover;
+  background: var(--surface);
+}
+
 .avatar.align-villain {
   border-color: var(--loss);
 }
@@ -1009,6 +1015,13 @@ html:has(.app-home) {
   width: 32px;
   height: 32px;
   font-size: 0.75rem;
+}
+
+/* Carte del draft e del catalogo (D-050): 40 px, alto quanto nome e sottotitolo, così la carta non si allunga. */
+.avatar-card {
+  width: 40px;
+  height: 40px;
+  font-size: 0.85rem;
 }
 
 .avatar-md {
