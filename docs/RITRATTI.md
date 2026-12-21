@@ -69,3 +69,22 @@ evitare (colori, simboli o accessori tipici di personaggi famosi con poteri simi
 
 Voltaria non è stata inserita: tuta blu con pannelli gialli, capelli neri corti e occhiali sulla fronte la fanno
 somigliare troppo a un'eroina famosa. Da rigenerare cambiando colori e accessori.
+
+## Terza serie (21 dicembre 2026)
+
+Stessa guida di stile. Scelti tra gli eroi più usati nei draft (Ysel, Diga, Zolfo, Glossa, Cifra, Censore,
+Morva) e altri Guardiani (Maestrale, Pilastro, Prisma). «costume classico» e «cattivo classico» indicano che la
+descrizione comincia con la frase della seconda serie.
+
+| File | Tipo · universo | Descrizione usata |
+|---|---|---|
+| `ysel.webp` | astral | The barefoot guide of a pilgrim order that walks through space: a serene humanoid woman with soft lavender-grey skin dotted with tiny silver freckles like stars, a shaved head with faint glowing constellation lines, closed peaceful eyes, a simple layered pilgrim robe in dusty white and indigo, a soft halo of drifting light motes. No crown, no armour. |
+| `diga.webp` | costume classico · prime | A dam keeper who stopped a flood with her bare hands: a broad-shouldered Scandinavian woman in her forties with a thick blond braid and a calm, stubborn face, a navy and safety-orange rescue hero suit, a ribbon of clear water coiling around her raised forearm. No trident, no crown, no scales. |
+| `zolfo.webp` | cattivo classico · rift | A minor demon who clawed his way up a crime syndicate: a lean, sharp-featured demon with charcoal-black cracked skin glowing sulphur-yellow in the cracks, small crooked horns, hair made of curling yellow smoke, sulphur-yellow eyes, a tailored dark suit with a high collar, a smug, hungry grin. Not red skin, no beard, no goatee. |
+| `glossa.webp` | prime | A secret-agency interpreter who speaks every language: a Southeast Asian woman in her fifties with a sharp silver bob and knowing, amused eyes, a discreet earpiece, a tailored charcoal agency suit with a high collar, one half of her face faintly rippling as if about to change into someone else. Subtle, elegant, no mask. |
+| `cifra.webp` | eclipse | A cryptographer of an underground hacker network: a skinny young man with pale skin, dark hair shaved on the sides, tired clever eyes, a glowing cyan monocle-like lens over one eye, thin cables running from a port behind his ear into the collar of a worn dark hoodie with a few neon trim lines. Half smile. No visible digits or code. |
+| `censore.webp` | cattivo classico · eclipse | The mind-reading security chief of a corporate cartel: a thin, perfectly groomed man in his fifties with slicked silver hair, pale skin, blank silvery eyes, a small chrome implant at his temple, an immaculate high-collared dark-grey uniform coat. Cold, expressionless face. Not bald, not heavy, no white suit. |
+| `maestrale.webp` | costume classico · prime | A young flying hero of a hero team, who learned to fly before he could walk: a cheerful East Asian young man around twenty with tousled black hair blown by the wind, a sky-blue and white flight suit with streamlined panels, ribbons of swirling wind and a few loose sheets of paper spinning around his shoulders. No cape, no goggles. |
+| `pilastro.webp` | costume classico · prime | The biggest and calmest member of a hero team, who raises force-field domes: a huge Pacific Islander man in his forties with a gentle smile, short curly hair and a neat beard, a deep-blue and silver hero suit stretched over massive shoulders, the edge of a translucent blue-white bubble of force shimmering behind him. No shield in his hands. |
+| `prisma.webp` | costume classico · prime | The youngest painter of a hero team, who bends light into seven colours: a young woman in her early twenties with freckles and a short bob dyed in a soft rainbow gradient, a white hero suit with splashes of paint on the sleeves, beams of light splitting into a rainbow around her raised fingers. Playful, curious grin. |
+| `morva.webp` | rift | A half-vampire monster hunter: a pale woman in her thirties with dark auburn hair in a long loose braid, one eye amber and one blood-red, a hint of sharp canines in a wry smile, a long dark leather hunter's coat with silver buckles and a high collar, a silver crossbow bolt held between two fingers. Not a red swimsuit, no sunglasses. |
