@@ -11,26 +11,45 @@ import type { Plugin } from 'vite';
 export type BuiltFile = { name: string; content: string | Uint8Array };
 
 /**
- * File da salvare per l'uso offline. Esclusi: il service worker stesso, le mappe dei sorgenti e i caratteri .woff
- * (i browser che registrano un service worker usano tutti i .woff2, che sono più leggeri).
+ * Cartella dei file scaricati solo quando servono (D-076): i ritratti grandi, troppi per salvarli tutti alla prima
+ * apertura. Il nome lo decide `assetFileNames` in vite.config.ts.
  */
-export function shouldPrecache(name: string): boolean {
-  return name !== 'sw.js' && !/\.(woff|map)$/.test(name);
+export const ON_DEMAND_DIR = 'assets/grandi/';
+
+/** File che il gioco scarica solo quando servono; il service worker li conserva tra una versione e l'altra. */
+export function isOnDemand(name: string): boolean {
+  return name.startsWith(ON_DEMAND_DIR);
 }
 
-/** Sostituisce versione ed elenco dei file nel modello del service worker. */
-export function renderServiceWorker(template: string, files: BuiltFile[]): { source: string; version: string; precache: string[] } {
-  const kept = files.filter((f) => shouldPrecache(f.name)).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+/**
+ * File da salvare per l'uso offline. Esclusi: il service worker stesso, le mappe dei sorgenti, i caratteri .woff
+ * (i browser che registrano un service worker usano tutti i .woff2, che sono più leggeri) e i file che si
+ * scaricano solo quando servono.
+ */
+export function shouldPrecache(name: string): boolean {
+  return name !== 'sw.js' && !/\.(woff|map)$/.test(name) && !isOnDemand(name);
+}
+
+const byName = (a: BuiltFile, b: BuiltFile) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+
+/** Sostituisce versione ed elenchi dei file nel modello del service worker. */
+export function renderServiceWorker(template: string, files: BuiltFile[]): { source: string; version: string; precache: string[]; onDemand: string[] } {
+  const kept = files.filter((f) => shouldPrecache(f.name)).sort(byName);
+  const lazy = files.filter((f) => isOnDemand(f.name)).sort(byName);
   const hash = createHash('sha256').update(template);
-  for (const f of kept) hash.update(`\0${f.name}\0`).update(f.content);
+  for (const f of [...kept, ...lazy]) hash.update(`\0${f.name}\0`).update(f.content);
   const version = hash.digest('hex').slice(0, 12);
   // index.html si salva con l'indirizzo da cui si apre il gioco (la cartella), lo stesso che il telefono richiede.
   const precache = kept.map((f) => (f.name === 'index.html' ? './' : f.name));
-  for (const marker of ['__VERSION__', '__PRECACHE__']) {
+  const onDemand = lazy.map((f) => f.name);
+  for (const marker of ['__VERSION__', '__PRECACHE__', '__ON_DEMAND__']) {
     if (template.split(marker).length !== 2) throw new Error(`service worker: ${marker} deve comparire una sola volta nel modello`);
   }
-  const source = template.replace('__VERSION__', () => JSON.stringify(version)).replace('__PRECACHE__', () => JSON.stringify(precache, null, 2));
-  return { source, version, precache };
+  const source = template
+    .replace('__VERSION__', () => JSON.stringify(version))
+    .replace('__PRECACHE__', () => JSON.stringify(precache, null, 2))
+    .replace('__ON_DEMAND__', () => JSON.stringify(onDemand, null, 2));
+  return { source, version, precache, onDemand };
 }
 
 function listFiles(dir: string): BuiltFile[] {
@@ -63,9 +82,9 @@ export function serviceWorkerPlugin(templatePath: string): Plugin {
       const files: BuiltFile[] = Object.values(bundle).map((o) => ({ name: o.fileName, content: o.type === 'chunk' ? o.code : o.source }));
       const names = new Set(files.map((f) => f.name));
       for (const f of publicDir ? listFiles(publicDir) : []) if (!names.has(f.name)) files.push(f);
-      const { source, version, precache } = renderServiceWorker(readFileSync(template, 'utf8'), files);
+      const { source, version, precache, onDemand } = renderServiceWorker(readFileSync(template, 'utf8'), files);
       writeFileSync(join(options.dir!, 'sw.js'), source);
-      this.info(`sw.js: versione ${version}, ${precache.length} file salvati per l'uso offline`);
+      this.info(`sw.js: versione ${version}, ${precache.length} file salvati per l'uso offline, ${onDemand.length} scaricati quando servono`);
     },
   };
 }

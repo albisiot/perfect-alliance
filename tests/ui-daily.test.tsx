@@ -7,6 +7,7 @@
 import { screen, within } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SAVE_KEY, emptySave } from '../src/application/persistence.ts';
+import { getHero } from '../src/domain/catalog.ts';
 import { realData } from './helpers.ts';
 import { heading, openGame, playToResults, reloadGame, resetBrowser, shownRecord, skipRoll, winsOf, WHOLE_GAME_TIMEOUT } from './ui-helpers.tsx';
 
@@ -48,6 +49,22 @@ describe('Daily Challenge nella versione dei giocatori', () => {
     expect(screen.getByText(`Sfida del 20 dicembre 2026 · tentativo 1/5 · migliore del giorno ${record}`)).toBeTruthy();
     const share = document.querySelector('.share-text')!.textContent!;
     expect(share.split('\n')[0]).toMatch(new RegExp(`^Perfect Alliance · Daily Challenge del 20 dicembre 2026 — ${record} \\(rating [A-Z+]+\\)$`));
+
+    // MVP in evidenza e squadra con i ritratti grandi (D-076); un tocco su un ritratto apre la scheda.
+    const mvp = getHero(data, result.analysis.mvpId);
+    expect(within(screen.getByRole('region', { name: 'MVP' })).getByRole('button').textContent).toContain(mvp.name);
+    const tiles = within(screen.getByRole('list', { name: 'Squadra' })).getAllByRole('button');
+    expect(tiles).toHaveLength(5);
+    expect(tiles.filter((t) => t.getAttribute('aria-label')!.endsWith(', MVP')).map((t) => t.textContent)).toEqual([expect.stringContaining(mvp.name)]);
+    const captain = getHero(data, result.captainId).name;
+    expect(tiles.filter((t) => t.getAttribute('aria-label')!.includes(', Capitano')).map((t) => t.getAttribute('aria-label')!.split(',')[0])).toEqual([captain]);
+    for (const t of tiles) expect(t.querySelector('img.avatar-tile')!.getAttribute('src')).toMatch(/portraits-grandi\//);
+    await user.click(tiles[0]);
+    expect(screen.getByRole('dialog', { name: new RegExp(tiles[0].getAttribute('aria-label')!.split(',')[0]) })).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Chiudi' }));
+    // Il browser simulato non sa disegnare: l'immagine da condividere non c'è e resta il testo.
+    expect(await screen.findByText(/Immagine non disponibile/)).toBeTruthy();
+
     // La Daily non si rigioca con lo stesso seed: c'è il tentativo successivo.
     expect(screen.queryByRole('button', { name: 'Rigioca stesso seed' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Nuovo tentativo (2/5)' })).toBeTruthy();

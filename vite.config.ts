@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitest/config';
 import { catalogBundlePlugin } from './scripts/lib/catalog-bundle-plugin.ts';
-import { serviceWorkerPlugin } from './scripts/lib/service-worker-plugin.ts';
+import { ON_DEMAND_DIR, serviceWorkerPlugin } from './scripts/lib/service-worker-plugin.ts';
 
 // base relativo: funziona sia in locale sia su GitHub Pages (https://<utente>.github.io/<repo>/).
 export default defineConfig({
@@ -17,6 +17,12 @@ export default defineConfig({
         codeSplitting: {
           groups: [{ name: 'catalogo', test: /[\\/]src[\\/]data[\\/].+\.json$/ }],
         },
+        // Ritratti grandi (D-076) in una cartella a parte: il service worker li riconosce e non li scarica tutti
+        // alla prima apertura (vedi isOnDemand in scripts/lib/service-worker-plugin.ts).
+        assetFileNames: (asset) =>
+          asset.originalFileNames.some((f) => /(^|[\\/])src[\\/]ui[\\/]portraits-grandi[\\/]/.test(f))
+            ? `${ON_DEMAND_DIR}[name]-[hash][extname]`
+            : 'assets/[name]-[hash][extname]',
       },
     },
   },

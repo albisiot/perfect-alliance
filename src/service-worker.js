@@ -15,9 +15,12 @@
  *   sottofondo e cancella le cache vecchie del gioco (non quelle di altri siti sullo stesso dominio).
  *   I file in assets/ hanno l'impronta del contenuto nel nome: quelli già salvati dalla versione prima sono
  *   identici e si copiano invece di riscaricarli, così si scarica solo ciò che è cambiato (D-042).
+ * - File scaricati quando servono (ON_DEMAND, i ritratti grandi, D-076): non si scaricano all'installazione;
+ *   la prima volta che la pagina li chiede si salvano, e a ogni nuova versione si copiano quelli già salvati.
  */
 const VERSION = __VERSION__;
 const PRECACHE = __PRECACHE__;
+const ON_DEMAND = __ON_DEMAND__;
 
 const PREFIX = 'perfect-alliance-';
 const CACHE = PREFIX + VERSION;
@@ -42,6 +45,7 @@ self.addEventListener('install', (event) => {
         await caches.delete(CACHE); // niente versioni a metà: resta quella di prima e si riproverà
         throw error;
       }
+      await Promise.all(ON_DEMAND.map((path) => keepSaved(cache, new URL(path, scope).href, previous)));
       await self.skipWaiting();
     })(),
   );
@@ -83,6 +87,14 @@ async function saveFile(cache, url, previous) {
   if (!response.ok && immutable) response = await fetch(new Request(url, { cache: 'reload' }));
   if (!response.ok) throw new Error(`${url}: ${response.status}`);
   await cache.put(url, response);
+}
+
+/** File scaricato quando serve: se una versione precedente l'aveva già salvato lo si copia, senza usare la rete. */
+async function keepSaved(cache, url, previous) {
+  for (const key of previous) {
+    const saved = await (await caches.open(key)).match(url, MATCH);
+    if (saved) return cache.put(url, saved);
+  }
 }
 
 /** Pagina del gioco: dalla rete se risponde in tempo, altrimenti la copia salvata. */

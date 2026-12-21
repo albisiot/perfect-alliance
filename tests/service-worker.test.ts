@@ -4,7 +4,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { renderServiceWorker, shouldPrecache, type BuiltFile } from '../scripts/lib/service-worker-plugin.ts';
+import { isOnDemand, renderServiceWorker, shouldPrecache, type BuiltFile } from '../scripts/lib/service-worker-plugin.ts';
 
 const TEMPLATE = readFileSync(new URL('../src/service-worker.js', import.meta.url), 'utf8');
 const SCOPE = 'https://example.test/perfect-alliance/';
@@ -15,6 +15,8 @@ const FILES: BuiltFile[] = [
   { name: 'assets/font-xyz.woff', content: 'woff' },
   { name: 'icons/icon-192.png', content: new Uint8Array([1, 2, 3]) },
 ];
+/** Ritratto grande (D-076): si scarica solo quando la pagina lo chiede. */
+const BIG: BuiltFile = { name: 'assets/grandi/abissa-big111.webp', content: 'grande' };
 
 /** Rete finta; `cache` è la modalità chiesta dal service worker (es. 'reload' salta la cache HTTP del browser). */
 type Network = (url: string, cache?: string) => Promise<Response>;
@@ -114,17 +116,20 @@ afterEach(() => {
 });
 
 describe('generazione di sw.js', () => {
-  it('salva tutti i file del gioco tranne sw.js, le mappe e i .woff', () => {
-    expect(['index.html', 'assets/a.js', 'assets/a.css', 'assets/f.woff2', 'icons/i.png', 'manifest.webmanifest'].every(shouldPrecache)).toBe(true);
-    expect(['sw.js', 'assets/a.js.map', 'assets/f.woff'].some(shouldPrecache)).toBe(false);
+  it('salva tutti i file del gioco tranne sw.js, le mappe, i .woff e quelli da scaricare quando servono', () => {
+    expect(['index.html', 'assets/a.js', 'assets/a.css', 'assets/f.woff2', 'assets/abissa-1.webp', 'icons/i.png', 'manifest.webmanifest'].every(shouldPrecache)).toBe(true);
+    expect(['sw.js', 'assets/a.js.map', 'assets/f.woff', 'assets/grandi/abissa-2.webp'].some(shouldPrecache)).toBe(false);
+    expect(isOnDemand('assets/grandi/abissa-2.webp')).toBe(true);
+    expect(isOnDemand('assets/abissa-1.webp')).toBe(false);
   });
 
-  it('inserisce versione ed elenco; index.html diventa la cartella del gioco', () => {
-    const { source, precache, version } = renderServiceWorker(TEMPLATE, FILES);
+  it('inserisce versione ed elenchi; index.html diventa la cartella del gioco', () => {
+    const { source, precache, onDemand, version } = renderServiceWorker(TEMPLATE, [...FILES, BIG]);
     expect(precache).toEqual(['assets/font-xyz.woff2', 'assets/index-abc123.js', 'icons/icon-192.png', './']);
+    expect(onDemand).toEqual([BIG.name]);
     expect(version).toMatch(/^[0-9a-f]{12}$/);
     expect(source).toContain(`const VERSION = "${version}";`);
-    expect(source).not.toMatch(/__VERSION__|__PRECACHE__/);
+    expect(source).not.toMatch(/__VERSION__|__PRECACHE__|__ON_DEMAND__/);
     expect(() => new Function(source)).not.toThrow();
   });
 
@@ -133,6 +138,7 @@ describe('generazione di sw.js', () => {
     expect(v(FILES)).toBe(v([...FILES].reverse()));
     expect(v(FILES.map((f) => (f.name === 'index.html' ? { ...f, content: '<html>v2</html>' } : f)))).not.toBe(v(FILES));
     expect(v(FILES.filter((f) => !f.name.endsWith('.woff')))).toBe(v(FILES));
+    expect(v([...FILES, BIG])).not.toBe(v(FILES));
   });
 
   it('rifiuta un modello con segnaposto mancanti o ripetuti', () => {
@@ -264,6 +270,48 @@ describe('service worker', () => {
     await expect(w.lifecycle('install')).rejects.toThrow(/index-def456\.js: 404/);
     expect([...w.stores.keys()]).toEqual(before);
     expect(w.self.skipWaiting).not.toHaveBeenCalled();
+  });
+
+  it('i ritratti grandi si scaricano solo quando servono e restano salvati anche nelle versioni successive', async () => {
+    const big = `${SCOPE}${BIG.name}`;
+    const other = `${SCOPE}assets/grandi/nox-big222.webp`;
+    const network = siteNetwork({ ...V2, [`${SCOPE}assets/index-abc123.js`]: 'console.log(1)', [big]: 'grande', [other]: 'nox' });
+    const v1 = renderServiceWorker(TEMPLATE, [...FILES, BIG, { name: 'assets/grandi/nox-big222.webp', content: 'nox' }]);
+    const w1 = loadWorker(v1.source, network);
+    await w1.lifecycle('install');
+    expect(w1.requests.map((r) => r.url)).not.toContain(big);
+    await w1.lifecycle('activate');
+    // La pagina mostra il ritratto grande: si scarica e si salva.
+    expect(await (await w1.request(big))!.text()).toBe('grande');
+    expect(w1.stores.get(`perfect-alliance-${v1.version}`)!.has(big)).toBe(true);
+
+    // Nuova versione con lo stesso ritratto: si copia senza rete; quello mai visto resta da scaricare.
+    const v2 = renderServiceWorker(TEMPLATE, [...FILES_V2, BIG, { name: 'assets/grandi/nox-big222.webp', content: 'nox' }]);
+    const w2 = loadWorker(v2.source, network, w1.stores);
+    await w2.lifecycle('install');
+    expect(w2.requests.map((r) => r.url)).not.toContain(big);
+    const cache = w2.stores.get(`perfect-alliance-${v2.version}`)!;
+    expect(await cache.get(big)!.clone().text()).toBe('grande');
+    expect(cache.has(other)).toBe(false);
+
+    // Senza rete il ritratto grande già visto si apre dalla copia salvata.
+    await w2.lifecycle('activate');
+    const offline = loadWorker(v2.source, () => Promise.reject(new TypeError('Failed to fetch')), w2.stores);
+    expect(await (await offline.request(big))!.text()).toBe('grande');
+  });
+
+  it('un ritratto grande che non c’è più nella nuova versione non viene copiato', async () => {
+    const big = `${SCOPE}${BIG.name}`;
+    const network = siteNetwork({ ...V2, [`${SCOPE}assets/index-abc123.js`]: 'console.log(1)', [big]: 'grande' });
+    const v1 = renderServiceWorker(TEMPLATE, [...FILES, BIG]);
+    const w1 = loadWorker(v1.source, network);
+    await w1.lifecycle('install');
+    await w1.lifecycle('activate');
+    await w1.request(big);
+    const v2 = renderServiceWorker(TEMPLATE, FILES_V2);
+    const w2 = loadWorker(v2.source, network, w1.stores);
+    await w2.lifecycle('install');
+    expect(w2.stores.get(`perfect-alliance-${v2.version}`)!.has(big)).toBe(false);
   });
 
   it('lascia al browser le richieste fuori dal gioco e quelle che non sono letture', async () => {

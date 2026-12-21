@@ -7,16 +7,25 @@ descrizioni non citano mai personaggi esistenti ed evitano i loro tratti riconos
 
 - File: `src/ui/portraits/<characterId>.webp`, uno per identità; una variante può averne uno suo
   (`<id della variante>.webp`), che ha la precedenza. Gli eroi senza file usano le iniziali.
-- Formato: WebP 128×128, qualità 80 (circa 4 kB l'uno). Nel gioco si vedono a 32 pixel (squadra e conferma), 40 (carte del draft, D-050) e 64 (dettagli dell'eroe).
-- Vite li pubblica in `assets/` con l'impronta nel nome; il service worker li salva per l'uso offline.
-- `tests/portraits.test.tsx` controlla che ogni file corrisponda a un eroe e sia un WebP 128×128 sotto i 10 kB.
+- Formato: WebP 128×128, qualità 80 (circa 4 kB l'uno). Nel gioco si vedono a 32 pixel (squadra in alto e conferma) e 40 (carte del draft, D-050).
+- Versioni grandi (D-076): `src/ui/portraits-grandi/<stesso nome>.webp`, WebP 256×256, qualità 80 (circa 12 kB l'uno,
+  2,9 MB in tutto). Si usano dove il ritratto è grande: scheda dell'eroe (64 px), MVP nei risultati (88 px), squadra nei
+  risultati (fino a circa 135 px) e immagine da condividere. Ogni ritratto piccolo deve avere la sua versione grande.
+- Vite pubblica i piccoli in `assets/` e i grandi in `assets/grandi/`, con l'impronta nel nome. Il service worker
+  salva tutti i piccoli alla prima apertura; i grandi solo quando il gioco li mostra (finché non arrivano, o senza
+  connessione, si vede quello piccolo).
+- `tests/portraits.test.tsx` controlla che ogni file corrisponda a un eroe, che piccoli e grandi siano gli stessi e
+  che siano WebP 128×128 sotto i 10 kB e 256×256 sotto i 25 kB.
 
 ## Come si generano
 
 1. Generazione con Higgsfield, modello scelto automaticamente (Seedream 5.5), quadrato 1:1, risoluzione 1k,
    tipo «characters». Prompt = stile comune + luce dell'universo + `Character:` e la descrizione dell'eroe.
-2. Riduzione a 128×128 con Pillow: `Image.open(src).convert('RGB').resize((128, 128), Image.LANCZOS)`,
-   poi `save(dst, 'WEBP', quality=80, method=6)`.
+2. Riduzione a 128×128 e a 256×256 con Pillow: `Image.open(src).convert('RGB').resize((128, 128), Image.LANCZOS)`,
+   poi `save(dst, 'WEBP', quality=80, method=6)`; lo stesso con 256 per la cartella `portraits-grandi`. Le correzioni
+   a mano (Cursore, Silenzio, Cerotto) si fanno sull'originale, prima di ridurlo, così valgono per entrambe le misure.
+   Gli originali (1024×1024, circa 410 MB) non sono nel repository: restano nella cartella locale `ritratti/`,
+   esclusa da `.gitignore`, con lo stesso nome dei file del gioco; servono per ricavare altre misure.
 3. Prima di inserirlo, controllare il ritratto anche a 32 pixel e che non ricordi un personaggio esistente.
 
 ## Stile comune

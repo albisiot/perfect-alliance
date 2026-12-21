@@ -12,5 +12,9 @@ reports/tmp/
 Hero_Draft_Master_Database_Superpoteri.xlsx
 Hero_Draft_Specifiche_Sviluppo_*.md
 
+# Originali dei ritratti scaricati da Higgsfield (1024×1024, circa 430 MB): restano locali.
+# Nel gioco si usano le versioni ridotte in src/ui/portraits e src/ui/portraits-grandi.
+ritratti/
+
 # Configurazione locale dell'editor/agente
 .claude/

@@ -4,13 +4,16 @@ import { dayLabel, shareText } from '../../application/selectors';
 import { getHero } from '../../domain/catalog';
 import { dailyDayOfSeed, dailyMode, utcDay } from '../../domain/modes';
 import type { MissionResult } from '../../domain/types';
+import { HeroAvatar } from '../components/HeroAvatar';
 import { HeroDetail } from '../components/HeroDetail';
 import { MissionDetail } from '../components/MissionDetail';
-import { RosterBar } from '../components/RosterBar';
 import { RunInfo } from '../components/RunInfo';
+import { ShareImage } from '../components/ShareImage';
+import { TeamShowcase } from '../components/TeamShowcase';
 import { useGame } from '../context';
 import { DEFAULT_MODE_ID, FEATURES, isModeVisible } from '../features';
-import { name, pct, roleNames, signed, tinyProbability } from '../format';
+import { name, pct, roleName, roleNames, signed, tinyProbability } from '../format';
+import { shareAddress, shareCard } from '../share-image';
 import { APP_TITLE, MISSION_TYPE_ICONS, T } from '../strings';
 
 export function ResultsScreen() {
@@ -35,6 +38,8 @@ export function ResultsScreen() {
   const text = shareText(result, data, roleNames(data), APP_TITLE, { seed: FEATURES.seeds, expected: advanced });
   const missions = onlyFailures ? result.missions.filter((m) => !m.success) : result.missions;
   const mvp = getHero(data, a.mvpId);
+  const mvpSlot = result.roster.find((s) => s.heroId === mvp.id);
+  const card = shareCard(result, data, { address: shareAddress(location), seed: FEATURES.seeds });
 
   const expectedKpis = (
     <>
@@ -48,16 +53,22 @@ export function ResultsScreen() {
       </div>
     </>
   );
-  const mvpKpi = (
-    <div className="kpi">
-      <dt>{T.mvp}</dt>
-      <dd>
-        <button type="button" className="link-btn" onClick={() => setHeroDetail(mvp.id)}>
-          {mvp.name}
-        </button>
-        {advanced && <span className="small muted"> {signed(a.marginal[mvp.id] * 100, 1)} succ. attesi</span>}
-      </dd>
-    </div>
+  // MVP in evidenza (D-076): ritratto grande, nome, ruolo; un tocco apre la scheda.
+  const mvpCard = (
+    <section className="mvp" aria-label={T.mvp}>
+      <button type="button" className="mvp-card" onClick={() => setHeroDetail(mvp.id)}>
+        <HeroAvatar hero={mvp} size="xl" />
+        <span className="mvp-text">
+          <span className="mvp-label">{T.mvp}</span>
+          <span className="mvp-name">{mvp.name}</span>
+          <span className="small muted">
+            {mvpSlot && roleName(data, mvpSlot.role)}
+            {result.captainId === mvp.id && ` · ${T.captain} ★`}
+          </span>
+          {advanced && <span className="small muted">{signed(a.marginal[mvp.id] * 100, 1)} succ. attesi</span>}
+        </span>
+      </button>
+    </section>
   );
   const weakestKpi = (
     <div className="kpi">
@@ -144,25 +155,23 @@ export function ResultsScreen() {
         )}
       </header>
 
+      {mvpCard}
+
+      <section aria-labelledby="team-title">
+        <h2 id="team-title">{T.team}</h2>
+        <TeamShowcase picks={result.roster} captainId={result.captainId} mvpId={mvp.id} onDetails={setHeroDetail} />
+        {advanced && contribList}
+      </section>
+
       {advanced ? (
         <dl className="kpi-grid">
           {expectedKpis}
-          {mvpKpi}
           {weakestKpi}
           {perfectMissionsKpi}
         </dl>
       ) : (
-        <dl className="kpi-grid kpi-grid-fit">
-          {mvpKpi}
-          {weakestKpi}
-        </dl>
+        <dl className="kpi-grid kpi-grid-fit">{weakestKpi}</dl>
       )}
-
-      <section aria-labelledby="team-title">
-        <h2 id="team-title">{T.team}</h2>
-        <RosterBar picks={result.roster} captainId={result.captainId} onDetails={setHeroDetail} />
-        {advanced && contribList}
-      </section>
 
       {advanced && (
         <section aria-labelledby="cat-title">
@@ -215,7 +224,8 @@ export function ResultsScreen() {
       )}
 
       <section className="share card" aria-labelledby="share-title">
-        <h2 id="share-title">Condividi</h2>
+        <h2 id="share-title">{T.share}</h2>
+        <ShareImage key={result.runId} card={card} text={text} />
         <pre className="share-text">{text}</pre>
         <button type="button" className="btn" onClick={copy}>
           {T.copyShare}
