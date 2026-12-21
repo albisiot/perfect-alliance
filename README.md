@@ -54,4 +54,4 @@ La build genera anche `dist/sw.js`, il service worker per l'uso offline, da `src
 
 ## Contenuti
 
-Tutti i personaggi, le missioni e i testi del gioco sono originali e fittizi. I ritratti sono illustrazioni originali generate con IA per 179 eroi (vedi `docs/RITRATTI.md`); gli altri eroi usano iniziali su colore.
+Tutti i personaggi, le missioni e i testi del gioco sono originali e fittizi. I ritratti sono illustrazioni originali generate con IA per 189 eroi (vedi `docs/RITRATTI.md`); gli altri eroi usano iniziali su colore.
