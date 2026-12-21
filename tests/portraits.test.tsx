@@ -13,6 +13,8 @@ import { realData } from './helpers.ts';
 
 const data = realData();
 const hero = (id: string) => data.heroesById.get(id)!;
+/** Ora ogni eroe del catalogo ha un ritratto (D-074): per il caso senza file serve un eroe inventato. */
+const withoutPortrait = { ...hero('abissa'), id: 'eroe-di-prova', characterId: 'eroe-di-prova', imageUrl: undefined };
 const DIR = join(process.cwd(), 'src/ui/portraits');
 
 afterEach(cleanup);
@@ -46,8 +48,7 @@ describe('portraitUrl', () => {
   });
 
   it("senza ritratto non c'è indirizzo; un indirizzo scritto nei dati ha la precedenza", () => {
-    const without = data.heroes.find((h) => !PORTRAIT_NAMES.includes(h.id) && !PORTRAIT_NAMES.includes(h.characterId))!;
-    expect(portraitUrl(without)).toBeUndefined();
+    expect(portraitUrl(withoutPortrait)).toBeUndefined();
     expect(portraitUrl({ ...hero('abissa'), imageUrl: 'https://example.test/a.png' })).toBe('https://example.test/a.png');
   });
 });
@@ -66,8 +67,7 @@ describe('HeroAvatar', () => {
   });
 
   it('senza ritratto mostra le iniziali su colore', () => {
-    const without = data.heroes.find((h) => !portraitUrl(h))!;
-    const { container } = render(<HeroAvatar hero={without} />);
+    const { container } = render(<HeroAvatar hero={withoutPortrait} />);
     expect(container.querySelector('img')).toBeNull();
     expect(container.querySelector('.avatar')!.getAttribute('style')).toContain('linear-gradient');
   });
