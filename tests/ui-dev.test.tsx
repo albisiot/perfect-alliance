@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { RunResult } from '../src/domain/analytics.ts';
 import { canReroll, createRun, rerollOffer, type RunState } from '../src/domain/draft.ts';
 import { realData } from './helpers.ts';
-import { candidateCards, candidateNames, heading, offerNames, openGame, playButton, playToResults, resetBrowser, rolePanel, skipRoll, type User } from './ui-helpers.tsx';
+import { candidateCards, candidateNames, heading, offerNames, openGame, playButton, playToResults, resetBrowser, rolePanel, skipRoll, type User, WHOLE_GAME_TIMEOUT } from './ui-helpers.tsx';
 
 const data = realData();
 const SEED = 'BENCH-1';
@@ -41,7 +41,7 @@ describe('interfaccia in modalità sviluppo', () => {
     expect(record.querySelector('.is-win')!.textContent).toBe(String(wins));
     expect(record.querySelector('.is-loss')!.textContent).toBe(String(100 - wins));
     expect(screen.getByText(`Seed ${SEED}`, { exact: false })).toBeTruthy();
-  });
+  }, WHOLE_GAME_TIMEOUT);
 
   it('nei risultati «Solo fallimenti» mostra le missioni perse, togliendo la spunta tutte e 100', async () => {
     const user = openGame();
@@ -58,7 +58,7 @@ describe('interfaccia in modalità sviluppo', () => {
     // Ogni missione si apre nel dettaglio.
     await user.click(missionRows()[0]);
     expect(within(screen.getByRole('dialog')).getByText(titleOf(missionRows()[0])!, { exact: false })).toBeTruthy();
-  });
+  }, WHOLE_GAME_TIMEOUT);
 
   it('«Rigioca stesso seed» riparte dal primo round con le stesse offerte', async () => {
     const user = openGame();
@@ -67,7 +67,7 @@ describe('interfaccia in modalità sviluppo', () => {
     await skipRoll(user);
     expect(heading()).toBe('Round 1/5');
     expect(candidateNames()).toEqual(offerNames(createRun({ runId: 'x', seed: SEED, modeId: 'classic' }, data), data));
-  });
+  }, WHOLE_GAME_TIMEOUT);
 
   it('«Cambia offerta» chiede conferma, mostra l’offerta alternativa del motore e si può usare una volta sola', async () => {
     const run = createRun({ runId: 'x', seed: SEED, modeId: 'classic' }, data);

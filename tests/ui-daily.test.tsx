@@ -8,7 +8,7 @@ import { screen, within } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SAVE_KEY, emptySave } from '../src/application/persistence.ts';
 import { realData } from './helpers.ts';
-import { heading, openGame, playToResults, reloadGame, resetBrowser, shownRecord, skipRoll, winsOf } from './ui-helpers.tsx';
+import { heading, openGame, playToResults, reloadGame, resetBrowser, shownRecord, skipRoll, winsOf, WHOLE_GAME_TIMEOUT } from './ui-helpers.tsx';
 
 const data = realData();
 const SEED = 'DAILY-2026-12-20';
@@ -63,7 +63,7 @@ describe('Daily Challenge nella versione dei giocatori', () => {
     expect(days.textContent).toContain(record);
     expect(days.textContent).toContain('20 dicembre 2026');
     expect(days.textContent).toContain('1 tentativo');
-  });
+  }, WHOLE_GAME_TIMEOUT);
 
   it('un tentativo iniziato conta anche se abbandonato; finché è in corso si riprende dalla scheda', async () => {
     const user = openGame();
@@ -132,5 +132,5 @@ describe('Daily Challenge nella versione dei giocatori', () => {
     await playToResults(user, data, SEED, 'daily');
     expect(screen.getByText(/^Sfida del 20 dicembre 2026 · tentativo 5\/5/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Tentativi di oggi finiti' })).toHaveProperty('disabled', true);
-  });
+  }, WHOLE_GAME_TIMEOUT);
 });

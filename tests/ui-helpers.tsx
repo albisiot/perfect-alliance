@@ -76,6 +76,12 @@ export function playButton(modeName?: string): HTMLElement {
  * ruolo, al round n parte dalla carta n e prende l'ultimo ruolo valido. Capitano: il primo eroe scelto diverso da
  * quello proposto. Restituisce la partita e il risultato calcolati dal motore.
  */
+/**
+ * Limite di tempo per i test che giocano una partita intera con `playToResults`. Da soli durano 1–2 secondi, ma con
+ * tutti i file di test in parallelo possono superare i 5 secondi predefiniti di Vitest (è successo: 5,1 s).
+ */
+export const WHOLE_GAME_TIMEOUT = 20_000;
+
 export async function playToResults(user: User, data: GameData, seed: string, modeId: string): Promise<{ run: RunState; result: RunResult }> {
   let run = createRun({ runId: 'ui-test', seed, modeId }, data);
   for (let round = 1; round <= data.ruleset.draft.rounds; round++) {
