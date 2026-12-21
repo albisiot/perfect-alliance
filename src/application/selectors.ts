@@ -6,7 +6,7 @@ import type { GameData } from '../domain/catalog';
 import { getDerived, getHero } from '../domain/catalog';
 import { baseScore, buildTeam, coverageScore, roleFit } from '../domain/simulation';
 import { evaluateTeamSynergies, type TeamMember } from '../domain/synergies';
-import { MISSION_TYPES, STAT_KEYS, type MissionType, type Modifier, type Role, type RosterSlot, type StatKey } from '../domain/types';
+import { MISSION_TYPES, STAT_KEYS, type Mission, type MissionType, type Modifier, type Role, type RosterSlot, type StatKey } from '../domain/types';
 import { dailyDayOfSeed, dailyMode } from '../domain/modes';
 
 export type CategoryPreview = {
@@ -19,12 +19,15 @@ export type CategoryPreview = {
   coveredMissions: number;
 };
 
-/** Anteprima per categoria della squadra (anche incompleta): non garantisce risultati. */
-export function categoryPreview(roster: RosterSlot[], data: GameData): CategoryPreview[] {
+/**
+ * Anteprima per categoria della squadra (anche incompleta) sulle missioni della partita (D-077):
+ * non garantisce risultati.
+ */
+export function categoryPreview(roster: RosterSlot[], data: GameData, runMissions: readonly Mission[]): CategoryPreview[] {
   const team = buildTeam(roster, data);
   const members = team.map((t) => t.member!).filter(Boolean);
   return MISSION_TYPES.map((type) => {
-    const missions = data.missions.filter((m) => m.type === type);
+    const missions = runMissions.filter((m) => m.type === type);
     let best = 0;
     for (const m of missions) {
       let top = 0;
@@ -40,10 +43,10 @@ export function categoryPreview(roster: RosterSlot[], data: GameData): CategoryP
   });
 }
 
-/** Tag di copertura richiesti dalle missioni Classic, con quante missioni li richiedono. */
-export function requiredTagDemand(data: GameData): { tag: string; missions: number }[] {
+/** Tag di copertura richiesti da un insieme di missioni, con quante missioni li richiedono. */
+export function requiredTagDemand(missions: readonly Mission[]): { tag: string; missions: number }[] {
   const counts = new Map<string, number>();
-  for (const m of data.missions) for (const t of m.requiredPowerTags) counts.set(t, (counts.get(t) ?? 0) + 1);
+  for (const m of missions) for (const t of m.requiredPowerTags) counts.set(t, (counts.get(t) ?? 0) + 1);
   return [...counts.entries()].map(([tag, missions]) => ({ tag, missions })).sort((a, b) => b.missions - a.missions || a.tag.localeCompare(b.tag));
 }
 

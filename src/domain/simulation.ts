@@ -4,6 +4,7 @@
  */
 import { getDerived, getHero, statValue, type GameData } from './catalog';
 import { ENGINE_VERSION, type Ruleset } from './config';
+import { runMissions } from './missions';
 import { hashToUnit } from './rng';
 import { evaluatePassives, evaluateSynergies, type TeamMember } from './synergies';
 import {
@@ -36,7 +37,8 @@ export function baseScore(hero: HeroVariant, mission: Mission, ruleset: Ruleset)
     const w = mission.statWeights[k];
     if (w) sum += statValue(hero, k, ruleset) * w;
   }
-  return sum;
+  const { pivot, factor } = ruleset.specialization;
+  return factor === 1 ? sum : clamp(pivot + factor * (sum - pivot), 0, 100);
 }
 
 export function roleFit(hero: HeroVariant, role: Role, ruleset: Ruleset): number {
@@ -195,12 +197,13 @@ export function simulateMission(team: TeamSlot[], captainId: string | null, miss
   };
 }
 
-export function simulateMissions(roster: RosterSlot[], captainId: string | null, runSeed: string, data: GameData, missions: Mission[] = data.missions): MissionResult[] {
+/** Simula le missioni della partita (di default quelle pescate con il seed, D-077). */
+export function simulateMissions(roster: RosterSlot[], captainId: string | null, runSeed: string, data: GameData, missions: Mission[] = runMissions(runSeed, data)): MissionResult[] {
   const team = buildTeam(roster, data);
   return missions.map((m) => simulateMission(team, captainId, m, runSeed, data));
 }
 
 /** Probabilità di successo per missione senza roll (per anteprime, MVP e benchmark). */
-export function missionProbabilities(team: TeamSlot[], captainId: string | null, data: GameData, missions: Mission[] = data.missions): number[] {
+export function missionProbabilities(team: TeamSlot[], captainId: string | null, data: GameData, missions: readonly Mission[]): number[] {
   return missions.map((m) => successProbability(calculateMissionScore(team, captainId, m, data).total, m.difficulty, data.ruleset));
 }

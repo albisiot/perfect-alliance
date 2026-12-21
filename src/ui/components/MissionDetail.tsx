@@ -36,7 +36,9 @@ export function MissionDetail({ result, onClose }: { result: MissionResult; onCl
         <thead>
           <tr>
             <th scope="col">Eroe · ruolo</th>
-            <th scope="col" className="num">Base</th>
+            <th scope="col" className="num">
+              <abbr title="Media delle statistiche pesate dalla missione, con la specializzazione">Base</abbr>
+            </th>
             <th scope="col" className="num">
               <abbr title="Moltiplicatore del ruolo">× Ruolo</abbr>
             </th>

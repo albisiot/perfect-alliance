@@ -6,23 +6,24 @@ Riassunto operativo di come funziona il gioco e di come estenderlo. Le scelte ri
 
 1. **Draft** — 5 round. A ogni round il motore estrae due condizioni (universo, fazione, origine, categoria di potere, allineamento, livello di potere, ruolo) e propone gli eroi che le soddisfano entrambe. Le condizioni compaiono con un'estrazione animata (i valori scorrono e si fermano uno dopo l'altro; un tocco o Invio la salta), poi arrivano le carte. Il giocatore tocca un eroe: nella squadra in alto (che resta visibile mentre si scorrono le carte) e nel pannello sotto la carta si illuminano i ruoli che può occupare (Tank, Assaltatore, Specialista, Stratega, Supporto; affinità minima 50), e un tocco su uno di questi lo mette in squadra. Le scelte sono definitive; un reroll per partita.
 2. **Conferma** — scelta del capitano.
-3. **Simulazione** — 100 missioni in 9 categorie, ognuna con pesi propri su statistiche, utilità dei poteri e ruoli chiave.
+3. **Simulazione** — 100 missioni in 9 categorie, ognuna con pesi propri su statistiche, utilità dei poteri e ruoli chiave. Ogni partita le pesca con il proprio seed da un archivio di 200, sempre nelle stesse quantità per categoria e fascia di difficoltà (`classic.missionDraw`, D-077): con lo stesso seed le missioni sono le stesse (Daily Challenge compresa), e le anteprime del draft usano quelle della partita.
 4. **Risultati** — record, successi attesi, probabilità teorica del 100-0, MVP, categoria più debole, dettaglio riconciliato di ogni missione.
 
 ## Punteggio di una missione
 
 ```
-contributo eroe = Σ(stat × peso missione) × (0,85 + 0,15 × affinità/100) × (1 se ruolo chiave, altrimenti 0,9)
+base            = clamp(50 + 2 × (Σ(stat × peso missione) − 50), 0, 100)      (specializzazione, D-077)
+contributo eroe = base × (0,7 + 0,3 × affinità/100) × (1 se ruolo chiave, altrimenti 0,8)
 Core            = contributi ordinati × 0,35 / 0,25 / 0,18 / 0,13 / 0,09
 Copertura       = −7 + 12 × miglior (padronanza/100 × (0,5 + 0,5 × utilità))   (solo se la missione richiede poteri)
 Capitano        = (CaptainFit − 60) × 0,1,   CaptainFit = 0,45 INT + 0,35 VOL + 0,20 COM
 Sinergie        ∈ [−8, +8]     Passive ∈ [−10, +10]
 TeamScore       = clamp(Core + Copertura + Capitano + Sinergie + Passive, 0, 100)
-p(successo)     = logistic((TeamScore − difficoltà + bias) / temperatura), limitata a [0,005; 0,9995]
+p(successo)     = logistic((TeamScore − difficoltà + 8,5) / 3,5), limitata a [0,005; 0,9995]
 successo        ⇔ roll < p      (roll deterministico da seed e missione)
 ```
 
-Tutti i parametri sono in `src/domain/config.ts` (`DEFAULT_RULESET`, versionato).
+Tutti i parametri sono in `src/domain/config.ts` (`DEFAULT_RULESET`, versionato). Fasce di difficoltà: facili 43–52 (30 a partita), medie 53–63 (40), difficili 64–74 (25), superboss 75–81 (5). Effetto sul bilanciamento in `docs/BALANCE_REPORT.md`: una squadra scelta a caso vince in media circa 77 missioni, la strategia di riferimento circa 91–92 (prima di D-077: 83 e 92).
 
 ## Struttura del codice
 
@@ -39,6 +40,7 @@ src/
     modes.ts       registro delle modalità
     draft.ts       stato della partita, scelte, reroll, capitano
     synergies.ts   valutatori di sinergie e passive
+    missions.ts    missioni della partita, pescate dall'archivio con il seed (D-077)
     simulation.ts  formule della sezione 7
     analytics.ts   record, successi attesi, MVP, rating
   application/   reducer della macchina a stati, salvataggi, selettori per la UI
@@ -61,7 +63,7 @@ tests/           test Vitest (D01–D08, S01–S12, V01–V06, P01–P03, reduce
 |---|---|
 | **Poteri** | Aggiornare il master Excel e lanciare `npm run import:powers` (aggiornare i conteggi attesi in `src/data/powers.import.json`). Per farli contare nelle missioni, mappare i tag in `src/data/power-tags.json`. |
 | **Eroi** | Aggiungere voci a `src/data/heroes.json` (statistiche 0–99, affinità 0–100, poteri con padronanza 1–100, passiva). `npm run validate:data` segnala ogni errore. Varianti: stesso `characterId`, `id` diverso. |
-| **Missioni** | Aggiungere/modificare `src/data/missions.json`. I pesi di statistiche e utilità devono sommare 1. Le quantità per categoria e fascia sono controllate dalla validazione. |
+| **Missioni** | Aggiungere/modificare `src/data/missions.json`, l'archivio da cui ogni partita pesca le sue missioni. I pesi di statistiche e utilità devono sommare 1 e la difficoltà deve stare in una fascia. Quante missioni una partita pesca per categoria e fascia lo dice `classic.missionDraw`; la validazione controlla che l'archivio ne abbia abbastanza in ogni casella. Una missione nuova in una casella già coperta aggiunge varietà senza cambiare la struttura delle partite. |
 | **Sinergie** | Regole dichiarative in `src/data/synergies.json` (coppie partner/rivali, combinazioni di tag). Per un *nuovo tipo* di regola: aggiungere il caso a `SynergyRule` (types.ts) e un valutatore in `synergies.ts`. |
 | **Modo di proporre gli eroi** | Implementare un `OfferStrategy` in `offers.ts` e registrarlo con `registerOfferStrategy`. |
 | **Modalità** | Aggiungere una voce a `GAME_MODES` (strategia di offerta, set di missioni, opzioni di presentazione). Per mostrarla ai giocatori aggiungerne l'ID a `PLAYER_FEATURES.modes` in `src/ui/features.ts`; finché non c'è compare in «In arrivo». |

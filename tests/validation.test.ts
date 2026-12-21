@@ -19,14 +19,20 @@ describe('Catalogo incluso', () => {
     expect(res.errors).toEqual([]);
     expect(res.ok).toBe(true);
     const data = loadGameData(RAW_CATALOG, DEFAULT_RULESET);
-    expect(data.missions).toHaveLength(100);
+    expect(data.missions).toHaveLength(200);
     expect(new Set(data.heroes.map((h) => h.characterId)).size).toBeGreaterThanOrEqual(30);
   });
 
-  it('le missioni Classic rispettano categorie e fasce di difficoltà', () => {
+  it("l'archivio ha almeno il doppio delle missioni che ogni partita pesca, in ogni categoria e fascia (D-077)", () => {
     const missions = RAW_CATALOG.missions.missions;
-    for (const band of DEFAULT_RULESET.classic.difficultyBands) {
-      expect(missions.filter((m) => m.difficulty >= band.min && m.difficulty <= band.max).length).toBe(band.count);
+    const { difficultyBands, missionDraw } = DEFAULT_RULESET.classic;
+    for (const m of missions) expect(difficultyBands.some((b) => m.difficulty >= b.min && m.difficulty <= b.max), m.id).toBe(true);
+    for (const [type, perBand] of Object.entries(missionDraw)) {
+      for (const [bandId, n] of Object.entries(perBand)) {
+        const band = difficultyBands.find((b) => b.id === bandId)!;
+        const available = missions.filter((m) => m.type === type && m.difficulty >= band.min && m.difficulty <= band.max).length;
+        expect(available, `${type} ${bandId}`).toBeGreaterThanOrEqual(2 * n);
+      }
     }
   });
 
@@ -102,6 +108,32 @@ describe('V01 statistiche e pesi', () => {
     const m2 = ok.missions.missions[0];
     m2.statWeights[k] = (m2.statWeights[k] ?? 0) + 1e-8;
     expect(validate(ok).ok).toBe(true);
+  });
+});
+
+describe("V07 archivio delle missioni e regola di estrazione (D-077)", () => {
+  it("una casella con meno missioni di quante ne pesca una partita è un errore", () => {
+    const raw = rawCopy();
+    raw.missions.missions = raw.missions.missions.filter((m) => m.type !== 'superboss' || m.id === 'superboss-01');
+    expect(hasError(raw, /servono 5 missioni a partita, l'archivio ne ha 1/)).toBe(true);
+  });
+
+  it('la regola di estrazione deve dare le missioni per categoria e per fascia', () => {
+    const rs = structuredClone(DEFAULT_RULESET);
+    rs.classic.missionDraw.combat = { easy: 9, medium: 11, hard: 6 };
+    const errors = validateCatalog(rawCopy(), rs).errors.map((e) => e.message);
+    expect(errors).toContain('Categoria combat: 26 missioni per partita, attese 25');
+    expect(errors).toContain('Fascia easy: 31 missioni per partita, attese 30');
+    expect(errors).toContain('101 missioni per partita, attese 100');
+  });
+
+  it('difficoltà fuori dalle fasce e superboss fuori posto sono errori', () => {
+    const a = rawCopy();
+    a.missions.missions[0].difficulty = 30;
+    expect(hasError(a, /fuori da tutte le fasce/)).toBe(true);
+    const b = rawCopy();
+    b.missions.missions.find((m) => m.type === 'combat')!.difficulty = 78;
+    expect(hasError(b, /fascia superboss contiene tutte e solo/)).toBe(true);
   });
 });
 

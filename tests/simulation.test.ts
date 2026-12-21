@@ -18,12 +18,21 @@ import {
 import { evaluatePassives } from '../src/domain/synergies.ts';
 import { MISSION_TYPES, ROLES, STAT_KEYS, type HeroVariant, type Mission, type Role } from '../src/domain/types.ts';
 import { withRuleset } from '../src/domain/config.ts';
+import { runMissions } from '../src/domain/missions.ts';
 import { autoDraft, EMPTY_SYNERGIES, fixtureData, makeHero, makeMission, perfectPower, realData, teamOf } from './helpers.ts';
 
 const data = realData();
 const rs = data.ruleset;
-/** Parametri di riferimento dell'esempio 7.6 della specifica (indipendenti dalla calibrazione corrente). */
-const SPEC = withRuleset({ probability: { advantageBias: 12, temperature: 5 } });
+/**
+ * Parametri di riferimento dell'esempio 7.6 della specifica (indipendenti dalla calibrazione corrente):
+ * probabilità della specifica e punteggio senza specializzazione, con il ruolo come nella specifica (D-077).
+ */
+const SPEC = withRuleset({
+  probability: { advantageBias: 12, temperature: 5 },
+  specialization: { factor: 1 },
+  roleFit: { base: 0.85, affinityWeight: 0.15 },
+  primaryFactor: { secondary: 0.9 },
+});
 
 describe('S01 esempio numerico della sezione 7.6', () => {
   const pp = perfectPower(data);
@@ -43,6 +52,7 @@ describe('S01 esempio numerico della sezione 7.6', () => {
     heroes,
     missions: [mission],
     synergies: { ...EMPTY_SYNERGIES, rules: [{ id: 'syn', type: 'distinctPowerFamilies', label: 'Sinergia di prova', min: 0, delta: 3 }] },
+    ruleset: SPEC,
   });
   const team = buildTeam(heroes.map((h, i) => ({ heroId: h.id, role: ROLES[i] })), fx);
   const b = calculateMissionScore(team, 'h0', fx.missions[0], fx);
@@ -241,15 +251,16 @@ describe('S09 MVP per rimozione', () => {
   it('slot vuoto a contributo zero, sinergie e capitano ricalcolati', () => {
     const run = autoDraft(data, 'S09');
     const captain = run.captainId!;
-    const marginal = marginalContributions(run.picks, captain, data);
+    const missions = runMissions(run.seed, data);
+    const marginal = marginalContributions(run.picks, captain, data, missions);
     const team = buildTeam(run.picks, data);
-    const full = missionProbabilities(team, captain, data);
+    const full = missionProbabilities(team, captain, data, missions);
     run.picks.forEach((slot, idx) => {
       const reduced: TeamSlot[] = team.map((s, i) => (i === idx ? { role: s.role, member: null } : s));
       // Rimuovendo il capitano, il capitanato passa al CaptainFit più alto fra i rimasti.
       const remaining = run.picks.filter((_, i) => i !== idx);
       const cap = slot.heroId === captain ? defaultCaptain(remaining, data)! : captain;
-      const without = missionProbabilities(reduced, cap, data);
+      const without = missionProbabilities(reduced, cap, data, missions);
       const expected = full.reduce((s, p, i) => s + p - without[i], 0) / full.length;
       expect(marginal[slot.heroId]).toBeCloseTo(expected, 12);
       const b = calculateMissionScore(reduced, cap, data.missions[0], data);

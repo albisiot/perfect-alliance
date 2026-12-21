@@ -201,23 +201,38 @@ export function validateCatalog(raw: RawCatalog, ruleset: Ruleset): ValidationRe
     m.requiredPowerTags?.forEach((t) => !tagVocabulary.has(t) && err(path, `Tag di copertura non prodotto da alcun potere: ${t}`));
   });
 
+  // Archivio delle missioni e regola di estrazione (D-077): ogni partita pesca `missionDraw` missioni per
+  // categoria e fascia; le somme danno le missioni per partita e l'archivio deve bastare in ogni casella.
   const classic = ruleset.classic;
-  if (missions.missions.length !== classic.missionCount) err('missions', `Attese ${classic.missionCount} missioni, trovate ${missions.missions.length}`);
+  const bandOf = (d: number) => classic.difficultyBands.find((b) => d >= b.min && d <= b.max);
+  const drawPath = 'ruleset.classic.missionDraw';
+  let perRun = 0;
   for (const t of MISSION_TYPES) {
-    const expected = classic.missionCounts[t];
-    const found = countByType.get(t) ?? 0;
-    if (expected !== found) err('missions', `Categoria ${t}: attese ${expected} missioni, trovate ${found}`);
+    const draw = classic.missionDraw[t] ?? {};
+    const sum = Object.values(draw).reduce((a, n) => a + n, 0);
+    perRun += sum;
+    if (sum !== classic.missionCounts[t]) err(drawPath, `Categoria ${t}: ${sum} missioni per partita, attese ${classic.missionCounts[t]}`);
+    if (!countByType.get(t)) err('missions', `Categoria ${t}: nessuna missione nell'archivio`);
+    for (const [bandId, n] of Object.entries(draw)) {
+      const band = classic.difficultyBands.find((b) => b.id === bandId);
+      if (!band) {
+        err(drawPath, `Categoria ${t}: fascia sconosciuta ${bandId}`);
+        continue;
+      }
+      const available = missions.missions.filter((m) => m.type === t && m.difficulty >= band.min && m.difficulty <= band.max).length;
+      if (available < n) err('missions', `Categoria ${t}, fascia ${band.id} (${band.min}–${band.max}): servono ${n} missioni a partita, l'archivio ne ha ${available}`);
+    }
   }
+  if (perRun !== classic.missionCount) err(drawPath, `${perRun} missioni per partita, attese ${classic.missionCount}`);
   for (const band of classic.difficultyBands) {
-    const inBand = missions.missions.filter((m) => m.difficulty >= band.min && m.difficulty <= band.max);
-    if (inBand.length !== band.count) err('missions', `Fascia ${band.id} (${band.min}–${band.max}): attese ${band.count}, trovate ${inBand.length}`);
-    if (band.id === 'superboss' && inBand.some((m) => m.type !== 'superboss')) err('missions', 'La fascia superboss deve contenere solo missioni superboss');
+    const sum = MISSION_TYPES.reduce((a, t) => a + (classic.missionDraw[t]?.[band.id] ?? 0), 0);
+    if (sum !== band.count) err(drawPath, `Fascia ${band.id}: ${sum} missioni per partita, attese ${band.count}`);
   }
   for (const m of missions.missions) {
-    if (m.type === 'superboss') {
-      const band = classic.difficultyBands.find((b) => b.id === 'superboss');
-      if (band && (m.difficulty < band.min || m.difficulty > band.max)) err(`missions[${m.id}]`, 'Superboss fuori dalla fascia superboss');
-    }
+    const band = bandOf(m.difficulty);
+    if (!band) err(`missions[${m.id}]`, `Difficoltà ${m.difficulty} fuori da tutte le fasce`);
+    else if ((band.id === 'superboss') !== (m.type === 'superboss')) err(`missions[${m.id}]`, 'La fascia superboss contiene tutte e solo le missioni superboss');
+    else if (!classic.missionDraw[m.type]?.[band.id]) warn(`missions[${m.id}]`, `Nessuna partita pesca missioni ${m.type} nella fascia ${band.id}: non uscirà mai`);
   }
 
   // --- Sinergie -----------------------------------------------------------

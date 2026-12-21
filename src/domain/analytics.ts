@@ -4,8 +4,9 @@
  */
 import type { GameData } from './catalog';
 import { ENGINE_VERSION, type RatingBand } from './config';
+import { runMissions } from './missions';
 import { buildTeam, missionProbabilities, simulateMissions, type TeamSlot } from './simulation';
-import { MISSION_TYPES, type MissionResult, type MissionType, type RosterSlot } from './types';
+import { MISSION_TYPES, type Mission, type MissionResult, type MissionType, type RosterSlot } from './types';
 
 export type CategoryStats = { type: MissionType; count: number; wins: number; expected: number; avgProbability: number };
 
@@ -44,16 +45,19 @@ export function ratingFor(expectedWins: number, bands: RatingBand[]): RatingBand
   return (sorted.find((b) => expectedWins >= b.minExpectedWins) ?? sorted[sorted.length - 1]).grade;
 }
 
-/** Contributo marginale di ogni eroe: slot vuoto a contributo zero, sinergie/tag/passive ricalcolati. */
-export function marginalContributions(roster: RosterSlot[], captainId: string, data: GameData, baseline?: number[]): Record<string, number> {
+/**
+ * Contributo marginale di ogni eroe sulle missioni della partita: slot vuoto a contributo zero,
+ * sinergie/tag/passive ricalcolati.
+ */
+export function marginalContributions(roster: RosterSlot[], captainId: string, data: GameData, missions: readonly Mission[], baseline?: number[]): Record<string, number> {
   const team = buildTeam(roster, data);
-  const full = baseline ?? missionProbabilities(team, captainId, data);
+  const full = baseline ?? missionProbabilities(team, captainId, data, missions);
   const out: Record<string, number> = {};
   roster.forEach((slot, idx) => {
     const reduced: TeamSlot[] = team.map((s, i) => (i === idx ? { role: s.role, member: null } : s));
     // Se l'eroe rimosso era il capitano, il capitanato passa al CaptainFit più alto fra i rimasti.
     const cap = slot.heroId === captainId ? '__auto__' : captainId;
-    const without = missionProbabilities(reduced, cap, data);
+    const without = missionProbabilities(reduced, cap, data, missions);
     let diff = 0;
     for (let i = 0; i < full.length; i++) diff += full[i] - without[i];
     out[slot.heroId] = diff / full.length;
@@ -78,6 +82,7 @@ export function analyzeMissions(results: MissionResult[], roster: RosterSlot[], 
     roster,
     captainId,
     data,
+    results.map((r) => data.missionsById.get(r.missionId)!),
     results.map((r) => r.probability),
   );
   let mvpId = roster[0].heroId;
@@ -108,9 +113,9 @@ export function analyzeMissions(results: MissionResult[], roster: RosterSlot[], 
 
 export type SimulateRunInput = { runId: string; seed: string; modeId: string; roster: RosterSlot[]; captainId: string };
 
-/** Simula le 100 missioni e analizza il risultato in un'unica operazione sincrona e pura. */
+/** Simula le missioni della partita (pescate con il seed, D-077) e analizza il risultato in un'unica operazione sincrona e pura. */
 export function simulateRun(input: SimulateRunInput, data: GameData): RunResult {
-  const missions = simulateMissions(input.roster, input.captainId, input.seed, data);
+  const missions = simulateMissions(input.roster, input.captainId, input.seed, data, runMissions(input.seed, data));
   return {
     runId: input.runId,
     seed: input.seed,

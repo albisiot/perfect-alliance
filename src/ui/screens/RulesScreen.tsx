@@ -57,7 +57,8 @@ export function RulesScreen() {
       <section>
         <h2>Le missioni</h2>
         <p>
-          {MISSION_TYPES.map((t) => `${name(data, 'missionTypes', t)} ${counts[t]}`).join(' · ')}. Difficoltà da {rs.classic.difficultyBands[0].min} a {rs.classic.difficultyBands[rs.classic.difficultyBands.length - 1].max}.
+          Ogni partita pesca le sue {rs.classic.missionCount} missioni da un archivio di {data.missions.length}, sempre nelle stesse quantità per categoria e per difficoltà: {MISSION_TYPES.map((t) => `${name(data, 'missionTypes', t)} ${counts[t]}`).join(' · ')}. Difficoltà da{' '}
+          {rs.classic.difficultyBands[0].min} a {rs.classic.difficultyBands[rs.classic.difficultyBands.length - 1].max}. Le anteprime del draft si riferiscono alle missioni della tua partita.
         </p>
         <p>Ogni missione pesa le statistiche in modo diverso, indica i ruoli chiave e, spesso, i tipi di potere utili.</p>
         <p>
@@ -69,8 +70,15 @@ export function RulesScreen() {
         <h2>Come si calcola il punteggio</h2>
         <ol>
           <li>
-            <b>Contributo individuale</b> = somma delle statistiche (scala {rs.stats.min}–{rs.stats.max}) pesate dalla missione × adattamento al ruolo ({rs.roleFit.base} + {rs.roleFit.affinityWeight} × affinità/100) × {rs.primaryFactor.primary} se il ruolo è chiave per la missione, altrimenti{' '}
-            {rs.primaryFactor.secondary}.
+            <b>Contributo individuale</b> = base × adattamento al ruolo ({rs.roleFit.base} + {rs.roleFit.affinityWeight} × affinità/100) × {rs.primaryFactor.primary} se il ruolo è chiave per la missione, altrimenti {rs.primaryFactor.secondary}. La{' '}
+            <b>base</b> è la media delle statistiche (scala {rs.stats.min}–{rs.stats.max}) pesate dalla missione
+            {rs.specialization.factor !== 1 && (
+              <>
+                , con la specializzazione: la distanza da {rs.specialization.pivot} conta {rs.specialization.factor.toLocaleString('it-IT')} volte (una media di 75 vale {Math.min(100, rs.specialization.pivot + rs.specialization.factor * (75 - rs.specialization.pivot))}, una di 40 vale{' '}
+                {Math.max(0, rs.specialization.pivot + rs.specialization.factor * (40 - rs.specialization.pivot))}), sempre fra 0 e 100
+              </>
+            )}
+            .
           </li>
           <li>
             <b>Nucleo</b>: i contributi ordinati dal più alto al più basso, pesati {rs.coreWeights.map((w) => `${Math.round(w * 100)}%`).join(' / ')}.

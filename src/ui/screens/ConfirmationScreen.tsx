@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'preact/hooks';
 import { categoryPreview, teamSynergies } from '../../application/selectors';
 import { getDerived, getHero } from '../../domain/catalog';
+import { runMissions } from '../../domain/missions';
 import { getMode } from '../../domain/modes';
 import { HeroAvatar } from '../components/HeroAvatar';
 import { HeroDetail } from '../components/HeroDetail';
@@ -16,7 +17,7 @@ export function ConfirmationScreen() {
   const hide = !!mode.hideStatsDuringDraft;
   const [detailId, setDetailId] = useState<string | null>(null);
   const synergies = useMemo(() => teamSynergies(run.picks, data), [run.picks, data]);
-  const preview = useMemo(() => (hide ? [] : categoryPreview(run.picks, data)), [hide, run.picks, data]);
+  const preview = useMemo(() => (hide ? [] : categoryPreview(run.picks, data, runMissions(run.seed, data))), [hide, run.picks, run.seed, data]);
 
   return (
     <main className="screen confirmation" id="main">

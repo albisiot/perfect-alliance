@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createGameReducer, initialAppState, screenForRun, type Action, type AppState } from '../src/application/gameReducer.ts';
 import { categoryPreview, shareText, teamSynergies } from '../src/application/selectors.ts';
 import { getValidRoles } from '../src/domain/draft.ts';
+import { runMissions } from '../src/domain/missions.ts';
 import { dailySeedFor, GAME_MODES, getMode } from '../src/domain/modes.ts';
 import { MISSION_TYPES, ROLES, type Role } from '../src/domain/types.ts';
 import { realData } from './helpers.ts';
@@ -119,7 +120,7 @@ describe('Modalità', () => {
 describe('Selettori', () => {
   it('anteprima per categoria, sinergie e testo di condivisione', () => {
     const s = apply(draftToConfirmation('SEL'), { type: 'START_SIMULATION' });
-    const preview = categoryPreview(s.run!.picks, data);
+    const preview = categoryPreview(s.run!.picks, data, runMissions(s.run!.seed, data));
     expect(preview.map((p) => p.type)).toEqual([...MISSION_TYPES]);
     for (const p of preview) {
       expect(p.bestContribution).toBeGreaterThan(0);

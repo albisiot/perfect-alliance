@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { categoryPreview, teamSynergies } from '../../application/selectors';
 import { getHero } from '../../domain/catalog';
 import { canReroll, explainRoles, getValidRoles, type RoleExplanation } from '../../domain/draft';
+import { runMissions } from '../../domain/missions';
 import { getMode } from '../../domain/modes';
 import { offerKey } from '../../domain/offers';
 import type { Role, RosterSlot } from '../../domain/types';
@@ -36,7 +37,7 @@ export function DraftScreen() {
     () => (state.selectedHeroId && state.selectedRole ? [...run.picks, { heroId: state.selectedHeroId, role: state.selectedRole }] : run.picks),
     [run.picks, state.selectedHeroId, state.selectedRole],
   );
-  const preview = useMemo(() => (hide ? [] : categoryPreview(previewRoster, data)), [hide, previewRoster, data]);
+  const preview = useMemo(() => (hide ? [] : categoryPreview(previewRoster, data, runMissions(run.seed, data))), [hide, previewRoster, run.seed, data]);
   const synergies = useMemo(() => teamSynergies(previewRoster, data), [previewRoster, data]);
 
   // Prima si estraggono le condizioni (animazione), poi compaiono le carte. Con le animazioni ridotte tutto subito.

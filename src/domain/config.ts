@@ -4,7 +4,7 @@ import type { DraftDimension, MissionType, Rarity, StatKey } from './types';
  * Versione del motore: cambia quando cambiano algoritmi o la derivazione dei numeri casuali.
  * Fa parte del seed dei roll delle missioni: due versioni diverse non sono confrontabili.
  */
-export const ENGINE_VERSION = '1.0.0';
+export const ENGINE_VERSION = '1.1.0';
 
 export type RatingBand = { grade: 'S' | 'A' | 'B' | 'C' | 'D'; minExpectedWins: number };
 
@@ -19,6 +19,11 @@ export type Ruleset = {
   };
   roles: { minAffinity: number };
   roleFit: { base: number; affinityWeight: number };
+  /**
+   * Specializzazione: la media pesata delle statistiche si allontana da `pivot` di `factor` volte
+   * (1 = nessun effetto), poi resta fra 0 e 100. Fa contare di più i punti forti dell'eroe nella missione.
+   */
+  specialization: { pivot: number; factor: number };
   primaryFactor: { primary: number; secondary: number };
   coreWeights: number[];
   coverage: { min: number; range: number; masteryBase: number; utilityWeight: number };
@@ -43,6 +48,12 @@ export type Ruleset = {
     missionCount: number;
     missionCounts: Record<MissionType, number>;
     difficultyBands: { id: string; min: number; max: number; count: number }[];
+    /**
+     * Missioni per partita di ogni categoria in ogni fascia di difficoltà (D-077): ogni partita le pesca
+     * dall'archivio di `missions.json` con il proprio seed. Le somme devono dare `missionCounts` e il
+     * `count` delle fasce; l'archivio deve averne almeno altrettante per casella.
+     */
+    missionDraw: Record<MissionType, Record<string, number>>;
   };
   perfectMissionThreshold: number;
   rating: RatingBand[];
@@ -55,11 +66,14 @@ export type Ruleset = {
  */
 export const DEFAULT_RULESET: Ruleset = {
   id: 'classic',
-  version: '0.3.0-s99',
+  version: '0.4.0-s99',
   stats: { min: 0, max: 99, engineMultiplier: 1 },
   roles: { minAffinity: 50 },
-  roleFit: { base: 0.85, affinityWeight: 0.15 },
-  primaryFactor: { primary: 1.0, secondary: 0.9 },
+  // D-077: il ruolo giusto, la specializzazione e i ruoli chiave della missione contano di più
+  // (prima base 0,85 / affinità 0,15, nessuna specializzazione, ruolo non chiave 0,9).
+  roleFit: { base: 0.7, affinityWeight: 0.3 },
+  specialization: { pivot: 50, factor: 2 },
+  primaryFactor: { primary: 1.0, secondary: 0.8 },
   coreWeights: [0.35, 0.25, 0.18, 0.13, 0.09],
   coverage: { min: -7, range: 12, masteryBase: 0.5, utilityWeight: 0.5 },
   captain: { weights: { INT: 0.45, VOL: 0.35, COM: 0.2 }, pivot: 60, factor: 0.1 },
@@ -68,8 +82,9 @@ export const DEFAULT_RULESET: Ruleset = {
   passiveDelta: { min: -8, max: 8 },
   teamScoreClamp: { min: 0, max: 100 },
   // Calibrato col benchmark (docs/BALANCE_REPORT.md): la specifica partiva da bias 12 / temperatura 5,
-  // con cui il 100-0 della strategia Balanced risultava ~0,001% (target 0,1–2%).
-  probability: { advantageBias: 17, temperature: 3.5, min: 0.005, max: 0.9995 },
+  // con cui il 100-0 della strategia Balanced risultava ~0,001% (target 0,1–2%). Con le regole di D-077
+  // il bias passa da 17 a 8,5: la strategia Balanced resta attorno a 91–92 successi, quella casuale scende.
+  probability: { advantageBias: 8.5, temperature: 3.5, min: 0.005, max: 0.9995 },
   mastery: { min: 1, max: 100 },
   draft: {
     rounds: 5,
@@ -101,12 +116,25 @@ export const DEFAULT_RULESET: Ruleset = {
       catastrophe: 5,
       superboss: 5,
     },
+    // D-077: difficoltà più vicine fra loro (prima 36–49, 50–65, 66–80, 81–90): le facili non si vincono più
+    // senza pensarci e le superboss non sono quasi impossibili.
     difficultyBands: [
-      { id: 'easy', min: 36, max: 49, count: 30 },
-      { id: 'medium', min: 50, max: 65, count: 40 },
-      { id: 'hard', min: 66, max: 80, count: 25 },
-      { id: 'superboss', min: 81, max: 90, count: 5 },
+      { id: 'easy', min: 43, max: 52, count: 30 },
+      { id: 'medium', min: 53, max: 63, count: 40 },
+      { id: 'hard', min: 64, max: 74, count: 25 },
+      { id: 'superboss', min: 75, max: 81, count: 5 },
     ],
+    missionDraw: {
+      combat: { easy: 8, medium: 11, hard: 6 },
+      rescue: { easy: 5, medium: 7, hard: 3 },
+      infiltration: { easy: 3, medium: 4, hard: 3 },
+      investigation: { easy: 4, medium: 4, hard: 2 },
+      magic: { easy: 3, medium: 4, hard: 3 },
+      cosmic: { easy: 3, medium: 4, hard: 3 },
+      mental: { easy: 3, medium: 4, hard: 3 },
+      catastrophe: { easy: 1, medium: 2, hard: 2 },
+      superboss: { superboss: 5 },
+    },
   },
   perfectMissionThreshold: 0.99,
   rating: [

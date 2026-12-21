@@ -4,7 +4,7 @@ Gioco web di **draft strategico di supereroi**: in cinque estrazioni componi una
 
 **Gioca:** https://albisiot.github.io/perfect-alliance/
 
-- 240 personaggi originali (243 varianti) in 21 fazioni (più gli Indipendenti) e 4 universi, 506 superpoteri dal master database, 100 missioni in 9 categorie.
+- 240 personaggi originali (243 varianti) in 21 fazioni (più gli Indipendenti) e 4 universi, 506 superpoteri dal master database, 200 missioni in 9 categorie: ogni partita ne pesca 100, sempre con le stesse quantità per categoria e difficoltà.
 - Motore matematico trasparente: ogni missione mostra contributi, copertura dei poteri, capitano, sinergie, passive, probabilità e tiro.
 - Partite riproducibili tramite seed; modalità Classic, Hero IQ, Daily Challenge e *Pacchetto casuale* (sperimentale).
 - Daily Challenge: ogni giorno la stessa partita per tutti, 5 tentativi, vale il migliore. In home c'è il risultato di oggi, nello storico il record di ogni giorno, e il testo da condividere dice di quale giorno è la sfida.
