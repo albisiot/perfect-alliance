@@ -44,3 +44,28 @@ Luce e sfondo per universo (così l'universo si riconosce a colpo d'occhio):
 | `strega-di-cenere.webp` | rift | A renegade witch who burned her own academy: a woman in her thirties with ash-grey skin crossed by thin cracks of glowing ember light, wild charcoal hair with smouldering tips, a torn black academic robe with burnt edges, a small cursed green-and-orange flame hovering above one hand. Menacing grin. |
 | `tor-velun.webp` | astral | An alien warlord emperor: a massive humanoid with deep red-bronze skin, a ridge of short horns running back over his bald skull, piercing amber eyes, heavy ornate battle armour whose dark crystal plates glow where they have absorbed blows. Imperious, contemptuous expression. |
 | `meridiana.webp` | astral | The first keeper of cosmic time: a serene woman of uncertain age with dark skin and short white hair, a midnight-blue robe traced with thin golden clockwork lines, a translucent ring of glowing clock hands slowly orbiting her head, a faint golden dial reflected in her eyes. Calm, all-knowing gaze. |
+
+## Seconda serie: supereroi classici (21 dicembre 2026)
+
+Stessa guida di stile; per gli eroi in costume la descrizione comincia con:
+
+> Classic superhero look: a form-fitting hero suit with bold two-colour blocking and clean panel lines, an entirely original costume design.
+
+e per il cattivo con «Classic comic-book supervillain look, entirely original.». Ogni descrizione dice anche cosa
+evitare (colori, simboli o accessori tipici di personaggi famosi con poteri simili).
+
+| File | Universo | Descrizione usata (dopo la frase sul costume) |
+|---|---|---|
+| `voltaria.webp` | prime | An electric heroine: an East Asian woman in her thirties with a short asymmetric black haircut, small arcs of electricity crackling along her fingers and through her hair, a navy-blue insulated hero suit with a high collar and electric-yellow shoulder panels, tinted goggles pushed up on her forehead. Focused, determined look. No cape, no lightning-bolt symbol. | *(non inserito: vedi sotto)*
+| `bastione.webp` | prime | A former bricklayer whose skin turned into mineral armour: a broad Latino man in his forties, his human face still recognisable but his cheeks, neck and huge shoulders covered in dark slate-grey stone plates with glinting quartz veins, short dark hair, a sleeveless dark-green and white team suit. Steady, immovable expression. Not orange, not a rock monster. |
+| `scia.webp` | prime | The fastest boy in the world: a Black teenage boy with a short high-top haircut and an impatient half grin, a streamlined white and teal speed suit with aerodynamic ridges, an amber visor raised on his head, teal motion streaks of light trailing behind him. Not red, not yellow, no lightning. |
+| `brace.webp` | prime | The youngest member of a hero team, a fire-controlling student: a South Asian teenage girl with a big curly ponytail whose tips flicker into small flames, a black and orange team jacket zipped over her hero suit, a cheeky loud grin, a small fireball bouncing above her palm. Her body is not on fire. |
+| `ala-cremisi.webp` | prime | A test pilot turned rescue hero: a freckled woman in her thirties with dark-blonde hair tied back, aviator goggles around her neck, a crimson flight suit with silver reflective rescue stripes, the twin nozzles of a compact jetpack visible over her shoulders. Confident, daring smile. No helmet, no wings. |
+| `faro.webp` | prime | The commander of a disaster-rescue brigade who projects solid light: a North African man in his fifties with a short grey beard and kind, tired eyes, a white and warm-amber hero suit with a glowing lamp-like collar, a translucent wall of golden hexagonal light shimmering behind him. No mask, no ring, nothing green. |
+| `lega.webp` | eclipse | A metallurgist hero in living armour: a woman in her forties with tan skin and a silver-streaked undercut, sharp intelligent eyes, liquid silver metal flowing over her shoulders and collarbones and hardening into sleek armour plates, her face uncovered. Not red or gold. |
+| `astra-nova.webp` | astral | The champion of an interstellar peace corps, fused with the heart of a dying star: a woman with short platinum hair, fine glowing white-gold cracks across her skin, softly glowing white eyes, a deep violet and silver space hero suit, flowing streams of stellar plasma behind her shoulders like a cape. No star symbol, not red-blue-gold. |
+| `kor-vath.webp` | astral | A veteran alien soldier, last of his species: a massive humanoid with blue-grey craggy skin, a heavy brow and calm grey eyes, old battle scars, a dented midnight-blue and bronze legion uniform with shoulder guards, the edge of a huge hexagonal energy shield glowing on his forearm. Weary but unbreakable. |
+| `re-frattura.webp` | rift | Classic comic-book supervillain look, entirely original. A self-proclaimed king of a shattered world: a gaunt man in his fifties with pale skin crossed by thin glowing cracks like broken porcelain, a jagged crown made of floating shards of broken mirror, a high-collared black and deep-violet royal cloak whose edges dissolve into floating fragments of other dimensions. Cold, arrogant smile. No mask, no metal face, nothing green. |
+
+Voltaria non è stata inserita: tuta blu con pannelli gialli, capelli neri corti e occhiali sulla fronte la fanno
+somigliare troppo a un'eroina famosa. Da rigenerare cambiando colori e accessori.
