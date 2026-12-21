@@ -4,13 +4,16 @@
  * - Storico: ultime 50 partite concluse (solo riepilogo; il dettaglio è ricostruibile se le versioni coincidono).
  * - Record per modalità e ruleset, totali, preferenze.
  * - Daily Challenge: per ogni giorno, i tentativi iniziati e il miglior risultato (D-047).
+ * - Progressi (D-078): serie di giorni nella Daily, album degli eroi schierati, obiettivi sbloccati (`progress.ts`).
  * Storage non disponibile o danneggiato: recupero controllato, mai blocco dell'avvio.
  */
 import type { RunResult } from '../domain/analytics';
+import type { GameData } from '../domain/catalog';
 import type { RunState } from '../domain/draft';
 import { RUN_SCHEMA_VERSION } from '../domain/draft';
 import { dailyDayOfSeed, dailyMode } from '../domain/modes';
 import type { RosterSlot } from '../domain/types';
+import { addToAlbum, advanceStreak, albumFromHistory, emptyStreak, streakFromDays, unlockAchievements, type AchievementUnlock, type AlbumEntry, type DailyStreak } from './progress';
 
 export const SAVE_KEY = 'perfect-alliance/save';
 export const CORRUPT_BACKUP_KEY = 'perfect-alliance/save-corrupt';
@@ -58,6 +61,12 @@ export type SaveData = {
   prefs: Preferences;
   /** Daily Challenge per giorno UTC (AAAA-MM-GG). */
   daily: Record<string, DailyDay>;
+  /** Serie di giorni consecutivi con una Daily conclusa (D-078). */
+  streak: DailyStreak;
+  /** Album: varianti schierate in partite concluse (D-078). */
+  album: Record<string, AlbumEntry>;
+  /** Obiettivi sbloccati per ID (D-078). */
+  achievements: Record<string, AchievementUnlock>;
   /** Dati di versioni incompatibili conservati senza perdita silenziosa. */
   legacy: unknown[];
 };
@@ -66,7 +75,19 @@ export type Versions = { dataVersion: string; rulesetVersion: string; engineVers
 export type LoadResult = { save: SaveData; notices: string[]; available: boolean };
 
 export function emptySave(): SaveData {
-  return { schemaVersion: SAVE_SCHEMA_VERSION, currentRun: null, history: [], bests: {}, totals: {}, prefs: { reducedMotion: 'system', language: 'it' }, daily: {}, legacy: [] };
+  return {
+    schemaVersion: SAVE_SCHEMA_VERSION,
+    currentRun: null,
+    history: [],
+    bests: {},
+    totals: {},
+    prefs: { reducedMotion: 'system', language: 'it' },
+    daily: {},
+    streak: emptyStreak(),
+    album: {},
+    achievements: {},
+    legacy: [],
+  };
 }
 
 export const bestKey = (modeId: string, rulesetVersion: string) => `${modeId}@${rulesetVersion}`;
@@ -124,6 +145,35 @@ function keepRecentDays(daily: Record<string, DailyDay>): Record<string, DailyDa
   return Object.fromEntries(days.slice(0, DAILY_DAYS_LIMIT).map((d) => [d, daily[d]]));
 }
 
+const isCount = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0;
+
+/** Serie salvata, oppure ricostruita dai giorni della Daily conclusi (salvataggi precedenti a D-078). */
+function readStreak(v: unknown, daily: Record<string, DailyDay>): DailyStreak {
+  if (isObj(v) && isCount(v.current) && isCount(v.best) && (v.lastDay === null || (typeof v.lastDay === 'string' && isDay(v.lastDay))))
+    return { current: v.current, best: Math.max(v.best, v.current), lastDay: v.lastDay };
+  return streakFromDays(Object.keys(daily).filter((d) => daily[d].best));
+}
+
+/** Album salvato, oppure ricostruito dallo storico (salvataggi precedenti a D-078). */
+function readAlbum(v: unknown, history: RunSummary[]): Record<string, AlbumEntry> {
+  if (!isObj(v)) return albumFromHistory(history);
+  const out: Record<string, AlbumEntry> = {};
+  for (const [heroId, e] of Object.entries(v)) {
+    if (isObj(e) && isCount(e.runs) && e.runs > 0 && typeof e.bestWins === 'number' && typeof e.firstDateIso === 'string' && typeof e.firstRunId === 'string')
+      out[heroId] = { runs: e.runs, bestWins: e.bestWins, firstDateIso: e.firstDateIso, firstRunId: e.firstRunId };
+  }
+  return out;
+}
+
+function readAchievements(v: unknown): Record<string, AchievementUnlock> {
+  if (!isObj(v)) return {};
+  const out: Record<string, AchievementUnlock> = {};
+  for (const [id, u] of Object.entries(v)) {
+    if (isObj(u) && typeof u.dateIso === 'string' && (u.runId === null || typeof u.runId === 'string')) out[id] = { dateIso: u.dateIso, runId: u.runId };
+  }
+  return out;
+}
+
 function looksLikeRun(v: unknown): v is RunState {
   return isObj(v) && typeof v.runId === 'string' && typeof v.seed === 'string' && Array.isArray(v.picks) && typeof v.phase === 'string';
 }
@@ -163,6 +213,9 @@ export function loadSave(storage: StorageLike | null, versions: Versions): LoadR
   save.totals = isObj(parsed.totals) ? (parsed.totals as SaveData['totals']) : {};
   save.legacy = Array.isArray(parsed.legacy) ? parsed.legacy : [];
   save.daily = readDaily(parsed.daily);
+  save.streak = readStreak(parsed.streak, save.daily);
+  save.album = readAlbum(parsed.album, save.history);
+  save.achievements = readAchievements(parsed.achievements);
   if (isObj(parsed.prefs)) save.prefs = { ...save.prefs, ...(parsed.prefs as Partial<Preferences>) };
   if (parsed.currentRun) {
     if (looksLikeRun(parsed.currentRun) && isRunCompatible(parsed.currentRun, versions)) save.currentRun = parsed.currentRun;
@@ -209,20 +262,27 @@ export function summarize(result: RunResult, dateIso: string): RunSummary {
 const isBetter = (a: { wins: number; expectedWins: number }, b: { wins: number; expectedWins: number } | undefined) =>
   !b || a.wins > b.wins || (a.wins === b.wins && a.expectedWins > b.expectedWins);
 
-/** Registra un risultato. Idempotente: lo stesso runId viene conteggiato una sola volta. */
-export function recordResult(save: SaveData, result: RunResult, dateIso: string): SaveData {
+/**
+ * Registra un risultato. Idempotente: lo stesso runId viene conteggiato una sola volta. Con il catalogo (`data`)
+ * controlla anche gli obiettivi, che per l'album devono sapere a quale eroe appartiene ogni variante.
+ */
+export function recordResult(save: SaveData, result: RunResult, dateIso: string, data?: GameData): SaveData {
   if (save.history.some((h) => h.runId === result.runId)) return save;
   const summary = summarize(result, dateIso);
   const key = bestKey(result.modeId, result.rulesetVersion);
   const prevBest = save.bests[key];
   const totals = save.totals[key] ?? { games: 0, wins: 0 };
-  return {
+  const day = dailyMode(summary.modeId) ? dailyDayOfSeed(summary.seed) : null;
+  const next: SaveData = {
     ...save,
     history: [summary, ...save.history].slice(0, HISTORY_LIMIT),
     bests: isBetter(summary, prevBest) ? { ...save.bests, [key]: { wins: summary.wins, expectedWins: summary.expectedWins, runId: summary.runId, dateIso, seed: summary.seed } } : save.bests,
     totals: { ...save.totals, [key]: { games: totals.games + 1, wins: totals.wins + summary.wins } },
     daily: recordDailyResult(save.daily, summary),
+    streak: day ? advanceStreak(save.streak, day) : save.streak,
+    album: addToAlbum(save.album, summary.roster, summary.wins, summary.runId, dateIso),
   };
+  return data ? unlockAchievements(next, data, dateIso, { summary, result }) : next;
 }
 
 /** Daily Challenge: aggiorna il miglior risultato del giorno del seed (non del giorno in cui la partita finisce). */

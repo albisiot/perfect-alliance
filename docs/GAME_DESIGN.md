@@ -7,7 +7,8 @@ Riassunto operativo di come funziona il gioco e di come estenderlo. Le scelte ri
 1. **Draft** — 5 round. A ogni round il motore estrae due condizioni (universo, fazione, origine, categoria di potere, allineamento, livello di potere, ruolo) e propone gli eroi che le soddisfano entrambe. Le condizioni compaiono con un'estrazione animata (i valori scorrono e si fermano uno dopo l'altro; un tocco o Invio la salta), poi arrivano le carte. Il giocatore tocca un eroe: nella squadra in alto (che resta visibile mentre si scorrono le carte) e nel pannello sotto la carta si illuminano i ruoli che può occupare (Tank, Assaltatore, Specialista, Stratega, Supporto; affinità minima 50), e un tocco su uno di questi lo mette in squadra. Le scelte sono definitive; un reroll per partita.
 2. **Conferma** — scelta del capitano.
 3. **Simulazione** — 100 missioni in 9 categorie, ognuna con pesi propri su statistiche, utilità dei poteri e ruoli chiave. Ogni partita le pesca con il proprio seed da un archivio di 200, sempre nelle stesse quantità per categoria e fascia di difficoltà (`classic.missionDraw`, D-077): con lo stesso seed le missioni sono le stesse (Daily Challenge compresa), e le anteprime del draft usano quelle della partita.
-4. **Risultati** — record, successi attesi, probabilità teorica del 100-0, MVP, categoria più debole, dettaglio riconciliato di ogni missione.
+4. **Risultati** — record, successi attesi, probabilità teorica del 100-0, MVP, categoria più debole, dettaglio riconciliato di ogni missione, obiettivi sbloccati ed eroi nuovi nell'album.
+5. **Progressi** (D-078) — serie di giorni di fila con una Daily conclusa (conta il giorno del seed; resta viva fino alla fine del giorno dopo), obiettivi sbloccati una volta per sempre, album con un posto per ciascuno dei 240 eroi (le varianti contano come lo stesso eroe). Tutto nel salvataggio locale, in `src/application/progress.ts`.
 
 ## Punteggio di una missione
 
@@ -43,7 +44,8 @@ src/
     missions.ts    missioni della partita, pescate dall'archivio con il seed (D-077)
     simulation.ts  formule della sezione 7
     analytics.ts   record, successi attesi, MVP, rating
-  application/   reducer della macchina a stati, salvataggi, selettori per la UI
+  application/   reducer della macchina a stati, salvataggi, selettori per la UI;
+                 progress.ts: serie della Daily, album, obiettivi (elenco `ACHIEVEMENTS`)
   data/          catalogo JSON (poteri generati dal master, eroi, missioni, sinergie, tassonomia);
                  compact.ts: formato per colonne del catalogo nel file del gioco (D-044)
   service-worker.js  uso senza connessione (modello di dist/sw.js, D-040)
@@ -66,6 +68,7 @@ tests/           test Vitest (D01–D08, S01–S12, V01–V06, P01–P03, reduce
 | **Missioni** | Aggiungere/modificare `src/data/missions.json`, l'archivio da cui ogni partita pesca le sue missioni. I pesi di statistiche e utilità devono sommare 1 e la difficoltà deve stare in una fascia. Quante missioni una partita pesca per categoria e fascia lo dice `classic.missionDraw`; la validazione controlla che l'archivio ne abbia abbastanza in ogni casella. Una missione nuova in una casella già coperta aggiunge varietà senza cambiare la struttura delle partite. |
 | **Sinergie** | Regole dichiarative in `src/data/synergies.json` (coppie partner/rivali, combinazioni di tag). Per un *nuovo tipo* di regola: aggiungere il caso a `SynergyRule` (types.ts) e un valutatore in `synergies.ts`. |
 | **Modo di proporre gli eroi** | Implementare un `OfferStrategy` in `offers.ts` e registrarlo con `registerOfferStrategy`. |
+| **Obiettivi** | Aggiungere una voce a `ACHIEVEMENTS` in `src/application/progress.ts`: `run` per una condizione su una partita (riepilogo e, appena conclusa, risultato completo), `goal` per un traguardo con avanzamento (partite, serie, album). Non cambiare gli ID esistenti, che sono nei salvataggi. All'apertura il gioco sblocca da solo quelli già raggiunti dalle partite dello storico. |
 | **Modalità** | Aggiungere una voce a `GAME_MODES` (strategia di offerta, set di missioni, opzioni di presentazione). Per mostrarla ai giocatori aggiungerne l'ID a `PLAYER_FEATURES.modes` in `src/ui/features.ts`; finché non c'è compare in «In arrivo». |
 | **Far uscire una funzione nascosta** | In `src/ui/features.ts`, `PLAYER_FEATURES`: aggiungere una modalità a `modes`, oppure passare a `true` `seeds`, `advancedStats`, `versionInfo`, `catalog` (pagina Catalogo) o `draftCardDetails` (pulsante «Dettagli» sulle carte del draft). La voce sparisce da sola da «In arrivo». Con `?dev` nell'indirizzo si vede già tutto. |
 | **Idee per il futuro** | Aggiungere o togliere voci da `ROADMAP_IDEAS` in `src/ui/features.ts` (finestra «In arrivo» della home). |

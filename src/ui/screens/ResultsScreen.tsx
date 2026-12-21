@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import { dailyAttemptNumber, dailyAttemptsLeft, dailyDay } from '../../application/persistence';
+import { achievementsOfRun, albumPages, newInAlbum } from '../../application/progress';
 import { dayLabel, shareText } from '../../application/selectors';
 import { getHero } from '../../domain/catalog';
 import { dailyDayOfSeed, dailyMode, utcDay } from '../../domain/modes';
@@ -40,6 +41,12 @@ export function ResultsScreen() {
   const mvp = getHero(data, a.mvpId);
   const mvpSlot = result.roster.find((s) => s.heroId === mvp.id);
   const card = shareCard(result, data, { address: shareAddress(location), seed: FEATURES.seeds });
+  // Progressi (D-078): obiettivi sbloccati e eroi entrati nell'album con questa partita, serie della Daily.
+  const unlockedNow = achievementsOfRun(save, result.runId);
+  const newIds = new Set(newInAlbum(save.album, data, result.runId).map((h) => h.characterId));
+  const albumNew = result.roster.map((s) => getHero(data, s.heroId)).filter((h) => newIds.has(h.characterId));
+  const album = albumNew.length > 0 ? albumPages(save.album, data) : [];
+  const streakDays = resultDay && save.streak.lastDay === resultDay ? save.streak.current : 0;
 
   const expectedKpis = (
     <>
@@ -151,6 +158,7 @@ export function ResultsScreen() {
             Sfida del {dayLabel(resultDay)}
             {attempt !== null && ` · tentativo ${attempt}${daily.dailyAttempts ? `/${daily.dailyAttempts}` : ''}`}
             {dayBest && ` · migliore del giorno ${dayBest.wins}-${dayBest.losses}`}
+            {streakDays > 1 && ` · serie di ${streakDays} giorni`}
           </p>
         )}
       </header>
@@ -162,6 +170,40 @@ export function ResultsScreen() {
         <TeamShowcase picks={result.roster} captainId={result.captainId} mvpId={mvp.id} onDetails={setHeroDetail} />
         {advanced && contribList}
       </section>
+
+      {(unlockedNow.length > 0 || albumNew.length > 0) && (
+        <section className="card run-progress" aria-labelledby="run-progress-title">
+          <h2 id="run-progress-title">{T.progress}</h2>
+          {unlockedNow.length > 0 && (
+            <>
+              <h3>{T.newAchievements}</h3>
+              <ul className="unlocked-list">
+                {unlockedNow.map((x) => (
+                  <li key={x.id}>
+                    <span className="achievement-icon" aria-hidden="true">
+                      ★
+                    </span>
+                    <span>
+                      <b>{x.name}</b> <span className="small muted">{x.description}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {albumNew.length > 0 && (
+            <p className="small">
+              <b>
+                {T.newInAlbum} (+{albumNew.length}):
+              </b>{' '}
+              {albumNew.map((h) => h.name).join(', ')} · album {album.filter((p) => p.used).length}/{album.length}
+            </p>
+          )}
+          <button type="button" className="btn btn-small" onClick={() => dispatch({ type: 'NAVIGATE', screen: 'progress' })}>
+            Vedi i progressi
+          </button>
+        </section>
+      )}
 
       {advanced ? (
         <dl className="kpi-grid">

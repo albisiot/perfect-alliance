@@ -1,6 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import { bestKey, dailyAttemptNumber, dailyAttemptsLeft, dailyDay } from '../../application/persistence';
+import { streakNow } from '../../application/progress';
 import { dayLabel } from '../../application/selectors';
 import { getHero } from '../../domain/catalog';
 import { dailyDayOfSeed, dailyMode, utcDay, type GameModeDefinition } from '../../domain/modes';
@@ -139,6 +140,7 @@ export function HomeScreen() {
 
       <nav className="home-menu" aria-label="Altre pagine">
         <MenuButton label={T.historyShort} icon={<IconHistory />} onClick={() => setPanel('history')} opensDialog />
+        <MenuButton label={T.progress} icon={<IconProgress />} onClick={() => dispatch({ type: 'NAVIGATE', screen: 'progress' })} />
         <MenuButton label={T.rules} icon={<IconRules />} onClick={() => dispatch({ type: 'NAVIGATE', screen: 'rules' })} />
         {FEATURES.catalog && <MenuButton label={T.catalog} icon={<IconCatalog />} onClick={() => dispatch({ type: 'NAVIGATE', screen: 'catalog' })} />}
         <MenuButton label={T.settings} icon={<IconSettings />} onClick={() => setPanel('settings')} opensDialog />
@@ -248,6 +250,7 @@ function DailyCard({ mode, onPlay }: { mode: GameModeDefinition; onPlay: () => v
   const run = state.run;
   const inProgress = run && run.modeId === mode.id && run.phase !== 'simulated' && dailyDayOfSeed(run.seed) === day ? run : null;
   const record = save.bests[bestKey(mode.id, data.ruleset.version)];
+  const streak = streakNow(save.streak, day);
   return (
     <section className="card daily-card" aria-labelledby="daily-title">
       <div className="daily-head">
@@ -269,6 +272,12 @@ function DailyCard({ mode, onPlay }: { mode: GameModeDefinition; onPlay: () => v
         {max === undefined ? `partite ${used}` : `tentativi ${used}/${max}`}
         {record && ` · record ${record.wins}-${100 - record.wins}`}
       </p>
+      {streak.days > 0 && (
+        <p className="small daily-streak">
+          Serie: <strong>{streak.days === 1 ? '1 giorno' : `${streak.days} giorni`} di fila</strong>
+          {!streak.playedToday && ' · gioca oggi per allungarla'}
+        </p>
+      )}
       {inProgress ? (
         <button type="button" className="btn" onClick={() => dispatch({ type: 'RESUME_RUN', run: inProgress })}>
           {T.resumeAttempt}
@@ -413,6 +422,15 @@ function IconHistory() {
     <Icon>
       <circle cx="12" cy="12" r="9" />
       <path d="M12 7v5l3.5 2" />
+    </Icon>
+  );
+}
+
+function IconProgress() {
+  return (
+    <Icon>
+      <path d="M8 4h8v5a4 4 0 0 1-8 0z" />
+      <path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4" />
     </Icon>
   );
 }

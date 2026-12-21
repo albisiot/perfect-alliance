@@ -742,7 +742,9 @@ html:has(.app-home) {
   appearance: none;
   position: relative;
   flex: 1 1 0;
-  min-width: 0;
+  /* Con cinque voci (D-078) «Impostazioni» non starebbe in un quinto della barra: ogni voce è larga almeno quanto
+     la sua etichetta e lo spazio che resta si divide in parti uguali. */
+  min-width: max-content;
   min-height: 56px;
   display: flex;
   flex-direction: column;
@@ -2670,5 +2672,237 @@ div.hero-card-main {
 
   .roster-role .role-short {
     display: inline;
+  }
+}
+
+/* --- Progressi (D-078): serie della Daily, obiettivi, album --------------------------------- */
+
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.3rem;
+}
+
+.daily-card .daily-streak {
+  color: var(--warn);
+}
+
+.progress-summary {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 0.25rem;
+}
+
+.kpi-note {
+  display: block;
+  margin-top: 0.15rem;
+  font-family: var(--font);
+  font-weight: 400;
+}
+
+.streak-hint {
+  margin: -0.4rem 0 0.8rem;
+  color: var(--warn);
+}
+
+.achievement-list,
+.unlocked-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.achievement {
+  display: flex;
+  gap: 0.7rem;
+  align-items: flex-start;
+  padding: 0.65rem 0.2rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.achievement-icon {
+  flex: none;
+  width: 1.6rem;
+  font-size: 1.25rem;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--muted);
+}
+
+.achievement.is-unlocked .achievement-icon,
+.unlocked-list .achievement-icon {
+  color: var(--warn);
+  text-shadow: 0 0 10px rgb(255 176 59 / 0.55);
+}
+
+.achievement-text {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.achievement-name {
+  font-weight: 700;
+}
+
+.achievement:not(.is-unlocked) .achievement-name {
+  color: var(--muted);
+}
+
+.achievement-date {
+  color: var(--warn);
+}
+
+.achievement-progress {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.2rem;
+}
+
+.achievement-progress progress {
+  flex: 1;
+  max-width: 14rem;
+  height: 0.45rem;
+  appearance: none;
+  border: none;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.achievement-progress progress::-webkit-progress-bar {
+  background: var(--surface-2);
+}
+
+.achievement-progress progress::-webkit-progress-value {
+  background: var(--accent-2);
+}
+
+.achievement-progress progress::-moz-progress-bar {
+  background: var(--accent-2);
+}
+
+.run-progress {
+  margin: 1rem 0;
+  border-color: var(--warn);
+}
+
+.run-progress h2 {
+  margin-top: 0;
+}
+
+.run-progress h3 {
+  margin: 0.5rem 0 0.2rem;
+  font-size: 0.9rem;
+}
+
+.unlocked-list li {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+  padding: 0.25rem 0;
+}
+
+.run-progress .btn {
+  margin-top: 0.4rem;
+}
+
+.album-count {
+  margin: 0;
+  flex: 1 1 14rem;
+}
+
+.album-grid {
+  list-style: none;
+  margin: 0.5rem 0 1rem;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4rem, 1fr));
+  gap: 0.4rem;
+}
+
+.album-slot {
+  position: relative;
+  min-width: 0;
+}
+
+.album-btn {
+  appearance: none;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  width: 100%;
+  display: grid;
+  gap: 0.15rem;
+  text-align: center;
+  cursor: pointer;
+}
+
+.album-btn .avatar {
+  display: block;
+  border: 2px solid rgb(46 230 255 / 0.55);
+}
+
+/* Nomi lunghi su due righe (es. «Ammiraglio Sereno»), oltre si tagliano. */
+.album-name {
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.15;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.album-btn .small {
+  font-size: 0.62rem;
+  white-space: nowrap;
+}
+
+.album-number {
+  position: absolute;
+  z-index: 1;
+  top: 3px;
+  left: 4px;
+  font-family: var(--font-pixel);
+  font-size: 0.45rem;
+  color: var(--text);
+  text-shadow: 0 0 3px #000, 0 0 3px #000;
+}
+
+.album-empty {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.album-empty .album-number {
+  color: var(--muted);
+}
+
+.album-unknown {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--border);
+}
+
+/* Telefoni molto stretti: le cinque voci della barra della home non stanno intere, si accorciano. */
+@media (max-width: 359px) {
+  .home-menu {
+    gap: 0.25rem;
+  }
+
+  .menu-btn {
+    min-width: 0;
+    font-size: 0.66rem;
   }
 }

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'preact/hooks';
 import { createGameReducer, initialAppState } from '../application/gameReducer';
 import { browserStorage, loadSave, recordResult, resetSave, startDailyAttempt, withCurrentRun, writeSave, type SaveData } from '../application/persistence';
+import { refreshAchievements } from '../application/progress';
 import { RAW_CATALOG } from '../data';
 import { buildGameData, type GameData } from '../domain/catalog';
 import { DEFAULT_RULESET, ENGINE_VERSION } from '../domain/config';
@@ -12,6 +13,7 @@ import { CatalogScreen } from './screens/CatalogScreen';
 import { ConfirmationScreen } from './screens/ConfirmationScreen';
 import { DraftScreen } from './screens/DraftScreen';
 import { HomeScreen } from './screens/HomeScreen';
+import { ProgressScreen } from './screens/ProgressScreen';
 import { ResultsScreen } from './screens/ResultsScreen';
 import { RulesScreen } from './screens/RulesScreen';
 import { SimulationScreen } from './screens/SimulationScreen';
@@ -78,7 +80,11 @@ function usePrefersReducedMotion(): boolean {
 
 function Game({ data }: { data: GameData }) {
   const storage = useMemo(() => browserStorage(), []);
-  const [initial] = useState(() => loadSave(storage, { dataVersion: data.dataVersion, rulesetVersion: data.ruleset.version, engineVersion: ENGINE_VERSION }));
+  const [initial] = useState(() => {
+    const loaded = loadSave(storage, { dataVersion: data.dataVersion, rulesetVersion: data.ruleset.version, engineVersion: ENGINE_VERSION });
+    // Obiettivi già raggiunti dalle partite salvate (salvataggi precedenti a D-078, obiettivi nuovi).
+    return { ...loaded, save: refreshAchievements(loaded.save, data, new Date().toISOString()) };
+  });
   const [save, setSave] = useState<SaveData>(initial.save);
   const [notices, setNotices] = useState<string[]>(initial.notices);
   const reducer = useMemo(() => createGameReducer(data), [data]);
@@ -91,10 +97,10 @@ function Game({ data }: { data: GameData }) {
     setSave((prev) => {
       const run = state.run;
       // La partita conclusa resta salvata: dopo un refresh i risultati si possono rivedere (ricalcolati dal seed).
-      if (run && run.phase === 'simulated' && state.result) return withCurrentRun(recordResult(prev, state.result, new Date().toISOString()), run);
+      if (run && run.phase === 'simulated' && state.result) return withCurrentRun(recordResult(prev, state.result, new Date().toISOString(), data), run);
       return prev.currentRun === run ? prev : withCurrentRun(prev, run);
     });
-  }, [state.run, state.result]);
+  }, [state.run, state.result, data]);
 
   useEffect(() => {
     writeSave(storage, save);
@@ -172,6 +178,9 @@ function Game({ data }: { data: GameData }) {
       break;
     case 'rules':
       screen = <RulesScreen />;
+      break;
+    case 'progress':
+      screen = <ProgressScreen />;
       break;
     default:
       screen = <HomeScreen />;
