@@ -252,7 +252,10 @@ export type ScoreBreakdown = {
   captain: { heroId: string | null; captainFit: number; value: number };
   synergy: { items: Modifier[]; raw: number; value: number };
   passives: { items: Modifier[]; raw: number; value: number };
+  /** Nucleo + modificatori, prima del distacco. */
   rawTotal: number;
+  /** Dopo il distacco (D-081), prima del limite 0–100. */
+  amplified: number;
   total: number;
 };
 

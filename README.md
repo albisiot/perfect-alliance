@@ -29,7 +29,7 @@ npm run build          # validazione dati + typecheck + build di produzione in d
 npm run preview        # serve la build di produzione in locale
 npm run validate:data  # valida il catalogo (aggiungere -- --verbose per i poteri senza tag)
 npm run import:powers  # rigenera src/data/powers.json dal master Excel
-npm run balance        # benchmark di bilanciamento (10.000 draft per strategia) → docs/BALANCE_REPORT.md
+npm run balance        # benchmark di bilanciamento (10.000 draft per strategia, 2.000 per Worst) → docs/BALANCE_REPORT.md
 ```
 
 ## Dati e master dei poteri

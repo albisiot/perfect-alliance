@@ -20,17 +20,23 @@ import { DEFAULT_RULESET, ENGINE_VERSION } from '../src/domain/config.ts';
 import { commitPick, createRun, freeRoles, getValidRoles, type RunState } from '../src/domain/draft.ts';
 import { difficultyBandOf, runMissions } from '../src/domain/missions.ts';
 import { streamFor, type Rng } from '../src/domain/rng.ts';
-import { buildTeam, calculateMissionScore, captainScore, clamp, missionProbabilities, simulateMissions, successProbability, type TeamSlot } from '../src/domain/simulation.ts';
+import { buildTeam, calculateMissionScore, captainScore, finalScore, missionProbabilities, simulateMissions, successProbability, type TeamSlot } from '../src/domain/simulation.ts';
 import type { TeamMember } from '../src/domain/synergies.ts';
 import { MISSION_TYPES, ROLES, STAT_KEYS, type HeroVariant, type Mission, type Role, type RosterSlot } from '../src/domain/types.ts';
 import { loadGameData } from '../src/domain/validation.ts';
 
-const STRATEGIES = ['random', 'overall', 'role', 'balanced'] as const;
+const STRATEGIES = ['worst', 'random', 'overall', 'role', 'balanced'] as const;
 type StrategyId = (typeof STRATEGIES)[number];
-const STRATEGY_LABEL: Record<StrategyId, string> = { random: 'Random', overall: 'Overall greedy', role: 'Role greedy', balanced: 'Balanced' };
+const STRATEGY_LABEL: Record<StrategyId, string> = { worst: 'Worst', random: 'Random', overall: 'Overall greedy', role: 'Role greedy', balanced: 'Balanced' };
 
-/** Profilo neutro per gli slot ancora vuoti nella strategia Balanced: niente tag, poteri, sinergie o passive. */
-const NEUTRAL_PROFILE = { stat: 50, affinity: 75 };
+/** Worst sceglie apposta il peggio (D-081): serve a misurare l'intera forbice e costa quanto Balanced, quindi bastano meno draft. */
+const WORST_MAX_DRAFTS = 2000;
+
+/**
+ * Compagno medio per gli slot ancora vuoti nelle strategie Balanced e Worst: niente tag, poteri, sinergie o passive.
+ * Con il distacco (D-081) un profilo da 50/75 dava probabilità quasi nulle alle squadre a metà draft e nascondeva le differenze.
+ */
+const NEUTRAL_PROFILE = { stat: 60, affinity: 80 };
 
 const data: GameData = loadGameData(RAW_CATALOG, DEFAULT_RULESET);
 
@@ -118,6 +124,10 @@ function balancedValue(run: RunState, choice: { hero: HeroVariant; role: Role })
 }
 
 const policies: Record<StrategyId, Policy> = {
+  worst: (run) => {
+    const o = argmax(options(run), (x) => [-balancedValue(run, x), -x.d.overall]);
+    return { heroId: o.hero.id, role: o.role };
+  },
   random: (run, rng) => {
     const heroId = rng.pick(run.currentOffer!.candidates);
     return { heroId, role: rng.pick(getValidRoles(run, heroId, data)) };
@@ -318,7 +328,7 @@ function evaluateTeam(roster: RosterSlot[]): { expected: number; captainId: stri
   let best = { expected: -1, captainId: roster[0].heroId, probs: [] as number[] };
   for (const slot of team) {
     const captain = captainScore(slot.member, rs).value;
-    const probs = data.missions.map((m, i) => successProbability(clamp(withoutCaptain[i] + captain, rs.teamScoreClamp.min, rs.teamScoreClamp.max), m.difficulty, rs));
+    const probs = data.missions.map((m, i) => successProbability(finalScore(withoutCaptain[i] + captain, rs), m.difficulty, rs));
     const expected = probs.reduce((s, x, i) => s + x * INCLUSION[i], 0);
     if (expected > best.expected) best = { expected, captainId: slot.member!.hero.id, probs };
   }
@@ -422,6 +432,7 @@ const std = (a: number[]) => {
   const m = mean(a);
   return Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / a.length);
 };
+const draftsFor = (s: StrategyId, drafts: number) => (s === 'worst' ? Math.min(drafts, WORST_MAX_DRAFTS) : drafts);
 const pctl = (sorted: number[], q: number) => sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))];
 const f1 = (v: number) => v.toFixed(1);
 const f2 = (v: number) => v.toFixed(2);
@@ -440,10 +451,10 @@ function report(results: Record<StrategyId, Chunk>, oracleTeams: OracleTeam[], d
   L.push(`- Ruleset \`${rs.version}\`, motore \`${ENGINE_VERSION}\`, dati \`${data.dataVersion}\`.`);
   L.push(`- Catalogo: ${data.heroes.length} varianti, ${new Set(data.heroes.map((h) => h.characterId)).size} identità, ${data.powers.length} poteri, ${data.missions.length} missioni in archivio.`);
   L.push(`- Missioni: ogni partita ne pesca ${rs.classic.missionCount} dall'archivio con il proprio seed, sempre con le stesse quantità per categoria e fascia di difficoltà (\`missionDraw\`, D-077).`);
-  L.push(`- Punteggio: specializzazione ×${rs.specialization.factor} attorno a ${rs.specialization.pivot}, adattamento al ruolo ${rs.roleFit.base} + ${rs.roleFit.affinityWeight} × affinità/100, ruolo non chiave ×${rs.primaryFactor.secondary}.`);
+  L.push(`- Punteggio: specializzazione ×${rs.specialization.factor} attorno a ${rs.specialization.pivot}, adattamento al ruolo ${rs.roleFit.base} + ${rs.roleFit.affinityWeight} × affinità/100, ruolo non chiave ×${rs.primaryFactor.secondary}, distacco ×${rs.amplification.factor} attorno a ${rs.amplification.pivot} (D-081).`);
   L.push(`- Probabilità: logistic((score − difficoltà + ${rs.probability.advantageBias}) / ${rs.probability.temperature}), limiti ${rs.probability.min}–${rs.probability.max}.`);
-  L.push(`- ${drafts.toLocaleString('it-IT')} draft per strategia con seed fisse \`BAL-0 … BAL-${drafts - 1}\` (le stesse per tutte le strategie); durata totale ${f1(elapsedS)} s su ${os.cpus().length} core.`);
-  L.push(`- Balanced valuta ogni (candidato, ruolo) su un campione stratificato di ${SAMPLE_SIZE} missioni della partita, con gli slot vuoti riempiti da un profilo neutro (statistiche ${NEUTRAL_PROFILE.stat}, affinità ${NEUTRAL_PROFILE.affinity}, nessun tag/potere/sinergia) e sceglie il capitano migliore; le altre strategie usano il capitano predefinito.`);
+  L.push(`- ${drafts.toLocaleString('it-IT')} draft per strategia con seed fisse \`BAL-0 … BAL-${drafts - 1}\` (le stesse per tutte le strategie; Worst solo i primi ${draftsFor('worst', drafts).toLocaleString('it-IT')}); durata totale ${f1(elapsedS)} s su ${os.cpus().length} core.`);
+  L.push(`- Balanced valuta ogni (candidato, ruolo) su un campione stratificato di ${SAMPLE_SIZE} missioni della partita, con gli slot vuoti riempiti da un profilo neutro (statistiche ${NEUTRAL_PROFILE.stat}, affinità ${NEUTRAL_PROFILE.affinity}, nessun tag/potere/sinergia) e sceglie il capitano migliore; Worst usa la stessa stima ma prende apposta la scelta peggiore; le altre strategie usano il capitano predefinito.`);
   L.push('- Le strategie vedono solo l’offerta del round corrente. L’oracle è una ricerca offline sull’intero catalogo e sull’intero archivio di missioni e non è un avversario giocabile.', '');
 
   L.push('## Risultati per strategia', '');
@@ -467,13 +478,19 @@ function report(results: Record<StrategyId, Chunk>, oracleTeams: OracleTeam[], d
   const fallback = r.fallbacks / r.offers;
   const perfB = b.wins.filter((x) => x === 100).length / b.wins.length;
   const perfR = r.wins.filter((x) => x === 100).length / r.wins.length;
+  const range = (wins: number[]) => {
+    const w = wins.slice().sort((x, y) => x - y);
+    return pctl(w, 0.95) - pctl(w, 0.05);
+  };
   const specWins = spec.rows.filter((x) => x.bestLow && x.bestLow.gain > x.topOverall.gain);
   const rows: [string, string, string, boolean | null][] = [
     ['Draft validi che arrivano a cinque scelte', '100%', STRATEGIES.map((s) => pc(results[s].valid / results[s].drafts, 2)).join(' / '), STRATEGIES.every((s) => results[s].valid === results[s].drafts)],
     ['Offerte con almeno 3 identità disponibili', '≥ 70% (catalogo a regime 200+)', pc(offersGe3), offersGe3 >= 0.7],
     ['Frequenza fallback', '< 1% (catalogo a regime)', pc(fallback, 2), fallback < 0.01],
-    ['Media successi random', '65–85', f2(mean(r.wins)), mean(r.wins) >= 65 && mean(r.wins) <= 85],
-    ['Balanced vs random', '≥ +3', `+${f2(mean(b.wins) - mean(r.wins))}`, mean(b.wins) - mean(r.wins) >= 3],
+    ['Media successi random', '50–70 (D-081)', f2(mean(r.wins)), mean(r.wins) >= 50 && mean(r.wins) <= 70],
+    ['Balanced vs random', '≥ +20 (D-081)', `+${f2(mean(b.wins) - mean(r.wins))}`, mean(b.wins) - mean(r.wins) >= 20],
+    ['Forbice delle squadre a caso (P95 − P5)', '≥ 35 (D-081)', String(range(r.wins)), range(r.wins) >= 35],
+    ['Forbice delle squadre ragionate (P95 − P5)', '≥ 20 (D-081)', String(range(b.wins)), range(b.wins) >= 20],
     ['Balanced vs overall greedy', '≥ +1', `${mean(b.wins) - mean(o.wins) >= 0 ? '+' : ''}${f2(mean(b.wins) - mean(o.wins))}`, mean(b.wins) - mean(o.wins) >= 1],
     ['Frequenza 100-0 con balanced', '≈ 0,1–2%', pc(perfB, 2), perfB >= 0.001 && perfB <= 0.02],
     ['100-0 random inferiore a balanced', 'random < balanced', `${pc(perfR, 2)} < ${pc(perfB, 2)}`, perfR < perfB || (perfR === 0 && perfB === 0 ? null : false)],
@@ -540,7 +557,7 @@ function report(results: Record<StrategyId, Chunk>, oracleTeams: OracleTeam[], d
   L.push('## Note', '');
   L.push('- I target sono orientativi e riferiti a un catalogo a regime (200+ eroi): con ~40 identità le metriche di varietà delle offerte possono non essere raggiungibili; sono riportate senza correzioni a posteriori.');
   L.push('- Gli esiti non vengono mai alterati per forzare i target: eventuali ritocchi vanno fatti in configurazione (bias, temperatura, difficoltà, limiti) e il benchmark va rieseguito.');
-  L.push('- Storia della calibrazione (valori iniziali della specifica, combinazioni provate, scelta finale): `docs/DECISIONS.md`, voci D-022 e D-077.');
+  L.push('- Storia della calibrazione (valori iniziali della specifica, combinazioni provate, scelta finale): `docs/DECISIONS.md`, voci D-022, D-077 e D-081.');
   return L.join('\n') + '\n';
 }
 
@@ -555,11 +572,12 @@ async function main() {
   const workers = Number(arg('workers', String(Math.max(1, os.cpus().length - 1))));
   const out = resolve(fileURLToPath(new URL('..', import.meta.url)), arg('out', 'docs/BALANCE_REPORT.md'));
   const t0 = performance.now();
-  // Balanced è ~20× più costosa: blocchi più piccoli per distribuire il carico.
+  // Balanced e Worst sono ~10× più costose: blocchi più piccoli per distribuire il carico.
   const tasks: { strategy: StrategyId; from: number; to: number }[] = [];
   for (const s of STRATEGIES) {
-    const size = s === 'balanced' ? Math.ceil(drafts / (workers * 4)) : Math.ceil(drafts / workers);
-    for (let from = 0; from < drafts; from += size) tasks.push({ strategy: s, from, to: Math.min(drafts, from + size) });
+    const n = draftsFor(s, drafts);
+    const size = s === 'balanced' ? Math.ceil(n / (workers * 4)) : Math.ceil(n / workers);
+    for (let from = 0; from < n; from += size) tasks.push({ strategy: s, from, to: Math.min(n, from + size) });
   }
   tasks.sort((a, b) => (a.strategy === 'balanced' ? 0 : 1) - (b.strategy === 'balanced' ? 0 : 1));
   let done = 0;

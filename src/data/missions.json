@@ -1,6 +1,6 @@
 {
  "meta": {
-  "dataVersion": "0.3.0",
+  "dataVersion": "0.4.0",
   "missionSetId": "classic100",
   "note": "Archivio di missioni narrative fittizie: ogni partita ne pesca 100 per categoria e fascia di difficoltà (regola classic.missionDraw, D-077). Pesi di game design, configurabili per singola missione."
  },
@@ -6107,7 +6107,7 @@
    "id": "superboss-01",
    "title": "Il Tiranno di Ferro",
    "type": "superboss",
-   "difficulty": 75,
+   "difficulty": 81,
    "tags": [
     "machines",
     "boss"
@@ -6144,7 +6144,7 @@
    "id": "superboss-02",
    "title": "La Regina degli Incubi",
    "type": "superboss",
-   "difficulty": 76,
+   "difficulty": 82,
    "tags": [
     "psychic",
     "boss"
@@ -6178,7 +6178,7 @@
    "id": "superboss-03",
    "title": "Il Sovrano dell'Abisso",
    "type": "superboss",
-   "difficulty": 78,
+   "difficulty": 84,
    "tags": [
     "demonic",
     "arcane",
@@ -6215,7 +6215,7 @@
    "id": "superboss-04",
    "title": "L'Idra primordiale",
    "type": "superboss",
-   "difficulty": 80,
+   "difficulty": 86,
    "tags": [
     "environment",
     "boss"
@@ -6251,7 +6251,7 @@
    "id": "superboss-05",
    "title": "L'ultima eclissi",
    "type": "superboss",
-   "difficulty": 81,
+   "difficulty": 87,
    "tags": [
     "cosmic",
     "dimensional",
@@ -6289,7 +6289,7 @@
    "id": "superboss-06",
    "title": "La Matrona dello Sciame",
    "type": "superboss",
-   "difficulty": 75,
+   "difficulty": 81,
    "tags": [
     "alien",
     "boss"
@@ -6326,7 +6326,7 @@
    "id": "superboss-07",
    "title": "Il Re Spettrale",
    "type": "superboss",
-   "difficulty": 77,
+   "difficulty": 83,
    "tags": [
     "undead",
     "arcane",
@@ -6363,7 +6363,7 @@
    "id": "superboss-08",
    "title": "Il Colosso Senza Volto",
    "type": "superboss",
-   "difficulty": 78,
+   "difficulty": 84,
    "tags": [
     "machines",
     "collapse",
@@ -6400,7 +6400,7 @@
    "id": "superboss-09",
    "title": "La Mente Prima",
    "type": "superboss",
-   "difficulty": 80,
+   "difficulty": 86,
    "tags": [
     "psychic",
     "boss"
@@ -6435,7 +6435,7 @@
    "id": "superboss-10",
    "title": "Il Tessitore del Tempo",
    "type": "superboss",
-   "difficulty": 81,
+   "difficulty": 87,
    "tags": [
     "time",
     "dimensional",

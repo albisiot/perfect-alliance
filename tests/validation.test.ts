@@ -132,7 +132,7 @@ describe("V07 archivio delle missioni e regola di estrazione (D-077)", () => {
     a.missions.missions[0].difficulty = 30;
     expect(hasError(a, /fuori da tutte le fasce/)).toBe(true);
     const b = rawCopy();
-    b.missions.missions.find((m) => m.type === 'combat')!.difficulty = 78;
+    b.missions.missions.find((m) => m.type === 'combat')!.difficulty = 84;
     expect(hasError(b, /fascia superboss contiene tutte e solo/)).toBe(true);
   });
 });

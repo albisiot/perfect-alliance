@@ -14,17 +14,18 @@ Riassunto operativo di come funziona il gioco e di come estenderlo. Le scelte ri
 
 ```
 base            = clamp(50 + 2 × (Σ(stat × peso missione) − 50), 0, 100)      (specializzazione, D-077)
-contributo eroe = base × (0,7 + 0,3 × affinità/100) × (1 se ruolo chiave, altrimenti 0,8)
+contributo eroe = base × (0,5 + 0,5 × affinità/100) × (1 se ruolo chiave, altrimenti 0,8)
 Core            = contributi ordinati × 0,35 / 0,25 / 0,18 / 0,13 / 0,09
 Copertura       = −7 + 12 × miglior (padronanza/100 × (0,5 + 0,5 × utilità))   (solo se la missione richiede poteri)
 Capitano        = (CaptainFit − 60) × 0,1,   CaptainFit = 0,45 INT + 0,35 VOL + 0,20 COM
-Sinergie        ∈ [−8, +8]     Passive ∈ [−10, +10]
-TeamScore       = clamp(Core + Copertura + Capitano + Sinergie + Passive, 0, 100)
-p(successo)     = logistic((TeamScore − difficoltà + 8,5) / 3,5), limitata a [0,005; 0,9995]
+Sinergie        ∈ [−16, +16]   Passive ∈ [−10, +10]
+Somma           = Core + Copertura + Capitano + Sinergie + Passive
+TeamScore       = clamp(65 + 2 × (Somma − 65), 0, 100)      (distacco, D-081)
+p(successo)     = logistic((TeamScore − difficoltà + 3,5) / 3,5), limitata a [0,005; 0,9995]
 successo        ⇔ roll < p      (roll deterministico da seed e missione)
 ```
 
-Tutti i parametri sono in `src/domain/config.ts` (`DEFAULT_RULESET`, versionato). Fasce di difficoltà: facili 43–52 (30 a partita), medie 53–63 (40), difficili 64–74 (25), superboss 75–81 (5). Effetto sul bilanciamento in `docs/BALANCE_REPORT.md`: una squadra scelta a caso vince in media circa 77 missioni, la strategia di riferimento circa 91–92 (prima di D-077: 83 e 92).
+Tutti i parametri sono in `src/domain/config.ts` (`DEFAULT_RULESET`, versionato). Fasce di difficoltà: facili 43–52 (30 a partita), medie 53–63 (40), difficili 64–74 (25), superboss 81–87 (5). Effetto sul bilanciamento in `docs/BALANCE_REPORT.md`: una squadra scelta a caso vince in media circa 61 missioni (nove su dieci fra 38 e 82), la strategia di riferimento circa 86 (fra 72 e 98), quella che sceglie apposta il peggio circa 28 (prima di D-081: 80 e 92).
 
 ## Struttura del codice
 

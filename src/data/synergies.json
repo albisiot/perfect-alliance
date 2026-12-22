@@ -1,14 +1,14 @@
 {
- "meta": { "dataVersion": "0.10.0" },
+ "meta": { "dataVersion": "0.11.0" },
  "rules": [
-  { "id": "affiliation", "type": "sharedFaction", "label": "Affiliazione", "minMembers": 2, "delta": 2 },
-  { "id": "tight-team", "type": "sharedFaction", "label": "Squadra affiatata", "minMembers": 3, "delta": 1 },
-  { "id": "historic-partners", "type": "declaredPairs", "label": "Compagni storici", "pairs": "partners", "deltaPerPair": 2, "limit": 4 },
-  { "id": "complementary", "type": "complementaryCombos", "label": "Poteri complementari", "deltaPerCombo": 3, "limit": 6 },
-  { "id": "rivalry", "type": "declaredPairs", "label": "Rivalità", "pairs": "rivals", "deltaPerPair": -3, "limit": -6 },
-  { "id": "moral-conflict", "type": "moralConflict", "label": "Conflitto morale", "delta": -2 },
-  { "id": "too-many-leaders", "type": "captainFitCrowd", "label": "Troppi leader", "threshold": 85, "minMembers": 3, "delta": -2 },
-  { "id": "collective-versatility", "type": "distinctPowerFamilies", "label": "Versatilità collettiva", "min": 8, "delta": 2 }
+  { "id": "affiliation", "type": "sharedFaction", "label": "Affiliazione", "minMembers": 2, "delta": 4 },
+  { "id": "tight-team", "type": "sharedFaction", "label": "Squadra affiatata", "minMembers": 3, "delta": 2 },
+  { "id": "historic-partners", "type": "declaredPairs", "label": "Compagni storici", "pairs": "partners", "deltaPerPair": 4, "limit": 8 },
+  { "id": "complementary", "type": "complementaryCombos", "label": "Poteri complementari", "deltaPerCombo": 6, "limit": 12 },
+  { "id": "rivalry", "type": "declaredPairs", "label": "Rivalità", "pairs": "rivals", "deltaPerPair": -6, "limit": -12 },
+  { "id": "moral-conflict", "type": "moralConflict", "label": "Conflitto morale", "delta": -4 },
+  { "id": "too-many-leaders", "type": "captainFitCrowd", "label": "Troppi leader", "threshold": 85, "minMembers": 3, "delta": -4 },
+  { "id": "collective-versatility", "type": "distinctPowerFamilies", "label": "Versatilità collettiva", "min": 8, "delta": 4 }
  ],
  "partners": [
   ["ingegno", "circuito"],

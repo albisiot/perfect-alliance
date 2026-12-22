@@ -95,6 +95,11 @@ export function RulesScreen() {
           <li>
             <b>Passive</b> dei personaggi, attive solo nelle missioni pertinenti: limite {rs.passiveCap.min}/+{rs.passiveCap.max}.
           </li>
+          {rs.amplification.factor !== 1 && (
+            <li>
+              <b>Distacco</b>: la distanza del punteggio da {rs.amplification.pivot} conta {rs.amplification.factor.toLocaleString('it-IT')} volte. Una squadra da {rs.amplification.pivot + 10} arriva a {rs.amplification.pivot + 10 * rs.amplification.factor}, una da {rs.amplification.pivot - 10} scende a {rs.amplification.pivot - 10 * rs.amplification.factor}: le scelte buone si staccano, quelle sbagliate si pagano.
+            </li>
+          )}
         </ol>
         <p>
           Il punteggio di squadra (0–100) viene confrontato con la difficoltà: probabilità = 1 / (1 + e<sup>−(punteggio − difficoltà + {rs.probability.advantageBias}) / {rs.probability.temperature}</sup>), sempre tra {rs.probability.min * 100}% e {rs.probability.max * 100}%.

@@ -8,6 +8,7 @@ import {
   calculateMissionScore,
   coverageScore,
   coreScore,
+  finalScore,
   missionProbabilities,
   missionRoll,
   resolveOutcome,
@@ -25,11 +26,12 @@ const data = realData();
 const rs = data.ruleset;
 /**
  * Parametri di riferimento dell'esempio 7.6 della specifica (indipendenti dalla calibrazione corrente):
- * probabilità della specifica e punteggio senza specializzazione, con il ruolo come nella specifica (D-077).
+ * probabilità della specifica e punteggio senza specializzazione né distacco, con il ruolo come nella specifica (D-077, D-081).
  */
 const SPEC = withRuleset({
   probability: { advantageBias: 12, temperature: 5 },
   specialization: { factor: 1 },
+  amplification: { factor: 1 },
   roleFit: { base: 0.85, affinityWeight: 0.15 },
   primaryFactor: { secondary: 0.9 },
 });
@@ -182,8 +184,8 @@ describe('S06 limiti e riconciliazione', () => {
       synergies: {
         ...EMPTY_SYNERGIES,
         rules: [
-          { id: 's1', type: 'distinctPowerFamilies', label: 'S1', min: 0, delta: 6 },
-          { id: 's2', type: 'captainFitCrowd', label: 'S2', threshold: 0, minMembers: 1, delta: 6 },
+          { id: 's1', type: 'distinctPowerFamilies', label: 'S1', min: 0, delta: 10 },
+          { id: 's2', type: 'captainFitCrowd', label: 'S2', threshold: 0, minMembers: 1, delta: 10 },
         ],
       },
     });
@@ -191,12 +193,26 @@ describe('S06 limiti e riconciliazione', () => {
     const b = calculateMissionScore(team, 'p0', fx.missions[0], fx);
     expect(b.passives.raw).toBe(40);
     expect(b.passives.value).toBe(rs.passiveCap.max);
-    expect(b.synergy.raw).toBe(12);
+    expect(b.synergy.raw).toBe(20);
     expect(b.synergy.value).toBe(rs.synergyCap.max);
     const mods = breakdownModifiers(b);
     expect(mods.some((m) => m.id === 'passives:cap')).toBe(true);
     expect(mods.some((m) => m.id === 'synergy:cap')).toBe(true);
     expect(b.core + mods.reduce((s, m) => s + m.delta, 0)).toBeCloseTo(b.total, 10);
+  });
+
+  it('distacco (D-081): la distanza dal perno raddoppia, è spiegata nei modificatori e si ferma a 0 e 100', () => {
+    const { pivot, factor } = rs.amplification;
+    expect(factor).toBeGreaterThan(1);
+    expect(finalScore(pivot, rs)).toBe(pivot);
+    expect(finalScore(pivot + 10, rs)).toBe(pivot + 10 * factor);
+    expect(finalScore(pivot - 10, rs)).toBe(pivot - 10 * factor);
+    expect(finalScore(99, rs)).toBe(100);
+    expect(finalScore(5, rs)).toBe(0);
+    const run = autoDraft(data, 'DISTACCO');
+    const b = calculateMissionScore(buildTeam(run.picks, data), run.captainId, data.missions[0], data);
+    const item = breakdownModifiers(b).find((m) => m.id === 'amplification')!;
+    expect(item.delta).toBeCloseTo((factor - 1) * (b.rawTotal - pivot), 10);
   });
 
   it('su squadre reali ogni missione è riconciliata e il TeamScore resta in 0–100', () => {

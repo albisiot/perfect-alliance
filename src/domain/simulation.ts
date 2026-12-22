@@ -142,8 +142,19 @@ export function calculateMissionScore(team: TeamSlot[], captainId: string | null
   const passives = { items: pasItems, raw: pasRaw, value: clamp(pasRaw, rs.passiveCap.min, rs.passiveCap.max) };
 
   const rawTotal = core + coverage.value + captain.value + synergy.value + passives.value;
-  const total = clamp(rawTotal, rs.teamScoreClamp.min, rs.teamScoreClamp.max);
-  return { missionId: mission.id, contributions, core, coverage, captain, synergy, passives, rawTotal, total };
+  const amplified = amplifiedScore(rawTotal, rs);
+  return { missionId: mission.id, contributions, core, coverage, captain, synergy, passives, rawTotal, amplified, total: finalScore(rawTotal, rs) };
+}
+
+/** Punteggio con il distacco (D-081): la distanza dal perno conta `factor` volte. Non ancora limitato fra 0 e 100. */
+export function amplifiedScore(rawTotal: number, ruleset: Ruleset): number {
+  const { pivot, factor } = ruleset.amplification;
+  return factor === 1 ? rawTotal : pivot + factor * (rawTotal - pivot);
+}
+
+/** Punteggio di squadra finale a partire dalla somma di nucleo e modificatori: distacco, poi limite 0–100. */
+export function finalScore(rawTotal: number, ruleset: Ruleset): number {
+  return clamp(amplifiedScore(rawTotal, ruleset), ruleset.teamScoreClamp.min, ruleset.teamScoreClamp.max);
 }
 
 /** Elenco dei modificatori riconciliato con il TeamScore (Core + somma dei delta = TeamScore). */
@@ -155,7 +166,8 @@ export function breakdownModifiers(b: ScoreBreakdown): Modifier[] {
   if (b.synergy.value !== b.synergy.raw) out.push({ id: 'synergy:cap', label: 'Limite complessivo sinergie', delta: b.synergy.value - b.synergy.raw });
   out.push(...b.passives.items);
   if (b.passives.value !== b.passives.raw) out.push({ id: 'passives:cap', label: 'Limite complessivo passive', delta: b.passives.value - b.passives.raw });
-  if (b.total !== b.rawTotal) out.push({ id: 'teamscore:clamp', label: 'Limite punteggio 0–100', delta: b.total - b.rawTotal });
+  if (b.amplified !== b.rawTotal) out.push({ id: 'amplification', label: b.amplified > b.rawTotal ? 'Distacco (somma alta: si guadagna)' : 'Distacco (somma bassa: si perde)', delta: b.amplified - b.rawTotal });
+  if (b.total !== b.amplified) out.push({ id: 'teamscore:clamp', label: 'Limite punteggio 0–100', delta: b.total - b.amplified });
   return out;
 }
 
