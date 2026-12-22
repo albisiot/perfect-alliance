@@ -71,7 +71,7 @@ export type Ruleset = {
  */
 export const DEFAULT_RULESET: Ruleset = {
   id: 'classic',
-  version: '0.5.0-s99',
+  version: '0.6.0-s99',
   stats: { min: 0, max: 99, engineMultiplier: 1 },
   roles: { minAffinity: 50 },
   // D-077: il ruolo giusto, la specializzazione e i ruoli chiave della missione contano di più
@@ -89,8 +89,8 @@ export const DEFAULT_RULESET: Ruleset = {
   amplification: { pivot: 65, factor: 2 },
   teamScoreClamp: { min: 0, max: 100 },
   // D-081: distacco ×2 attorno a 65. La specifica partiva da bias 12 / temperatura 5; il bias si ritara a ogni
-  // cambio di regole perché la strategia Balanced resti sotto il 2% di 100-0 (D-022, D-077: 8,5; D-081: 3,5).
-  probability: { advantageBias: 3.5, temperature: 3.5, min: 0.005, max: 0.9995 },
+  // cambio di regole perché la strategia Balanced resti sotto il 2% di 100-0 (D-022, D-077: 8,5; D-081: 3,5; D-082: 1,5).
+  probability: { advantageBias: 1.5, temperature: 3.5, min: 0.005, max: 0.9995 },
   mastery: { min: 1, max: 100 },
   draft: {
     rounds: 5,

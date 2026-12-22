@@ -21,11 +21,11 @@ Capitano        = (CaptainFit − 60) × 0,1,   CaptainFit = 0,45 INT + 0,35 VOL
 Sinergie        ∈ [−16, +16]   Passive ∈ [−10, +10]
 Somma           = Core + Copertura + Capitano + Sinergie + Passive
 TeamScore       = clamp(65 + 2 × (Somma − 65), 0, 100)      (distacco, D-081)
-p(successo)     = logistic((TeamScore − difficoltà + 3,5) / 3,5), limitata a [0,005; 0,9995]
+p(successo)     = logistic((TeamScore − difficoltà + 1,5) / 3,5), limitata a [0,005; 0,9995]
 successo        ⇔ roll < p      (roll deterministico da seed e missione)
 ```
 
-Tutti i parametri sono in `src/domain/config.ts` (`DEFAULT_RULESET`, versionato). Fasce di difficoltà: facili 43–52 (30 a partita), medie 53–63 (40), difficili 64–74 (25), superboss 81–87 (5). Effetto sul bilanciamento in `docs/BALANCE_REPORT.md`: una squadra scelta a caso vince in media circa 61 missioni (nove su dieci fra 38 e 82), la strategia di riferimento circa 86 (fra 72 e 98), quella che sceglie apposta il peggio circa 28 (prima di D-081: 80 e 92).
+Tutti i parametri sono in `src/domain/config.ts` (`DEFAULT_RULESET`, versionato). Fasce di difficoltà: facili 43–52 (30 a partita), medie 53–63 (40), difficili 64–74 (25), superboss 81–87 (5). Effetto sul bilanciamento in `docs/BALANCE_REPORT.md`: una squadra scelta a caso vince in media circa 60 missioni (nove su dieci fra 36 e 83), la strategia di riferimento circa 87 (fra 72 e 98), quella che sceglie apposta il peggio circa 26 (prima di D-081: 80 e 92). Quasi due eroi su tre hanno Magia 0: nelle missioni di magia quella statistica pesa 0,30–0,35 e non di più, altrimenti senza un mago non si vincono (D-082).
 
 ## Struttura del codice
 

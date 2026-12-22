@@ -1,6 +1,6 @@
 {
  "meta": {
-  "dataVersion": "0.4.0",
+  "dataVersion": "0.5.0",
   "missionSetId": "classic100",
   "note": "Archivio di missioni narrative fittizie: ogni partita ne pesca 100 per categoria e fascia di difficoltà (regola classic.missionDraw, D-077). Pesi di game design, configurabili per singola missione."
  },
@@ -3791,10 +3791,10 @@
     "strategist"
    ],
    "statWeights": {
-    "MAG": 0.45,
-    "VOL": 0.25,
+    "MAG": 0.35,
+    "VOL": 0.3,
     "INT": 0.2,
-    "PER": 0.1
+    "PER": 0.15
    },
    "utilityWeights": {
     "offense": 0.2,
@@ -3822,10 +3822,10 @@
     "strategist"
    ],
    "statWeights": {
-    "MAG": 0.4,
+    "MAG": 0.3,
     "INT": 0.3,
-    "VOL": 0.2,
-    "PER": 0.1
+    "VOL": 0.25,
+    "PER": 0.15
    },
    "utilityWeights": {
     "offense": 0.2,
@@ -3854,10 +3854,10 @@
     "strategist"
    ],
    "statWeights": {
-    "MAG": 0.45,
-    "VOL": 0.25,
+    "MAG": 0.35,
+    "VOL": 0.3,
     "INT": 0.2,
-    "PER": 0.1
+    "PER": 0.15
    },
    "utilityWeights": {
     "offense": 0.2,
@@ -3886,10 +3886,10 @@
     "strategist"
    ],
    "statWeights": {
-    "MAG": 0.45,
-    "VOL": 0.25,
+    "MAG": 0.35,
+    "VOL": 0.3,
     "INT": 0.2,
-    "PER": 0.1
+    "PER": 0.15
    },
    "utilityWeights": {
     "offense": 0.2,
@@ -3918,10 +3918,10 @@
     "strategist"
    ],
    "statWeights": {
-    "MAG": 0.45,
-    "VOL": 0.25,
+    "MAG": 0.35,
+    "VOL": 0.3,
     "INT": 0.2,
-    "PER": 0.1
+    "PER": 0.15
    },
    "utilityWeights": {
     "offense": 0.2,
@@ -3950,10 +3950,10 @@
     "strategist"
    ],
    "statWeights": {
-    "MAG": 0.45,
-    "VOL": 0.25,
+    "MAG": 0.35,
+    "VOL": 0.3,
     "INT": 0.2,
-    "PER": 0.1
+    "PER": 0.15
    },
    "utilityWeights": {
     "offense": 0.2,
@@ -3981,10 +3981,10 @@
     "strategist"
    ],
    "statWeights": {
-    "MAG": 0.4,
-    "VOL": 0.25,
+    "MAG": 0.3,
+    "VOL": 0.3,
     "INT": 0.15,
-    "PER": 0.1,
+    "PER": 0.15,
     "RES": 0.1
    },
    "utilityWeights": {
@@ -4015,10 +4015,10 @@
     "strategist"
    ],
    "statWeights": {
-    "MAG": 0.45,
-    "VOL": 0.25,
+    "MAG": 0.35,
+    "VOL": 0.3,
     "INT": 0.2,
-    "PER": 0.1
+    "PER": 0.15
    },
    "utilityWeights": {
     "offense": 0.2,
@@ -4047,10 +4047,10 @@
     "strategist"
    ],
    "statWeights": {
-    "MAG": 0.45,
-    "VOL": 0.25,
+    "MAG": 0.35,
+    "VOL": 0.3,
     "INT": 0.2,
-    "PER": 0.1
+    "PER": 0.15
    },
    "utilityWeights": {
     "offense": 0.2,
@@ -4080,10 +4080,10 @@
     "strategist"
    ],
    "statWeights": {
-    "MAG": 0.45,
-    "VOL": 0.25,
+    "MAG": 0.35,
+    "VOL": 0.3,
     "INT": 0.2,
-    "PER": 0.1
+    "PER": 0.15
    },
    "utilityWeights": {
     "offense": 0.2,
@@ -4111,10 +4111,10 @@
     "strategist"
    ],
    "statWeights": {
-    "MAG": 0.45,
-    "VOL": 0.25,
+    "MAG": 0.35,
+    "VOL": 0.3,
     "INT": 0.2,
-    "PER": 0.1
+    "PER": 0.15
    },
    "utilityWeights": {
     "offense": 0.2,
@@ -4143,10 +4143,10 @@
     "strategist"
    ],
    "statWeights": {
-    "MAG": 0.45,
-    "VOL": 0.25,
+    "MAG": 0.35,
+    "VOL": 0.3,
     "INT": 0.2,
-    "PER": 0.1
+    "PER": 0.15
    },
    "utilityWeights": {
     "offense": 0.2,
@@ -4175,10 +4175,10 @@
     "strategist"
    ],
    "statWeights": {
-    "MAG": 0.4,
-    "VOL": 0.25,
+    "MAG": 0.3,
+    "VOL": 0.3,
     "INT": 0.15,
-    "PER": 0.1,
+    "PER": 0.15,
     "RES": 0.1
    },
    "utilityWeights": {
@@ -4209,10 +4209,10 @@
     "strategist"
    ],
    "statWeights": {
-    "MAG": 0.45,
-    "VOL": 0.25,
+    "MAG": 0.35,
+    "VOL": 0.3,
     "INT": 0.2,
-    "PER": 0.1
+    "PER": 0.15
    },
    "utilityWeights": {
     "offense": 0.2,
@@ -4241,10 +4241,10 @@
     "strategist"
    ],
    "statWeights": {
-    "MAG": 0.45,
-    "VOL": 0.25,
+    "MAG": 0.35,
+    "VOL": 0.3,
     "INT": 0.2,
-    "PER": 0.1
+    "PER": 0.15
    },
    "utilityWeights": {
     "offense": 0.2,
@@ -4273,10 +4273,10 @@
     "strategist"
    ],
    "statWeights": {
-    "MAG": 0.45,
-    "VOL": 0.25,
+    "MAG": 0.35,
+    "VOL": 0.3,
     "INT": 0.2,
-    "PER": 0.1
+    "PER": 0.15
    },
    "utilityWeights": {
     "offense": 0.2,
@@ -4305,10 +4305,10 @@
     "strategist"
    ],
    "statWeights": {
-    "MAG": 0.4,
-    "VOL": 0.25,
+    "MAG": 0.3,
+    "VOL": 0.3,
     "INT": 0.15,
-    "PER": 0.1,
+    "PER": 0.15,
     "RES": 0.1
    },
    "utilityWeights": {
@@ -4338,10 +4338,10 @@
     "strategist"
    ],
    "statWeights": {
-    "MAG": 0.45,
-    "VOL": 0.25,
+    "MAG": 0.35,
+    "VOL": 0.3,
     "INT": 0.2,
-    "PER": 0.1
+    "PER": 0.15
    },
    "utilityWeights": {
     "offense": 0.2,
@@ -4370,10 +4370,10 @@
     "strategist"
    ],
    "statWeights": {
-    "MAG": 0.4,
+    "MAG": 0.3,
     "INT": 0.3,
-    "VOL": 0.2,
-    "PER": 0.1
+    "VOL": 0.25,
+    "PER": 0.15
    },
    "utilityWeights": {
     "offense": 0.2,
@@ -4404,10 +4404,10 @@
     "strategist"
    ],
    "statWeights": {
-    "MAG": 0.45,
-    "VOL": 0.25,
+    "MAG": 0.35,
+    "VOL": 0.3,
     "INT": 0.2,
-    "PER": 0.1
+    "PER": 0.15
    },
    "utilityWeights": {
     "offense": 0.2,

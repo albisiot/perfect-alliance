@@ -337,11 +337,12 @@ function evaluateTeam(roster: RosterSlot[]): { expected: number; captainId: stri
 
 const perfectRunChance = (probs: number[]) => mean(ORACLE_DRAWS.map((draw) => Math.exp(draw.reduce((s, i) => s + Math.log(probs[i]), 0))));
 
-function oracle(restarts: number): OracleTeam[] {
+/** Riavvii da `from` a `to`: ognuno ha il proprio stream casuale, quindi si possono dividere fra i processi senza cambiare il risultato. */
+function oracleSearch(from: number, to: number): OracleTeam[] {
   const pool = data.heroes.filter((h) => getDerived(data, h.id).draftable);
   const minAff = data.ruleset.roles.minAffinity;
-  const found = new Map<string, OracleTeam>();
-  for (let r = 0; r < restarts; r++) {
+  const found: OracleTeam[] = [];
+  for (let r = from; r < to; r++) {
     const rng = streamFor('oracle', r);
     // Partenza: squadra casuale valida.
     let roster: RosterSlot[] = [];
@@ -384,11 +385,20 @@ function oracle(restarts: number): OracleTeam[] {
       if (!improved) break;
     }
     const ev = evaluateTeam(roster);
-    const key = roster
+    found.push({ roster, captainId: ev.captainId, expected: ev.expected, perfect: perfectRunChance(ev.probs) });
+  }
+  return found;
+}
+
+/** Le cinque squadre migliori fra tutti i riavvii, senza doppioni. */
+function bestTeams(teams: OracleTeam[]): OracleTeam[] {
+  const found = new Map<string, OracleTeam>();
+  for (const t of teams) {
+    const key = t.roster
       .map((s) => `${s.heroId}:${s.role}`)
       .sort()
       .join(',');
-    found.set(key, { roster, captainId: ev.captainId, expected: ev.expected, perfect: perfectRunChance(ev.probs) });
+    found.set(key, t);
   }
   return [...found.values()].sort((a, b) => b.expected - a.expected).slice(0, 5);
 }
@@ -402,14 +412,14 @@ function arg(name: string, fallback: string): string {
   return i > 0 ? process.argv[i + 1] : fallback;
 }
 
-function runWorker(strategy: StrategyId, from: number, to: number): Promise<Chunk> {
+function runWorker<T>(job: StrategyId | 'oracle', from: number, to: number): Promise<T> {
   return new Promise((resolvePromise, reject) => {
     const script = fileURLToPath(import.meta.url);
-    const child = spawn(process.execPath, [...process.execArgv, script, '--worker', strategy, '--from', String(from), '--to', String(to)], { stdio: ['ignore', 'pipe', 'inherit'] });
+    const child = spawn(process.execPath, [...process.execArgv, script, '--worker', job, '--from', String(from), '--to', String(to)], { stdio: ['ignore', 'pipe', 'inherit'] });
     let out = '';
     child.stdout.on('data', (d) => (out += d));
     child.on('error', reject);
-    child.on('close', (code) => (code === 0 ? resolvePromise(JSON.parse(out) as Chunk) : reject(new Error(`worker ${strategy} ${from}-${to} uscito con codice ${code}`))));
+    child.on('close', (code) => (code === 0 ? resolvePromise(JSON.parse(out) as T) : reject(new Error(`worker ${job} ${from}-${to} uscito con codice ${code}`))));
   });
 }
 
@@ -557,15 +567,16 @@ function report(results: Record<StrategyId, Chunk>, oracleTeams: OracleTeam[], d
   L.push('## Note', '');
   L.push('- I target sono orientativi e riferiti a un catalogo a regime (200+ eroi): con ~40 identità le metriche di varietà delle offerte possono non essere raggiungibili; sono riportate senza correzioni a posteriori.');
   L.push('- Gli esiti non vengono mai alterati per forzare i target: eventuali ritocchi vanno fatti in configurazione (bias, temperatura, difficoltà, limiti) e il benchmark va rieseguito.');
-  L.push('- Storia della calibrazione (valori iniziali della specifica, combinazioni provate, scelta finale): `docs/DECISIONS.md`, voci D-022, D-077 e D-081.');
+  L.push('- Storia della calibrazione (valori iniziali della specifica, combinazioni provate, scelta finale): `docs/DECISIONS.md`, voci D-022, D-077, D-081 e D-082.');
   return L.join('\n') + '\n';
 }
 
 async function main() {
   if (process.argv.includes('--worker')) {
-    const strategy = arg('worker', 'random') as StrategyId;
-    const chunk = runChunk(strategy, Number(arg('from', '0')), Number(arg('to', '0')));
-    process.stdout.write(JSON.stringify(chunk));
+    const job = arg('worker', 'random') as StrategyId | 'oracle';
+    const from = Number(arg('from', '0'));
+    const to = Number(arg('to', '0'));
+    process.stdout.write(JSON.stringify(job === 'oracle' ? oracleSearch(from, to) : runChunk(job, from, to)));
     return;
   }
   const drafts = Number(arg('drafts', '10000'));
@@ -580,19 +591,26 @@ async function main() {
     for (let from = 0; from < n; from += size) tasks.push({ strategy: s, from, to: Math.min(n, from + size) });
   }
   tasks.sort((a, b) => (a.strategy === 'balanced' ? 0 : 1) - (b.strategy === 'balanced' ? 0 : 1));
+  // I riavvii dell'oracle durano quanto un blocco di draft: partono per primi, uno per processo.
+  const restarts = drafts >= 10000 ? 24 : 8;
   let done = 0;
-  const chunks = await pool(
-    tasks.map((t) => async () => {
-      const c = await runWorker(t.strategy, t.from, t.to);
-      done++;
-      process.stderr.write(`\r  blocchi completati ${done}/${tasks.length}`);
-      return c;
-    }),
+  const track = async <T>(job: Promise<T>): Promise<T> => {
+    const result = await job;
+    process.stderr.write(`\r  blocchi completati ${++done}/${restarts + tasks.length}`);
+    return result;
+  };
+  const chunks: Chunk[] = new Array(tasks.length);
+  const oracleRuns: OracleTeam[][] = new Array(restarts);
+  await pool(
+    [
+      ...Array.from({ length: restarts }, (_, r) => async () => void (oracleRuns[r] = await track(runWorker<OracleTeam[]>('oracle', r, r + 1)))),
+      ...tasks.map((t, i) => async () => void (chunks[i] = await track(runWorker<Chunk>(t.strategy, t.from, t.to)))),
+    ],
     workers,
   );
-  process.stderr.write('\n  oracle…\n');
+  process.stderr.write('\n');
   const results = Object.fromEntries(STRATEGIES.map((s) => [s, mergeChunks(chunks.filter((c) => c.strategy === s))])) as Record<StrategyId, Chunk>;
-  const oracleTeams = oracle(drafts >= 10000 ? 24 : 8);
+  const oracleTeams = bestTeams(oracleRuns.flat());
   const md = report(results, oracleTeams, drafts, (performance.now() - t0) / 1000, specialization());
   writeFileSync(out, md);
   for (const s of STRATEGIES) console.log(`${STRATEGY_LABEL[s].padEnd(15)} successi medi ${f2(mean(results[s].wins))}  attesi ${f2(mean(results[s].expected))}  100-0 ${results[s].wins.filter((x) => x === 100).length}`);
