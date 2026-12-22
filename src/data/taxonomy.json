@@ -1,5 +1,5 @@
 {
-  "meta": { "dataVersion": "0.12.0" },
+  "meta": { "dataVersion": "0.13.0" },
   "universes": [
     { "id": "prime", "name": "Prime", "description": "La Terra contemporanea, dove i supereroi sono una realtà pubblica." },
     { "id": "rift", "name": "Rift", "description": "Un mondo attraversato da fratture dimensionali e antiche magie." },
@@ -29,6 +29,7 @@
     { "id": "circus_prodigies", "name": "Circo dei Prodigi", "generic": false, "description": "Compagnia itinerante di artisti con poteri: di giorno spettacoli, di notte salvataggi che nessuno vede." },
     { "id": "lamplighters", "name": "Lampionai", "generic": false, "description": "Volontari che di notte riaccendono le luci dei quartieri abbandonati di Eclipse e soccorrono chi è rimasto al buio." },
     { "id": "long_winter", "name": "Lungo Inverno", "generic": false, "description": "Casata in esilio che vuole congelare le fratture di Rift prima che spezzino il mondo, insieme a tutto quello che c'è intorno." },
+    { "id": "pawnbrokers", "name": "Monte dei Pegni", "generic": false, "description": "Banco dei pegni nascosto a Porto Vela, dove si impegnano ricordi, ombre e anni di vita: ci lavorano i padroni e i debitori mai riusciti a riscattarsi." },
     { "id": "independent", "name": "Indipendenti", "generic": true, "description": "Nessuna affiliazione stabile." }
   ],
   "origins": [

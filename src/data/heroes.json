@@ -1,6 +1,6 @@
 {
  "meta": {
-  "dataVersion": "0.12.0",
+  "dataVersion": "0.13.0",
   "note": "Personaggi originali e fittizi creati per il prototipo. Statistiche 0–99."
  },
  "heroes": [
@@ -17056,6 +17056,1521 @@
     "scoreDelta": 4
    },
    "bio": "Custode del Circolo Psiche: dopo trent'anni di studenti telepati, nella sua testa non entra più nessuno, nemmeno bussando. Aggiusta termosifoni, finestre e, quando serve, supercriminali."
+  },
+  {
+   "id": "cambiale",
+   "characterId": "cambiale",
+   "name": "Cambiale",
+   "variantName": "Classica",
+   "universeId": "prime",
+   "factionIds": [
+    "pawnbrokers"
+   ],
+   "originIds": [
+    "magic"
+   ],
+   "powers": [
+    {
+     "powerId": "contratti_soprannaturali",
+     "mastery": 92
+    },
+    {
+     "powerId": "vincolo_magico",
+     "mastery": 86
+    },
+    {
+     "powerId": "magia_delle_parole",
+     "mastery": 78
+    }
+   ],
+   "alignment": "villain",
+   "powerTier": "global",
+   "stats": {
+    "FOR": 31,
+    "VEL": 46,
+    "RES": 61,
+    "INT": 93,
+    "VOL": 93,
+    "PER": 83,
+    "ENE": 21,
+    "MAG": 89,
+    "PSI": 46,
+    "COM": 41,
+    "TEC": 26,
+    "FUR": 61
+   },
+   "roleAffinity": {
+    "tank": 25,
+    "assault": 35,
+    "specialist": 65,
+    "strategist": 95,
+    "support": 55
+   },
+   "passive": {
+    "id": "fine-print",
+    "name": "Clausole in piccolo",
+    "description": "Chi firma senza leggere ha già perso.",
+    "missionTypes": [
+     "magic",
+     "mental"
+    ],
+    "scoreDelta": 4
+   },
+   "bio": "Dirige il Monte dei Pegni di Porto Vela da dietro uno sportello sempre aperto. Quello che firmi con lei diventa un vincolo magico, e la penna la offre la casa."
+  },
+  {
+   "id": "necrologio",
+   "characterId": "necrologio",
+   "name": "Necrologio",
+   "variantName": "Classico",
+   "universeId": "prime",
+   "factionIds": [
+    "pawnbrokers"
+   ],
+   "originIds": [
+    "magic"
+   ],
+   "powers": [
+    {
+     "powerId": "comunicazione_con_i_defunti",
+     "mastery": 92
+    },
+    {
+     "powerId": "negromanzia",
+     "mastery": 82
+    },
+    {
+     "powerId": "controllo_degli_spiriti",
+     "mastery": 72
+    }
+   ],
+   "alignment": "villain",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 39,
+    "VEL": 54,
+    "RES": 59,
+    "INT": 94,
+    "VOL": 86,
+    "PER": 92,
+    "ENE": 10,
+    "MAG": 82,
+    "PSI": 34,
+    "COM": 44,
+    "TEC": 39,
+    "FUR": 66
+   },
+   "roleAffinity": {
+    "tank": 20,
+    "assault": 35,
+    "specialist": 70,
+    "strategist": 92,
+    "support": 50
+   },
+   "passive": {
+    "id": "last-edition",
+    "name": "Ultima edizione",
+    "description": "Le vittime gli raccontano tutto, anche il nome del colpevole.",
+    "missionTypes": [
+     "investigation",
+     "magic"
+    ],
+    "requiredMissionTags": [
+     "mystery"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Giornalista di cronaca nera che intervista i morti, e a volte li richiama per una seconda domanda. Scrive i necrologi per il Monte dei Pegni con un giorno di anticipo."
+  },
+  {
+   "id": "esattore",
+   "characterId": "esattore",
+   "name": "Esattore",
+   "variantName": "Classico",
+   "universeId": "prime",
+   "factionIds": [
+    "pawnbrokers"
+   ],
+   "originIds": [
+    "magic",
+    "training"
+   ],
+   "powers": [
+    {
+     "powerId": "superforza",
+     "mastery": 90
+    },
+    {
+     "powerId": "percezione_delle_anime",
+     "mastery": 82
+    },
+    {
+     "powerId": "induzione_della_paura",
+     "mastery": 70
+    }
+   ],
+   "alignment": "villain",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 90,
+    "VEL": 45,
+    "RES": 88,
+    "INT": 50,
+    "VOL": 80,
+    "PER": 78,
+    "ENE": 10,
+    "MAG": 50,
+    "PSI": 25,
+    "COM": 78,
+    "TEC": 15,
+    "FUR": 40
+   },
+   "roleAffinity": {
+    "tank": 94,
+    "assault": 75,
+    "specialist": 45,
+    "strategist": 30,
+    "support": 20
+   },
+   "passive": {
+    "id": "door-to-door",
+    "name": "Porta a porta",
+    "description": "Sente l'anima del debitore anche dietro tre muri.",
+    "missionTypes": [
+     "combat",
+     "investigation"
+    ],
+    "scoreDelta": 4
+   },
+   "bio": "Riscuote per il Monte dei Pegni e sente nell'anima di chiunque il peso dei debiti. Bussa una volta sola, poi la porta non serve più."
+  },
+  {
+   "id": "caveau",
+   "characterId": "caveau",
+   "name": "Caveau",
+   "variantName": "Classico",
+   "universeId": "prime",
+   "factionIds": [
+    "pawnbrokers"
+   ],
+   "originIds": [
+    "magic"
+   ],
+   "powers": [
+    {
+     "powerId": "magia_di_protezione",
+     "mastery": 88
+    },
+    {
+     "powerId": "creazione_di_dimensioni_tascabili",
+     "mastery": 85
+    },
+    {
+     "powerId": "resistenza_fisica_sovrumana",
+     "mastery": 85
+    }
+   ],
+   "alignment": "antihero",
+   "powerTier": "global",
+   "stats": {
+    "FOR": 78,
+    "VEL": 20,
+    "RES": 96,
+    "INT": 60,
+    "VOL": 85,
+    "PER": 53,
+    "ENE": 28,
+    "MAG": 70,
+    "PSI": 10,
+    "COM": 53,
+    "TEC": 33,
+    "FUR": 28
+   },
+   "roleAffinity": {
+    "tank": 96,
+    "assault": 35,
+    "specialist": 45,
+    "strategist": 45,
+    "support": 65
+   },
+   "passive": {
+    "id": "bigger-inside",
+    "name": "Più grande dentro",
+    "description": "Chiude i civili al sicuro e riapre quando è tutto finito.",
+    "missionTypes": [
+     "rescue",
+     "combat"
+    ],
+    "requiredMissionTags": [
+     "civilians"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Cassaforte vivente del Monte dei Pegni, più grande dentro che fuori: custodisce tremila oggetti e due persone che non vogliono uscire. Ha dimenticato la propria combinazione, e finge che sia una scelta."
+  },
+  {
+   "id": "gargolla",
+   "characterId": "gargolla",
+   "name": "Gargolla",
+   "variantName": "Classica",
+   "universeId": "prime",
+   "factionIds": [
+    "pawnbrokers"
+   ],
+   "originIds": [
+    "magic"
+   ],
+   "powers": [
+    {
+     "powerId": "trasformazione_in_pietra",
+     "mastery": 88
+    },
+    {
+     "powerId": "volo_alato",
+     "mastery": 82
+    },
+    {
+     "powerId": "artigli_retrattili",
+     "mastery": 75
+    }
+   ],
+   "alignment": "villain",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 87,
+    "VEL": 73,
+    "RES": 87,
+    "INT": 48,
+    "VOL": 75,
+    "PER": 81,
+    "ENE": 5,
+    "MAG": 48,
+    "PSI": 0,
+    "COM": 85,
+    "TEC": 5,
+    "FUR": 65
+   },
+   "roleAffinity": {
+    "tank": 78,
+    "assault": 92,
+    "specialist": 45,
+    "strategist": 20,
+    "support": 20
+   },
+   "passive": {
+    "id": "roof-watch",
+    "name": "Guardia sul tetto",
+    "description": "Dall'alto vede arrivare tutti, e si lascia cadere sul primo.",
+    "missionTypes": [
+     "combat",
+     "superboss"
+    ],
+    "requiredMissionTags": [
+     "aerial"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Statua sul tetto del Monte dei Pegni: di giorno è pietra e piccioni, di notte ali e artigli. Odia più i piccioni dei ladri."
+  },
+  {
+   "id": "cerino",
+   "characterId": "cerino",
+   "name": "Cerino",
+   "variantName": "Classico",
+   "universeId": "prime",
+   "factionIds": [
+    "pawnbrokers"
+   ],
+   "originIds": [
+    "magic"
+   ],
+   "powers": [
+    {
+     "powerId": "controllo_del_fuoco",
+     "mastery": 90
+    },
+    {
+     "powerId": "generazione_di_luce",
+     "mastery": 78
+    },
+    {
+     "powerId": "potenziamento_tramite_danni_subiti",
+     "mastery": 70
+    }
+   ],
+   "alignment": "antihero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 47,
+    "VEL": 75,
+    "RES": 45,
+    "INT": 47,
+    "VOL": 88,
+    "PER": 57,
+    "ENE": 90,
+    "MAG": 52,
+    "PSI": 5,
+    "COM": 65,
+    "TEC": 15,
+    "FUR": 37
+   },
+   "roleAffinity": {
+    "tank": 30,
+    "assault": 93,
+    "specialist": 50,
+    "strategist": 25,
+    "support": 40
+   },
+   "passive": {
+    "id": "burning-years",
+    "name": "Anni in fumo",
+    "description": "Davanti al nemico più grosso brucia un anno in un minuto.",
+    "missionTypes": [
+     "superboss",
+     "combat"
+    ],
+    "requiredMissionTags": [
+     "boss"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Ha impegnato gli anni che gli restavano e li ha riavuti sotto forma di fuoco: ogni scontro ne consuma un po'. A ventitré anni ha già i capelli bianchi, e ci ride su."
+  },
+  {
+   "id": "sfratto",
+   "characterId": "sfratto",
+   "name": "Sfratto",
+   "variantName": "Classico",
+   "universeId": "prime",
+   "factionIds": [
+    "pawnbrokers"
+   ],
+   "originIds": [
+    "magic"
+   ],
+   "powers": [
+    {
+     "powerId": "manipolazione_dell_ectoplasma",
+     "mastery": 86
+    },
+    {
+     "powerId": "telecinesi",
+     "mastery": 84
+    },
+    {
+     "powerId": "intangibilita",
+     "mastery": 72
+    }
+   ],
+   "alignment": "villain",
+   "powerTier": "enhanced",
+   "stats": {
+    "FOR": 34,
+    "VEL": 76,
+    "RES": 54,
+    "INT": 59,
+    "VOL": 84,
+    "PER": 66,
+    "ENE": 49,
+    "MAG": 66,
+    "PSI": 74,
+    "COM": 59,
+    "TEC": 10,
+    "FUR": 72
+   },
+   "roleAffinity": {
+    "tank": 35,
+    "assault": 90,
+    "specialist": 72,
+    "strategist": 25,
+    "support": 20
+   },
+   "passive": {
+    "id": "moving-day",
+    "name": "Trasloco immediato",
+    "description": "In città ogni mobile è un proiettile.",
+    "missionTypes": [
+     "combat",
+     "infiltration"
+    ],
+    "requiredMissionTags": [
+     "urban"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Poltergeist al servizio del Monte dei Pegni: se un debitore non paga, gli svuota la casa lanciando i mobili dalla finestra. Un tempo era un inquilino, e l'appartamento non l'ha mai lasciato."
+  },
+  {
+   "id": "penombra",
+   "characterId": "penombra",
+   "name": "Penombra",
+   "variantName": "Classica",
+   "universeId": "prime",
+   "factionIds": [
+    "pawnbrokers"
+   ],
+   "originIds": [
+    "magic"
+   ],
+   "powers": [
+    {
+     "powerId": "trasformazione_in_ombra",
+     "mastery": 90
+    },
+    {
+     "powerId": "viaggio_attraverso_le_ombre",
+     "mastery": 86
+    },
+    {
+     "powerId": "occultamento_ai_sensori",
+     "mastery": 72
+    }
+   ],
+   "alignment": "antihero",
+   "powerTier": "enhanced",
+   "stats": {
+    "FOR": 30,
+    "VEL": 84,
+    "RES": 45,
+    "INT": 65,
+    "VOL": 75,
+    "PER": 82,
+    "ENE": 10,
+    "MAG": 62,
+    "PSI": 10,
+    "COM": 60,
+    "TEC": 20,
+    "FUR": 96
+   },
+   "roleAffinity": {
+    "tank": 15,
+    "assault": 55,
+    "specialist": 94,
+    "strategist": 45,
+    "support": 30
+   },
+   "passive": {
+    "id": "nobodys-shadow",
+    "name": "Ombra di nessuno",
+    "description": "Al buio nessuno la distingue dalle altre ombre.",
+    "missionTypes": [
+     "infiltration",
+     "investigation"
+    ],
+    "requiredMissionTags": [
+     "night"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Ombra lasciata in pegno da un ballerino che non è più tornato a riprenderla. Dopo sette anni ha smesso di aspettarlo, e ora balla da sola."
+  },
+  {
+   "id": "prestanome",
+   "characterId": "prestanome",
+   "name": "Prestanome",
+   "variantName": "Classico",
+   "universeId": "prime",
+   "factionIds": [
+    "pawnbrokers"
+   ],
+   "originIds": [
+    "mutation"
+   ],
+   "powers": [
+    {
+     "powerId": "metamorfosi",
+     "mastery": 90
+    },
+    {
+     "powerId": "lettura_del_pensiero",
+     "mastery": 78
+    },
+    {
+     "powerId": "trasformazione_della_voce",
+     "mastery": 75
+    }
+   ],
+   "alignment": "villain",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 41,
+    "VEL": 66,
+    "RES": 51,
+    "INT": 81,
+    "VOL": 73,
+    "PER": 85,
+    "ENE": 0,
+    "MAG": 15,
+    "PSI": 69,
+    "COM": 56,
+    "TEC": 41,
+    "FUR": 95
+   },
+   "roleAffinity": {
+    "tank": 20,
+    "assault": 45,
+    "specialist": 94,
+    "strategist": 65,
+    "support": 25
+   },
+   "passive": {
+    "id": "borrowed-name",
+    "name": "Nome in prestito",
+    "description": "Con il volto giusto le guardie gli aprono anche la porta.",
+    "missionTypes": [
+     "infiltration",
+     "mental"
+    ],
+    "requiredMissionTags": [
+     "guards"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Indossa le identità che i clienti del Monte dei Pegni hanno lasciato in garanzia: volto, voce e firma. Ne usa una al giorno, e la sua l'ha persa anni fa in fondo a un cassetto."
+  },
+  {
+   "id": "ceralacca",
+   "characterId": "ceralacca",
+   "name": "Ceralacca",
+   "variantName": "Classica",
+   "universeId": "prime",
+   "factionIds": [
+    "pawnbrokers"
+   ],
+   "originIds": [
+    "magic"
+   ],
+   "powers": [
+    {
+     "powerId": "magia_dei_simboli",
+     "mastery": 86
+    },
+    {
+     "powerId": "guarigione_altrui",
+     "mastery": 82
+    },
+    {
+     "powerId": "controllo_della_cera",
+     "mastery": 80
+    }
+   ],
+   "alignment": "villain",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 35,
+    "VEL": 50,
+    "RES": 65,
+    "INT": 80,
+    "VOL": 87,
+    "PER": 77,
+    "ENE": 25,
+    "MAG": 87,
+    "PSI": 10,
+    "COM": 40,
+    "TEC": 40,
+    "FUR": 60
+   },
+   "roleAffinity": {
+    "tank": 35,
+    "assault": 25,
+    "specialist": 60,
+    "strategist": 60,
+    "support": 92
+   },
+   "passive": {
+    "id": "under-seal",
+    "name": "Sotto sigillo",
+    "description": "Un sigillo sulla ferita, uno sulla porta e uno sulla bocca di chi parla troppo.",
+    "missionTypes": [
+     "rescue",
+     "magic"
+    ],
+    "scoreDelta": 4
+   },
+   "bio": "Sigilla i contratti del Monte dei Pegni e, con la stessa cera rossa, le ferite di chi li fa rispettare. I segreti li chiude gratis: basta aprire la bocca."
+  },
+  {
+   "id": "insonnia",
+   "characterId": "insonnia",
+   "name": "Insonnia",
+   "variantName": "Classica",
+   "universeId": "prime",
+   "factionIds": [
+    "pawnbrokers"
+   ],
+   "originIds": [
+    "psychic"
+   ],
+   "powers": [
+    {
+     "powerId": "induzione_del_sonno",
+     "mastery": 90
+    },
+    {
+     "powerId": "scudi_mentali",
+     "mastery": 84
+    },
+    {
+     "powerId": "resistenza_alla_fatica",
+     "mastery": 75
+    }
+   ],
+   "alignment": "antihero",
+   "powerTier": "enhanced",
+   "stats": {
+    "FOR": 38,
+    "VEL": 58,
+    "RES": 68,
+    "INT": 71,
+    "VOL": 91,
+    "PER": 79,
+    "ENE": 0,
+    "MAG": 28,
+    "PSI": 91,
+    "COM": 45,
+    "TEC": 28,
+    "FUR": 58
+   },
+   "roleAffinity": {
+    "tank": 50,
+    "assault": 30,
+    "specialist": 62,
+    "strategist": 55,
+    "support": 91
+   },
+   "passive": {
+    "id": "wide-awake",
+    "name": "Occhi aperti",
+    "description": "Di notte è l'unica che non abbassa mai la guardia.",
+    "missionTypes": [
+     "mental",
+     "combat"
+    ],
+    "requiredMissionTags": [
+     "night"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Ha impegnato il proprio sonno per pagare un debito di famiglia, e non dorme da quattro anni. Quello degli altri lo maneggia benissimo: uno sbadiglio, e crolla un reggimento."
+  },
+  {
+   "id": "riscatto",
+   "characterId": "riscatto",
+   "name": "Riscatto",
+   "variantName": "Classico",
+   "universeId": "prime",
+   "factionIds": [
+    "pawnbrokers"
+   ],
+   "originIds": [
+    "magic"
+   ],
+   "powers": [
+    {
+     "powerId": "dissoluzione_di_incantesimi",
+     "mastery": 90
+    },
+    {
+     "powerId": "ripristino_dei_ricordi",
+     "mastery": 85
+    },
+    {
+     "powerId": "resistenza_alla_magia",
+     "mastery": 75
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 45,
+    "VEL": 55,
+    "RES": 65,
+    "INT": 78,
+    "VOL": 92,
+    "PER": 70,
+    "ENE": 10,
+    "MAG": 78,
+    "PSI": 45,
+    "COM": 50,
+    "TEC": 20,
+    "FUR": 45
+   },
+   "roleAffinity": {
+    "tank": 45,
+    "assault": 40,
+    "specialist": 55,
+    "strategist": 65,
+    "support": 93
+   },
+   "passive": {
+    "id": "paid-in-full",
+    "name": "Debito saldato",
+    "description": "Strappa il contratto, e l'incantesimo con lui.",
+    "missionTypes": [
+     "magic",
+     "mental"
+    ],
+    "requiredMissionTags": [
+     "arcane"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Impiegato del Monte dei Pegni che di notte apre i cassetti e restituisce i ricordi impegnati. Strappa un contratto alla volta, e si scusa sempre per il disordine."
+  },
+  {
+   "id": "bisestile",
+   "characterId": "bisestile",
+   "name": "Bisestile",
+   "variantName": "Classico",
+   "universeId": "astral",
+   "factionIds": [
+    "hour_keepers"
+   ],
+   "originIds": [
+    "cosmic"
+   ],
+   "powers": [
+    {
+     "powerId": "superforza",
+     "mastery": 90
+    },
+    {
+     "powerId": "rallentamento_del_tempo",
+     "mastery": 80
+    },
+    {
+     "powerId": "resistenza_fisica_sovrumana",
+     "mastery": 78
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 91,
+    "VEL": 41,
+    "RES": 91,
+    "INT": 56,
+    "VOL": 83,
+    "PER": 61,
+    "ENE": 51,
+    "MAG": 15,
+    "PSI": 5,
+    "COM": 73,
+    "TEC": 15,
+    "FUR": 31
+   },
+   "roleAffinity": {
+    "tank": 94,
+    "assault": 70,
+    "specialist": 25,
+    "strategist": 35,
+    "support": 45
+   },
+   "passive": {
+    "id": "extra-day",
+    "name": "Un giorno in più",
+    "description": "Quando il tempo è contato, lui ne ha messo da parte.",
+    "missionTypes": [
+     "cosmic",
+     "combat"
+    ],
+    "scoreDelta": 4
+   },
+   "bio": "Custode dell'Ora che vive un solo giorno ogni quattro anni, e in quel giorno ha la forza di tutti gli altri. Ha ventidue anni oppure ottantotto, secondo chi compila il modulo."
+  },
+  {
+   "id": "fuso",
+   "characterId": "fuso",
+   "name": "Fuso",
+   "variantName": "Classico",
+   "universeId": "astral",
+   "factionIds": [
+    "hour_keepers"
+   ],
+   "originIds": [
+    "cosmic"
+   ],
+   "powers": [
+    {
+     "powerId": "teletrasporto_per_scambio_di_posizione",
+     "mastery": 90
+    },
+    {
+     "powerId": "distorsione_delle_distanze",
+     "mastery": 82
+    },
+    {
+     "powerId": "percezione_del_tempo_alterato",
+     "mastery": 75
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 36,
+    "VEL": 90,
+    "RES": 46,
+    "INT": 71,
+    "VOL": 66,
+    "PER": 85,
+    "ENE": 56,
+    "MAG": 10,
+    "PSI": 10,
+    "COM": 58,
+    "TEC": 31,
+    "FUR": 76
+   },
+   "roleAffinity": {
+    "tank": 20,
+    "assault": 55,
+    "specialist": 93,
+    "strategist": 55,
+    "support": 45
+   },
+   "passive": {
+    "id": "jet-lag",
+    "name": "Fuso orario",
+    "description": "Arriva sempre un'ora prima della sicurezza.",
+    "missionTypes": [
+     "infiltration",
+     "cosmic"
+    ],
+    "scoreDelta": 4
+   },
+   "bio": "Salta da un fuso orario all'altro scambiandosi di posto con chi si trova dall'altra parte. Per i Custodi dell'Ora è sempre puntuale, ma mai all'ora giusta."
+  },
+  {
+   "id": "almanacco",
+   "characterId": "almanacco",
+   "name": "Almanacco",
+   "variantName": "Classico",
+   "universeId": "astral",
+   "factionIds": [
+    "hour_keepers"
+   ],
+   "originIds": [
+    "cosmic"
+   ],
+   "powers": [
+    {
+     "powerId": "comprensione_universale_delle_lingue",
+     "mastery": 90
+    },
+    {
+     "powerId": "memoria_eidetica_sovrumana",
+     "mastery": 90
+    },
+    {
+     "powerId": "retrocognizione",
+     "mastery": 76
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "enhanced",
+   "stats": {
+    "FOR": 30,
+    "VEL": 40,
+    "RES": 60,
+    "INT": 99,
+    "VOL": 85,
+    "PER": 89,
+    "ENE": 25,
+    "MAG": 25,
+    "PSI": 45,
+    "COM": 30,
+    "TEC": 50,
+    "FUR": 45
+   },
+   "roleAffinity": {
+    "tank": 15,
+    "assault": 15,
+    "specialist": 60,
+    "strategist": 94,
+    "support": 65
+   },
+   "passive": {
+    "id": "every-yesterday",
+    "name": "Tutti gli ieri",
+    "description": "Se è già successo, sa com'è andata a finire.",
+    "missionTypes": [
+     "investigation",
+     "cosmic"
+    ],
+    "requiredMissionTags": [
+     "mystery"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Cronista dei Custodi dell'Ora: ricorda ogni giorno mai esistito, in ogni lingua in cui è stato raccontato. Dimentica solo dove ha messo gli occhiali, che di solito ha in testa."
+  },
+  {
+   "id": "polena",
+   "characterId": "polena",
+   "name": "Polena",
+   "variantName": "Classica",
+   "universeId": "astral",
+   "factionIds": [
+    "corsair_fleet"
+   ],
+   "originIds": [
+    "magic"
+   ],
+   "powers": [
+    {
+     "powerId": "superforza",
+     "mastery": 88
+    },
+    {
+     "powerId": "volo",
+     "mastery": 80
+    },
+    {
+     "powerId": "resistenza_fisica_sovrumana",
+     "mastery": 84
+    }
+   ],
+   "alignment": "antihero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 90,
+    "VEL": 70,
+    "RES": 94,
+    "INT": 52,
+    "VOL": 82,
+    "PER": 62,
+    "ENE": 22,
+    "MAG": 32,
+    "PSI": 0,
+    "COM": 74,
+    "TEC": 10,
+    "FUR": 27
+   },
+   "roleAffinity": {
+    "tank": 94,
+    "assault": 72,
+    "specialist": 25,
+    "strategist": 30,
+    "support": 45
+   },
+   "passive": {
+    "id": "bow-first",
+    "name": "Prua avanti",
+    "description": "Nello spazio apre la rotta a testate.",
+    "missionTypes": [
+     "cosmic",
+     "combat"
+    ],
+    "requiredMissionTags": [
+     "space"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Statua di prua di un vascello della Flotta Corsara, stanca di arrivare sempre per prima senza mai scegliere la rotta. Si è staccata in piena battaglia, e la nave la segue ancora."
+  },
+  {
+   "id": "vedetta",
+   "characterId": "vedetta",
+   "name": "Vedetta",
+   "variantName": "Classica",
+   "universeId": "astral",
+   "factionIds": [
+    "corsair_fleet"
+   ],
+   "originIds": [
+    "alien"
+   ],
+   "powers": [
+    {
+     "powerId": "volo_alato",
+     "mastery": 88
+    },
+    {
+     "powerId": "emissione_laser",
+     "mastery": 84
+    },
+    {
+     "powerId": "occhi_distribuiti_sul_corpo",
+     "mastery": 74
+    }
+   ],
+   "alignment": "antihero",
+   "powerTier": "enhanced",
+   "stats": {
+    "FOR": 43,
+    "VEL": 90,
+    "RES": 48,
+    "INT": 50,
+    "VOL": 63,
+    "PER": 92,
+    "ENE": 76,
+    "MAG": 0,
+    "PSI": 0,
+    "COM": 74,
+    "TEC": 23,
+    "FUR": 48
+   },
+   "roleAffinity": {
+    "tank": 25,
+    "assault": 92,
+    "specialist": 60,
+    "strategist": 30,
+    "support": 25
+   },
+   "passive": {
+    "id": "crows-nest",
+    "name": "Dalla coffa",
+    "description": "Vede il nemico prima che il nemico veda la nave.",
+    "missionTypes": [
+     "combat",
+     "cosmic"
+    ],
+    "scoreDelta": 4
+   },
+   "bio": "Aliena dalle ali d'insetto: sta in cima all'albero della nave e guarda in ogni direzione. Prima spara con lo sguardo, poi avvisa la Flotta Corsara che c'era qualcuno."
+  },
+  {
+   "id": "marconista",
+   "characterId": "marconista",
+   "name": "Marconista",
+   "variantName": "Classico",
+   "universeId": "astral",
+   "factionIds": [
+    "corsair_fleet"
+   ],
+   "originIds": [
+    "technology"
+   ],
+   "powers": [
+    {
+     "powerId": "hacking_sovrumano",
+     "mastery": 90
+    },
+    {
+     "powerId": "comprensione_di_qualsiasi_codice",
+     "mastery": 84
+    },
+    {
+     "powerId": "trasmissione_mentale_di_immagini",
+     "mastery": 78
+    }
+   ],
+   "alignment": "antihero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 37,
+    "VEL": 42,
+    "RES": 62,
+    "INT": 94,
+    "VOL": 67,
+    "PER": 77,
+    "ENE": 42,
+    "MAG": 0,
+    "PSI": 42,
+    "COM": 37,
+    "TEC": 94,
+    "FUR": 42
+   },
+   "roleAffinity": {
+    "tank": 30,
+    "assault": 25,
+    "specialist": 72,
+    "strategist": 93,
+    "support": 55
+   },
+   "passive": {
+    "id": "open-channel",
+    "name": "Canale aperto",
+    "description": "Ascolta le trasmissioni del nemico e risponde al posto suo.",
+    "missionTypes": [
+     "infiltration",
+     "investigation"
+    ],
+    "requiredMissionTags": [
+     "technology"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Robot radio recuperato da un relitto dell'Impero di Vharn: intercetta i codici imperiali e li traduce in barzellette. La Flotta Corsara lo tiene per i codici."
+  },
+  {
+   "id": "faglia",
+   "characterId": "faglia",
+   "name": "Faglia",
+   "variantName": "Classica",
+   "universeId": "rift",
+   "factionIds": [
+    "stone_kingdom"
+   ],
+   "originIds": [
+    "training",
+    "magic"
+   ],
+   "powers": [
+    {
+     "powerId": "generazione_di_terremoti",
+     "mastery": 90
+    },
+    {
+     "powerId": "controllo_della_terra",
+     "mastery": 84
+    },
+    {
+     "powerId": "superforza",
+     "mastery": 70
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 82,
+    "VEL": 45,
+    "RES": 78,
+    "INT": 48,
+    "VOL": 78,
+    "PER": 62,
+    "ENE": 60,
+    "MAG": 50,
+    "PSI": 0,
+    "COM": 78,
+    "TEC": 15,
+    "FUR": 15
+   },
+   "roleAffinity": {
+    "tank": 70,
+    "assault": 92,
+    "specialist": 35,
+    "strategist": 25,
+    "support": 30
+   },
+   "passive": {
+    "id": "weak-point",
+    "name": "Punto debole",
+    "description": "Trova la crepa e ci batte sopra.",
+    "missionTypes": [
+     "combat",
+     "superboss"
+    ],
+    "scoreDelta": 4
+   },
+   "bio": "Minatrice del Regno di Pietra: batte il piccone una volta, e il resto lo fa la montagna. I colleghi le vogliono bene, ma scavano in un'altra valle."
+  },
+  {
+   "id": "stalattite",
+   "characterId": "stalattite",
+   "name": "Stalattite",
+   "variantName": "Classico",
+   "universeId": "rift",
+   "factionIds": [
+    "stone_kingdom"
+   ],
+   "originIds": [
+    "divine"
+   ],
+   "powers": [
+    {
+     "powerId": "guarigione_altrui",
+     "mastery": 88
+    },
+    {
+     "powerId": "controllo_della_roccia",
+     "mastery": 84
+    },
+    {
+     "powerId": "percezione_delle_vibrazioni",
+     "mastery": 74
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 66,
+    "VEL": 24,
+    "RES": 92,
+    "INT": 64,
+    "VOL": 92,
+    "PER": 79,
+    "ENE": 15,
+    "MAG": 64,
+    "PSI": 10,
+    "COM": 44,
+    "TEC": 5,
+    "FUR": 24
+   },
+   "roleAffinity": {
+    "tank": 72,
+    "assault": 20,
+    "specialist": 35,
+    "strategist": 50,
+    "support": 93
+   },
+   "passive": {
+    "id": "drop-by-drop",
+    "name": "Goccia a goccia",
+    "description": "Sotto le macerie ha tutto il tempo del mondo, e lo usa bene.",
+    "missionTypes": [
+     "rescue",
+     "catastrophe"
+    ],
+    "requiredMissionTags": [
+     "trapped"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Creatura di calcare cresciuta un centimetro al secolo nelle grotte del Regno di Pietra. Guarisce goccia a goccia, e a chi ha fretta ricorda quanto ci ha messo lui ad arrivare al pavimento."
+  },
+  {
+   "id": "cavallone",
+   "characterId": "cavallone",
+   "name": "Cavallone",
+   "variantName": "Classico",
+   "universeId": "rift",
+   "factionIds": [
+    "tide_folk"
+   ],
+   "originIds": [
+    "magic"
+   ],
+   "powers": [
+    {
+     "powerId": "trasformazione_in_acqua",
+     "mastery": 88
+    },
+    {
+     "powerId": "superforza",
+     "mastery": 84
+    },
+    {
+     "powerId": "nuoto_sovrumano",
+     "mastery": 80
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 86,
+    "VEL": 74,
+    "RES": 88,
+    "INT": 45,
+    "VOL": 78,
+    "PER": 62,
+    "ENE": 45,
+    "MAG": 45,
+    "PSI": 0,
+    "COM": 68,
+    "TEC": 0,
+    "FUR": 25
+   },
+   "roleAffinity": {
+    "tank": 93,
+    "assault": 72,
+    "specialist": 30,
+    "strategist": 25,
+    "support": 55
+   },
+   "passive": {
+    "id": "ride-the-wave",
+    "name": "In groppa all'onda",
+    "description": "Porta in salvo chi annega, aggrappato alla criniera.",
+    "missionTypes": [
+     "rescue",
+     "catastrophe"
+    ],
+    "requiredMissionTags": [
+     "flood"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Metà cavallo e metà onda, galoppa sui mari in tempesta di Rift e si rompe solo sugli scogli. Il Popolo delle Maree non l'ha mai domato: gli lascia il fieno sulla spiaggia."
+  },
+  {
+   "id": "bonaccia",
+   "characterId": "bonaccia",
+   "name": "Bonaccia",
+   "variantName": "Classica",
+   "universeId": "rift",
+   "factionIds": [
+    "tide_folk"
+   ],
+   "originIds": [
+    "magic"
+   ],
+   "powers": [
+    {
+     "powerId": "controllo_dell_acqua",
+     "mastery": 86
+    },
+    {
+     "powerId": "soppressione_delle_emozioni",
+     "mastery": 84
+    },
+    {
+     "powerId": "controllo_della_pressione_atmosferica",
+     "mastery": 74
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 29,
+    "VEL": 44,
+    "RES": 61,
+    "INT": 67,
+    "VOL": 92,
+    "PER": 72,
+    "ENE": 54,
+    "MAG": 71,
+    "PSI": 57,
+    "COM": 37,
+    "TEC": 5,
+    "FUR": 39
+   },
+   "roleAffinity": {
+    "tank": 45,
+    "assault": 25,
+    "specialist": 50,
+    "strategist": 62,
+    "support": 92
+   },
+   "passive": {
+    "id": "dead-calm",
+    "name": "Mare piatto",
+    "description": "Dove arriva lei si calma il mare, e anche chi urla.",
+    "missionTypes": [
+     "rescue",
+     "catastrophe"
+    ],
+    "requiredMissionTags": [
+     "environment"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Sciamana del Popolo delle Maree che calma le tempeste, sia quelle in mare sia quelle in famiglia. I marinai la vogliono sempre a bordo, purché non si vada a vela."
+  },
+  {
+   "id": "vischio",
+   "characterId": "vischio",
+   "name": "Vischio",
+   "variantName": "Classico",
+   "universeId": "rift",
+   "factionIds": [
+    "verdant_court"
+   ],
+   "originIds": [
+    "biological",
+    "magic"
+   ],
+   "powers": [
+    {
+     "powerId": "assorbimento_di_energia",
+     "mastery": 88
+    },
+    {
+     "powerId": "controllo_delle_piante",
+     "mastery": 84
+    },
+    {
+     "powerId": "controllo_delle_liane",
+     "mastery": 78
+    }
+   ],
+   "alignment": "antihero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 62,
+    "VEL": 56,
+    "RES": 76,
+    "INT": 44,
+    "VOL": 75,
+    "PER": 59,
+    "ENE": 68,
+    "MAG": 49,
+    "PSI": 0,
+    "COM": 68,
+    "TEC": 0,
+    "FUR": 44
+   },
+   "roleAffinity": {
+    "tank": 60,
+    "assault": 90,
+    "specialist": 55,
+    "strategist": 30,
+    "support": 30
+   },
+   "passive": {
+    "id": "steady-guest",
+    "name": "Ospite fisso",
+    "description": "Più il nemico è grande, più c'è da bere.",
+    "missionTypes": [
+     "superboss",
+     "combat"
+    ],
+    "scoreDelta": 4
+   },
+   "bio": "Pianta parassita della Corte Verde: si attacca ai nemici e ne beve l'energia fino all'ultima goccia. D'inverno la gente gli si bacia sotto, e lui non ha mai capito perché."
+  },
+  {
+   "id": "barbagianni",
+   "characterId": "barbagianni",
+   "name": "Barbagianni",
+   "variantName": "Classico",
+   "universeId": "rift",
+   "factionIds": [
+    "verdant_court"
+   ],
+   "originIds": [
+    "biological"
+   ],
+   "powers": [
+    {
+     "powerId": "telepatia",
+     "mastery": 86
+    },
+    {
+     "powerId": "visione_notturna",
+     "mastery": 84
+    },
+    {
+     "powerId": "volo_alato",
+     "mastery": 78
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 32,
+    "VEL": 62,
+    "RES": 47,
+    "INT": 88,
+    "VOL": 79,
+    "PER": 92,
+    "ENE": 0,
+    "MAG": 37,
+    "PSI": 79,
+    "COM": 42,
+    "TEC": 0,
+    "FUR": 59
+   },
+   "roleAffinity": {
+    "tank": 20,
+    "assault": 35,
+    "specialist": 62,
+    "strategist": 93,
+    "support": 55
+   },
+   "passive": {
+    "id": "night-counsel",
+    "name": "La notte porta consiglio",
+    "description": "Al buio ci vede meglio, e ragiona anche meglio.",
+    "missionTypes": [
+     "mental",
+     "investigation"
+    ],
+    "requiredMissionTags": [
+     "night"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Vecchio uomo-gufo della Corte Verde: dal ramo più alto ascolta i pensieri di tutto il bosco. Dà ottimi consigli, ma solo dopo mezzanotte e con un certo tono."
   }
  ]
 }

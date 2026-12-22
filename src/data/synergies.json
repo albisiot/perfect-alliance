@@ -1,5 +1,5 @@
 {
- "meta": { "dataVersion": "0.12.0" },
+ "meta": { "dataVersion": "0.13.0" },
  "rules": [
   { "id": "affiliation", "type": "sharedFaction", "label": "Affiliazione", "minMembers": 2, "delta": 4 },
   { "id": "tight-team", "type": "sharedFaction", "label": "Squadra affiatata", "minMembers": 3, "delta": 2 },
@@ -185,7 +185,28 @@
   ["fondale", "cantore-profondo"],
   ["dormiveglia", "sonnambula"],
   ["bidello", "leva"],
-  ["bidello", "dormiveglia"]
+  ["bidello", "dormiveglia"],
+  ["cambiale", "ceralacca"],
+  ["esattore", "sfratto"],
+  ["necrologio", "ossaia"],
+  ["caveau", "gargolla"],
+  ["cerino", "insonnia"],
+  ["penombra", "trapezista"],
+  ["prestanome", "specchio"],
+  ["riscatto", "caveau"],
+  ["riscatto", "penombra"],
+  ["bisestile", "meridiana"],
+  ["fuso", "lancetta"],
+  ["almanacco", "memento"],
+  ["polena", "ventura"],
+  ["vedetta", "bordata"],
+  ["marconista", "zecca"],
+  ["faglia", "mina"],
+  ["stalattite", "gemma"],
+  ["cavallone", "risacca"],
+  ["bonaccia", "salmastra"],
+  ["vischio", "edera"],
+  ["barbagianni", "vecchio-faggio"]
  ],
  "rivals": [
   ["bastione", "mastino"],
@@ -249,7 +270,16 @@
   ["gelicidio", "segugio"],
   ["interruttore", "lucerna"],
   ["fondale", "madama-cromo"],
-  ["dormiveglia", "dottor-morfeo"]
+  ["dormiveglia", "dottor-morfeo"],
+  ["cambiale", "riscatto"],
+  ["cambiale", "banchiera"],
+  ["esattore", "cerino"],
+  ["esattore", "riscatto"],
+  ["necrologio", "lanterna"],
+  ["insonnia", "dottor-morfeo"],
+  ["marconista", "tor-velun"],
+  ["bonaccia", "libeccio"],
+  ["vischio", "linfa"]
  ],
  "cooperativeBonds": [
   ["doc-sutura", "vipera"],

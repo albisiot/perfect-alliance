@@ -4,13 +4,13 @@ Gioco web di **draft strategico di supereroi**: in cinque estrazioni componi una
 
 **Gioca:** https://albisiot.github.io/perfect-alliance/
 
-- 264 personaggi originali (267 varianti) in 22 fazioni (più gli Indipendenti) e 4 universi, 506 superpoteri dal master database, 200 missioni in 9 categorie: ogni partita ne pesca 100, sempre con le stesse quantità per categoria e difficoltà.
+- 288 personaggi originali (291 varianti) in 23 fazioni (più gli Indipendenti) e 4 universi, 506 superpoteri dal master database, 200 missioni in 9 categorie: ogni partita ne pesca 100, sempre con le stesse quantità per categoria e difficoltà.
 - Motore matematico trasparente: ogni missione mostra contributi, copertura dei poteri, capitano, sinergie, passive, probabilità e tiro.
 - Partite riproducibili tramite seed; modalità Classic, Hero IQ, Daily Challenge e *Pacchetto casuale* (sperimentale).
 - Daily Challenge: ogni giorno la stessa partita per tutti, 5 tentativi, vale il migliore. In home c'è il risultato di oggi, nello storico il record di ogni giorno, e il testo da condividere dice di quale giorno è la sfida.
 - Per ora i giocatori vedono una versione semplificata: Classic e Daily Challenge, senza seed né Catalogo, senza «Dettagli» sulle carte del draft e con le statistiche avanzate in una sezione chiusa. Le altre funzioni sono pronte e si attivano da `src/ui/features.ts`; aggiungendo `?dev` all'indirizzo si vede tutto. La home elenca ciò che è nascosto o in programma nella finestra «In arrivo», che si apre dalla barra in basso.
 - Risultati illustrati: l'MVP in evidenza con il suo ritratto e la squadra con i cinque ritratti grandi. Si possono condividere come immagine (cartolina 1080×1350 con record, voto, MVP e squadra) dal pannello di condivisione del telefono, o scaricarla dal computer; il testo da copiare resta.
-- Progressi: la serie di giorni di fila nella Daily (in home, nella scheda della sfida), 19 obiettivi da sbloccare (da «Prima alleanza» al 100-0, alle serie di 30 giorni e all'album completo) e l'album dei 264 eroi, che si riempie con quelli schierati. I risultati dicono cosa ha sbloccato la partita; tutto si vede nella pagina «Progressi» della home.
+- Progressi: la serie di giorni di fila nella Daily (in home, nella scheda della sfida), 19 obiettivi da sbloccare (da «Prima alleanza» al 100-0, alle serie di 30 giorni e all'album completo) e l'album dei 288 eroi, che si riempie con quelli schierati. I risultati dicono cosa ha sbloccato la partita; tutto si vede nella pagina «Progressi» della home.
 - Funziona interamente nel browser, senza account né server; salvataggio locale.
 - Funziona anche senza connessione: dopo la prima apertura con la rete il gioco resta salvato sul dispositivo (service worker), anche quando è aperto dall'icona sulla schermata Home.
 
@@ -56,4 +56,4 @@ La build genera anche `dist/sw.js`, il service worker per l'uso offline, da `src
 
 ## Contenuti
 
-Tutti i personaggi, le missioni e i testi del gioco sono originali e fittizi. I ritratti sono illustrazioni originali generate con IA per tutti i 264 personaggi (vedi `docs/RITRATTI.md`). Se un ritratto manca, l'eroe usa le iniziali su colore.
+Tutti i personaggi, le missioni e i testi del gioco sono originali e fittizi. I ritratti sono illustrazioni originali generate con IA per tutti i 288 personaggi (vedi `docs/RITRATTI.md`). Se un ritratto manca, l'eroe usa le iniziali su colore.
