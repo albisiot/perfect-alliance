@@ -1,6 +1,6 @@
 {
  "meta": {
-  "dataVersion": "0.9.0",
+  "dataVersion": "0.10.0",
   "note": "Personaggi originali e fittizi creati per il prototipo. Statistiche 0–99."
  },
  "heroes": [
@@ -15521,6 +15521,1541 @@
     "scoreDelta": 5
    },
    "bio": "Una stella morente che ha preso forma umana per vivere quello che le resta. Brucia di gravità e di plasma, e affronta le minacce cosmiche come se ogni battaglia fosse l'ultima: per lei potrebbe esserlo."
+  },
+  {
+   "id": "bruma",
+   "characterId": "bruma",
+   "name": "Bruma",
+   "variantName": "Classica",
+   "universeId": "rift",
+   "factionIds": [
+    "long_winter"
+   ],
+   "originIds": [
+    "magic"
+   ],
+   "powers": [
+    {
+     "powerId": "controllo_del_ghiaccio",
+     "mastery": 92
+    },
+    {
+     "powerId": "magia_rituale",
+     "mastery": 85
+    },
+    {
+     "powerId": "magia_dimensionale",
+     "mastery": 80
+    }
+   ],
+   "alignment": "villain",
+   "powerTier": "global",
+   "stats": {
+    "FOR": 26,
+    "VEL": 41,
+    "RES": 61,
+    "INT": 90,
+    "VOL": 92,
+    "PER": 71,
+    "ENE": 76,
+    "MAG": 84,
+    "PSI": 26,
+    "COM": 41,
+    "TEC": 10,
+    "FUR": 36
+   },
+   "roleAffinity": {
+    "tank": 35,
+    "assault": 55,
+    "specialist": 60,
+    "strategist": 94,
+    "support": 55
+   },
+   "passive": {
+    "id": "winter-seal",
+    "name": "Sigillo d'inverno",
+    "description": "Chiude le brecce tra i mondi con una lastra di ghiaccio eterno.",
+    "missionTypes": [
+     "magic",
+     "cosmic"
+    ],
+    "requiredMissionTags": [
+     "dimensional"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Reggente del Lungo Inverno, la casata che vuole congelare le fratture di Rift prima che spezzino il mondo. Sa che sotto il ghiaccio restano anche i villaggi, e ha smesso di contarli."
+  },
+  {
+   "id": "slavina",
+   "characterId": "slavina",
+   "name": "Slavina",
+   "variantName": "Classica",
+   "universeId": "rift",
+   "factionIds": [
+    "long_winter"
+   ],
+   "originIds": [
+    "magic"
+   ],
+   "powers": [
+    {
+     "powerId": "superforza",
+     "mastery": 88
+    },
+    {
+     "powerId": "aumento_della_gravita",
+     "mastery": 80
+    },
+    {
+     "powerId": "generazione_di_ghiaccio",
+     "mastery": 75
+    }
+   ],
+   "alignment": "villain",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 92,
+    "VEL": 43,
+    "RES": 90,
+    "INT": 38,
+    "VOL": 73,
+    "PER": 48,
+    "ENE": 68,
+    "MAG": 33,
+    "PSI": 0,
+    "COM": 76,
+    "TEC": 5,
+    "FUR": 15
+   },
+   "roleAffinity": {
+    "tank": 94,
+    "assault": 75,
+    "specialist": 20,
+    "strategist": 20,
+    "support": 25
+   },
+   "passive": {
+    "id": "snowball-effect",
+    "name": "Effetto valanga",
+    "description": "Più la battaglia va avanti, più diventa pesante.",
+    "missionTypes": [
+     "combat",
+     "superboss"
+    ],
+    "scoreDelta": 4
+   },
+   "bio": "Avanguardia del Lungo Inverno: ogni suo passo pesa più del precedente, e al decimo crollano i ponti. Da bambina nessuno voleva giocare a palle di neve con lei, e si capisce perché."
+  },
+  {
+   "id": "morena",
+   "characterId": "morena",
+   "name": "Morena",
+   "variantName": "Classica",
+   "universeId": "rift",
+   "factionIds": [
+    "long_winter"
+   ],
+   "originIds": [
+    "magic"
+   ],
+   "powers": [
+    {
+     "powerId": "controllo_della_terra",
+     "mastery": 85
+    },
+    {
+     "powerId": "resistenza_fisica_sovrumana",
+     "mastery": 92
+    },
+    {
+     "powerId": "trasformazione_in_ghiaccio",
+     "mastery": 70
+    }
+   ],
+   "alignment": "antihero",
+   "powerTier": "global",
+   "stats": {
+    "FOR": 88,
+    "VEL": 20,
+    "RES": 96,
+    "INT": 50,
+    "VOL": 85,
+    "PER": 60,
+    "ENE": 45,
+    "MAG": 45,
+    "PSI": 0,
+    "COM": 62,
+    "TEC": 5,
+    "FUR": 25
+   },
+   "roleAffinity": {
+    "tank": 96,
+    "assault": 60,
+    "specialist": 20,
+    "strategist": 30,
+    "support": 55
+   },
+   "passive": {
+    "id": "living-embankment",
+    "name": "Argine vivente",
+    "description": "Si sdraia davanti alla frana e la ferma.",
+    "missionTypes": [
+     "rescue",
+     "catastrophe"
+    ],
+    "requiredMissionTags": [
+     "collapse"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Colosso di massi e fango che un ghiacciaio ha trascinato per diecimila anni e poi ha lasciato indietro. Segue il Lungo Inverno perché spera che il ghiacciaio torni a riprenderlo."
+  },
+  {
+   "id": "cordata",
+   "characterId": "cordata",
+   "name": "Cordata",
+   "variantName": "Classica",
+   "universeId": "rift",
+   "factionIds": [
+    "long_winter"
+   ],
+   "originIds": [
+    "magic",
+    "training"
+   ],
+   "powers": [
+    {
+     "powerId": "intangibilita",
+     "mastery": 82
+    },
+    {
+     "powerId": "controllo_degli_spiriti",
+     "mastery": 80
+    },
+    {
+     "powerId": "manipolazione_dell_ectoplasma",
+     "mastery": 85
+    }
+   ],
+   "alignment": "antihero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 54,
+    "VEL": 44,
+    "RES": 85,
+    "INT": 59,
+    "VOL": 90,
+    "PER": 72,
+    "ENE": 20,
+    "MAG": 59,
+    "PSI": 29,
+    "COM": 54,
+    "TEC": 20,
+    "FUR": 49
+   },
+   "roleAffinity": {
+    "tank": 90,
+    "assault": 50,
+    "specialist": 60,
+    "strategist": 50,
+    "support": 65
+   },
+   "passive": {
+    "id": "roped-together",
+    "name": "Legati alla stessa corda",
+    "description": "Chi è appeso nel vuoto trova sempre una mano, anzi dieci.",
+    "missionTypes": [
+     "rescue"
+    ],
+    "requiredMissionTags": [
+     "trapped"
+    ],
+    "scoreDelta": 6
+   },
+   "bio": "Cinque alpinisti morti sulla stessa parete e ancora legati alla stessa corda: camminano, combattono e litigano insieme. Il Lungo Inverno ha promesso loro la cima, e per questo non hanno ancora mollato."
+  },
+  {
+   "id": "parelio",
+   "characterId": "parelio",
+   "name": "Parelio",
+   "variantName": "Classico",
+   "universeId": "rift",
+   "factionIds": [
+    "long_winter"
+   ],
+   "originIds": [
+    "magic"
+   ],
+   "powers": [
+    {
+     "powerId": "rifrazione_della_luce",
+     "mastery": 90
+    },
+    {
+     "powerId": "creazione_di_copie_illusorie",
+     "mastery": 85
+    },
+    {
+     "powerId": "trasformazione_in_luce",
+     "mastery": 75
+    }
+   ],
+   "alignment": "villain",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 35,
+    "VEL": 88,
+    "RES": 50,
+    "INT": 75,
+    "VOL": 72,
+    "PER": 80,
+    "ENE": 92,
+    "MAG": 50,
+    "PSI": 0,
+    "COM": 62,
+    "TEC": 10,
+    "FUR": 60
+   },
+   "roleAffinity": {
+    "tank": 20,
+    "assault": 90,
+    "specialist": 75,
+    "strategist": 55,
+    "support": 25
+   },
+   "passive": {
+    "id": "false-sun",
+    "name": "Falso sole",
+    "description": "Accende tre soli nel buio, e solo uno è quello vero.",
+    "missionTypes": [
+     "combat",
+     "infiltration"
+    ],
+    "requiredMissionTags": [
+     "night"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Nei giorni più freddi accanto al sole ne compaiono altri due, e uno è lui. Combatte per il Lungo Inverno perché con la neve si riflette meglio, e ci tiene."
+  },
+  {
+   "id": "buriana",
+   "characterId": "buriana",
+   "name": "Buriana",
+   "variantName": "Classica",
+   "universeId": "rift",
+   "factionIds": [
+    "long_winter"
+   ],
+   "originIds": [
+    "magic"
+   ],
+   "powers": [
+    {
+     "powerId": "generazione_di_vento",
+     "mastery": 92
+    },
+    {
+     "powerId": "volo",
+     "mastery": 85
+    },
+    {
+     "powerId": "generazione_di_onde_d_urto",
+     "mastery": 75
+    }
+   ],
+   "alignment": "villain",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 62,
+    "VEL": 92,
+    "RES": 64,
+    "INT": 52,
+    "VOL": 80,
+    "PER": 67,
+    "ENE": 92,
+    "MAG": 32,
+    "PSI": 0,
+    "COM": 74,
+    "TEC": 5,
+    "FUR": 22
+   },
+   "roleAffinity": {
+    "tank": 50,
+    "assault": 93,
+    "specialist": 40,
+    "strategist": 25,
+    "support": 30
+   },
+   "passive": {
+    "id": "headwind",
+    "name": "Vento contrario",
+    "description": "Butta giù tutto quello che vola, compagni distratti compresi.",
+    "missionTypes": [
+     "combat",
+     "catastrophe"
+    ],
+    "requiredMissionTags": [
+     "aerial"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Vento dell'est del Lungo Inverno: arriva urlando, scoperchia i tetti e se ne va senza chiudere la porta. Dice di essere puntuale come una stagione, ma arriva sempre a marzo."
+  },
+  {
+   "id": "grandine",
+   "characterId": "grandine",
+   "name": "Grandine",
+   "variantName": "Classica",
+   "universeId": "rift",
+   "factionIds": [
+    "long_winter"
+   ],
+   "originIds": [
+    "mutation"
+   ],
+   "powers": [
+    {
+     "powerId": "supervelocita",
+     "mastery": 88
+    },
+    {
+     "powerId": "congelamento_di_oggetti_e_bersagli",
+     "mastery": 80
+    },
+    {
+     "powerId": "generazione_di_ghiaccio",
+     "mastery": 75
+    }
+   ],
+   "alignment": "antihero",
+   "powerTier": "enhanced",
+   "stats": {
+    "FOR": 52,
+    "VEL": 96,
+    "RES": 57,
+    "INT": 57,
+    "VOL": 67,
+    "PER": 82,
+    "ENE": 82,
+    "MAG": 15,
+    "PSI": 0,
+    "COM": 84,
+    "TEC": 10,
+    "FUR": 57
+   },
+   "roleAffinity": {
+    "tank": 35,
+    "assault": 92,
+    "specialist": 75,
+    "strategist": 25,
+    "support": 30
+   },
+   "passive": {
+    "id": "hailstorm",
+    "name": "A raffica",
+    "description": "Colpisce tutte le guardie prima che la prima cada a terra.",
+    "missionTypes": [
+     "combat",
+     "infiltration"
+    ],
+    "requiredMissionTags": [
+     "guards"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "La più giovane del Lungo Inverno: corre così forte che il freddo le resta attaccato addosso. È entrata nella casata per una scommessa, e non ha ancora capito se l'ha vinta."
+  },
+  {
+   "id": "firn",
+   "characterId": "firn",
+   "name": "Firn",
+   "variantName": "Classico",
+   "universeId": "rift",
+   "factionIds": [
+    "long_winter"
+   ],
+   "originIds": [
+    "magic",
+    "psychic"
+   ],
+   "powers": [
+    {
+     "powerId": "assorbimento_dei_ricordi",
+     "mastery": 85
+    },
+    {
+     "powerId": "retrocognizione",
+     "mastery": 88
+    },
+    {
+     "powerId": "comprensione_universale_delle_lingue",
+     "mastery": 80
+    }
+   ],
+   "alignment": "antihero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 20,
+    "VEL": 24,
+    "RES": 54,
+    "INT": 95,
+    "VOL": 74,
+    "PER": 88,
+    "ENE": 10,
+    "MAG": 54,
+    "PSI": 69,
+    "COM": 20,
+    "TEC": 20,
+    "FUR": 49
+   },
+   "roleAffinity": {
+    "tank": 20,
+    "assault": 15,
+    "specialist": 70,
+    "strategist": 93,
+    "support": 65
+   },
+   "passive": {
+    "id": "ice-core",
+    "name": "Carotaggio",
+    "description": "Legge negli strati di neve tutto quello che è successo in un luogo.",
+    "missionTypes": [
+     "investigation",
+     "magic"
+    ],
+    "requiredMissionTags": [
+     "mystery"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Archivista del Lungo Inverno: la neve vecchia conserva voci e ricordi, e lui li legge strato dopo strato. Parla lingue che nessuno usa più da mille anni, e gli mancano le conversazioni."
+  },
+  {
+   "id": "letargo",
+   "characterId": "letargo",
+   "name": "Letargo",
+   "variantName": "Classico",
+   "universeId": "rift",
+   "factionIds": [
+    "long_winter"
+   ],
+   "originIds": [
+    "biological",
+    "magic"
+   ],
+   "powers": [
+    {
+     "powerId": "guarigione_altrui",
+     "mastery": 85
+    },
+    {
+     "powerId": "induzione_del_sonno",
+     "mastery": 88
+    },
+    {
+     "powerId": "sospensione_metabolica",
+     "mastery": 80
+    }
+   ],
+   "alignment": "antihero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 71,
+    "VEL": 31,
+    "RES": 85,
+    "INT": 56,
+    "VOL": 82,
+    "PER": 68,
+    "ENE": 20,
+    "MAG": 51,
+    "PSI": 56,
+    "COM": 46,
+    "TEC": 5,
+    "FUR": 41
+   },
+   "roleAffinity": {
+    "tank": 78,
+    "assault": 40,
+    "specialist": 35,
+    "strategist": 45,
+    "support": 93
+   },
+   "passive": {
+    "id": "winter-sleep",
+    "name": "Dormirci sopra",
+    "description": "Addormenta i feriti finché il pericolo non è passato.",
+    "missionTypes": [
+     "rescue",
+     "mental"
+    ],
+    "requiredMissionTags": [
+     "civilians"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Metà uomo e metà orso bruno, cura le ferite nell'unico modo che conosce: facendoci dormire sopra. Chi si sveglia sta benissimo, ma di solito è primavera."
+  },
+  {
+   "id": "disgelo",
+   "characterId": "disgelo",
+   "name": "Disgelo",
+   "variantName": "Classico",
+   "universeId": "rift",
+   "factionIds": [
+    "long_winter"
+   ],
+   "originIds": [
+    "magic"
+   ],
+   "powers": [
+    {
+     "powerId": "controllo_dell_acqua",
+     "mastery": 85
+    },
+    {
+     "powerId": "controllo_del_ghiaccio",
+     "mastery": 80
+    },
+    {
+     "powerId": "guarigione_altrui",
+     "mastery": 80
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 36,
+    "VEL": 58,
+    "RES": 64,
+    "INT": 68,
+    "VOL": 90,
+    "PER": 75,
+    "ENE": 68,
+    "MAG": 56,
+    "PSI": 0,
+    "COM": 44,
+    "TEC": 15,
+    "FUR": 31
+   },
+   "roleAffinity": {
+    "tank": 50,
+    "assault": 45,
+    "specialist": 45,
+    "strategist": 60,
+    "support": 93
+   },
+   "passive": {
+    "id": "meltwater",
+    "name": "Acqua di fusione",
+    "description": "Trasforma la tormenta in un ruscello e lo accompagna a valle.",
+    "missionTypes": [
+     "rescue",
+     "catastrophe"
+    ],
+    "requiredMissionTags": [
+     "environment"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Era l'erede del Lungo Inverno, finché una notte non ha sciolto di nascosto un villaggio intero. La casata gli dà la caccia seguendo la sua scia, fatta di pozzanghere e bucaneve."
+  },
+  {
+   "id": "crepaccio",
+   "characterId": "crepaccio",
+   "name": "Crepaccio",
+   "variantName": "Classico",
+   "universeId": "rift",
+   "factionIds": [
+    "long_winter"
+   ],
+   "originIds": [
+    "magic",
+    "cosmic"
+   ],
+   "powers": [
+    {
+     "powerId": "esilio_dimensionale",
+     "mastery": 85
+    },
+    {
+     "powerId": "creazione_di_portali",
+     "mastery": 85
+    },
+    {
+     "powerId": "manipolazione_dimensionale",
+     "mastery": 75
+    }
+   ],
+   "alignment": "villain",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 42,
+    "VEL": 62,
+    "RES": 57,
+    "INT": 78,
+    "VOL": 72,
+    "PER": 80,
+    "ENE": 69,
+    "MAG": 69,
+    "PSI": 0,
+    "COM": 57,
+    "TEC": 10,
+    "FUR": 72
+   },
+   "roleAffinity": {
+    "tank": 30,
+    "assault": 70,
+    "specialist": 92,
+    "strategist": 65,
+    "support": 25
+   },
+   "passive": {
+    "id": "false-step",
+    "name": "Passo falso",
+    "description": "Dove lo spazio è già rotto, gli basta allargare la crepa.",
+    "missionTypes": [
+     "combat",
+     "cosmic"
+    ],
+    "requiredMissionTags": [
+     "dimensional"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Apre una crepa sotto i piedi dei nemici e la richiude con educazione. Sostiene di non aver mai fatto male a nessuno: cadono, e dove finiscono non è affar suo."
+  },
+  {
+   "id": "gelicidio",
+   "characterId": "gelicidio",
+   "name": "Gelicidio",
+   "variantName": "Classico",
+   "universeId": "rift",
+   "factionIds": [
+    "long_winter"
+   ],
+   "originIds": [
+    "mutation",
+    "training"
+   ],
+   "powers": [
+    {
+     "powerId": "mimetismo_visivo",
+     "mastery": 90
+    },
+    {
+     "powerId": "congelamento_di_oggetti_e_bersagli",
+     "mastery": 80
+    },
+    {
+     "powerId": "trasformazione_in_acqua",
+     "mastery": 70
+    }
+   ],
+   "alignment": "villain",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 45,
+    "VEL": 78,
+    "RES": 50,
+    "INT": 70,
+    "VOL": 72,
+    "PER": 88,
+    "ENE": 60,
+    "MAG": 20,
+    "PSI": 0,
+    "COM": 85,
+    "TEC": 20,
+    "FUR": 95
+   },
+   "roleAffinity": {
+    "tank": 15,
+    "assault": 80,
+    "specialist": 95,
+    "strategist": 45,
+    "support": 15
+   },
+   "passive": {
+    "id": "black-ice",
+    "name": "Ghiaccio nero",
+    "description": "Le sentinelle scivolano una dopo l'altra, senza capire su cosa.",
+    "missionTypes": [
+     "infiltration"
+    ],
+    "requiredMissionTags": [
+     "guards"
+    ],
+    "scoreDelta": 6
+   },
+   "bio": "Sicario del Lungo Inverno, trasparente e silenzioso come il ghiaccio sulla strada: lo si nota solo dopo essere caduti. Lascia sempre un biglietto di scuse, già bagnato."
+  },
+  {
+   "id": "salvavita",
+   "characterId": "salvavita",
+   "name": "Salvavita",
+   "variantName": "Classico",
+   "universeId": "eclipse",
+   "factionIds": [
+    "lamplighters"
+   ],
+   "originIds": [
+    "technology"
+   ],
+   "powers": [
+    {
+     "powerId": "campi_di_forza",
+     "mastery": 88
+    },
+    {
+     "powerId": "resistenza_agli_attacchi_energetici",
+     "mastery": 85
+    },
+    {
+     "powerId": "controllo_delle_macchine",
+     "mastery": 65
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "enhanced",
+   "stats": {
+    "FOR": 67,
+    "VEL": 37,
+    "RES": 94,
+    "INT": 57,
+    "VOL": 75,
+    "PER": 67,
+    "ENE": 72,
+    "MAG": 0,
+    "PSI": 0,
+    "COM": 55,
+    "TEC": 82,
+    "FUR": 10
+   },
+   "roleAffinity": {
+    "tank": 94,
+    "assault": 45,
+    "specialist": 30,
+    "strategist": 40,
+    "support": 72
+   },
+   "passive": {
+    "id": "tripped-breaker",
+    "name": "Scatta da solo",
+    "description": "Interviene un istante prima che l'impianto ceda.",
+    "missionTypes": [
+     "rescue",
+     "catastrophe"
+    ],
+    "requiredMissionTags": [
+     "infrastructure"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Robot nato da un vecchio quadro elettrico, scatta al minimo segno di pericolo. I Lampionai gli stanno insegnando a contare fino a tre prima di staccare la corrente a tutto l'isolato."
+  },
+  {
+   "id": "contatore",
+   "characterId": "contatore",
+   "name": "Contatore",
+   "variantName": "Classico",
+   "universeId": "eclipse",
+   "factionIds": [
+    "lamplighters"
+   ],
+   "originIds": [
+    "training",
+    "technology"
+   ],
+   "powers": [
+    {
+     "powerId": "hacking_sovrumano",
+     "mastery": 85
+    },
+    {
+     "powerId": "calcolo_mentale_sovrumano",
+     "mastery": 85
+    },
+    {
+     "powerId": "percezione_elettromagnetica",
+     "mastery": 80
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "street",
+   "stats": {
+    "FOR": 24,
+    "VEL": 39,
+    "RES": 49,
+    "INT": 98,
+    "VOL": 76,
+    "PER": 90,
+    "ENE": 49,
+    "MAG": 0,
+    "PSI": 0,
+    "COM": 29,
+    "TEC": 99,
+    "FUR": 69
+   },
+   "roleAffinity": {
+    "tank": 5,
+    "assault": 15,
+    "specialist": 80,
+    "strategist": 92,
+    "support": 55
+   },
+   "passive": {
+    "id": "power-bill",
+    "name": "Letto il contatore",
+    "description": "Dai consumi di un palazzo capisce chi c'è dentro e che cosa sta facendo.",
+    "missionTypes": [
+     "investigation",
+     "infiltration"
+    ],
+    "requiredMissionTags": [
+     "security"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Leggeva i contatori porta a porta, ora li legge tutti insieme dal divano. Sa chi ha lasciato acceso il forno in ogni quartiere di Eclipse, e telefona sempre per avvisare."
+  },
+  {
+   "id": "barlume",
+   "characterId": "barlume",
+   "name": "Barlume",
+   "variantName": "Classico",
+   "universeId": "eclipse",
+   "factionIds": [
+    "lamplighters"
+   ],
+   "originIds": [
+    "mutation",
+    "psychic"
+   ],
+   "powers": [
+    {
+     "powerId": "generazione_di_luce",
+     "mastery": 85
+    },
+    {
+     "powerId": "scudi_mentali",
+     "mastery": 85
+    },
+    {
+     "powerId": "assorbimento_di_oscurita",
+     "mastery": 88
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "enhanced",
+   "stats": {
+    "FOR": 25,
+    "VEL": 45,
+    "RES": 58,
+    "INT": 70,
+    "VOL": 94,
+    "PER": 82,
+    "ENE": 85,
+    "MAG": 20,
+    "PSI": 70,
+    "COM": 30,
+    "TEC": 20,
+    "FUR": 45
+   },
+   "roleAffinity": {
+    "tank": 30,
+    "assault": 35,
+    "specialist": 40,
+    "strategist": 70,
+    "support": 93
+   },
+   "passive": {
+    "id": "night-light",
+    "name": "Luce notturna",
+    "description": "Tiene lontani incubi e spettri finché non arriva il mattino.",
+    "missionTypes": [
+     "mental",
+     "magic"
+    ],
+    "requiredMissionTags": [
+     "night"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Vecchio guardiano notturno che assorbe il buio, quello delle strade e quello dei pensieri. Si siede accanto a chi ha paura e si accende appena, per non svegliare gli altri."
+  },
+  {
+   "id": "falena",
+   "characterId": "falena",
+   "name": "Falena",
+   "variantName": "Classica",
+   "universeId": "eclipse",
+   "factionIds": [
+    "lamplighters"
+   ],
+   "originIds": [
+    "mutation"
+   ],
+   "powers": [
+    {
+     "powerId": "volo_alato",
+     "mastery": 88
+    },
+    {
+     "powerId": "visione_notturna",
+     "mastery": 85
+    },
+    {
+     "powerId": "assorbimento_di_luce",
+     "mastery": 75
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "street",
+   "stats": {
+    "FOR": 52,
+    "VEL": 88,
+    "RES": 56,
+    "INT": 52,
+    "VOL": 70,
+    "PER": 92,
+    "ENE": 70,
+    "MAG": 0,
+    "PSI": 0,
+    "COM": 78,
+    "TEC": 15,
+    "FUR": 72
+   },
+   "roleAffinity": {
+    "tank": 30,
+    "assault": 90,
+    "specialist": 78,
+    "strategist": 30,
+    "support": 45
+   },
+   "passive": {
+    "id": "drawn-to-light",
+    "name": "Verso la luce",
+    "description": "Nel buio trova sempre la finestra giusta.",
+    "missionTypes": [
+     "combat",
+     "rescue"
+    ],
+    "requiredMissionTags": [
+     "night"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Metà donna e metà falena, si nutre di luce e vola solo di notte. Ha promesso ai Lampionai di non mangiare i lampioni che riaccendono, e quasi sempre mantiene la parola."
+  },
+  {
+   "id": "interruttore",
+   "characterId": "interruttore",
+   "name": "Interruttore",
+   "variantName": "Classico",
+   "universeId": "eclipse",
+   "factionIds": [
+    "lamplighters"
+   ],
+   "originIds": [
+    "experiment"
+   ],
+   "powers": [
+    {
+     "powerId": "soppressione_dei_poteri",
+     "mastery": 88
+    },
+    {
+     "powerId": "generazione_di_oscurita",
+     "mastery": 80
+    },
+    {
+     "powerId": "hacking_sovrumano",
+     "mastery": 70
+    }
+   ],
+   "alignment": "antihero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 35,
+    "VEL": 63,
+    "RES": 50,
+    "INT": 77,
+    "VOL": 73,
+    "PER": 75,
+    "ENE": 55,
+    "MAG": 0,
+    "PSI": 0,
+    "COM": 57,
+    "TEC": 88,
+    "FUR": 90
+   },
+   "roleAffinity": {
+    "tank": 20,
+    "assault": 65,
+    "specialist": 94,
+    "strategist": 70,
+    "support": 30
+   },
+   "passive": {
+    "id": "lights-out",
+    "name": "Luci spente",
+    "description": "Allarmi, telecamere e serrature: spegne tutto con uno schiocco di dita.",
+    "missionTypes": [
+     "infiltration",
+     "combat"
+    ],
+    "requiredMissionTags": [
+     "security"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Con uno schiocco di dita spegne un quartiere, un allarme o un supercriminale. I Lampionai lo tengono con loro soprattutto per essere sicuri che poi riaccenda."
+  },
+  {
+   "id": "mangiaspade",
+   "characterId": "mangiaspade",
+   "name": "Mangiaspade",
+   "variantName": "Classico",
+   "universeId": "prime",
+   "factionIds": [
+    "circus_prodigies"
+   ],
+   "originIds": [
+    "mutation"
+   ],
+   "powers": [
+    {
+     "powerId": "trasformazione_in_metallo",
+     "mastery": 85
+    },
+    {
+     "powerId": "potenziamento_tramite_assorbimento_di_materia",
+     "mastery": 88
+    },
+    {
+     "powerId": "digestione_sovrumana",
+     "mastery": 92
+    }
+   ],
+   "alignment": "antihero",
+   "powerTier": "enhanced",
+   "stats": {
+    "FOR": 90,
+    "VEL": 48,
+    "RES": 98,
+    "INT": 51,
+    "VOL": 86,
+    "PER": 61,
+    "ENE": 15,
+    "MAG": 0,
+    "PSI": 0,
+    "COM": 92,
+    "TEC": 36,
+    "FUR": 31
+   },
+   "roleAffinity": {
+    "tank": 92,
+    "assault": 78,
+    "specialist": 20,
+    "strategist": 15,
+    "support": 30
+   },
+   "passive": {
+    "id": "iron-stomach",
+    "name": "Stomaco di ferro",
+    "description": "Contro i robot non ha avversari: ha un menù.",
+    "missionTypes": [
+     "combat",
+     "superboss"
+    ],
+    "requiredMissionTags": [
+     "machines"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Nel Circo dei Prodigi ingoia spade, catene e ogni tanto un'incudine, e la sua pelle diventa del metallo che ha mangiato. In tournée i compagni gli nascondono le posate."
+  },
+  {
+   "id": "giostraia",
+   "characterId": "giostraia",
+   "name": "Giostraia",
+   "variantName": "Classica",
+   "universeId": "prime",
+   "factionIds": [
+    "circus_prodigies"
+   ],
+   "originIds": [
+    "experiment"
+   ],
+   "powers": [
+    {
+     "powerId": "controllo_della_gravita",
+     "mastery": 88
+    },
+    {
+     "powerId": "volo",
+     "mastery": 75
+    },
+    {
+     "powerId": "riduzione_della_gravita",
+     "mastery": 85
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 65,
+    "VEL": 75,
+    "RES": 69,
+    "INT": 63,
+    "VOL": 78,
+    "PER": 69,
+    "ENE": 89,
+    "MAG": 0,
+    "PSI": 0,
+    "COM": 73,
+    "TEC": 48,
+    "FUR": 28
+   },
+   "roleAffinity": {
+    "tank": 45,
+    "assault": 91,
+    "specialist": 50,
+    "strategist": 35,
+    "support": 60
+   },
+   "passive": {
+    "id": "free-ride",
+    "name": "Giro gratis",
+    "description": "Solleva la folla sopra il pericolo e la rimette giù con delicatezza.",
+    "missionTypes": [
+     "combat",
+     "rescue"
+    ],
+    "requiredMissionTags": [
+     "crowd"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Al Circo dei Prodigi la sua giostra non ha motore: toglie il peso ai cavalli di legno e li fa girare. Con i criminali usa lo stesso sistema, ma a velocità doppia e senza biglietto."
+  },
+  {
+   "id": "suggeritore",
+   "characterId": "suggeritore",
+   "name": "Suggeritore",
+   "variantName": "Classico",
+   "universeId": "prime",
+   "factionIds": [
+    "circus_prodigies"
+   ],
+   "originIds": [
+    "psychic"
+   ],
+   "powers": [
+    {
+     "powerId": "comunicazione_mentale",
+     "mastery": 88
+    },
+    {
+     "powerId": "memoria_eidetica_sovrumana",
+     "mastery": 85
+    },
+    {
+     "powerId": "scudi_mentali",
+     "mastery": 80
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "enhanced",
+   "stats": {
+    "FOR": 27,
+    "VEL": 42,
+    "RES": 49,
+    "INT": 99,
+    "VOL": 87,
+    "PER": 95,
+    "ENE": 0,
+    "MAG": 0,
+    "PSI": 95,
+    "COM": 32,
+    "TEC": 32,
+    "FUR": 77
+   },
+   "roleAffinity": {
+    "tank": 10,
+    "assault": 15,
+    "specialist": 65,
+    "strategist": 93,
+    "support": 75
+   },
+   "passive": {
+    "id": "prompt-box",
+    "name": "Dalla buca",
+    "description": "In mezzo alla folla sussurra a ciascuno la mossa giusta.",
+    "missionTypes": [
+     "mental",
+     "infiltration"
+    ],
+    "requiredMissionTags": [
+     "crowd"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Dalla buca del palcoscenico manda le battute direttamente nella testa dei compagni, e in battaglia fa lo stesso con le mosse. Ricorda ogni spettacolo a memoria, soprattutto gli errori."
+  },
+  {
+   "id": "lampara",
+   "characterId": "lampara",
+   "name": "Lampara",
+   "variantName": "Classica",
+   "universeId": "prime",
+   "factionIds": [
+    "deep_court"
+   ],
+   "originIds": [
+    "biological"
+   ],
+   "powers": [
+    {
+     "powerId": "bioluminescenza",
+     "mastery": 90
+    },
+    {
+     "powerId": "ipnosi_sovrumana",
+     "mastery": 80
+    },
+    {
+     "powerId": "controllo_dell_acqua",
+     "mastery": 75
+    }
+   ],
+   "alignment": "antihero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 67,
+    "VEL": 57,
+    "RES": 69,
+    "INT": 47,
+    "VOL": 67,
+    "PER": 85,
+    "ENE": 73,
+    "MAG": 0,
+    "PSI": 57,
+    "COM": 80,
+    "TEC": 5,
+    "FUR": 55
+   },
+   "roleAffinity": {
+    "tank": 60,
+    "assault": 91,
+    "specialist": 65,
+    "strategist": 25,
+    "support": 25
+   },
+   "passive": {
+    "id": "living-lure",
+    "name": "Esca",
+    "description": "Nel buio degli abissi tutti nuotano verso la sua luce.",
+    "missionTypes": [
+     "combat",
+     "rescue"
+    ],
+    "requiredMissionTags": [
+     "underwater"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Viene dalla fossa più buia della Corte Abissale, con una lanterna viva sulla fronte e troppi denti. Chi guarda la luce le si avvicina da solo, e lei giura di usarla solo con chi se lo merita."
+  },
+  {
+   "id": "fondale",
+   "characterId": "fondale",
+   "name": "Fondale",
+   "variantName": "Classico",
+   "universeId": "prime",
+   "factionIds": [
+    "deep_court"
+   ],
+   "originIds": [
+    "biological"
+   ],
+   "powers": [
+    {
+     "powerId": "comprensione_universale_delle_lingue",
+     "mastery": 92
+    },
+    {
+     "powerId": "controllo_della_pressione",
+     "mastery": 80
+    },
+    {
+     "powerId": "controllo_dell_acqua",
+     "mastery": 75
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 62,
+    "VEL": 35,
+    "RES": 82,
+    "INT": 88,
+    "VOL": 88,
+    "PER": 70,
+    "ENE": 55,
+    "MAG": 15,
+    "PSI": 25,
+    "COM": 50,
+    "TEC": 20,
+    "FUR": 25
+   },
+   "roleAffinity": {
+    "tank": 70,
+    "assault": 35,
+    "specialist": 25,
+    "strategist": 92,
+    "support": 72
+   },
+   "passive": {
+    "id": "diplomatic-immunity",
+    "name": "Immunità diplomatica",
+    "description": "Trova le parole giuste anche con chi non ha una bocca.",
+    "missionTypes": [
+     "cosmic",
+     "mental"
+    ],
+    "requiredMissionTags": [
+     "alien"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Ambasciatore della Corte Abissale: parla ogni lingua, comprese quelle che si parlano con le pinne. Cresciuto sotto quattromila metri d'acqua, non ha mai sentito la pressione in una trattativa."
+  },
+  {
+   "id": "dormiveglia",
+   "characterId": "dormiveglia",
+   "name": "Dormiveglia",
+   "variantName": "Classico",
+   "universeId": "eclipse",
+   "factionIds": [
+    "psyche_circle"
+   ],
+   "originIds": [
+    "psychic"
+   ],
+   "powers": [
+    {
+     "powerId": "controllo_dei_sogni",
+     "mastery": 88
+    },
+    {
+     "powerId": "scudi_mentali",
+     "mastery": 85
+    },
+    {
+     "powerId": "induzione_del_sonno",
+     "mastery": 75
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 26,
+    "VEL": 51,
+    "RES": 56,
+    "INT": 84,
+    "VOL": 94,
+    "PER": 84,
+    "ENE": 10,
+    "MAG": 31,
+    "PSI": 99,
+    "COM": 31,
+    "TEC": 15,
+    "FUR": 71
+   },
+   "roleAffinity": {
+    "tank": 10,
+    "assault": 25,
+    "specialist": 70,
+    "strategist": 65,
+    "support": 92
+   },
+   "passive": {
+    "id": "lucid-dream",
+    "name": "Sogno lucido",
+    "description": "Dentro un incubo è l'unico che sa di stare sognando.",
+    "missionTypes": [
+     "mental"
+    ],
+    "requiredMissionTags": [
+     "psychic"
+    ],
+    "scoreDelta": 6
+   },
+   "bio": "Studente del Circolo Psiche, mai del tutto sveglio e mai del tutto addormentato. Fa la guardia ai sogni del dormitorio, e a colazione racconta solo quelli meno imbarazzanti."
+  },
+  {
+   "id": "bidello",
+   "characterId": "bidello",
+   "name": "Bidello",
+   "variantName": "Classico",
+   "universeId": "eclipse",
+   "factionIds": [
+    "psyche_circle"
+   ],
+   "originIds": [
+    "training",
+    "psychic"
+   ],
+   "powers": [
+    {
+     "powerId": "resistenza_psichica",
+     "mastery": 92
+    },
+    {
+     "powerId": "scudi_mentali",
+     "mastery": 80
+    },
+    {
+     "powerId": "superforza",
+     "mastery": 65
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "street",
+   "stats": {
+    "FOR": 77,
+    "VEL": 40,
+    "RES": 88,
+    "INT": 57,
+    "VOL": 95,
+    "PER": 73,
+    "ENE": 0,
+    "MAG": 0,
+    "PSI": 40,
+    "COM": 65,
+    "TEC": 43,
+    "FUR": 30
+   },
+   "roleAffinity": {
+    "tank": 92,
+    "assault": 60,
+    "specialist": 35,
+    "strategist": 45,
+    "support": 68
+   },
+   "passive": {
+    "id": "ring-of-keys",
+    "name": "Mazzo di chiavi",
+    "description": "Nella testa dei ragazzi non entra nessuno senza passare da lui.",
+    "missionTypes": [
+     "mental",
+     "combat"
+    ],
+    "scoreDelta": 4
+   },
+   "bio": "Custode del Circolo Psiche: dopo trent'anni di studenti telepati, nella sua testa non entra più nessuno, nemmeno bussando. Aggiusta termosifoni, finestre e, quando serve, supercriminali."
   }
  ]
 }

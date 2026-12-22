@@ -40,7 +40,7 @@ describe('Progressi nella versione dei giocatori', () => {
     expect(unlocked.some((t) => t.includes('Prima alleanza'))).toBe(true);
     expect(unlocked.some((t) => t.includes('Sfida del giorno'))).toBe(true);
     const names = result.roster.map((s) => getHero(data, s.heroId).name);
-    expect(box.textContent).toContain(`Nuovi nell’album (+5): ${names.join(', ')} · album 5/240`);
+    expect(box.textContent).toContain(`Nuovi nell’album (+5): ${names.join(', ')} · album 5/264`);
 
     // Schermata «Progressi»: riepilogo, obiettivi, album; si torna ai risultati.
     await user.click(within(box).getByRole('button', { name: 'Vedi i progressi' }));
@@ -48,7 +48,7 @@ describe('Progressi nella versione dei giocatori', () => {
     const summary = document.querySelector('.progress-summary')!.textContent!;
     const count = Object.keys(JSON.parse(localStorage.getItem(SAVE_KEY)!).achievements).length;
     expect(summary).toContain(`Obiettivi${count}/${ACHIEVEMENTS.length}`);
-    expect(summary).toContain('Album5/240');
+    expect(summary).toContain('Album5/264');
     expect(summary).toContain('Serie della Daily1 giorno');
     const items = screen.getAllByRole('listitem');
     expect(items).toHaveLength(ACHIEVEMENTS.length);
@@ -58,7 +58,7 @@ describe('Progressi nella versione dei giocatori', () => {
     await user.click(screen.getByRole('tab', { name: 'Album' }));
     const heroes = screen.getAllByRole('button').filter((b) => b.classList.contains('album-btn'));
     expect(heroes.map((b) => b.querySelector('.album-name')!.textContent).sort()).toEqual([...names].sort());
-    expect(document.querySelectorAll('.album-slot.is-empty')).toHaveLength(235);
+    expect(document.querySelectorAll('.album-slot.is-empty')).toHaveLength(259);
     await user.click(screen.getByRole('checkbox', { name: /Solo schierati/ }));
     expect(document.querySelectorAll('.album-slot')).toHaveLength(5);
     await user.click(heroes[0]);

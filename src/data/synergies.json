@@ -1,5 +1,5 @@
 {
- "meta": { "dataVersion": "0.9.0" },
+ "meta": { "dataVersion": "0.10.0" },
  "rules": [
   { "id": "affiliation", "type": "sharedFaction", "label": "Affiliazione", "minMembers": 2, "delta": 2 },
   { "id": "tight-team", "type": "sharedFaction", "label": "Squadra affiatata", "minMembers": 3, "delta": 1 },
@@ -165,7 +165,27 @@
   ["ossaia", "strega-di-cenere"],
   ["megafono", "panico"],
   ["pantomima", "maschera"],
-  ["protocollo", "zecca"]
+  ["protocollo", "zecca"],
+  ["bruma", "firn"],
+  ["bruma", "crepaccio"],
+  ["slavina", "buriana"],
+  ["morena", "firn"],
+  ["cordata", "letargo"],
+  ["parelio", "gelicidio"],
+  ["buriana", "grandine"],
+  ["disgelo", "cervo-bianco"],
+  ["salvavita", "pila"],
+  ["contatore", "interruttore"],
+  ["barlume", "stoppino"],
+  ["falena", "lucerna"],
+  ["mangiaspade", "bombo"],
+  ["giostraia", "trapezista"],
+  ["suggeritore", "chiromante"],
+  ["lampara", "abissa"],
+  ["fondale", "cantore-profondo"],
+  ["dormiveglia", "sonnambula"],
+  ["bidello", "leva"],
+  ["bidello", "dormiveglia"]
  ],
  "rivals": [
   ["bastione", "mastino"],
@@ -221,7 +241,15 @@
   ["veth-kar", "asteroide"],
   ["protocollo", "dravh"],
   ["gigante-rossa", "entropia"],
-  ["spiffero", "grimaldello"]
+  ["spiffero", "grimaldello"],
+  ["bruma", "disgelo"],
+  ["bruma", "re-frattura"],
+  ["bruma", "vecchio-faggio"],
+  ["slavina", "galaverna"],
+  ["gelicidio", "segugio"],
+  ["interruttore", "lucerna"],
+  ["fondale", "madama-cromo"],
+  ["dormiveglia", "dottor-morfeo"]
  ],
  "cooperativeBonds": [
   ["doc-sutura", "vipera"],

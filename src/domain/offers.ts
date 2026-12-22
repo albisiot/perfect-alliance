@@ -91,7 +91,7 @@ function identitiesMatching(assignable: AssignableHero[], conditions: DraftCondi
 
 /**
  * Tutte le coppie di condizioni su dimensioni diverse (in ordine di DRAFT_DIMENSIONS) con le identità che le
- * rispettano. Con 240 identità sono decine di migliaia di combinazioni per offerta: per
+ * rispettano. Con 264 identità sono decine di migliaia di combinazioni per offerta: per
  * contarle si usano indici numerici dei valori e un contatore per coppia, invece di chiavi testuali e mappe di
  * eroi per ogni gruppo, che erano la parte più lenta del draft (D-041).
  */
