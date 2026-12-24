@@ -1,6 +1,6 @@
 {
  "meta": {
-  "dataVersion": "0.13.0",
+  "dataVersion": "0.14.0",
   "note": "Personaggi originali e fittizi creati per il prototipo. Statistiche 0–99."
  },
  "heroes": [
@@ -18571,6 +18571,1505 @@
     "scoreDelta": 5
    },
    "bio": "Vecchio uomo-gufo della Corte Verde: dal ramo più alto ascolta i pensieri di tutto il bosco. Dà ottimi consigli, ma solo dopo mezzanotte e con un certo tono."
+  },
+  {
+   "id": "capolinea",
+   "characterId": "capolinea",
+   "name": "Capolinea",
+   "variantName": "Classico",
+   "universeId": "eclipse",
+   "factionIds": [
+    "dead_track"
+   ],
+   "originIds": [
+    "magic"
+   ],
+   "powers": [
+    {
+     "powerId": "creazione_di_portali",
+     "mastery": 92
+    },
+    {
+     "powerId": "magia_dimensionale",
+     "mastery": 88
+    },
+    {
+     "powerId": "vincolo_magico",
+     "mastery": 78
+    }
+   ],
+   "alignment": "villain",
+   "powerTier": "global",
+   "stats": {
+    "FOR": 32,
+    "VEL": 42,
+    "RES": 57,
+    "INT": 92,
+    "VOL": 90,
+    "PER": 79,
+    "ENE": 42,
+    "MAG": 87,
+    "PSI": 32,
+    "COM": 32,
+    "TEC": 42,
+    "FUR": 47
+   },
+   "roleAffinity": {
+    "tank": 25,
+    "assault": 40,
+    "specialist": 65,
+    "strategist": 95,
+    "support": 45
+   },
+   "passive": {
+    "id": "all-change",
+    "name": "Si scende tutti",
+    "description": "Al suo binario arriva chi dice lui, e nessuno riparte.",
+    "missionTypes": [
+     "magic",
+     "infiltration"
+    ],
+    "scoreDelta": 4
+   },
+   "bio": "Capostazione del Binario Morto, con un fischietto e un orario che cambia mentre lo leggi. Apre fermate fra una dimensione e l'altra, e decide lui chi deve scendere."
+  },
+  {
+   "id": "voce-guida",
+   "characterId": "voce-guida",
+   "name": "Voce Guida",
+   "variantName": "Classica",
+   "universeId": "eclipse",
+   "factionIds": [
+    "dead_track"
+   ],
+   "originIds": [
+    "technology"
+   ],
+   "powers": [
+    {
+     "powerId": "hacking_sovrumano",
+     "mastery": 90
+    },
+    {
+     "powerId": "traduzione_telepatica",
+     "mastery": 84
+    },
+    {
+     "powerId": "ipnosi_sovrumana",
+     "mastery": 80
+    }
+   ],
+   "alignment": "antihero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 20,
+    "VEL": 49,
+    "RES": 44,
+    "INT": 88,
+    "VOL": 69,
+    "PER": 72,
+    "ENE": 34,
+    "MAG": 20,
+    "PSI": 76,
+    "COM": 20,
+    "TEC": 92,
+    "FUR": 49
+   },
+   "roleAffinity": {
+    "tank": 20,
+    "assault": 25,
+    "specialist": 65,
+    "strategist": 93,
+    "support": 55
+   },
+   "passive": {
+    "id": "mind-the-gap",
+    "name": "Attenti al vuoto",
+    "description": "Quando dice di fare un passo indietro, lo fanno tutti.",
+    "missionTypes": [
+     "mental",
+     "infiltration"
+    ],
+    "scoreDelta": 4
+   },
+   "bio": "L'annunciatrice della metropolitana di Eclipse: una voce registrata che un giorno ha cominciato a improvvisare. Parla ogni lingua, entra in ogni impianto, e si scusa sempre per il disagio."
+  },
+  {
+   "id": "coincidenza",
+   "characterId": "coincidenza",
+   "name": "Coincidenza",
+   "variantName": "Classica",
+   "universeId": "eclipse",
+   "factionIds": [
+    "dead_track"
+   ],
+   "originIds": [
+    "magic"
+   ],
+   "powers": [
+    {
+     "powerId": "precognizione",
+     "mastery": 90
+    },
+    {
+     "powerId": "magia_dei_simboli",
+     "mastery": 82
+    },
+    {
+     "powerId": "trasmissione_mentale_di_immagini",
+     "mastery": 74
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 20,
+    "VEL": 43,
+    "RES": 38,
+    "INT": 90,
+    "VOL": 71,
+    "PER": 88,
+    "ENE": 20,
+    "MAG": 73,
+    "PSI": 53,
+    "COM": 23,
+    "TEC": 28,
+    "FUR": 33
+   },
+   "roleAffinity": {
+    "tank": 15,
+    "assault": 20,
+    "specialist": 55,
+    "strategist": 94,
+    "support": 65
+   },
+   "passive": {
+    "id": "perfect-timing",
+    "name": "Al minuto esatto",
+    "description": "Sa già chi manca all'appuntamento, e perché.",
+    "missionTypes": [
+     "investigation",
+     "magic"
+    ],
+    "scoreDelta": 4
+   },
+   "bio": "Legge il futuro negli orari dei treni: ritardi, binari, cambi all'ultimo minuto. Non ha mai perso una corsa in vita sua, e non crede al caso."
+  },
+  {
+   "id": "obliteratrice",
+   "characterId": "obliteratrice",
+   "name": "Obliteratrice",
+   "variantName": "Classica",
+   "universeId": "eclipse",
+   "factionIds": [
+    "dead_track"
+   ],
+   "originIds": [
+    "magic",
+    "technology"
+   ],
+   "powers": [
+    {
+     "powerId": "soppressione_dei_poteri",
+     "mastery": 88
+    },
+    {
+     "powerId": "maledizioni",
+     "mastery": 82
+    },
+    {
+     "powerId": "controllo_dei_metalli",
+     "mastery": 76
+    }
+   ],
+   "alignment": "villain",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 59,
+    "VEL": 61,
+    "RES": 63,
+    "INT": 51,
+    "VOL": 84,
+    "PER": 78,
+    "ENE": 53,
+    "MAG": 69,
+    "PSI": 10,
+    "COM": 69,
+    "TEC": 36,
+    "FUR": 36
+   },
+   "roleAffinity": {
+    "tank": 55,
+    "assault": 93,
+    "specialist": 50,
+    "strategist": 35,
+    "support": 25
+   },
+   "passive": {
+    "id": "void-ticket",
+    "name": "Corsa annullata",
+    "description": "Un timbro, e il potere del bersaglio non è più valido.",
+    "missionTypes": [
+     "combat",
+     "magic"
+    ],
+    "scoreDelta": 4
+   },
+   "bio": "Controlla i biglietti sul Binario Morto con una pinza che buca anche i poteri. Chi viaggia gratis riceve una multa, e la multa è una maledizione."
+  },
+  {
+   "id": "ultima-corsa",
+   "characterId": "ultima-corsa",
+   "name": "Ultima Corsa",
+   "variantName": "Classica",
+   "universeId": "eclipse",
+   "factionIds": [
+    "dead_track"
+   ],
+   "originIds": [
+    "magic"
+   ],
+   "powers": [
+    {
+     "powerId": "negromanzia",
+     "mastery": 90
+    },
+    {
+     "powerId": "controllo_degli_spiriti",
+     "mastery": 86
+    },
+    {
+     "powerId": "generazione_di_oscurita",
+     "mastery": 78
+    }
+   ],
+   "alignment": "villain",
+   "powerTier": "global",
+   "stats": {
+    "FOR": 33,
+    "VEL": 60,
+    "RES": 60,
+    "INT": 70,
+    "VOL": 88,
+    "PER": 72,
+    "ENE": 78,
+    "MAG": 90,
+    "PSI": 38,
+    "COM": 53,
+    "TEC": 0,
+    "FUR": 60
+   },
+   "roleAffinity": {
+    "tank": 25,
+    "assault": 94,
+    "specialist": 45,
+    "strategist": 60,
+    "support": 35
+   },
+   "passive": {
+    "id": "night-line",
+    "name": "Linea notturna",
+    "description": "Di notte i suoi passeggeri rispondono al fischio.",
+    "missionTypes": [
+     "combat",
+     "magic"
+    ],
+    "requiredMissionTags": [
+     "night"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Guida il treno di mezzanotte del Binario Morto, quello che non riporta indietro nessuno. Quando le serve una mano fischia, e i passeggeri mai scesi si alzano tutti insieme."
+  },
+  {
+   "id": "galleria",
+   "characterId": "galleria",
+   "name": "Galleria",
+   "variantName": "Classica",
+   "universeId": "eclipse",
+   "factionIds": [
+    "dead_track"
+   ],
+   "originIds": [
+    "magic"
+   ],
+   "powers": [
+    {
+     "powerId": "controllo_della_terra",
+     "mastery": 88
+    },
+    {
+     "powerId": "controllo_delle_ombre",
+     "mastery": 84
+    },
+    {
+     "powerId": "generazione_di_terremoti",
+     "mastery": 82
+    }
+   ],
+   "alignment": "villain",
+   "powerTier": "global",
+   "stats": {
+    "FOR": 84,
+    "VEL": 33,
+    "RES": 88,
+    "INT": 48,
+    "VOL": 80,
+    "PER": 64,
+    "ENE": 76,
+    "MAG": 60,
+    "PSI": 0,
+    "COM": 68,
+    "TEC": 10,
+    "FUR": 53
+   },
+   "roleAffinity": {
+    "tank": 75,
+    "assault": 93,
+    "specialist": 35,
+    "strategist": 30,
+    "support": 20
+   },
+   "passive": {
+    "id": "cave-in",
+    "name": "Volta che cede",
+    "description": "Sotto terra il soffitto è dalla sua parte.",
+    "missionTypes": [
+     "combat",
+     "superboss"
+    ],
+    "scoreDelta": 4
+   },
+   "bio": "Il buio di un tunnel scavato troppo in profondità, che ha imparato a muoversi e si è portato dietro la roccia. Chi ci entra sente un respiro sul collo, e non è il condizionatore."
+  },
+  {
+   "id": "catenaria",
+   "characterId": "catenaria",
+   "name": "Catenaria",
+   "variantName": "Classica",
+   "universeId": "eclipse",
+   "factionIds": [
+    "dead_track"
+   ],
+   "originIds": [
+    "technology"
+   ],
+   "powers": [
+    {
+     "powerId": "controllo_dell_elettricita",
+     "mastery": 90
+    },
+    {
+     "powerId": "controllo_del_magnetismo",
+     "mastery": 84
+    },
+    {
+     "powerId": "levitazione",
+     "mastery": 76
+    }
+   ],
+   "alignment": "antihero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 41,
+    "VEL": 83,
+    "RES": 51,
+    "INT": 59,
+    "VOL": 76,
+    "PER": 73,
+    "ENE": 95,
+    "MAG": 10,
+    "PSI": 0,
+    "COM": 73,
+    "TEC": 51,
+    "FUR": 31
+   },
+   "roleAffinity": {
+    "tank": 25,
+    "assault": 94,
+    "specialist": 65,
+    "strategist": 35,
+    "support": 25
+   },
+   "passive": {
+    "id": "high-voltage",
+    "name": "Alta tensione",
+    "description": "Fra rotaie, cavi e centrali è sempre sotto corrente.",
+    "missionTypes": [
+     "combat",
+     "catastrophe"
+    ],
+    "requiredMissionTags": [
+     "infrastructure"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Corrente della linea elettrica che una notte ha preso la forma di una donna e non è più rientrata nei cavi. Cammina a mezzo metro da terra, e quando si arrabbia si spegne mezza Eclipse."
+  },
+  {
+   "id": "locomotiva",
+   "characterId": "locomotiva",
+   "name": "Locomotiva",
+   "variantName": "Classica",
+   "universeId": "eclipse",
+   "factionIds": [
+    "dead_track"
+   ],
+   "originIds": [
+    "magic"
+   ],
+   "powers": [
+    {
+     "powerId": "superforza",
+     "mastery": 92
+    },
+    {
+     "powerId": "trasformazione_in_metallo",
+     "mastery": 86
+    },
+    {
+     "powerId": "generazione_di_fuoco_infernale",
+     "mastery": 80
+    }
+   ],
+   "alignment": "villain",
+   "powerTier": "global",
+   "stats": {
+    "FOR": 94,
+    "VEL": 58,
+    "RES": 94,
+    "INT": 27,
+    "VOL": 74,
+    "PER": 42,
+    "ENE": 68,
+    "MAG": 54,
+    "PSI": 0,
+    "COM": 64,
+    "TEC": 20,
+    "FUR": 5
+   },
+   "roleAffinity": {
+    "tank": 95,
+    "assault": 80,
+    "specialist": 20,
+    "strategist": 20,
+    "support": 15
+   },
+   "passive": {
+    "id": "full-steam",
+    "name": "A tutto vapore",
+    "description": "Più il nemico è grosso, più prende la rincorsa.",
+    "missionTypes": [
+     "superboss",
+     "combat"
+    ],
+    "scoreDelta": 4
+   },
+   "bio": "Treno a vapore posseduto che si è stancato delle rotaie e si è alzato su due gambe. In caldaia brucia fuoco infernale, e al posto del freno ha messo un fischio."
+  },
+  {
+   "id": "respingente",
+   "characterId": "respingente",
+   "name": "Respingente",
+   "variantName": "Classico",
+   "universeId": "eclipse",
+   "factionIds": [
+    "dead_track"
+   ],
+   "originIds": [
+    "magic",
+    "technology"
+   ],
+   "powers": [
+    {
+     "powerId": "campi_di_forza",
+     "mastery": 90
+    },
+    {
+     "powerId": "resistenza_alla_magia",
+     "mastery": 86
+    },
+    {
+     "powerId": "superforza",
+     "mastery": 78
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 80,
+    "VEL": 21,
+    "RES": 95,
+    "INT": 46,
+    "VOL": 90,
+    "PER": 54,
+    "ENE": 36,
+    "MAG": 36,
+    "PSI": 20,
+    "COM": 61,
+    "TEC": 20,
+    "FUR": 5
+   },
+   "roleAffinity": {
+    "tank": 96,
+    "assault": 40,
+    "specialist": 20,
+    "strategist": 35,
+    "support": 65
+   },
+   "passive": {
+    "id": "end-of-line",
+    "name": "Fine corsa",
+    "description": "Quello che arriva lanciato contro di lui, lì si ferma.",
+    "missionTypes": [
+     "rescue",
+     "combat"
+    ],
+    "requiredMissionTags": [
+     "civilians"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Golem di ferro e cemento messo in fondo al Binario Morto per fermare i treni senza freni. Ferma anche gli incantesimi, e chiede scusa a entrambi."
+  },
+  {
+   "id": "passeggero",
+   "characterId": "passeggero",
+   "name": "Passeggero",
+   "variantName": "Classico",
+   "universeId": "eclipse",
+   "factionIds": [
+    "dead_track"
+   ],
+   "originIds": [
+    "magic"
+   ],
+   "powers": [
+    {
+     "powerId": "teletrasporto",
+     "mastery": 86
+    },
+    {
+     "powerId": "intangibilita",
+     "mastery": 86
+    },
+    {
+     "powerId": "manipolazione_dell_ectoplasma",
+     "mastery": 76
+    }
+   ],
+   "alignment": "antihero",
+   "powerTier": "enhanced",
+   "stats": {
+    "FOR": 23,
+    "VEL": 70,
+    "RES": 53,
+    "INT": 66,
+    "VOL": 73,
+    "PER": 80,
+    "ENE": 23,
+    "MAG": 58,
+    "PSI": 38,
+    "COM": 43,
+    "TEC": 15,
+    "FUR": 92
+   },
+   "roleAffinity": {
+    "tank": 25,
+    "assault": 40,
+    "specialist": 94,
+    "strategist": 50,
+    "support": 45
+   },
+   "passive": {
+    "id": "wrong-stop",
+    "name": "Fermata sbagliata",
+    "description": "Attraversa le porte chiuse senza alzare gli occhi dal giornale.",
+    "missionTypes": [
+     "infiltration",
+     "investigation"
+    ],
+    "scoreDelta": 4
+   },
+   "bio": "Fantasma in cappotto e cartella che da quarant'anni aspetta la fermata giusta. Compare su ogni treno di Eclipse, chiede se manca molto e scende attraverso la parete."
+  },
+  {
+   "id": "pantegana",
+   "characterId": "pantegana",
+   "name": "Pantegana",
+   "variantName": "Classica",
+   "universeId": "eclipse",
+   "factionIds": [
+    "dead_track"
+   ],
+   "originIds": [
+    "mutation"
+   ],
+   "powers": [
+    {
+     "powerId": "controllo_degli_animali",
+     "mastery": 88
+    },
+    {
+     "powerId": "immunita_ai_veleni",
+     "mastery": 82
+    },
+    {
+     "powerId": "imitazione_delle_capacita_animali",
+     "mastery": 78
+    }
+   ],
+   "alignment": "antihero",
+   "powerTier": "enhanced",
+   "stats": {
+    "FOR": 56,
+    "VEL": 85,
+    "RES": 69,
+    "INT": 63,
+    "VOL": 73,
+    "PER": 91,
+    "ENE": 0,
+    "MAG": 0,
+    "PSI": 21,
+    "COM": 81,
+    "TEC": 15,
+    "FUR": 93
+   },
+   "roleAffinity": {
+    "tank": 35,
+    "assault": 68,
+    "specialist": 94,
+    "strategist": 35,
+    "support": 30
+   },
+   "passive": {
+    "id": "thousand-eyes",
+    "name": "Mille occhi nei muri",
+    "description": "Dove c'è una guardia, c'è anche un ratto che la guarda.",
+    "missionTypes": [
+     "infiltration",
+     "combat"
+    ],
+    "requiredMissionTags": [
+     "guards"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Regina delle gallerie sotto Eclipse, metà donna e metà ratto, con un esercito che passa da ogni buco. Mangia di tutto, veleno compreso, e si offende se la chiami topo."
+  },
+  {
+   "id": "sala-d-attesa",
+   "characterId": "sala-d-attesa",
+   "name": "Sala d'Attesa",
+   "variantName": "Classica",
+   "universeId": "eclipse",
+   "factionIds": [
+    "dead_track"
+   ],
+   "originIds": [
+    "magic"
+   ],
+   "powers": [
+    {
+     "powerId": "rallentamento_del_tempo",
+     "mastery": 88
+    },
+    {
+     "powerId": "guarigione_altrui",
+     "mastery": 84
+    },
+    {
+     "powerId": "scudi_mentali",
+     "mastery": 78
+    }
+   ],
+   "alignment": "villain",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 28,
+    "VEL": 15,
+    "RES": 78,
+    "INT": 66,
+    "VOL": 90,
+    "PER": 64,
+    "ENE": 38,
+    "MAG": 64,
+    "PSI": 60,
+    "COM": 23,
+    "TEC": 10,
+    "FUR": 23
+   },
+   "roleAffinity": {
+    "tank": 55,
+    "assault": 15,
+    "specialist": 30,
+    "strategist": 60,
+    "support": 94
+   },
+   "passive": {
+    "id": "take-a-number",
+    "name": "Prenda il numero",
+    "description": "Chi è ferito guarisce con calma. Chi ha fretta, no.",
+    "missionTypes": [
+     "rescue",
+     "mental"
+    ],
+    "scoreDelta": 4
+   },
+   "bio": "Stanza vivente del Binario Morto, con dodici sedie, una pianta finta e un orologio fermo. Chi si siede guarisce da tutto, ma quando si rialza fuori sono passati vent'anni."
+  },
+  {
+   "id": "bordone",
+   "characterId": "bordone",
+   "name": "Bordone",
+   "variantName": "Classico",
+   "universeId": "astral",
+   "factionIds": [
+    "void_pilgrims"
+   ],
+   "originIds": [
+    "cosmic"
+   ],
+   "powers": [
+    {
+     "powerId": "controllo_della_gravita",
+     "mastery": 88
+    },
+    {
+     "powerId": "magia_di_protezione",
+     "mastery": 84
+    },
+    {
+     "powerId": "levitazione",
+     "mastery": 72
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "global",
+   "stats": {
+    "FOR": 72,
+    "VEL": 30,
+    "RES": 90,
+    "INT": 48,
+    "VOL": 90,
+    "PER": 55,
+    "ENE": 62,
+    "MAG": 56,
+    "PSI": 10,
+    "COM": 56,
+    "TEC": 5,
+    "FUR": 15
+   },
+   "roleAffinity": {
+    "tank": 95,
+    "assault": 50,
+    "specialist": 25,
+    "strategist": 40,
+    "support": 60
+   },
+   "passive": {
+    "id": "moon-staff",
+    "name": "Passo pesante",
+    "description": "Pianta il bastone, e intorno a lui lo spazio sta fermo.",
+    "missionTypes": [
+     "cosmic",
+     "combat"
+    ],
+    "requiredMissionTags": [
+     "space"
+    ],
+    "scoreDelta": 4
+   },
+   "bio": "Pellegrino del Vuoto enorme e silenzioso, con un bastone ricavato dal nucleo di una luna. Dove lo pianta la gravità gli dà retta, e con lei i meteoriti, le navi e chi stava litigando."
+  },
+  {
+   "id": "eclittica",
+   "characterId": "eclittica",
+   "name": "Eclittica",
+   "variantName": "Classica",
+   "universeId": "astral",
+   "factionIds": [
+    "void_pilgrims"
+   ],
+   "originIds": [
+    "cosmic"
+   ],
+   "powers": [
+    {
+     "powerId": "manipolazione_dello_spazio",
+     "mastery": 86
+    },
+    {
+     "powerId": "controllo_della_luce",
+     "mastery": 84
+    },
+    {
+     "powerId": "volo",
+     "mastery": 80
+    }
+   ],
+   "alignment": "antihero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 24,
+    "VEL": 92,
+    "RES": 42,
+    "INT": 62,
+    "VOL": 66,
+    "PER": 84,
+    "ENE": 70,
+    "MAG": 29,
+    "PSI": 10,
+    "COM": 52,
+    "TEC": 15,
+    "FUR": 68
+   },
+   "roleAffinity": {
+    "tank": 20,
+    "assault": 55,
+    "specialist": 94,
+    "strategist": 45,
+    "support": 35
+   },
+   "passive": {
+    "id": "short-orbit",
+    "name": "Orbita corta",
+    "description": "Fra due pianeti conosce sempre un sentiero più breve.",
+    "missionTypes": [
+     "cosmic",
+     "infiltration"
+    ],
+    "scoreDelta": 4
+   },
+   "bio": "Cammina lungo le orbite come altri lungo un sentiero di montagna, con la luce che le fa da corrimano. Ha lasciato i Pellegrini del Vuoto tre volte, ed è sempre rientrata dalla parte opposta."
+  },
+  {
+   "id": "viatico",
+   "characterId": "viatico",
+   "name": "Viatico",
+   "variantName": "Classico",
+   "universeId": "astral",
+   "factionIds": [
+    "void_pilgrims"
+   ],
+   "originIds": [
+    "divine",
+    "magic"
+   ],
+   "powers": [
+    {
+     "powerId": "magia_rituale",
+     "mastery": 86
+    },
+    {
+     "powerId": "guarigione_altrui",
+     "mastery": 90
+    },
+    {
+     "powerId": "scudi_mentali",
+     "mastery": 76
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 23,
+    "VEL": 28,
+    "RES": 55,
+    "INT": 65,
+    "VOL": 88,
+    "PER": 65,
+    "ENE": 38,
+    "MAG": 86,
+    "PSI": 43,
+    "COM": 20,
+    "TEC": 5,
+    "FUR": 20
+   },
+   "roleAffinity": {
+    "tank": 35,
+    "assault": 15,
+    "specialist": 25,
+    "strategist": 55,
+    "support": 95
+   },
+   "passive": {
+    "id": "safe-journey",
+    "name": "Buon viaggio",
+    "description": "La sua benedizione tiene anche dove non c'è aria.",
+    "missionTypes": [
+     "cosmic",
+     "rescue"
+    ],
+    "scoreDelta": 4
+   },
+   "bio": "Pellegrino del Vuoto che benedice chi parte per lo spazio profondo e rimette in piedi chi ne torna. A tutti prepara anche un panino: la fede, dice, a stomaco vuoto non arriva lontano."
+  },
+  {
+   "id": "umrith",
+   "characterId": "umrith",
+   "name": "Matriarca Umrith",
+   "variantName": "Classica",
+   "universeId": "astral",
+   "factionIds": [
+    "vharn_empire"
+   ],
+   "originIds": [
+    "alien",
+    "psychic"
+   ],
+   "powers": [
+    {
+     "powerId": "mente_alveare",
+     "mastery": 92
+    },
+    {
+     "powerId": "duplicazione_corporea",
+     "mastery": 84
+    },
+    {
+     "powerId": "controllo_mentale",
+     "mastery": 82
+    }
+   ],
+   "alignment": "villain",
+   "powerTier": "global",
+   "stats": {
+    "FOR": 44,
+    "VEL": 39,
+    "RES": 64,
+    "INT": 92,
+    "VOL": 89,
+    "PER": 81,
+    "ENE": 29,
+    "MAG": 5,
+    "PSI": 92,
+    "COM": 44,
+    "TEC": 34,
+    "FUR": 20
+   },
+   "roleAffinity": {
+    "tank": 40,
+    "assault": 35,
+    "specialist": 30,
+    "strategist": 95,
+    "support": 50
+   },
+   "passive": {
+    "id": "one-mind",
+    "name": "Una sola volontà",
+    "description": "Cento corpi, un solo pensiero, nessuna discussione.",
+    "missionTypes": [
+     "mental",
+     "cosmic"
+    ],
+    "scoreDelta": 4
+   },
+   "bio": "Regina di una specie dell'Impero di Vharn che ha una sola mente e centinaia di corpi. Partecipa a ogni riunione del consiglio, di solito occupando tutte le sedie."
+  },
+  {
+   "id": "othul",
+   "characterId": "othul",
+   "name": "Carceriera Othul",
+   "variantName": "Classica",
+   "universeId": "astral",
+   "factionIds": [
+    "vharn_empire"
+   ],
+   "originIds": [
+    "alien",
+    "technology"
+   ],
+   "powers": [
+    {
+     "powerId": "aumento_della_gravita",
+     "mastery": 88
+    },
+    {
+     "powerId": "campi_di_forza",
+     "mastery": 84
+    },
+    {
+     "powerId": "congelamento_di_oggetti_e_bersagli",
+     "mastery": 80
+    }
+   ],
+   "alignment": "villain",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 67,
+    "VEL": 31,
+    "RES": 81,
+    "INT": 67,
+    "VOL": 89,
+    "PER": 77,
+    "ENE": 73,
+    "MAG": 0,
+    "PSI": 10,
+    "COM": 51,
+    "TEC": 61,
+    "FUR": 21
+   },
+   "roleAffinity": {
+    "tank": 70,
+    "assault": 40,
+    "specialist": 30,
+    "strategist": 50,
+    "support": 92
+   },
+   "passive": {
+    "id": "no-visitors",
+    "name": "Niente visite",
+    "description": "Nella sua cella pesa anche l'aria.",
+    "missionTypes": [
+     "cosmic",
+     "superboss"
+    ],
+    "scoreDelta": 4
+   },
+   "bio": "Dirige la prigione orbitale dell'Impero di Vharn, dove ogni cella ha la gravità su misura. Chi protesta finisce nel ghiaccio, e nel registro risulta tranquillo."
+  },
+  {
+   "id": "thessik",
+   "characterId": "thessik",
+   "name": "Thessik",
+   "variantName": "Classico",
+   "universeId": "astral",
+   "factionIds": [
+    "vharn_empire"
+   ],
+   "originIds": [
+    "alien"
+   ],
+   "powers": [
+    {
+     "powerId": "metamorfosi",
+     "mastery": 90
+    },
+    {
+     "powerId": "hacking_sovrumano",
+     "mastery": 82
+    },
+    {
+     "powerId": "mimetismo_visivo",
+     "mastery": 80
+    }
+   ],
+   "alignment": "villain",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 41,
+    "VEL": 74,
+    "RES": 51,
+    "INT": 81,
+    "VOL": 73,
+    "PER": 84,
+    "ENE": 5,
+    "MAG": 0,
+    "PSI": 29,
+    "COM": 59,
+    "TEC": 83,
+    "FUR": 95
+   },
+   "roleAffinity": {
+    "tank": 20,
+    "assault": 50,
+    "specialist": 95,
+    "strategist": 60,
+    "support": 20
+   },
+   "passive": {
+    "id": "certified-copy",
+    "name": "Copia conforme",
+    "description": "Ogni porta lo riconosce, e ogni volta come qualcun altro.",
+    "missionTypes": [
+     "infiltration",
+     "investigation"
+    ],
+    "requiredMissionTags": [
+     "security"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Spia dell'Impero di Vharn senza un volto proprio: copia chiunque, compresi il tesserino e le impronte. Una volta ha sostituito un ambasciatore per un anno, e la trattativa è andata meglio."
+  },
+  {
+   "id": "tagliola",
+   "characterId": "tagliola",
+   "name": "Tagliola",
+   "variantName": "Classico",
+   "universeId": "rift",
+   "factionIds": [
+    "threshold_hunters"
+   ],
+   "originIds": [
+    "magic"
+   ],
+   "powers": [
+    {
+     "powerId": "superforza",
+     "mastery": 88
+    },
+    {
+     "powerId": "controllo_dei_metalli",
+     "mastery": 84
+    },
+    {
+     "powerId": "vincolo_magico",
+     "mastery": 80
+    }
+   ],
+   "alignment": "antihero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 90,
+    "VEL": 45,
+    "RES": 74,
+    "INT": 32,
+    "VOL": 72,
+    "PER": 62,
+    "ENE": 25,
+    "MAG": 56,
+    "PSI": 0,
+    "COM": 86,
+    "TEC": 10,
+    "FUR": 35
+   },
+   "roleAffinity": {
+    "tank": 72,
+    "assault": 94,
+    "specialist": 45,
+    "strategist": 25,
+    "support": 20
+   },
+   "passive": {
+    "id": "snap-shut",
+    "name": "Scatto a molla",
+    "description": "Morde anche quello che un incantesimo lascia scappare.",
+    "missionTypes": [
+     "magic",
+     "combat"
+    ],
+    "requiredMissionTags": [
+     "arcane"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Trappola per mostri che a forza di morderli ha preso vita. I Cacciatori della Soglia la trasportano smontata nel carro, e la rimontano quando la pista si fa fresca."
+  },
+  {
+   "id": "esca",
+   "characterId": "esca",
+   "name": "Esca",
+   "variantName": "Classica",
+   "universeId": "rift",
+   "factionIds": [
+    "threshold_hunters"
+   ],
+   "originIds": [
+    "training",
+    "magic"
+   ],
+   "powers": [
+    {
+     "powerId": "illusioni_magiche",
+     "mastery": 86
+    },
+    {
+     "powerId": "scudi_mentali",
+     "mastery": 84
+    },
+    {
+     "powerId": "guarigione_altrui",
+     "mastery": 78
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "enhanced",
+   "stats": {
+    "FOR": 25,
+    "VEL": 68,
+    "RES": 40,
+    "INT": 62,
+    "VOL": 88,
+    "PER": 80,
+    "ENE": 5,
+    "MAG": 64,
+    "PSI": 35,
+    "COM": 52,
+    "TEC": 0,
+    "FUR": 62
+   },
+   "roleAffinity": {
+    "tank": 30,
+    "assault": 25,
+    "specialist": 65,
+    "strategist": 45,
+    "support": 92
+   },
+   "passive": {
+    "id": "this-way",
+    "name": "Da questa parte",
+    "description": "Il mostro segue lei, e i civili escono dall'altra porta.",
+    "missionTypes": [
+     "rescue",
+     "magic"
+    ],
+    "requiredMissionTags": [
+     "civilians"
+    ],
+    "scoreDelta": 4
+   },
+   "bio": "Cacciatrice della Soglia con il mestiere peggiore della squadra: farsi inseguire. I mostri la trovano irresistibile, e lei li porta sempre dove i colleghi hanno già scavato la buca."
+  },
+  {
+   "id": "relitto",
+   "characterId": "relitto",
+   "name": "Relitto",
+   "variantName": "Classico",
+   "universeId": "prime",
+   "factionIds": [
+    "deep_court"
+   ],
+   "originIds": [
+    "magic"
+   ],
+   "powers": [
+    {
+     "powerId": "superforza",
+     "mastery": 88
+    },
+    {
+     "powerId": "controllo_dell_acqua",
+     "mastery": 82
+    },
+    {
+     "powerId": "controllo_degli_spiriti",
+     "mastery": 78
+    }
+   ],
+   "alignment": "antihero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 88,
+    "VEL": 20,
+    "RES": 92,
+    "INT": 39,
+    "VOL": 71,
+    "PER": 44,
+    "ENE": 44,
+    "MAG": 55,
+    "PSI": 10,
+    "COM": 55,
+    "TEC": 5,
+    "FUR": 20
+   },
+   "roleAffinity": {
+    "tank": 95,
+    "assault": 60,
+    "specialist": 20,
+    "strategist": 30,
+    "support": 40
+   },
+   "passive": {
+    "id": "all-hands",
+    "name": "Equipaggio al completo",
+    "description": "Affondato una volta, sa come si tiene a galla chi annega.",
+    "missionTypes": [
+     "rescue",
+     "catastrophe"
+    ],
+    "scoreDelta": 4
+   },
+   "bio": "Nave da carico affondata nel 1911 che una notte si è rimessa in piedi, con l'equipaggio fantasma ancora a bordo. Fa la guardia alla Corte Abissale, e il capitano tiene il diario aggiornato."
+  },
+  {
+   "id": "caravella",
+   "characterId": "caravella",
+   "name": "Caravella",
+   "variantName": "Classica",
+   "universeId": "prime",
+   "factionIds": [
+    "deep_court"
+   ],
+   "originIds": [
+    "biological"
+   ],
+   "powers": [
+    {
+     "powerId": "manipolazione_dei_veleni",
+     "mastery": 90
+    },
+    {
+     "powerId": "controllo_dell_acqua",
+     "mastery": 80
+    },
+    {
+     "powerId": "mente_alveare",
+     "mastery": 78
+    }
+   ],
+   "alignment": "villain",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 46,
+    "VEL": 56,
+    "RES": 61,
+    "INT": 63,
+    "VOL": 77,
+    "PER": 75,
+    "ENE": 71,
+    "MAG": 10,
+    "PSI": 69,
+    "COM": 79,
+    "TEC": 0,
+    "FUR": 56
+   },
+   "roleAffinity": {
+    "tank": 40,
+    "assault": 94,
+    "specialist": 55,
+    "strategist": 50,
+    "support": 25
+   },
+   "passive": {
+    "id": "long-tentacles",
+    "name": "Tentacoli lunghi",
+    "description": "In mezzo alla folla i suoi tentacoli trovano sempre qualcuno.",
+    "missionTypes": [
+     "combat",
+     "mental"
+    ],
+    "requiredMissionTags": [
+     "crowd"
+    ],
+    "scoreDelta": 5
+   },
+   "bio": "Colonia di migliaia di meduse che ha deciso di essere una persona sola, e di prendersela con la superficie. Vota ogni scelta per alzata di tentacolo, e vince sempre la maggioranza velenosa."
+  },
+  {
+   "id": "cimice",
+   "characterId": "cimice",
+   "name": "Cimice",
+   "variantName": "Classica",
+   "universeId": "prime",
+   "factionIds": [
+    "sentinels"
+   ],
+   "originIds": [
+    "technology",
+    "training"
+   ],
+   "powers": [
+    {
+     "powerId": "riduzione_delle_dimensioni",
+     "mastery": 90
+    },
+    {
+     "powerId": "hacking_sovrumano",
+     "mastery": 84
+    },
+    {
+     "powerId": "occultamento_ai_sensori",
+     "mastery": 80
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 28,
+    "VEL": 76,
+    "RES": 43,
+    "INT": 82,
+    "VOL": 70,
+    "PER": 88,
+    "ENE": 5,
+    "MAG": 0,
+    "PSI": 0,
+    "COM": 64,
+    "TEC": 86,
+    "FUR": 94
+   },
+   "roleAffinity": {
+    "tank": 15,
+    "assault": 40,
+    "specialist": 95,
+    "strategist": 65,
+    "support": 25
+   },
+   "passive": {
+    "id": "on-the-wire",
+    "name": "In ascolto",
+    "description": "Dentro un computer nessuno pensa di cercare una persona.",
+    "missionTypes": [
+     "investigation",
+     "infiltration"
+    ],
+    "scoreDelta": 4
+   },
+   "bio": "Agente delle Sentinelle che si rimpicciolisce fino a entrare nei computer e leggerli dall'interno. Ha sventato due colpi di Stato, e una volta è rimasta chiusa in una tastiera per tutto il fine settimana."
+  },
+  {
+   "id": "doppiofondo",
+   "characterId": "doppiofondo",
+   "name": "Doppiofondo",
+   "variantName": "Classico",
+   "universeId": "prime",
+   "factionIds": [
+    "sentinels"
+   ],
+   "originIds": [
+    "training",
+    "experiment"
+   ],
+   "powers": [
+    {
+     "powerId": "creazione_di_dimensioni_tascabili",
+     "mastery": 88
+    },
+    {
+     "powerId": "invenzione_intuitiva_sovrumana",
+     "mastery": 82
+    },
+    {
+     "powerId": "teletrasporto_per_scambio_di_posizione",
+     "mastery": 78
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 31,
+    "VEL": 51,
+    "RES": 46,
+    "INT": 92,
+    "VOL": 74,
+    "PER": 82,
+    "ENE": 21,
+    "MAG": 20,
+    "PSI": 5,
+    "COM": 54,
+    "TEC": 74,
+    "FUR": 71
+   },
+   "roleAffinity": {
+    "tank": 25,
+    "assault": 40,
+    "specialist": 65,
+    "strategist": 94,
+    "support": 55
+   },
+   "passive": {
+    "id": "always-packed",
+    "name": "Tutto in valigia",
+    "description": "Per ogni guaio ha già in valigia quello che serve.",
+    "missionTypes": [
+     "investigation",
+     "rescue"
+    ],
+    "scoreDelta": 4
+   },
+   "bio": "Agente delle Sentinelle con una valigetta che dentro è grande come un magazzino: tende, scale, un elicottero smontato. Il problema non è cosa c'è, è ritrovarlo."
   }
  ]
 }

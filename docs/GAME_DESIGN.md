@@ -8,7 +8,7 @@ Riassunto operativo di come funziona il gioco e di come estenderlo. Le scelte ri
 2. **Conferma** — scelta del capitano.
 3. **Simulazione** — 100 missioni in 9 categorie, ognuna con pesi propri su statistiche, utilità dei poteri e ruoli chiave. Ogni partita le pesca con il proprio seed da un archivio di 200, sempre nelle stesse quantità per categoria e fascia di difficoltà (`classic.missionDraw`, D-077): con lo stesso seed le missioni sono le stesse (Daily Challenge compresa), e le anteprime del draft usano quelle della partita.
 4. **Risultati** — record, successi attesi, probabilità teorica del 100-0, MVP, categoria più debole, dettaglio riconciliato di ogni missione, obiettivi sbloccati ed eroi nuovi nell'album.
-5. **Progressi** (D-078) — serie di giorni di fila con una Daily conclusa (conta il giorno del seed; resta viva fino alla fine del giorno dopo), obiettivi sbloccati una volta per sempre, album con un posto per ciascuno dei 288 eroi (le varianti contano come lo stesso eroe). Tutto nel salvataggio locale, in `src/application/progress.ts`.
+5. **Progressi** (D-078) — serie di giorni di fila con una Daily conclusa (conta il giorno del seed; resta viva fino alla fine del giorno dopo), obiettivi sbloccati una volta per sempre, album con un posto per ciascuno dei 312 eroi (le varianti contano come lo stesso eroe). Tutto nel salvataggio locale, in `src/application/progress.ts`.
 
 ## Punteggio di una missione
 

@@ -1,5 +1,5 @@
 {
- "meta": { "dataVersion": "0.13.0" },
+ "meta": { "dataVersion": "0.14.0" },
  "rules": [
   { "id": "affiliation", "type": "sharedFaction", "label": "Affiliazione", "minMembers": 2, "delta": 4 },
   { "id": "tight-team", "type": "sharedFaction", "label": "Squadra affiatata", "minMembers": 3, "delta": 2 },
@@ -206,7 +206,28 @@
   ["cavallone", "risacca"],
   ["bonaccia", "salmastra"],
   ["vischio", "edera"],
-  ["barbagianni", "vecchio-faggio"]
+  ["barbagianni", "vecchio-faggio"],
+  ["capolinea", "galleria"],
+  ["locomotiva", "ultima-corsa"],
+  ["sala-d-attesa", "voce-guida"],
+  ["coincidenza", "passeggero"],
+  ["obliteratrice", "censore"],
+  ["catenaria", "polarita"],
+  ["respingente", "bidello"],
+  ["pantegana", "fessura"],
+  ["voce-guida", "antenna"],
+  ["bordone", "riverbero"],
+  ["eclittica", "orizzonte"],
+  ["viatico", "soglia"],
+  ["umrith", "ul-mar"],
+  ["othul", "inquisitrice-saal"],
+  ["thessik", "mira-esh"],
+  ["tagliola", "chiodo"],
+  ["esca", "segugio"],
+  ["relitto", "perla"],
+  ["caravella", "murena"],
+  ["cimice", "nebbia"],
+  ["doppiofondo", "silenzio"]
  ],
  "rivals": [
   ["bastione", "mastino"],
@@ -279,7 +300,16 @@
   ["insonnia", "dottor-morfeo"],
   ["marconista", "tor-velun"],
   ["bonaccia", "libeccio"],
-  ["vischio", "linfa"]
+  ["vischio", "linfa"],
+  ["capolinea", "coincidenza"],
+  ["locomotiva", "respingente"],
+  ["obliteratrice", "passeggero"],
+  ["ultima-corsa", "becchino"],
+  ["galleria", "stoppino"],
+  ["umrith", "asceta-ilun"],
+  ["othul", "ventura"],
+  ["thessik", "cronista"],
+  ["caravella", "gabbiano"]
  ],
  "cooperativeBonds": [
   ["doc-sutura", "vipera"],

@@ -1,7 +1,7 @@
 /**
  * Formato compatto del catalogo nel file del gioco (D-044).
  *
- * Il catalogo è fatto di lunghi elenchi di oggetti con gli stessi campi (291 eroi, 506 poteri, 200 missioni):
+ * Il catalogo è fatto di lunghi elenchi di oggetti con gli stessi campi (315 eroi, 506 poteri, 200 missioni):
  * scritti così, i nomi dei campi si ripetono migliaia di volte e i valori simili (le statistiche, le utilità)
  * finiscono lontani tra loro, quindi si comprimono male. `compact` li riscrive per colonne: un elenco di oggetti
  * con gli stessi campi diventa l'elenco dei campi più un elenco di valori per campo. `expand` ricostruisce gli
