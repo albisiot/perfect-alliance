@@ -1149,11 +1149,11 @@ div.hero-card-main {
   flex: 1;
 }
 
+/* Nome e riga sotto si leggono per intero: se non c'è posto vanno a capo, mai tagliati (D-088). */
 .hero-name-line,
 .hero-card .hero-meta {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 
 .hero-name {
@@ -2826,7 +2826,8 @@ div.hero-card-main {
 
 @media (min-width: 960px) {
   .candidate-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    /* Al massimo tre colonne (30%), ma mai più strette di 14,5rem: sotto, i nomi si spezzerebbero a metà parola (D-088). */
+    grid-template-columns: repeat(auto-fill, minmax(max(14.5rem, 30%), 1fr));
   }
 
   .mode-grid {

@@ -82,7 +82,11 @@ export function tinyProbability(p: number): string {
   return `${mant.toFixed(1).replace('.', ',')} × 10^${exp}`;
 }
 
+/** Nome leggibile di un tag. I tag degli alleati possono essere anche `faction:…` e `origin:…`: valgono i nomi della tassonomia. */
 export function tagLabel(data: GameData, tag: string): string {
+  const [group, id] = tag.split(':');
+  if (group === 'faction' && id) return `fazione ${name(data, 'factions', id)}`;
+  if (group === 'origin' && id) return `origine ${name(data, 'origins', id)}`;
   return data.tagLabels[tag] ?? data.taxonomy.missionTags[tag] ?? tag.replace(/^(\w+):/, '').replace(/_/g, ' ');
 }
 
