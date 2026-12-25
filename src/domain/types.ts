@@ -184,7 +184,11 @@ export type Taxonomy = {
 
 export type SynergyRule =
   | { id: string; type: 'sharedFaction'; label: string; minMembers: number; delta: number }
-  | { id: string; type: 'declaredPairs'; label: string; pairs: 'partners' | 'rivals'; deltaPerPair: number; limit: number }
+  /** Duo in squadra (D-086): vale in ogni missione. */
+  | { id: string; type: 'duoBond'; label: string; deltaPerDuo: number; limit: number }
+  /** Mossa combinata di un duo (D-086): vale solo nelle categorie di missioni del duo. */
+  | { id: string; type: 'duoMove'; label: string; deltaPerDuo: number; limit: number }
+  | { id: string; type: 'declaredPairs'; label: string; pairs: 'rivals'; deltaPerPair: number; limit: number }
   | { id: string; type: 'moralConflict'; label: string; delta: number }
   | { id: string; type: 'captainFitCrowd'; label: string; threshold: number; minMembers: number; delta: number }
   | { id: string; type: 'distinctPowerFamilies'; label: string; min: number; delta: number }
@@ -199,10 +203,17 @@ export type SynergyCombo = {
   missionTags?: string[]; // tutti richiesti
 };
 
+/** Duo dinamico (D-086): due identità legate e la loro mossa combinata, forte solo in certe categorie di missioni. */
+export type Duo = {
+  heroes: [string, string]; // characterId
+  move: string;
+  missionTypes: MissionType[];
+};
+
 export type SynergiesFile = {
   meta: { dataVersion: string };
   rules: SynergyRule[];
-  partners: [string, string][]; // characterId
+  duos: Duo[];
   rivals: [string, string][];
   cooperativeBonds: [string, string][]; // legami hero–villain che annullano il conflitto morale
   combos: SynergyCombo[];

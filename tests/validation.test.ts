@@ -162,7 +162,7 @@ describe('V02 ID e riferimenti', () => {
     a.heroes.heroes[0].factionIds = ['inesistente'];
     expect(validate(a).ok).toBe(false);
     const b = rawCopy();
-    b.synergies.partners.push(['nessuno', b.heroes.heroes[0].characterId]);
+    b.synergies.duos.push({ heroes: ['nessuno', b.heroes.heroes[0].characterId], move: 'Prova', missionTypes: ['combat'] });
     expect(validate(b).ok).toBe(false);
     const c = rawCopy();
     c.missions.missions[0].tags = ['tag_inesistente'];

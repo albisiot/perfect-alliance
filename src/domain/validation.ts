@@ -3,7 +3,7 @@
  * Gli errori bloccano; gli avvisi documentano lacune (es. poteri senza tag).
  */
 import type { Ruleset } from './config';
-import { buildGameData, resolvePowerTags, type GameData, type RawCatalog } from './catalog';
+import { buildGameData, pairKey, resolvePowerTags, type GameData, type RawCatalog } from './catalog';
 import { canCompleteRoster } from './matching';
 import {
   ALIGNMENTS,
@@ -241,12 +241,21 @@ export function validateCatalog(raw: RawCatalog, ruleset: Ruleset): ValidationRe
     if (ruleIds.has(r.id)) err(`synergies.rules[${r.id}]`, 'ID regola duplicato');
     ruleIds.add(r.id);
   });
+  synergies.duos.forEach((d, i) => {
+    const path = `synergies.duos[${i}]`;
+    if (!d.move?.trim()) err(path, 'Mossa combinata senza nome');
+    if (!d.missionTypes?.length) err(path, 'Mossa combinata senza categorie di missioni');
+    d.missionTypes?.forEach((t) => !MISSION_TYPES.includes(t) && err(path, `Tipo missione non valido: ${t}`));
+  });
   for (const [key, pairs] of [
-    ['partners', synergies.partners],
+    ['duos', synergies.duos.map((d) => d.heroes)],
     ['rivals', synergies.rivals],
     ['cooperativeBonds', synergies.cooperativeBonds],
   ] as const) {
+    const seen = new Set<string>();
     pairs.forEach(([a, b], i) => {
+      if (seen.has(pairKey(a, b))) err(`synergies.${key}[${i}]`, `Coppia ripetuta: ${a}–${b}`);
+      seen.add(pairKey(a, b));
       if (!characterIds.has(a) || !characterIds.has(b)) err(`synergies.${key}[${i}]`, `Identità sconosciuta nella coppia ${a}–${b}`);
       if (a === b) err(`synergies.${key}[${i}]`, 'Coppia con la stessa identità');
     });

@@ -5,6 +5,7 @@
  */
 import type { Ruleset } from './config';
 import type {
+  Duo,
   HeroVariant,
   HeroesFile,
   Mission,
@@ -36,8 +37,20 @@ export type HeroDerived = {
   allyTags: string[];
   captainFit: number;
   eligibleRoles: Role[];
+  /** I suoi ruoli migliori, quelli in cui fa funzionare un duo (D-086); a pari affinità valgono tutti. */
+  duoRoles: Role[];
   /** false se possiede poteri di rarità esclusa dal draft standard. */
   draftable: boolean;
+};
+
+/** Legami fra identità, indicizzati per non scorrere gli elenchi a ogni missione. Le coppie hanno chiave `pairKey`. */
+export type Bonds = {
+  duos: Map<string, Duo>;
+  duosOf: Map<string, Duo[]>;
+  /** Legami eroe–villain che annullano il conflitto morale. */
+  cooperative: Set<string>;
+  rivals: Set<string>;
+  rivalsOf: Map<string, string[]>;
 };
 
 export type GameData = {
@@ -56,6 +69,7 @@ export type GameData = {
   missions: Mission[];
   missionsById: Map<string, Mission>;
   synergies: SynergiesFile;
+  bonds: Bonds;
   missionSetId: string;
 };
 
@@ -123,6 +137,9 @@ export function deriveHero(
     (powerTagsById.get(a.powerId) ?? []).forEach((t) => tags.add(t));
     if (ruleset.draft.excludedRarities.includes(p.rarity)) draftable = false;
   }
+  const eligibleRoles = ROLES.filter((r) => (hero.roleAffinity[r] ?? 0) >= ruleset.roles.minAffinity);
+  const byAffinity = eligibleRoles.map((r) => hero.roleAffinity[r]).sort((a, b) => b - a);
+  const duoAffinity = byAffinity[Math.min(ruleset.roles.duoBestRoles, byAffinity.length) - 1];
   const allyTags = new Set(tags);
   hero.factionIds.forEach((f) => allyTags.add(`faction:${f}`));
   hero.originIds.forEach((o) => allyTags.add(`origin:${o}`));
@@ -135,7 +152,8 @@ export function deriveHero(
     powerTags: [...tags].sort(),
     allyTags: [...allyTags].sort(),
     captainFit: captainFitOf(hero, ruleset),
-    eligibleRoles: ROLES.filter((r) => (hero.roleAffinity[r] ?? 0) >= ruleset.roles.minAffinity),
+    eligibleRoles,
+    duoRoles: eligibleRoles.filter((r) => hero.roleAffinity[r] >= duoAffinity),
     draftable,
   };
 }
@@ -143,6 +161,31 @@ export function deriveHero(
 export function sortMissions(missions: Mission[]): Mission[] {
   return missions.slice().sort((a, b) => a.difficulty - b.difficulty || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }
+
+/** Chiave di una coppia di identità, uguale nei due versi. */
+export const pairKey = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`);
+
+function indexBonds(synergies: SynergiesFile): Bonds {
+  const bonds: Bonds = { duos: new Map(), duosOf: new Map(), cooperative: new Set(synergies.cooperativeBonds.map(([a, b]) => pairKey(a, b))), rivals: new Set(), rivalsOf: new Map() };
+  const push = <T>(map: Map<string, T[]>, key: string, value: T) => {
+    const list = map.get(key);
+    if (list) list.push(value);
+    else map.set(key, [value]);
+  };
+  for (const duo of synergies.duos) {
+    bonds.duos.set(pairKey(...duo.heroes), duo);
+    for (const id of duo.heroes) push(bonds.duosOf, id, duo);
+  }
+  for (const [a, b] of synergies.rivals) {
+    bonds.rivals.add(pairKey(a, b));
+    push(bonds.rivalsOf, a, b);
+    push(bonds.rivalsOf, b, a);
+  }
+  return bonds;
+}
+
+/** L'altra identità del duo. */
+export const duoPartner = (duo: Duo, characterId: string): string => (duo.heroes[0] === characterId ? duo.heroes[1] : duo.heroes[0]);
 
 /** Costruisce i dati di gioco. Non valida: chiamare validateCatalog prima (vedi loadGameData). */
 export function buildGameData(raw: RawCatalog, ruleset: Ruleset): GameData {
@@ -165,6 +208,7 @@ export function buildGameData(raw: RawCatalog, ruleset: Ruleset): GameData {
     missions,
     missionsById: new Map(missions.map((m) => [m.id, m])),
     synergies: raw.synergies,
+    bonds: indexBonds(raw.synergies),
     missionSetId: raw.missions.meta.missionSetId,
   };
 }

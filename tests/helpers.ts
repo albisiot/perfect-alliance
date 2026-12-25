@@ -74,7 +74,7 @@ export function makeMission(m: Partial<Mission> & { id: string }): Mission {
   };
 }
 
-export const EMPTY_SYNERGIES: SynergiesFile = { meta: { dataVersion: 'test' }, rules: [], partners: [], rivals: [], cooperativeBonds: [], combos: [] };
+export const EMPTY_SYNERGIES: SynergiesFile = { meta: { dataVersion: 'test' }, rules: [], duos: [], rivals: [], cooperativeBonds: [], combos: [] };
 
 /** Catalogo di fixture: tassonomia, poteri e tag reali; eroi, missioni e sinergie forniti dal test. */
 export function fixtureData(opts: { heroes: HeroVariant[]; missions?: Mission[]; synergies?: SynergiesFile; ruleset?: Ruleset }): GameData {

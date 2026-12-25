@@ -84,11 +84,13 @@ export function generateOffer(state: RunState, data: GameData, rerollIndex = 0, 
   return strategy.generate({
     data,
     round,
+    team: state.picks,
     freeRoles: freeRoles(state),
     assignable,
     usedConditionKeys,
     excludeKeys,
     rng: streamFor(state.seed, 'offer', state.modeId, round, rerollIndex),
+    runRng: streamFor(state.seed, 'offer-run', state.modeId),
     rerollIndex,
   });
 }

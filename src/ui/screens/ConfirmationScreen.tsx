@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'preact/hooks';
-import { categoryPreview, teamSynergies } from '../../application/selectors';
+import { categoryPreview } from '../../application/selectors';
 import { getDerived, getHero } from '../../domain/catalog';
 import { runMissions } from '../../domain/missions';
 import { getMode } from '../../domain/modes';
 import { HeroAvatar } from '../components/HeroAvatar';
 import { HeroDetail } from '../components/HeroDetail';
 import { RunInfo } from '../components/RunInfo';
+import { SynergyList } from '../components/SynergyList';
 import { useGame } from '../context';
 import { name, roleName, signed } from '../format';
 import { MISSION_TYPE_ICONS, T } from '../strings';
@@ -16,7 +17,6 @@ export function ConfirmationScreen() {
   const mode = getMode(run.modeId);
   const hide = !!mode.hideStatsDuringDraft;
   const [detailId, setDetailId] = useState<string | null>(null);
-  const synergies = useMemo(() => teamSynergies(run.picks, data), [run.picks, data]);
   const preview = useMemo(() => (hide ? [] : categoryPreview(run.picks, data, runMissions(run.seed, data))), [hide, run.picks, run.seed, data]);
 
   return (
@@ -63,20 +63,7 @@ export function ConfirmationScreen() {
 
       <section className="card" aria-labelledby="syn-title">
         <h2 id="syn-title">{T.synergies}</h2>
-        {hide ? (
-          <p className="muted small">{T.hiddenSynergies}</p>
-        ) : synergies.length === 0 ? (
-          <p className="muted small">{T.noSynergies}</p>
-        ) : (
-          <ul className="modifier-list">
-            {synergies.map((m) => (
-              <li key={m.id} className={m.delta < 0 ? 'is-neg' : 'is-pos'}>
-                <span>{m.label}</span>
-                <span className="num">{signed(m.delta, 0)}</span>
-              </li>
-            ))}
-          </ul>
-        )}
+        <SynergyList roster={run.picks} hide={hide} />
         <p className="help">Le combinazioni di poteri complementari e le passive si attivano solo nelle missioni pertinenti.</p>
         {!hide && (
           <ul className="preview-list">

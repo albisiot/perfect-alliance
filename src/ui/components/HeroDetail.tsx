@@ -1,3 +1,4 @@
+import { heroBonds } from '../../application/selectors';
 import { getDerived, getHero } from '../../domain/catalog';
 import { ROLES } from '../../domain/types';
 import { useGame } from '../context';
@@ -6,12 +7,14 @@ import { T, MISSION_TYPE_ICONS } from '../strings';
 import { HeroAvatar } from './HeroAvatar';
 import { Modal } from './Modal';
 import { StatBars } from './StatBars';
+import { MissionTypeNames } from './SynergyList';
 
 export function HeroDetail({ heroId, onClose, hideStats }: { heroId: string; onClose: () => void; hideStats?: boolean }) {
   const { data } = useGame();
   const hero = getHero(data, heroId);
   const d = getDerived(data, heroId);
   const labels = data.taxonomy.missionTags;
+  const bonds = heroBonds(hero.characterId, data);
   return (
     <Modal
       onClose={onClose}
@@ -117,6 +120,38 @@ export function HeroDetail({ heroId, onClose, hideStats }: { heroId: string; onC
           {hero.passive.requiredAllyTags?.length ? ` · alleati con: ${hero.passive.requiredAllyTags.map((t) => tagLabel(data, t)).join(', ')}` : ''}
           {!hideStats && ` · ${hero.passive.scoreDelta > 0 ? '+' : ''}${hero.passive.scoreDelta}`}
         </p>
+      </section>
+
+      <section>
+        <h3>{T.bonds}</h3>
+        {hideStats ? (
+          <p className="muted small">{T.hiddenSynergies}</p>
+        ) : (
+          <>
+            {bonds.duos.length === 0 && bonds.rivals.length === 0 && <p className="muted small">{T.noBonds}</p>}
+            {bonds.duos.length > 0 && <p className="muted small">{T.duoHint}</p>}
+            {bonds.duos.length > 0 && (
+              <ul className="bond-list">
+                {bonds.duos.map((d) => (
+                  <li key={d.partner.id}>
+                    <HeroAvatar hero={d.partner} size="sm" />
+                    <span>
+                      <b>{d.partner.name}</b>
+                      <span className="table-sub">
+                        {d.move}: <MissionTypeNames types={d.missionTypes} />
+                      </span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {bonds.rivals.length > 0 && (
+              <p className="small">
+                {T.rivalOf} {bonds.rivals.map((h) => h.name).join(', ')}
+              </p>
+            )}
+          </>
+        )}
       </section>
     </Modal>
   );

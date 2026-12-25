@@ -184,8 +184,8 @@ describe('S06 limiti e riconciliazione', () => {
       synergies: {
         ...EMPTY_SYNERGIES,
         rules: [
-          { id: 's1', type: 'distinctPowerFamilies', label: 'S1', min: 0, delta: 10 },
-          { id: 's2', type: 'captainFitCrowd', label: 'S2', threshold: 0, minMembers: 1, delta: 10 },
+          { id: 's1', type: 'distinctPowerFamilies', label: 'S1', min: 0, delta: 15 },
+          { id: 's2', type: 'captainFitCrowd', label: 'S2', threshold: 0, minMembers: 1, delta: 15 },
         ],
       },
     });
@@ -193,7 +193,7 @@ describe('S06 limiti e riconciliazione', () => {
     const b = calculateMissionScore(team, 'p0', fx.missions[0], fx);
     expect(b.passives.raw).toBe(40);
     expect(b.passives.value).toBe(rs.passiveCap.max);
-    expect(b.synergy.raw).toBe(20);
+    expect(b.synergy.raw).toBe(30);
     expect(b.synergy.value).toBe(rs.synergyCap.max);
     const mods = breakdownModifiers(b);
     expect(mods.some((m) => m.id === 'passives:cap')).toBe(true);

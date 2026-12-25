@@ -3,8 +3,8 @@
  * Le regole sono dati dichiarativi (synergies.json); ogni `type` ha un valutatore registrato qui.
  * Per aggiungere un nuovo tipo di regola: aggiungere il caso a SynergyRule e un valutatore.
  */
-import type { GameData, HeroDerived } from './catalog';
-import type { HeroVariant, Mission, Modifier, Role, SynergyRule } from './types';
+import { pairKey, type GameData, type HeroDerived } from './catalog';
+import type { Duo, HeroVariant, Mission, Modifier, Role, SynergyRule } from './types';
 
 export type TeamMember = { hero: HeroVariant; derived: HeroDerived; role: Role };
 
@@ -16,24 +16,21 @@ export type SynergyContext = {
 
 type Evaluator<T extends SynergyRule> = (rule: T, ctx: SynergyContext) => Modifier[];
 
-const pairKey = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`);
+type MemberPair = { key: string; a: TeamMember; b: TeamMember };
 
-function presentPairs(pairs: [string, string][], members: TeamMember[]): [string, string][] {
-  const ids = new Set(members.map((m) => m.hero.characterId));
-  const seen = new Set<string>();
-  const out: [string, string][] = [];
-  for (const [a, b] of pairs) {
-    const k = pairKey(a, b);
-    if (ids.has(a) && ids.has(b) && !seen.has(k)) {
-      seen.add(k);
-      out.push([a, b]);
-    }
-  }
-  return out;
+/** Coppie di compagni di squadra con la loro chiave (`pairKey`), nell'ordine della squadra. */
+function memberPairs(members: TeamMember[]): MemberPair[] {
+  return members.flatMap((a, i) => members.slice(i + 1).map((b) => ({ key: pairKey(a.hero.characterId, b.hero.characterId), a, b })));
 }
 
-function nameOfCharacter(ctx: SynergyContext, characterId: string): string {
-  return ctx.members.find((m) => m.hero.characterId === characterId)?.hero.name ?? characterId;
+/** Duo formati dalla squadra; `active` se ognuno dei due è in uno dei suoi ruoli migliori (`duoRoles`): solo allora danno punti. */
+export type PresentDuo = MemberPair & { duo: Duo; active: boolean };
+
+export function presentDuos(data: GameData, members: TeamMember[]): PresentDuo[] {
+  return memberPairs(members).flatMap((p) => {
+    const duo = data.bonds.duos.get(p.key);
+    return duo ? [{ ...p, duo, active: [p.a, p.b].every((m) => m.derived.duoRoles.includes(m.role)) }] : [];
+  });
 }
 
 /** Applica un limite (positivo o negativo) a una lista di modificatori, aggiungendo una voce di riconciliazione. */
@@ -55,21 +52,29 @@ const evaluators: { [K in SynergyRule['type']]: Evaluator<Extract<SynergyRule, {
     const name = ctx.data.taxonomy.factions.find((f) => f.id === best!.id)?.name ?? best.id;
     return [{ id: rule.id, label: `${rule.label} (${name}, ${best.n} membri)`, delta: rule.delta }];
   },
+  duoBond(rule, ctx) {
+    const items = presentDuos(ctx.data, ctx.members)
+      .filter(({ active }) => active)
+      .map(({ key, a, b }) => ({ id: `${rule.id}:${key}`, label: `${rule.label}: ${a.hero.name} e ${b.hero.name}`, delta: rule.deltaPerDuo }));
+    return limitItems(items, rule.limit, rule.id, rule.label);
+  },
+  duoMove(rule, ctx) {
+    const items = presentDuos(ctx.data, ctx.members)
+      .filter(({ active, duo }) => active && duo.missionTypes.includes(ctx.mission.type))
+      .map(({ key, duo, a, b }) => ({ id: `${rule.id}:${key}`, label: `${rule.label}: ${duo.move} (${a.hero.name} e ${b.hero.name})`, delta: rule.deltaPerDuo }));
+    return limitItems(items, rule.limit, rule.id, rule.label);
+  },
   declaredPairs(rule, ctx) {
-    const pairs = presentPairs(ctx.data.synergies[rule.pairs], ctx.members);
-    const items = pairs.map(([a, b]) => ({
-      id: `${rule.id}:${pairKey(a, b)}`,
-      label: `${rule.label}: ${nameOfCharacter(ctx, a)} e ${nameOfCharacter(ctx, b)}`,
-      delta: rule.deltaPerPair,
-    }));
+    const items = memberPairs(ctx.members)
+      .filter((p) => ctx.data.bonds[rule.pairs].has(p.key))
+      .map(({ key, a, b }) => ({ id: `${rule.id}:${key}`, label: `${rule.label}: ${a.hero.name} e ${b.hero.name}`, delta: rule.deltaPerPair }));
     return limitItems(items, rule.limit, rule.id, rule.label);
   },
   moralConflict(rule, ctx) {
     const heroes = ctx.members.filter((m) => m.hero.alignment === 'hero');
     const villains = ctx.members.filter((m) => m.hero.alignment === 'villain');
     if (!heroes.length || !villains.length) return [];
-    const bonds = new Set(ctx.data.synergies.cooperativeBonds.map(([a, b]) => pairKey(a, b)));
-    const unbonded = heroes.some((h) => villains.some((v) => !bonds.has(pairKey(h.hero.characterId, v.hero.characterId))));
+    const unbonded = heroes.some((h) => villains.some((v) => !ctx.data.bonds.cooperative.has(pairKey(h.hero.characterId, v.hero.characterId))));
     return unbonded ? [{ id: rule.id, label: rule.label, delta: rule.delta }] : [];
   },
   captainFitCrowd(rule, ctx) {
@@ -106,7 +111,15 @@ export function evaluateSynergies(ctx: SynergyContext, skipTypes: ReadonlySet<Sy
   return out;
 }
 
-/** Sinergie indipendenti dalla missione (per la schermata di conferma). */
+/** Regole che dipendono dalla missione: fuori dalle sinergie di squadra mostrate prima della simulazione. */
+const MISSION_RULES: ReadonlySet<SynergyRule['type']> = new Set(['complementaryCombos', 'duoMove']);
+
+/** Punti di una regola dei duo (0 se il catalogo non la usa), per mostrarli nell'interfaccia. */
+export function duoDelta(data: GameData, type: 'duoBond' | 'duoMove'): number {
+  return data.synergies.rules.reduce((s, r) => (r.type === type ? s + r.deltaPerDuo : s), 0);
+}
+
+/** Sinergie indipendenti dalla missione (per il draft e la schermata di conferma). */
 export function evaluateTeamSynergies(data: GameData, members: TeamMember[]): Modifier[] {
   const neutral: Mission = {
     id: '__team__',
@@ -119,7 +132,7 @@ export function evaluateTeamSynergies(data: GameData, members: TeamMember[]): Mo
     statWeights: {},
     primaryRoles: [],
   };
-  return evaluateSynergies({ data, members, mission: neutral }, new Set(['complementaryCombos']));
+  return evaluateSynergies({ data, members, mission: neutral }, MISSION_RULES);
 }
 
 /** Passive attive: al massimo una attivazione per eroe; i tag alleati sono verificati solo sui compagni. */

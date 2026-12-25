@@ -21,7 +21,7 @@ import { commitPick, createRun, freeRoles, getValidRoles, type RunState } from '
 import { difficultyBandOf, runMissions } from '../src/domain/missions.ts';
 import { streamFor, type Rng } from '../src/domain/rng.ts';
 import { buildTeam, calculateMissionScore, captainScore, finalScore, missionProbabilities, simulateMissions, successProbability, type TeamSlot } from '../src/domain/simulation.ts';
-import type { TeamMember } from '../src/domain/synergies.ts';
+import { duoDelta, presentDuos, type TeamMember } from '../src/domain/synergies.ts';
 import { MISSION_TYPES, ROLES, STAT_KEYS, type HeroVariant, type Mission, type Role, type RosterSlot } from '../src/domain/types.ts';
 import { loadGameData } from '../src/domain/validation.ts';
 
@@ -71,7 +71,7 @@ function argmax<T>(items: T[], key: (t: T) => number[]): T {
   return best;
 }
 
-const placeholderDerived: HeroDerived = { overall: NEUTRAL_PROFILE.stat, categories: [], powerTags: [], allyTags: [], captainFit: NEUTRAL_PROFILE.stat, eligibleRoles: [...ROLES], draftable: true };
+const placeholderDerived: HeroDerived = { overall: NEUTRAL_PROFILE.stat, categories: [], powerTags: [], allyTags: [], captainFit: NEUTRAL_PROFILE.stat, eligibleRoles: [...ROLES], duoRoles: [...ROLES], draftable: true };
 
 function placeholder(role: Role): TeamMember {
   const hero: HeroVariant = {
@@ -218,6 +218,10 @@ type Chunk = {
   heroRoleUse: Record<string, number>;
   catWins: Record<string, number>;
   catExpected: Record<string, number>;
+  /** Per draft: duo in squadra, duo attivi (ruoli migliori), missioni con una mossa combinata attiva (D-086). */
+  duos: number[];
+  activeDuos: number[];
+  moveMissions: number;
   offers: number;
   offersGe3: number;
   fallbacks: number;
@@ -229,7 +233,7 @@ type Chunk = {
 };
 
 function runChunk(strategy: StrategyId, from: number, to: number): Chunk {
-  const c: Chunk = { strategy, drafts: 0, valid: 0, wins: [], expected: [], logPerfect: [], heroUse: {}, heroRoleUse: {}, catWins: {}, catExpected: {}, offers: 0, offersGe3: 0, fallbacks: 0, emptyOffers: 0, pairCounts: {}, draftMs: 0, simMs: 0, errors: [] };
+  const c: Chunk = { strategy, drafts: 0, valid: 0, wins: [], expected: [], logPerfect: [], heroUse: {}, heroRoleUse: {}, catWins: {}, catExpected: {}, duos: [], activeDuos: [], moveMissions: 0, offers: 0, offersGe3: 0, fallbacks: 0, emptyOffers: 0, pairCounts: {}, draftMs: 0, simMs: 0, errors: [] };
   const inc = (o: Record<string, number>, k: string, v = 1) => (o[k] = (o[k] ?? 0) + v);
   for (let i = from; i < to; i++) {
     const seed = `BAL-${i}`;
@@ -258,6 +262,11 @@ function runChunk(strategy: StrategyId, from: number, to: number): Chunk {
       c.wins.push(results.filter((r) => r.success).length);
       c.expected.push(results.reduce((s, r) => s + r.probability, 0));
       c.logPerfect.push(results.reduce((s, r) => s + Math.log(r.probability), 0));
+      const duos = presentDuos(data, buildTeam(run.picks, data).map((s) => s.member!));
+      const active = duos.filter((d) => d.active);
+      c.duos.push(duos.length);
+      c.activeDuos.push(active.length);
+      c.moveMissions += results.filter((r) => active.some((d) => d.duo.missionTypes.includes(r.type))).length;
       for (const p of run.picks) {
         inc(c.heroUse, getHero(data, p.heroId).characterId);
         inc(c.heroRoleUse, `${getHero(data, p.heroId).characterId}|${p.role}`);
@@ -289,6 +298,9 @@ function mergeChunks(chunks: Chunk[]): Chunk {
     add(out.heroRoleUse, c.heroRoleUse);
     add(out.catWins, c.catWins);
     add(out.catExpected, c.catExpected);
+    out.duos.push(...c.duos);
+    out.activeDuos.push(...c.activeDuos);
+    out.moveMissions += c.moveMissions;
     out.offers += c.offers;
     out.offersGe3 += c.offersGe3;
     out.fallbacks += c.fallbacks;
@@ -462,7 +474,7 @@ function report(results: Record<StrategyId, Chunk>, oracleTeams: OracleTeam[], d
   L.push(`- Catalogo: ${data.heroes.length} varianti, ${new Set(data.heroes.map((h) => h.characterId)).size} identità, ${data.powers.length} poteri, ${data.missions.length} missioni in archivio.`);
   L.push(`- Missioni: ogni partita ne pesca ${rs.classic.missionCount} dall'archivio con il proprio seed, sempre con le stesse quantità per categoria e fascia di difficoltà (\`missionDraw\`, D-077).`);
   L.push(`- Punteggio: specializzazione ×${rs.specialization.factor} attorno a ${rs.specialization.pivot}, adattamento al ruolo ${rs.roleFit.base} + ${rs.roleFit.affinityWeight} × affinità/100, ruolo non chiave ×${rs.primaryFactor.secondary}, distacco ×${rs.amplification.factor} attorno a ${rs.amplification.pivot} (D-081).`);
-  L.push(`- Probabilità: logistic((score − difficoltà + ${rs.probability.advantageBias}) / ${rs.probability.temperature}), limiti ${rs.probability.min}–${rs.probability.max}.`);
+  L.push(`- Probabilità: logistic((score − difficoltà ${rs.probability.advantageBias < 0 ? '−' : '+'} ${Math.abs(rs.probability.advantageBias)}) / ${rs.probability.temperature}), limiti ${rs.probability.min}–${rs.probability.max}.`);
   L.push(`- ${drafts.toLocaleString('it-IT')} draft per strategia con seed fisse \`BAL-0 … BAL-${drafts - 1}\` (le stesse per tutte le strategie; Worst solo i primi ${draftsFor('worst', drafts).toLocaleString('it-IT')}); durata totale ${f1(elapsedS)} s su ${os.cpus().length} core.`);
   L.push(`- Balanced valuta ogni (candidato, ruolo) su un campione stratificato di ${SAMPLE_SIZE} missioni della partita, con gli slot vuoti riempiti da un profilo neutro (statistiche ${NEUTRAL_PROFILE.stat}, affinità ${NEUTRAL_PROFILE.affinity}, nessun tag/potere/sinergia) e sceglie il capitano migliore; Worst usa la stessa stima ma prende apposta la scelta peggiore; le altre strategie usano il capitano predefinito.`);
   L.push('- Le strategie vedono solo l’offerta del round corrente. L’oracle è una ricerca offline sull’intero catalogo e sull’intero archivio di missioni e non è un avversario giocabile.', '');
@@ -524,6 +536,23 @@ function report(results: Record<StrategyId, Chunk>, oracleTeams: OracleTeam[], d
   }
   L.push('');
 
+  L.push('## Duo dinamici (D-086)', '');
+  L.push(
+    `In ${rs.draft.duoRounds} round a partita l’offerta contiene il compagno di un eroe già scelto. Se ognuno dei due è in uno dei suoi ${rs.roles.duoBestRoles} ruoli migliori il duo è attivo: ${duoDelta(data, 'duoBond')} punti in ogni missione e altri ${duoDelta(data, 'duoMove')} nelle due categorie della sua mossa.`,
+    '',
+  );
+  L.push('| Strategia | Draft con un duo | Con un duo attivo | Con due o più attivi | Missioni con mossa attiva (media) | Successi medi con duo attivo | Senza |', '|---|---|---|---|---|---|---|');
+  for (const s of STRATEGIES) {
+    const c = results[s];
+    const share = (a: number[], min: number) => pc(a.filter((n) => n >= min).length / a.length);
+    const winsWhere = (test: (n: number) => boolean) => {
+      const w = c.wins.filter((_, i) => test(c.activeDuos[i]));
+      return w.length ? f2(mean(w)) : 'n/d';
+    };
+    L.push(`| ${STRATEGY_LABEL[s]} | ${share(c.duos, 1)} | ${share(c.activeDuos, 1)} | ${share(c.activeDuos, 2)} | ${f1(c.moveMissions / c.drafts)} | ${winsWhere((n) => n > 0)} | ${winsWhere((n) => n === 0)} |`);
+  }
+  L.push('');
+
   L.push('## Offerte (stessa generazione per tutte le strategie fino alla prima scelta divergente; dati della strategia Random)', '');
   L.push(`- Offerte generate: ${r.offers.toLocaleString('it-IT')}; con ≥ 3 identità eleggibili: ${pc(offersGe3)}; fallback: ${pc(fallback, 2)}; offerte vuote: ${r.emptyOffers}.`, '');
   L.push('| Coppia di dimensioni | Frequenza |', '|---|---|');
@@ -567,7 +596,7 @@ function report(results: Record<StrategyId, Chunk>, oracleTeams: OracleTeam[], d
   L.push('## Note', '');
   L.push('- I target sono orientativi e riferiti a un catalogo a regime (200+ eroi): con ~40 identità le metriche di varietà delle offerte possono non essere raggiungibili; sono riportate senza correzioni a posteriori.');
   L.push('- Gli esiti non vengono mai alterati per forzare i target: eventuali ritocchi vanno fatti in configurazione (bias, temperatura, difficoltà, limiti) e il benchmark va rieseguito.');
-  L.push('- Storia della calibrazione (valori iniziali della specifica, combinazioni provate, scelta finale): `docs/DECISIONS.md`, voci D-022, D-077, D-081 e D-082.');
+  L.push('- Storia della calibrazione (valori iniziali della specifica, combinazioni provate, scelta finale): `docs/DECISIONS.md`, voci D-022, D-077, D-081, D-082 e D-086.');
   return L.join('\n') + '\n';
 }
 

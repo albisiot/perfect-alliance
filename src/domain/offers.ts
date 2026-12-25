@@ -3,15 +3,17 @@
  * Ogni strategia è registrata per ID: aggiungere un nuovo modo di proporre i personaggi
  * significa aggiungere una strategia, senza toccare il motore di draft.
  */
-import type { GameData, HeroDerived } from './catalog';
+import { getDerived, getHero, pairKey, type GameData, type HeroDerived } from './catalog';
 import type { Rng } from './rng';
-import { DRAFT_DIMENSIONS, type DraftCondition, type DraftDimension, type DraftOffer, type HeroVariant, type Role } from './types';
+import { DRAFT_DIMENSIONS, type DraftCondition, type DraftDimension, type DraftOffer, type HeroVariant, type Role, type RosterSlot } from './types';
 
 export type AssignableHero = { hero: HeroVariant; derived: HeroDerived; validRoles: Role[] };
 
 export type OfferContext = {
   data: GameData;
   round: number; // 1-based
+  /** Eroi già in squadra, con il loro ruolo. */
+  team: readonly RosterSlot[];
   freeRoles: Role[];
   assignable: AssignableHero[];
   /** Chiavi delle condizioni già offerte in questo draft (da non ripetere salvo necessità). */
@@ -19,6 +21,8 @@ export type OfferContext = {
   /** Chiavi da escludere sempre (es. l'offerta corrente durante un reroll). */
   excludeKeys: ReadonlySet<string>;
   rng: Rng;
+  /** Stream uguale in tutti i round della partita, per ciò che si decide una volta sola (es. i round dei duo). */
+  runRng: Rng;
   rerollIndex: number;
 };
 
@@ -165,11 +169,13 @@ function singleBuckets(assignable: AssignableHero[], dims: DraftDimension[]): Bu
   return [...found.values()].map(({ bucket, identities }) => ({ ...bucket, size: identities.size }));
 }
 
-/** Estrae al massimo `max` identità (una variante casuale per identità) e ordina per nome. */
-export function sampleCandidates(identities: Map<string, string[]>, max: number, rng: Rng, data: GameData): string[] {
+/** Estrae al massimo `max` identità (una variante casuale per identità) e ordina per nome; `guest` c'è sempre. */
+export function sampleCandidates(identities: Map<string, string[]>, max: number, rng: Rng, data: GameData, guest?: HeroVariant): string[] {
   const ids = [...identities.keys()].sort();
   const chosen = ids.length > max ? rng.shuffle(ids).slice(0, max) : ids;
+  if (guest && !chosen.includes(guest.characterId)) chosen[chosen.length - 1] = guest.characterId;
   const heroIds = chosen.map((cid) => {
+    if (cid === guest?.characterId) return guest.id;
     const variants = identities.get(cid)!.slice().sort();
     return variants.length === 1 ? variants[0] : rng.pick(variants);
   });
@@ -211,57 +217,100 @@ function freeChoiceOffer(ctx: OfferContext, strategyId: string): DraftOffer {
 // Strategia "twoConditions" (sezione 5.1): due vincoli di dimensioni diverse
 // ---------------------------------------------------------------------------
 
+/**
+ * Offerta con due condizioni. Con `guest` (il compagno di duo) le condizioni sono scelte fra quelle che l'eroe rispetta e la
+ * sua carta c'è sempre. Il resto dell'offerta non deve aiutare chi pesca a caso: niente fazioni già in squadra, che darebbero
+ * l'affiliazione a ogni carta, e se possibile un'offerta piena, così il compagno è una carta su otto.
+ */
+function twoConditionsOffer(ctx: OfferContext, strategyId: string, guest?: AssignableHero): DraftOffer {
+  const { data, rng } = ctx;
+  const cfg = data.ruleset.draft;
+  const weights = cfg.dimensionWeights;
+  const tiers = [...new Set([...(guest ? [cfg.maxCandidates] : []), cfg.preferredMinIdentities, 2, 1])].filter((t) => t >= 1).sort((a, b) => b - a);
+  const dims = DRAFT_DIMENSIONS.filter((d) => (weights[d] ?? 0) > 0);
+  const teamFactions = new Set(ctx.team.flatMap((p) => getHero(data, p.heroId).factionIds));
+  const guestValues = guest && new Set(dims.flatMap((d) => dimensionValues(d, guest).filter((v) => d !== 'faction' || !teamFactions.has(v)).map((v) => `${d}=${v}`)));
+
+  const choose = (buckets: Bucket[], allowUsed: boolean): Bucket | null => {
+    const pool = buckets.filter(
+      (b) => !ctx.excludeKeys.has(b.key) && (allowUsed || !ctx.usedConditionKeys.has(b.key)) && (!guestValues || b.conditions.every((c) => guestValues.has(`${c.dimension}=${c.value}`))),
+    );
+    for (const tier of tiers) {
+      const eligible = pool.filter((b) => b.size >= tier);
+      if (eligible.length) {
+        return pickGrouped(
+          eligible.sort(byKey),
+          (b) => b.group,
+          (g) => g.split('+').reduce((p, d) => p * (weights[d as DraftDimension] ?? 1), 1),
+          rng,
+        );
+      }
+    }
+    return null;
+  };
+
+  // 1) Coppie di condizioni
+  const pairs = pairBuckets(ctx.assignable, dims);
+  let chosen = choose(pairs, false) ?? choose(pairs, true);
+  let fallback = false;
+
+  // 2) Fallback: una sola condizione
+  if (!chosen) {
+    const singles = singleBuckets(ctx.assignable, dims);
+    chosen = choose(singles, false) ?? choose(singles, true);
+    fallback = true;
+  }
+
+  // 3) Fallback: scelta libera
+  if (!chosen) return freeChoiceOffer(ctx, strategyId);
+
+  const identities = identitiesMatching(ctx.assignable, chosen.conditions);
+  return {
+    round: ctx.round,
+    strategyId,
+    conditions: chosen.conditions,
+    candidates: sampleCandidates(identities, cfg.maxCandidates, rng, data, guest?.hero),
+    eligibleIdentities: identities.size,
+    fallback,
+    rerollIndex: ctx.rerollIndex,
+  };
+}
+
 export const twoConditionsStrategy: OfferStrategy = {
   id: 'twoConditions',
   generate(ctx) {
-    const { data, rng } = ctx;
-    const cfg = data.ruleset.draft;
-    const weights = cfg.dimensionWeights;
-    const tiers = [...new Set([cfg.preferredMinIdentities, 2, 1])].filter((t) => t >= 1).sort((a, b) => b - a);
+    return twoConditionsOffer(ctx, this.id);
+  },
+};
 
-    const choose = (buckets: Bucket[], allowUsed: boolean): Bucket | null => {
-      const pool = buckets.filter((b) => !ctx.excludeKeys.has(b.key) && (allowUsed || !ctx.usedConditionKeys.has(b.key)));
-      for (const tier of tiers) {
-        const eligible = pool.filter((b) => b.size >= tier);
-        if (eligible.length) {
-          return pickGrouped(
-            eligible.sort(byKey),
-            (b) => b.group,
-            (g) => g.split('+').reduce((p, d) => p * (weights[d as DraftDimension] ?? 1), 1),
-            rng,
-          );
-        }
-      }
-      return null;
-    };
+// ---------------------------------------------------------------------------
+// Strategia "duo" (D-086): due condizioni, e in alcuni round il compagno di un eroe già scelto
+// ---------------------------------------------------------------------------
 
-    const dims = DRAFT_DIMENSIONS.filter((d) => (weights[d] ?? 0) > 0);
+/** Round della partita in cui l'offerta porta un compagno: gli stessi per tutta la partita, mai il primo. */
+export function duoRoundsOf(ctx: Pick<OfferContext, 'data' | 'runRng'>): Set<number> {
+  const { rounds, duoRounds } = ctx.data.ruleset.draft;
+  return new Set(ctx.runRng.shuffle(Array.from({ length: rounds - 1 }, (_, i) => i + 2)).slice(0, duoRounds));
+}
 
-    // 1) Coppie di condizioni
-    const pairs = pairBuckets(ctx.assignable, dims);
-    let chosen = choose(pairs, false) ?? choose(pairs, true);
-    let fallback = false;
+/**
+ * Un compagno, a caso, di chi è già in squadra, fra gli eroi assegnabili; undefined se non ce ne sono. Conta solo se il duo
+ * può ancora funzionare: chi è in squadra è in uno dei suoi ruoli migliori, e al compagno ne resta libero uno dei suoi.
+ */
+function pickDuoPartner(ctx: OfferContext): AssignableHero | undefined {
+  const ready = ctx.team.filter((p) => getDerived(ctx.data, p.heroId).duoRoles.includes(p.role)).map((p) => getHero(ctx.data, p.heroId).characterId);
+  const partners = ctx.assignable.filter(
+    (e) => e.validRoles.some((r) => e.derived.duoRoles.includes(r)) && ready.some((id) => ctx.data.bonds.duos.has(pairKey(id, e.hero.characterId))),
+  );
+  if (!partners.length) return undefined;
+  const identity = ctx.rng.pick([...new Set(partners.map((e) => e.hero.characterId))].sort());
+  return ctx.rng.pick(partners.filter((e) => e.hero.characterId === identity));
+}
 
-    // 2) Fallback: una sola condizione
-    if (!chosen) {
-      const singles = singleBuckets(ctx.assignable, dims);
-      chosen = choose(singles, false) ?? choose(singles, true);
-      fallback = true;
-    }
-
-    // 3) Fallback: scelta libera
-    if (!chosen) return freeChoiceOffer(ctx, this.id);
-
-    const identities = identitiesMatching(ctx.assignable, chosen.conditions);
-    return {
-      round: ctx.round,
-      strategyId: this.id,
-      conditions: chosen.conditions,
-      candidates: sampleCandidates(identities, cfg.maxCandidates, rng, data),
-      eligibleIdentities: identities.size,
-      fallback,
-      rerollIndex: ctx.rerollIndex,
-    };
+export const duoStrategy: OfferStrategy = {
+  id: 'duo',
+  generate(ctx) {
+    return twoConditionsOffer(ctx, this.id, duoRoundsOf(ctx).has(ctx.round) ? pickDuoPartner(ctx) : undefined);
   },
 };
 
@@ -294,6 +343,7 @@ export const randomPackStrategy: OfferStrategy = {
 
 const STRATEGIES = new Map<string, OfferStrategy>([
   [twoConditionsStrategy.id, twoConditionsStrategy],
+  [duoStrategy.id, duoStrategy],
   [randomPackStrategy.id, randomPackStrategy],
 ]);
 

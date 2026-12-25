@@ -1,7 +1,7 @@
 import { Fragment, type CSSProperties } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { categoryPreview, teamSynergies } from '../../application/selectors';
-import { getHero } from '../../domain/catalog';
+import { categoryPreview, heroBonds } from '../../application/selectors';
+import { getDerived, getHero } from '../../domain/catalog';
 import { canReroll, explainRoles, getValidRoles, type RoleExplanation } from '../../domain/draft';
 import { runMissions } from '../../domain/missions';
 import { getMode } from '../../domain/modes';
@@ -12,9 +12,10 @@ import { HeroCard } from '../components/HeroCard';
 import { HeroDetail } from '../components/HeroDetail';
 import { RosterBar, type RosterChoice } from '../components/RosterBar';
 import { RunInfo } from '../components/RunInfo';
+import { SynergyList } from '../components/SynergyList';
 import { useGame } from '../context';
 import { FEATURES } from '../features';
-import { name, roleName, signed } from '../format';
+import { name, roleName } from '../format';
 import { MISSION_TYPE_ICONS, ROLE_HINTS, ROLE_STATUS_TEXT, T } from '../strings';
 
 export function DraftScreen() {
@@ -38,7 +39,8 @@ export function DraftScreen() {
     [run.picks, state.selectedHeroId, state.selectedRole],
   );
   const preview = useMemo(() => (hide ? [] : categoryPreview(previewRoster, data, runMissions(run.seed, data))), [hide, previewRoster, run.seed, data]);
-  const synergies = useMemo(() => teamSynergies(previewRoster, data), [previewRoster, data]);
+  // Compagni di duo e rivali già in squadra, per ogni carta (D-086). In Hero IQ si scoprono nel risultato.
+  const bonds = useMemo(() => new Map(hide ? [] : (run.currentOffer?.candidates ?? []).map((id) => [id, heroBonds(getHero(data, id).characterId, data, run.picks)])), [hide, run, data]);
 
   // Prima si estraggono le condizioni (animazione), poi compaiono le carte. Con le animazioni ridotte tutto subito.
   const revealKey = offer ? `${run.runId}:${offer.round}:${offer.rerollIndex}:${offerKey(offer)}` : '';
@@ -96,11 +98,13 @@ export function DraftScreen() {
                       onDetails={FEATURES.draftCardDetails ? () => setDetailId(id) : undefined}
                       hideStats={hide}
                       validRoles={validRoles.get(id) ?? []}
+                      teamBonds={bonds.get(id)}
                     />
                     {selected === id && (
                       <RolePanel
                         heroName={getHero(data, id).name}
                         explanations={explanations}
+                        duoRoles={bonds.get(id)?.duos.some((d) => d.partnerSuited) ? getDerived(data, id).duoRoles : []}
                         hide={hide}
                         smooth={!reducedMotion}
                         onPick={pickRole}
@@ -169,20 +173,7 @@ export function DraftScreen() {
           </>
         )}
         <h3>{T.synergies}</h3>
-        {hide ? (
-          <p className="muted small">{T.hiddenSynergies}</p>
-        ) : synergies.length === 0 ? (
-          <p className="muted small">{T.noSynergies}</p>
-        ) : (
-          <ul className="modifier-list">
-            {synergies.map((m) => (
-              <li key={m.id} className={m.delta < 0 ? 'is-neg' : 'is-pos'}>
-                <span>{m.label}</span>
-                <span className="num">{signed(m.delta, 0)}</span>
-              </li>
-            ))}
-          </ul>
-        )}
+        <SynergyList roster={previewRoster} hide={hide} />
       </aside>
 
       {detailId && <HeroDetail heroId={detailId} onClose={() => setDetailId(null)} hideStats={hide} />}
@@ -199,6 +190,7 @@ export function DraftScreen() {
 function RolePanel({
   heroName,
   explanations,
+  duoRoles,
   hide,
   smooth,
   onPick,
@@ -207,6 +199,8 @@ function RolePanel({
 }: {
   heroName: string;
   explanations: RoleExplanation[];
+  /** Ruoli in cui funzionerebbe il duo con un compagno già in squadra. */
+  duoRoles: Role[];
   hide: boolean;
   smooth: boolean;
   onPick: (role: Role) => void;
@@ -244,6 +238,7 @@ function RolePanel({
           >
             {roleName(data, e.role)}
             {!hide && <span className="role-chip-affinity">{e.affinity}</span>}
+            {duoRoles.includes(e.role) && <span className="role-chip-duo">{T.duoTag}</span>}
           </button>
         ))}
       </div>

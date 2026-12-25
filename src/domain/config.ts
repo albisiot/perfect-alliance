@@ -4,7 +4,7 @@ import type { DraftDimension, MissionType, Rarity, StatKey } from './types';
  * Versione del motore: cambia quando cambiano algoritmi o la derivazione dei numeri casuali.
  * Fa parte del seed dei roll delle missioni: due versioni diverse non sono confrontabili.
  */
-export const ENGINE_VERSION = '1.2.0';
+export const ENGINE_VERSION = '1.3.0';
 
 export type RatingBand = { grade: 'S' | 'A' | 'B' | 'C' | 'D'; minExpectedWins: number };
 
@@ -17,7 +17,8 @@ export type Ruleset = {
     /** Moltiplicatore verso la scala interna 0–100 (1 per la scala 0–99, 10 per la scala 0–10). */
     engineMultiplier: number;
   };
-  roles: { minAffinity: number };
+  /** `minAffinity`: per occupare un ruolo. `duoBestRoles`: un duo funziona se ognuno dei due è in uno di questi suoi ruoli migliori (D-086). */
+  roles: { minAffinity: number; duoBestRoles: number };
   roleFit: { base: number; affinityWeight: number };
   /**
    * Specializzazione: la media pesata delle statistiche si allontana da `pivot` di `factor` volte
@@ -45,6 +46,8 @@ export type Ruleset = {
     preferredMinIdentities: number;
     maxCandidates: number;
     maxRerolls: number;
+    /** Round per partita, dal secondo in poi, in cui l'offerta contiene il compagno di un eroe già scelto (D-086). */
+    duoRounds: number;
     dimensionWeights: Record<DraftDimension, number>;
     /** Rarità escluse dal draft standard (un eroe che ne possiede una non entra nel pool). */
     excludedRarities: Rarity[];
@@ -71,9 +74,9 @@ export type Ruleset = {
  */
 export const DEFAULT_RULESET: Ruleset = {
   id: 'classic',
-  version: '0.6.0-s99',
+  version: '0.7.0-s99',
   stats: { min: 0, max: 99, engineMultiplier: 1 },
-  roles: { minAffinity: 50 },
+  roles: { minAffinity: 50, duoBestRoles: 2 },
   // D-077: il ruolo giusto, la specializzazione e i ruoli chiave della missione contano di più
   // (prima base 0,85 / affinità 0,15, nessuna specializzazione, ruolo non chiave 0,9).
   // D-081: l'affinità al ruolo pesa ancora di più (era 0,7 + 0,3) e le sinergie valgono il doppio (limite era ±8).
@@ -83,14 +86,16 @@ export const DEFAULT_RULESET: Ruleset = {
   coreWeights: [0.35, 0.25, 0.18, 0.13, 0.09],
   coverage: { min: -7, range: 12, masteryBase: 0.5, utilityWeight: 0.5 },
   captain: { weights: { INT: 0.45, VOL: 0.35, COM: 0.2 }, pivot: 60, factor: 0.1 },
-  synergyCap: { min: -16, max: 16 },
+  // D-086: limite da ±16 a ±20, così un duo conta anche in una squadra che ha già altre sinergie.
+  synergyCap: { min: -20, max: 20 },
   passiveCap: { min: -10, max: 10 },
   passiveDelta: { min: -8, max: 8 },
   amplification: { pivot: 65, factor: 2 },
   teamScoreClamp: { min: 0, max: 100 },
   // D-081: distacco ×2 attorno a 65. La specifica partiva da bias 12 / temperatura 5; il bias si ritara a ogni
-  // cambio di regole perché la strategia Balanced resti sotto il 2% di 100-0 (D-022, D-077: 8,5; D-081: 3,5; D-082: 1,5).
-  probability: { advantageBias: 1.5, temperature: 3.5, min: 0.005, max: 0.9995 },
+  // cambio di regole perché la strategia Balanced resti sotto il 2% di 100-0 (D-022, D-077: 8,5; D-081: 3,5; D-082: 1,5; D-086:
+  // −5,6, perché i duo alzano il punteggio delle squadre pensate).
+  probability: { advantageBias: -5.6, temperature: 3.5, min: 0.005, max: 0.9995 },
   mastery: { min: 1, max: 100 },
   draft: {
     rounds: 5,
@@ -98,6 +103,7 @@ export const DEFAULT_RULESET: Ruleset = {
     preferredMinIdentities: 3,
     maxCandidates: 8,
     maxRerolls: 1,
+    duoRounds: 2,
     dimensionWeights: {
       universe: 1,
       faction: 1.2,

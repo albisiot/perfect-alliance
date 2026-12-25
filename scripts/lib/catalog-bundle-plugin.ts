@@ -32,7 +32,7 @@ export function slimPowers(file: PowersFile): PowersFile {
 
 /**
  * File del catalogo come entra nel gioco (ancora JSON: lo converte in modulo Vite stesso). Compatto se è più
- * corto; i file senza elenchi di oggetti uguali (es. le sinergie) restano com'erano.
+ * corto; i file senza elenchi lunghi di oggetti uguali restano com'erano.
  */
 export function bundledCatalogFile(file: string, json: string): string {
   const parsed: unknown = JSON.parse(json);

@@ -2,11 +2,10 @@
  * Selettori per la UI: aggregazioni e anteprime calcolate con le stesse funzioni del motore
  * (nessuna formula duplicata nella UI).
  */
-import type { GameData } from '../domain/catalog';
-import { getDerived, getHero } from '../domain/catalog';
+import { duoPartner, getDerived, getHero, type GameData } from '../domain/catalog';
 import { baseScore, buildTeam, coverageScore, roleFit } from '../domain/simulation';
-import { evaluateTeamSynergies, type TeamMember } from '../domain/synergies';
-import { MISSION_TYPES, STAT_KEYS, type Mission, type MissionType, type Modifier, type Role, type RosterSlot, type StatKey } from '../domain/types';
+import { duoDelta, evaluateTeamSynergies, presentDuos, type TeamMember } from '../domain/synergies';
+import { MISSION_TYPES, STAT_KEYS, type HeroVariant, type Mission, type MissionType, type Modifier, type Role, type RosterSlot, type StatKey } from '../domain/types';
 import { dailyDayOfSeed, dailyMode } from '../domain/modes';
 
 export type CategoryPreview = {
@@ -60,9 +59,38 @@ export function averageStats(roster: RosterSlot[], data: GameData): Record<StatK
   return out;
 }
 
+const membersOf = (roster: RosterSlot[], data: GameData): TeamMember[] => roster.map((s) => ({ hero: getHero(data, s.heroId), derived: getDerived(data, s.heroId), role: s.role }));
+
 export function teamSynergies(roster: RosterSlot[], data: GameData): Modifier[] {
-  const members: TeamMember[] = roster.map((s) => ({ hero: getHero(data, s.heroId), derived: getDerived(data, s.heroId), role: s.role }));
-  return evaluateTeamSynergies(data, members);
+  return evaluateTeamSynergies(data, membersOf(roster, data));
+}
+
+export type TeamMove = { id: string; move: string; names: [string, string]; missionTypes: readonly MissionType[]; delta: number; active: boolean };
+
+/** Mosse combinate dei duo in squadra (D-086): valgono solo nelle loro categorie, quindi non stanno in `teamSynergies`. */
+export function teamMoves(roster: RosterSlot[], data: GameData): TeamMove[] {
+  const delta = duoDelta(data, 'duoMove');
+  return presentDuos(data, membersOf(roster, data)).map(({ key, duo, active, a, b }) => ({ id: `move:${key}`, move: duo.move, names: [a.hero.name, b.hero.name], missionTypes: duo.missionTypes, delta, active }));
+}
+
+export type HeroBonds = {
+  /** `partnerSuited`: il compagno è in uno dei suoi ruoli migliori (con la squadra) o non è ancora in squadra. */
+  duos: { partner: HeroVariant; partnerSuited: boolean; move: string; missionTypes: readonly MissionType[] }[];
+  rivals: HeroVariant[];
+};
+
+/** Duo e rivali di un'identità, in ordine di nome. Con `team` solo quelli già in squadra. */
+export function heroBonds(characterId: string, data: GameData, team?: RosterSlot[]): HeroBonds {
+  const inTeam = team && new Map(team.map((s) => [getHero(data, s.heroId).characterId, { hero: getHero(data, s.heroId), role: s.role }]));
+  const heroOf = (id: string) => (inTeam ? inTeam.get(id)?.hero : data.heroes.find((h) => h.characterId === id));
+  const duos = (data.bonds.duosOf.get(characterId) ?? []).flatMap((duo) => {
+    const id = duoPartner(duo, characterId);
+    const partner = heroOf(id);
+    const slot = inTeam?.get(id);
+    return partner ? [{ partner, partnerSuited: !slot || getDerived(data, slot.hero.id).duoRoles.includes(slot.role), move: duo.move, missionTypes: duo.missionTypes }] : [];
+  });
+  const rivals = (data.bonds.rivalsOf.get(characterId) ?? []).flatMap((id) => heroOf(id) ?? []);
+  return { duos: duos.sort((a, b) => a.partner.name.localeCompare(b.partner.name, 'it')), rivals: rivals.sort((a, b) => a.name.localeCompare(b.name, 'it')) };
 }
 
 export function roleOf(roster: RosterSlot[], heroId: string): Role | undefined {

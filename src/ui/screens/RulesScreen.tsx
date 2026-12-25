@@ -1,7 +1,8 @@
 import { useGame } from '../context';
 import { FEATURES, visibleModes } from '../features';
-import { name } from '../format';
+import { name, signed } from '../format';
 import { DIMENSION_LABELS, T } from '../strings';
+import { duoDelta } from '../../domain/synergies';
 import { DRAFT_DIMENSIONS, MISSION_TYPES } from '../../domain/types';
 import { dailyMode } from '../../domain/modes';
 
@@ -55,6 +56,25 @@ export function RulesScreen() {
       </section>
 
       <section>
+        <h2>Duo dinamici</h2>
+        <p>
+          Alcuni eroi lavorano bene insieme: i duo sono {data.synergies.duos.length}. Se in squadra c'è già il compagno di un eroe, la sua carta lo dice, con il nome della <b>mossa combinata</b> e le due categorie di missioni in cui funziona. Nell'album, la scheda di ogni eroe che hai già schierato elenca i suoi compagni e i suoi rivali.
+        </p>
+        <ul>
+          <li>
+            Un duo funziona solo se ognuno dei due è in uno dei suoi {rs.roles.duoBestRoles} ruoli migliori. Allora vale {signed(duoDelta(data, 'duoBond'), 0)} in tutte le missioni e altri {signed(duoDelta(data, 'duoMove'), 0)} in quelle della sua mossa.
+          </li>
+          <li>
+            Prendere il compagno non conviene sempre: guarda se quelle categorie servono alla squadra e se il suo ruolo migliore è ancora libero.
+          </li>
+          <li>
+            In {rs.draft.duoRounds} round di ogni partita, dal secondo in poi, fra le carte c'è il compagno di un eroe che hai già scelto, se ne ha uno disponibile. Negli altri round può capitare per caso.
+          </li>
+          <li>Due rivali nella stessa squadra, invece, tolgono punti.</li>
+        </ul>
+      </section>
+
+      <section>
         <h2>Le missioni</h2>
         <p>
           Ogni partita pesca le sue {rs.classic.missionCount} missioni da un archivio di {data.missions.length}, sempre nelle stesse quantità per categoria e per difficoltà: {MISSION_TYPES.map((t) => `${name(data, 'missionTypes', t)} ${counts[t]}`).join(' · ')}. Difficoltà da{' '}
@@ -90,7 +110,7 @@ export function RulesScreen() {
             <b>Capitano</b>: (attitudine al comando − {rs.captain.pivot}) × {rs.captain.factor}. L'attitudine combina Intelligenza 45%, Volontà 35%, Combattimento 20%.
           </li>
           <li>
-            <b>Sinergie</b> (fazioni comuni, partner storici, poteri complementari, rivalità, conflitti morali, troppi leader, varietà di poteri): limite complessivo {rs.synergyCap.min}/+{rs.synergyCap.max}.
+            <b>Sinergie</b> (fazioni comuni, duo dinamici, poteri complementari, rivalità, conflitti morali, troppi leader, varietà di poteri): limite complessivo {rs.synergyCap.min}/+{rs.synergyCap.max}.
           </li>
           <li>
             <b>Passive</b> dei personaggi, attive solo nelle missioni pertinenti: limite {rs.passiveCap.min}/+{rs.passiveCap.max}.
@@ -102,7 +122,7 @@ export function RulesScreen() {
           )}
         </ol>
         <p>
-          Il punteggio di squadra (0–100) viene confrontato con la difficoltà: probabilità = 1 / (1 + e<sup>−(punteggio − difficoltà + {rs.probability.advantageBias}) / {rs.probability.temperature}</sup>), sempre tra {rs.probability.min * 100}% e {rs.probability.max * 100}%.
+          Il punteggio di squadra (0–100) viene confrontato con la difficoltà: probabilità = 1 / (1 + e<sup>−(punteggio − difficoltà {rs.probability.advantageBias < 0 ? '−' : '+'} {Math.abs(rs.probability.advantageBias).toLocaleString('it-IT')}) / {rs.probability.temperature.toLocaleString('it-IT')}</sup>), sempre tra {rs.probability.min * 100}% e {rs.probability.max * 100}%.
           {FEATURES.seeds && ' Il tiro di ogni missione dipende solo dal seed: con lo stesso seed e la stessa squadra il risultato è identico.'}
         </p>
       </section>

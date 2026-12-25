@@ -1,15 +1,18 @@
 import type { CSSProperties } from 'preact';
+import type { HeroBonds } from '../../application/selectors';
 import { getDerived } from '../../domain/catalog';
 import { STAT_KEYS, type HeroVariant, type Role } from '../../domain/types';
 import { useGame } from '../context';
 import { name, roleName, shownVariant } from '../format';
 import { STAT_LABELS, T } from '../strings';
 import { HeroAvatar } from './HeroAvatar';
+import { MissionTypeNames } from './SynergyList';
 
 /**
  * Carta eroe compatta (D-033), per confrontare a colpo d'occhio i candidati anche su telefono:
  * intestazione (ritratto, nome, universo · livello · allineamento, overall), fazioni e origini con le tre
  * statistiche migliori sulla stessa riga, poteri di seguito invece che uno per riga, ruoli con «Dettagli» accanto.
+ * Se in squadra c'è già un compagno di duo o un rivale, una riga lo dice con la mossa combinata (D-086).
  * Il contenuto è fatto di soli `span` perché sta dentro il pulsante di selezione.
  */
 export function HeroCard({
@@ -19,6 +22,7 @@ export function HeroCard({
   onDetails,
   hideStats,
   validRoles,
+  teamBonds,
   style,
 }: {
   hero: HeroVariant;
@@ -28,6 +32,8 @@ export function HeroCard({
   onDetails?: () => void;
   hideStats?: boolean;
   validRoles?: Role[];
+  /** Duo e rivali già in squadra. */
+  teamBonds?: HeroBonds;
   style?: CSSProperties;
 }) {
   const { data } = useGame();
@@ -89,6 +95,25 @@ export function HeroCard({
           );
         })}
       </span>
+      {teamBonds?.duos.map((duo) => {
+        // Il duo funziona solo se ognuno dei due è in uno dei suoi ruoli migliori: se non può più succedere, la carta dice perché.
+        const off = !duo.partnerSuited ? `spento, ${duo.partner.name} non è in un suo ruolo migliore` : !validRoles?.some((r) => d.duoRoles.includes(r)) ? 'spento, i suoi ruoli migliori sono occupati' : null;
+        return (
+          <span className={`hero-bond ${off ? 'is-off' : 'is-duo'}`} key={duo.partner.id}>
+            <b>
+              {T.duoWith} {duo.partner.name}
+            </b>{' '}
+            <span className="hero-bond-move">{off ?? <>{duo.move}: <MissionTypeNames types={duo.missionTypes} /></>}</span>
+          </span>
+        );
+      })}
+      {teamBonds?.rivals.map((h) => (
+        <span className="hero-bond is-rival" key={h.id}>
+          <b>
+            {T.rivalOf} {h.name}
+          </b>
+        </span>
+      ))}
       {validRoles && (
         <span className="hero-roles" aria-label="Ruoli disponibili">
           {validRoles.map((r) => (
