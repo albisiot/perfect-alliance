@@ -50,7 +50,7 @@ export function RulesScreen() {
           </li>
           <li>Le scelte sono definitive. Una sola volta per partita puoi cambiare l'offerta del round.</li>
           <li>Il motore garantisce sempre che la squadra si possa completare: se un ruolo è bloccato te ne spiega il motivo.</li>
-          <li>A draft concluso scegli il capitano e avvia la simulazione.</li>
+          <li>A draft concluso scegli il capitano, assegna le abilità speciali e avvia la simulazione.</li>
         </ol>
         <p className="small muted">Dimensioni delle condizioni: {DRAFT_DIMENSIONS.map((d) => DIMENSION_LABELS[d]).join(', ')}. La stessa identità (anche in varianti diverse) non può comparire due volte in squadra.</p>
       </section>
@@ -71,6 +71,22 @@ export function RulesScreen() {
             In {rs.draft.duoRounds} round di ogni partita, dal secondo in poi, fra le carte c'è il compagno di un eroe che hai già scelto, se ne ha uno disponibile. Negli altri round può capitare per caso.
           </li>
           <li>Due rivali nella stessa squadra, invece, tolgono punti.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Abilità speciali</h2>
+        <p>
+          Ogni eroe ne ha una, con un nome suo. A squadra completa decidi in quale categoria di missioni la userà: funziona solo lì, nelle {rs.special.missions} missioni più difficili che la tua partita ha in quella categoria. Due eroi non possono scegliere la stessa.
+        </p>
+        <ul>
+          <li>
+            Le <b>tacche</b> dicono quanto è forte l'eroe in quella categoria, nel ruolo che occupa: da 0 a {signed(rs.special.max, 0)} punti in ogni missione. Con zero tacche l'abilità è sprecata.
+          </li>
+          <li>
+            Sotto le tacche c'è come andrebbero quelle missioni senza abilità. Dove sono <b>in bilico</b> rende di più; dove sono quasi vinte aggiunge poco, dove sono quasi perse spesso non basta.
+          </li>
+          <li>Dopo la simulazione vedi quante missioni hai vinto grazie a ogni abilità.</li>
         </ul>
       </section>
 
@@ -114,6 +130,9 @@ export function RulesScreen() {
           </li>
           <li>
             <b>Passive</b> dei personaggi, attive solo nelle missioni pertinenti: limite {rs.passiveCap.min}/+{rs.passiveCap.max}.
+          </li>
+          <li>
+            <b>Abilità speciale</b>, solo dove l'hai assegnata: (contributo dell'eroe − {rs.special.pivot}) × {rs.special.factor.toLocaleString('it-IT')}, da 0 a {signed(rs.special.max, 0)}.
           </li>
           {rs.amplification.factor !== 1 && (
             <li>

@@ -13,8 +13,10 @@ export function MissionTypeNames({ types }: { types: readonly MissionType[] }) {
       {types.map((t, i) => (
         <span key={t}>
           {i > 0 && ' · '}
-          <span aria-hidden="true">{MISSION_TYPE_ICONS[t]} </span>
-          {name(data, 'missionTypes', t)}
+          <span className="nowrap">
+            <span aria-hidden="true">{MISSION_TYPE_ICONS[t]} </span>
+            {name(data, 'missionTypes', t)}
+          </span>
         </span>
       ))}
     </>

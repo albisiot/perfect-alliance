@@ -17,7 +17,7 @@ import {
 import { simulateRun } from '../src/domain/analytics.ts';
 import { ENGINE_VERSION } from '../src/domain/config.ts';
 import { commitPick, createRun, getValidRoles, type RunState } from '../src/domain/draft.ts';
-import { autoDraft, realData } from './helpers.ts';
+import { assignSpecials, autoDraft, realData } from './helpers.ts';
 
 const data = realData();
 const versions = { dataVersion: data.dataVersion, rulesetVersion: data.ruleset.version, engineVersion: ENGINE_VERSION };
@@ -88,7 +88,7 @@ describe('P02 ricarica dopo il risultato', () => {
     const reduce = createGameReducer(data);
     let run = createRun({ runId: 'p02r', seed: 'P02R', modeId: 'classic' }, data);
     while (run.phase === 'draft') run = pickFirst(run);
-    const simulated = reduce({ ...initialAppState, run, screen: 'confirmation' }, { type: 'START_SIMULATION' });
+    const simulated = reduce({ ...initialAppState, run: assignSpecials(run), screen: 'confirmation' }, { type: 'START_SIMULATION' });
     expect(simulated.run!.phase).toBe('simulated');
     const save = withCurrentRun(recordResult(emptySave(), simulated.result!, '2026-12-14T10:00:00Z'), simulated.run);
     const storage = memoryStorage();

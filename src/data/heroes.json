@@ -1,6 +1,6 @@
 {
  "meta": {
-  "dataVersion": "0.15.0",
+  "dataVersion": "0.16.0",
   "note": "Personaggi originali e fittizi creati per il prototipo. Statistiche 0–99."
  },
  "heroes": [
@@ -63,6 +63,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Fulmine a comando",
    "bio": "Ex ricercatrice colpita da una scarica sperimentale: assorbe e dirige l'elettricità come un'estensione del proprio corpo."
   },
   {
@@ -128,6 +129,7 @@
     ],
     "scoreDelta": -4
    },
+   "specialName": "Oltre il limite",
    "bio": "Una Voltaria che ha superato il punto di non ritorno: potenza devastante, controllo precario."
   },
   {
@@ -192,6 +194,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Pugno di granito",
    "bio": "Un muratore la cui pelle si è trasformata in una corazza minerale dopo un incidente in miniera. Non arretra mai."
   },
   {
@@ -255,6 +258,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Balzo tra i tetti",
    "bio": "Agente delle Sentinelle cresciuta tra i tetti di Porto Vela. Nessun superpotere vistoso, solo anni di addestramento."
   },
   {
@@ -319,6 +323,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Soluzione elegante",
    "bio": "Cassio Vantor, fondatore dell'Avanguardia. Progetta soluzioni prima ancora che il problema si presenti."
   },
   {
@@ -381,6 +386,7 @@
     ],
     "scoreDelta": 3
    },
+   "specialName": "Massima potenza",
    "bio": "Cassio dentro l'armatura sperimentale MK-0: meno elegante, molto più resistente."
   },
   {
@@ -446,6 +452,7 @@
     ],
     "scoreDelta": 6
    },
+   "specialName": "Alba improvvisa",
    "bio": "Suora guaritrice al servizio dell'Ordine Arcano. Dove passa, le ferite si chiudono e le ombre arretrano."
   },
   {
@@ -507,6 +514,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Urlo muto",
    "bio": "Telepate che non parla da anni: comunica solo con il pensiero. Ascolta tutto, giudica poco."
   },
   {
@@ -571,6 +579,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Picchiata rossa",
    "bio": "Pilota collaudatrice che ha trasformato un jetpack militare in una tuta da soccorso."
   },
   {
@@ -631,6 +640,7 @@
     ],
     "scoreDelta": -4
    },
+   "specialName": "Passo da gigante",
    "bio": "Cresce fino a dimensioni colossali. Lavora per chi paga meglio, ma non lascia mai indietro un innocente."
   },
   {
@@ -690,6 +700,7 @@
     ],
     "scoreDelta": 6
    },
+   "specialName": "Cento giri al secondo",
    "bio": "Il ragazzo più veloce del mondo, ancora alle prese con la pazienza."
   },
   {
@@ -755,6 +766,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Foresta in un minuto",
    "bio": "Botanica radicale che difende le foreste con metodi poco ortodossi."
   },
   {
@@ -815,6 +827,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Fascicolo aperto",
    "bio": "Nessuno conosce il suo vero nome. Legge le persone come fascicoli aperti."
   },
   {
@@ -879,6 +892,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Morsa del mastino",
    "bio": "Picchiatore della Notte Eterna. Guarisce da tutto, dimentica poco e perdona ancora meno."
   },
   {
@@ -943,6 +957,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Zero assoluto",
    "bio": "Abbassa la temperatura intorno a sé di cinquanta gradi quando si arrabbia. Ha imparato a non arrabbiarsi."
   },
   {
@@ -1007,6 +1022,7 @@
     ],
     "scoreDelta": 6
    },
+   "specialName": "Nona soglia",
    "bio": "Gran maestra dell'Ordine Arcano, custode delle Soglie. Ha chiuso più portali di quanti ne ricordi."
   },
   {
@@ -1073,6 +1089,7 @@
     ],
     "scoreDelta": 6
    },
+   "specialName": "Runa del giuramento",
    "bio": "Ultimo cavaliere di un ordine estinto. Ogni runa sulla sua armatura è un giuramento mantenuto."
   },
   {
@@ -1137,6 +1154,7 @@
     ],
     "scoreDelta": 6
    },
+   "specialName": "Passaggio a nord-ovest",
    "bio": "Contrabbandiere di mondi. Conosce scorciatoie che nessuna mappa riporta."
   },
   {
@@ -1197,6 +1215,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Rogo dei grimori",
    "bio": "Bruciò la propria accademia per rubarne i grimori. Il fuoco che evoca non si spegne con l'acqua."
   },
   {
@@ -1261,6 +1280,7 @@
     ],
     "scoreDelta": 6
    },
+   "specialName": "Mille anni di roccia",
    "bio": "Un guardiano di roccia animato da un antico rito. Parla poco e lentamente, ma ricorda ogni cosa."
   },
   {
@@ -1322,6 +1342,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Tre passi avanti",
    "bio": "Vede ciò che sarà e ciò che è stato. Il presente, ammette, la confonde un po'."
   },
   {
@@ -1387,6 +1408,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Fuori la bestia",
    "bio": "Cacciatore di mostri che è diventato ciò che cacciava. Tiene la bestia al guinzaglio, quasi sempre."
   },
   {
@@ -1451,6 +1473,7 @@
     ],
     "scoreDelta": 6
    },
+   "specialName": "Brivido freddo",
    "bio": "Un fantasma che si rifiuta di andarsene finché non avrà scoperto chi l'ha ucciso."
   },
   {
@@ -1515,6 +1538,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Mondo in frantumi",
    "bio": "Sovrano autoproclamato del mondo spezzato. Considera ogni dimensione una stanza del suo palazzo."
   },
   {
@@ -1579,6 +1603,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Notte senza luna",
    "bio": "Signora del crimine di Eclipse. Dove la luce si spegne, comincia il suo territorio."
   },
   {
@@ -1643,6 +1668,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Mantello d'ombra",
    "bio": "La stessa Nox, in un futuro in cui ha voltato le spalle alla Notte Eterna. Il passato la segue a ogni passo."
   },
   {
@@ -1707,6 +1733,7 @@
     ],
     "scoreDelta": 6
    },
+   "specialName": "Password indovinata",
    "bio": "Hacker cresciuto nei bassifondi digitali di Eclipse. Ha venduto segreti a tutti, tranne agli amici."
   },
   {
@@ -1771,6 +1798,7 @@
     ],
     "scoreDelta": 3
    },
+   "specialName": "Fendente invisibile",
    "bio": "Spadaccina cibernetica a contratto con le Sentinelle. Il suo mantello ottico la rende quasi invisibile."
   },
   {
@@ -1835,6 +1863,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Dodici tonnellate",
    "bio": "Un mech da dodici tonnellate pilotato da una veterana dell'Avanguardia. Non ha mai perso un passeggero."
   },
   {
@@ -1898,6 +1927,7 @@
     ],
     "scoreDelta": 6
    },
+   "specialName": "Incubo su misura",
    "bio": "Psichiatra radiato che ha scoperto come entrare nei sogni altrui. Ora li affitta, li ruba, li distrugge."
   },
   {
@@ -1962,6 +1992,7 @@
     ],
     "scoreDelta": 3
    },
+   "specialName": "Graffio mortale",
    "bio": "Assassina della Notte Eterna. Un graffio delle sue unghie basta a fermare un cuore."
   },
   {
@@ -2024,6 +2055,7 @@
     ],
     "scoreDelta": 3
    },
+   "specialName": "Cento punti",
    "bio": "Medico da campo dell'Avanguardia. I suoi naniti ricuciono ferite che nessun ospedale saprebbe curare."
   },
   {
@@ -2089,6 +2121,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Tempesta di metallo",
    "bio": "Ex ingegnera navale che sente il metallo come un'orchestra. Combatte per i mutanti, a modo suo."
   },
   {
@@ -2153,6 +2186,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Folla di uno solo",
    "bio": "Truffatore che può essere in dieci posti contemporaneamente. Nessuno sa quale sia l'originale, forse nemmeno lui."
   },
   {
@@ -2217,6 +2251,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Supernova",
    "bio": "Campionessa della Legione Stellare, fusa con il cuore di una stella morente."
   },
   {
@@ -2282,6 +2317,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Ultimo della stirpe",
    "bio": "Veterano di mille battaglie, ultimo della sua specie. Il suo scudo è stato forgiato per proteggere interi pianeti."
   },
   {
@@ -2346,6 +2382,7 @@
     ],
     "scoreDelta": 6
    },
+   "specialName": "Canto del vento",
    "bio": "Principessa di un mondo oceanico dove il vento canta. Si è arruolata per vedere altri cieli."
   },
   {
@@ -2410,6 +2447,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Pasto di stelle",
    "bio": "Entità che si nutre di soli. Accetta alleanze temporanee quando una minaccia più grande mette in pericolo il suo pasto."
   },
   {
@@ -2475,6 +2513,7 @@
     ],
     "scoreDelta": 6
    },
+   "specialName": "Liturgia delle macchine",
    "bio": "Sacerdote-ingegnere di un'antica civiltà di macchine. Traduce, ripara e negozia con la stessa calma."
   },
   {
@@ -2539,6 +2578,7 @@
     ],
     "scoreDelta": 3
    },
+   "specialName": "Tutto a terra",
    "bio": "Mercenario che piega la gravità. Lavora da solo, ma non disdegna un buon partner."
   },
   {
@@ -2604,6 +2644,7 @@
     ],
     "scoreDelta": 6
    },
+   "specialName": "Un secondo avanti",
    "bio": "Archivista della Legione che vive un secondo avanti rispetto a tutti gli altri."
   },
   {
@@ -2664,6 +2705,7 @@
     ],
     "scoreDelta": -4
    },
+   "specialName": "Abbraccio del simbionte",
    "bio": "Simbionte alieno che ha preso possesso di un cacciatore di taglie. Non è chiaro chi comandi chi."
   },
   {
@@ -2726,6 +2768,7 @@
     ],
     "scoreDelta": 3
    },
+   "specialName": "Risveglio della flotta",
    "bio": "Guaritrice di una religione stellare dimenticata. Dicono abbia riportato in vita un'intera flotta."
   },
   {
@@ -2790,6 +2833,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Carico eccezionale",
    "bio": "Gruista del porto di Porto Vela: dopo un'esposizione a un fluido industriale sperimentale regge da solo il peso di un vagone. Il primo a entrare, l'ultimo a uscire."
   },
   {
@@ -2854,6 +2898,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Campana a martello",
    "bio": "Ex campanaro di una chiesa sul porto: un'onda sonora mutagena gli ha dato un udito capace di sentire un cuore attraverso un muro, e una voce che spacca il vetro."
   },
   {
@@ -2917,6 +2962,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Volo di soccorso",
    "bio": "Paramedica nata con ali da airone. Nelle emergenze arriva dall'alto, stabilizza i feriti e li porta via prima che il fumo si alzi."
   },
   {
@@ -2981,6 +3027,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Fascio di luce",
    "bio": "Comandante della Brigata Civica. La sua tuta proietta barriere di luce solida: dove arriva lui, la gente sa che c'è una via d'uscita."
   },
   {
@@ -3046,6 +3093,7 @@
     ],
     "scoreDelta": 7
    },
+   "specialName": "Pressione abissale",
    "bio": "Sovrana della Corte Abissale, la città di corallo nero sul fondo dell'oceano di Prime. Tratta con la superficie solo quando le maree portano guai."
   },
   {
@@ -3110,6 +3158,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Lance di corallo",
    "bio": "Capitana della guardia della Corte Abissale. Il suo corpo si ricopre di corallo vivo che ricresce più forte dopo ogni colpo."
   },
   {
@@ -3174,6 +3223,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Scatto nel buio",
    "bio": "Esploratrice della Corte Abissale cresciuta tra i relitti. Vede nel buio totale e colpisce prima che la preda capisca da dove."
   },
   {
@@ -3237,6 +3287,7 @@
     ],
     "scoreDelta": 3
    },
+   "specialName": "Nota abissale",
    "bio": "Custode dei canti della Corte Abissale: la sua voce mentale attraversa chilometri d'oceano e arriva dove le parole non bastano."
   },
   {
@@ -3301,6 +3352,7 @@
     ],
     "scoreDelta": 6
    },
+   "specialName": "Fiamma domata",
    "bio": "La più giovane dei Guardiani: una studentessa che ha imparato a domare le fiamme prima ancora di saperle accendere a comando. Impulsiva, generosa, rumorosa."
   },
   {
@@ -3364,6 +3416,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Mai vista",
    "bio": "La spia più efficace delle Sentinelle è quella di cui nessuno ricorda il volto, nemmeno i colleghi. Firma i rapporti con un solo segno: una linea sottile."
   },
   {
@@ -3430,6 +3483,7 @@
     ],
     "scoreDelta": 6
    },
+   "specialName": "Dardo d'argento",
    "bio": "Capocaccia dei Cacciatori della Soglia. Ha chiuso più fratture di quante ne ricordi, e conserva un dardo per ogni creatura rimandata indietro."
   },
   {
@@ -3495,6 +3549,7 @@
     ],
     "scoreDelta": 6
    },
+   "specialName": "Ultima preghiera",
    "bio": "Un frate itinerante che ha passato la vita a chiudere cimiteri inquieti. Parla poco, prega molto, non dimentica un nome."
   },
   {
@@ -3560,6 +3615,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Cambio di pelle",
    "bio": "Nessuno sa che aspetto avesse prima della maledizione. Ora prende la forma dell'animale che serve alla caccia, e torna umana solo per riscuotere la taglia."
   },
   {
@@ -3625,6 +3681,7 @@
     ],
     "scoreDelta": 6
    },
+   "specialName": "Reazione a catena",
    "bio": "L'alchimista dei Cacciatori: prepara le polveri che chiudono le fratture e gli antidoti per chi torna ferito. Ha sempre una fiala in più."
   },
   {
@@ -3690,6 +3747,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Foresta in marcia",
    "bio": "Il più antico della Corte Verde: un faggio che camminava già quando le prime fratture si aprirono. Lento a muoversi, impossibile da spostare."
   },
   {
@@ -3755,6 +3813,7 @@
     ],
     "scoreDelta": -5
    },
+   "specialName": "Nuvola di spore",
    "bio": "Nata nel sottobosco più marcio della Corte Verde, crede che tutto debba tornare terra. Lavora con chiunque le prometta un mondo più umido e silenzioso."
   },
   {
@@ -3818,6 +3877,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Indovinello fatato",
    "bio": "Messaggera della Corte Verde, grande come un pugno quando vuole. Ama gli indovinelli, odia le promesse e le mantiene tutte."
   },
   {
@@ -3883,6 +3943,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Fioritura",
    "bio": "La guaritrice della Corte Verde. Ciò che dona a un ferito lo toglie a un fiore, e per questo cammina sempre a piedi nudi su prati appena nati."
   },
   {
@@ -3947,6 +4008,7 @@
     ],
     "scoreDelta": 3
    },
+   "specialName": "Pagina irripetibile",
    "bio": "Lo scriba dell'Ordine Arcano trascrive incantesimi che si possono leggere una volta sola. Ha imparato a scrivere prima di parlare, e scrive ancora più veloce di quanto parli."
   },
   {
@@ -4008,6 +4070,7 @@
     ],
     "scoreDelta": 3
    },
+   "specialName": "Moneta per il viaggio",
    "bio": "Traghettava le anime oltre le fratture finché non ha deciso di tenersele. Ora la Notte Eterna paga il suo pedaggio in oro e in silenzio."
   },
   {
@@ -4073,6 +4136,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Neve sullo schermo",
    "bio": "Nessuno ha mai visto il fondatore della Rete Fantasma: c'è chi dice che non abbia più un corpo, solo una voce gracchiante che esce dagli altoparlanti di Eclipse."
   },
   {
@@ -4137,6 +4201,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Memoria degli oggetti",
    "bio": "Tocca un oggetto e ne sente i ricordi. Nella Rete Fantasma vende informazioni; i suoi clienti pagano soprattutto per ciò che non racconta."
   },
   {
@@ -4201,6 +4266,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Nugolo di droni",
    "bio": "Pilota di un nugolo di microdroni costruiti con pezzi di recupero. Per la Rete Fantasma è gli occhi sopra la città; per la polizia di Eclipse, un fastidioso ronzio."
   },
   {
@@ -4265,6 +4331,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Ricochet",
    "bio": "Corriera della Rete Fantasma: consegna ciò che non può viaggiare in rete correndo sui grattacieli di Eclipse. Non ha mai perso un pacco, solo qualche dente."
   },
   {
@@ -4329,6 +4396,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Acquisizione ostile",
    "bio": "Amministratrice delegata del Cartello Cromo. Non ha mai sparato un colpo: ha sempre qualcuno da pagare per farlo."
   },
   {
@@ -4390,6 +4458,7 @@
     ],
     "scoreDelta": -4
    },
+   "specialName": "Colpo restituito",
    "bio": "Ex operaio delle fonderie di Eclipse, ricostruito dal Cartello pezzo dopo pezzo. Ogni colpo che incassa lo rende più pericoloso, e lui lo sa."
   },
   {
@@ -4454,6 +4523,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Respiro trattenuto",
    "bio": "La migliore tiratrice del Cartello Cromo non manca mai il bersaglio: sceglie solo se colpirlo. Lavora per chi paga, ma ha una lista di contratti che non accetterà mai."
   },
   {
@@ -4517,6 +4587,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Entra, prendi, sparisci",
    "bio": "Il fattorino del Cartello: entra, prende, sparisce. Ha cominciato a fare salvataggi gratis da quando un incendio gli ha portato via il quartiere."
   },
   {
@@ -4581,6 +4652,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Fronte temporalesco",
    "bio": "Meteorologa dell'Avanguardia: il suo satellite personale piega i fronti nuvolosi a pochi chilometri da Eclipse. Odia la pioggia, e la controlla per principio."
   },
   {
@@ -4645,6 +4717,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Nube nera",
    "bio": "Nata nei quartieri bassi di Eclipse, dove il sole non arriva da vent'anni. È diventata il fumo che respirava, e lo usa per sparire con il bottino."
   },
   {
@@ -4706,6 +4779,7 @@
     ],
     "scoreDelta": 3
    },
+   "specialName": "Ottavo mondo",
    "bio": "Signore dell'Impero di Vharn, che misura il valore di un pianeta in battaglie vinte. Ogni colpo ricevuto diventa energia per restituirlo."
   },
   {
@@ -4771,6 +4845,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Undicesimo volto",
    "bio": "La spia preferita dell'Imperatore. Ha vissuto dieci vite sotto dieci volti diversi; quello vero lo ha dimenticato di proposito."
   },
   {
@@ -4834,6 +4909,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Quattro pugni",
    "bio": "Campione delle arene di Vharn, con quattro braccia e nessuna pietà. Si nutre della paura di chi ha davanti, e raramente resta a digiuno."
   },
   {
@@ -4898,6 +4974,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Bestia da laboratorio",
    "bio": "Genetista dell'Impero di Vharn, ha creato metà delle bestie da guerra dell'Imperatore. Ora prova a rimediare, cellula dopo cellula, senza aver ancora deciso da che parte stare."
   },
   {
@@ -4961,6 +5038,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Cammino di stelle",
    "bio": "Guida dei Pellegrini del Vuoto: attraversa lo spazio a piedi nudi, seguendo canti che solo lei sente. Dove si ferma, nasce un santuario."
   },
   {
@@ -5025,6 +5103,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Lampo riflesso",
    "bio": "Un pellegrino che ha camminato troppo vicino a una stella e ne è tornato lucente. Restituisce la luce che riceve, moltiplicata."
   },
   {
@@ -5085,6 +5164,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Zona morta",
    "bio": "Dove passa Nulla, i poteri tacciono: anche gli altri pellegrini le camminano a qualche passo di distanza. Lei dice che è il modo più onesto di ascoltare l'universo."
   },
   {
@@ -5149,6 +5229,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Sette menti, una voce",
    "bio": "Sette pellegrini che, durante una traversata, hanno fuso le loro menti per non impazzire nel silenzio. Oggi parlano al plurale e non litigano quasi mai."
   },
   {
@@ -5213,6 +5294,7 @@
     ],
     "scoreDelta": 6
    },
+   "specialName": "A vele spiegate",
    "bio": "Pilota di soccorso della Legione Stellare: le sue vele di energia solare trainano astronavi in avaria fino al porto più vicino. Non abbandona mai un equipaggio."
   },
   {
@@ -5273,6 +5355,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Fame di ferro",
    "bio": "Un vecchio robot minerario abbandonato su un asteroide, che si è riparato da solo mangiando i rottami intorno. Ora vende pezzi di ricambio e non fa domande."
   },
   {
@@ -5337,6 +5420,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Muro di marea",
    "bio": "Figlia del capo del Popolo delle Maree, cresciuta sulle palafitte di un mare che entra ed esce dalle fratture. Comanda la corrente come altri comandano un cane da pastore."
   },
   {
@@ -5401,6 +5485,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Bufera amica",
    "bio": "Sciamana delle Maree del nord: parla con le tempeste di neve e le convince, quasi sempre, a cambiare strada. Porta in tasca un sasso caldo per ogni bambino che incontra."
   },
   {
@@ -5467,6 +5552,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Tre notti prima",
    "bio": "La più anziana del Popolo delle Maree. Sogna le tempeste tre notti prima che arrivino, e i gabbiani le portano le notizie dalle isole lontane."
   },
   {
@@ -5532,6 +5618,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Gola del vortice",
    "bio": "Pescatore inghiottito da un vortice dimensionale e risputato fuori fatto d'acqua. Burbero, odia la terraferma, ma si mette sempre tra la tempesta e il villaggio."
   },
   {
@@ -5597,6 +5684,7 @@
     ],
     "scoreDelta": 6
    },
+   "specialName": "Trono che trema",
    "bio": "Sovrano del Regno di Pietra, scavato dentro le montagne di Rift. Si dice che sia nato da una frana benedetta, e che non si sia mai seduto su un trono che non avesse costruito da sé."
   },
   {
@@ -5660,6 +5748,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Deserto che avanza",
    "bio": "Esploratrice del Regno di Pietra mandata ai confini del deserto, e mai tornata del tutto: metà di lei è rimasta sabbia. Vende la sua discrezione a chi paga in acqua."
   },
   {
@@ -5725,6 +5814,7 @@
     ],
     "scoreDelta": 6
    },
+   "specialName": "Dritto nella roccia",
    "bio": "Capomastro del Regno di Pietra: ha scavato metà delle gallerie della capitale e ne conosce ogni crepa. Parla poco, misura due volte, colpisce una."
   },
   {
@@ -5790,6 +5880,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Cuore di quarzo",
    "bio": "Sacerdotessa del Regno di Pietra, nata con una vena di quarzo al posto del cuore. I suoi cristalli guariscono le ferite e si spezzano al posto di chi li porta."
   },
   {
@@ -5855,6 +5946,7 @@
     ],
     "scoreDelta": 6
    },
+   "specialName": "Firma obbligatoria",
    "bio": "La notaia dell'Ordine Arcano: redige i patti tra il nostro mondo e ciò che sta oltre le fratture. Chi firma con lei rispetta i termini, che lo voglia o no."
   },
   {
@@ -5920,6 +6012,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Buio acceso",
    "bio": "Una cacciatrice che vive a metà tra luce e ombra: di notte diventa buio, e il buio la porta ovunque. Si accende solo quando vuole farsi trovare."
   },
   {
@@ -5985,6 +6078,7 @@
     ],
     "scoreDelta": -4
    },
+   "specialName": "Diecimila punture",
    "bio": "Uno sciame di vespe e falene che ha imparato a pensare come una persona sola. Nella Corte Verde lo tollerano; fuori dai boschi, nessuno lo invita due volte."
   },
   {
@@ -6048,6 +6142,7 @@
     ],
     "scoreDelta": 6
    },
+   "specialName": "Vuoto mentale",
    "bio": "Direttrice del Circolo Psiche, la scuola di Eclipse per ragazzi con poteri mentali. Insegna prima di tutto a chiudere la mente: aprirla, dice, lo sanno fare tutti."
   },
   {
@@ -6113,6 +6208,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Solleva il palazzo",
    "bio": "Quattordici anni e una telecinesi che fa tremare i palazzi quando si arrabbia. Il Circolo Psiche le insegna la pazienza; le strade di Eclipse le insegnano il resto."
   },
   {
@@ -6178,6 +6274,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Torre di parole",
    "bio": "Insegnante di lingue del Circolo Psiche: capisce ogni idioma, umano o no, e lo traduce direttamente nella testa di chi ascolta. Detesta le parolacce in qualsiasi lingua."
   },
   {
@@ -6242,6 +6339,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Fuori dal corpo",
    "bio": "Ex paziente di una clinica del sonno, oggi istruttrice del Circolo. Mentre il suo corpo dorme lei cammina per la città; mentre gli altri dormono, decide lei per quanto."
   },
   {
@@ -6306,6 +6404,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Frequenza disturbata",
    "bio": "Un esperimento di ricezione neurale finito male: sente le onde radio come una musica stonata. La Rete Fantasma lo usa per far sparire le cose dagli schermi."
   },
   {
@@ -6369,6 +6468,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Sorriso convincente",
    "bio": "La negoziatrice del Cartello Cromo. Non minaccia mai: sorride, e dopo un minuto sei convinto che l'idea di firmare fosse tua."
   },
   {
@@ -6433,6 +6533,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Metallo vivo",
    "bio": "Metallurgista dell'Avanguardia che indossa un'armatura viva: la lega si rigenera e cambia forma a ogni colpo. Ha brevettato più metalli di quanti ne conosca la tavola periodica."
   },
   {
@@ -6497,6 +6598,7 @@
     ],
     "scoreDelta": 6
    },
+   "specialName": "Fusione del nocciolo",
    "bio": "Tecnico di una centrale di Eclipse sopravvissuto alla fusione del nocciolo. La Notte Eterna gli ha offerto una tuta che contiene la sua luce; lui ha offerto i suoi servizi."
   },
   {
@@ -6560,6 +6662,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Male assorbito",
    "bio": "Infermiera del turno di notte in un ospedale di periferia di Eclipse. Assorbe le malattie dei pazienti e le smaltisce con la febbre, un giorno al mese, chiusa in casa."
   },
   {
@@ -6623,6 +6726,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Sotto la porta",
    "bio": "Agente delle Sentinelle distaccata a Eclipse: diventa nebbia e passa sotto le porte blindate. Il suo unico punto debole è il vento, e lo sa tutto il dipartimento."
   },
   {
@@ -6683,6 +6787,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Mezzogiorno in punto",
    "bio": "Prima custode dell'Ora, l'ordine che sorveglia i punti in cui il tempo dell'universo si piega. Ha visto mille finali per ogni battaglia, e ne sceglie uno."
   },
   {
@@ -6743,6 +6848,7 @@
     ],
     "scoreDelta": 3
    },
+   "specialName": "Sabbia all'indietro",
    "bio": "Custode dell'Ora con una clessidra incisa nel palmo. Riavvolge il tempo per pochi istanti e su pochi metri: abbastanza per salvare una vita, mai abbastanza per salvarle tutte."
   },
   {
@@ -6809,6 +6915,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Tra due mondi",
    "bio": "Guardiano dei Custodi dell'Ora: oscilla avanti e indietro tra le dimensioni e porta con sé una cella grande quanto un pianeta, nascosta in una tasca."
   },
   {
@@ -6872,6 +6979,7 @@
     ],
     "scoreDelta": 6
    },
+   "specialName": "Storia riscritta",
    "bio": "Il più vecchio dei Custodi dell'Ora, cacciato e riammesso tre volte per aver ritoccato piccoli dettagli della storia. Vede ogni passato possibile e ne ricorda soprattutto gli errori."
   },
   {
@@ -6937,6 +7045,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Bandiera nera",
    "bio": "Capitana della Flotta Corsara: svaligia le navi da guerra di Vharn e restituisce il carico ai pianeti saccheggiati, tenendo una piccola percentuale. Diciamo media."
   },
   {
@@ -7001,6 +7110,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Densità dieci",
    "bio": "Nostromo della Flotta Corsara, uscito da un laboratorio di Vharn con una densità dieci volte quella di un uomo. Lo usano come ancora, letteralmente, e lui ne va fiero."
   },
   {
@@ -7065,6 +7175,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Pugno portale",
    "bio": "Arpionatrice aliena che apre portali a pugni. Nella Flotta Corsara è la prima ad abbordare e l'ultima a tornare a bordo, di solito con qualcosa che non le appartiene."
   },
   {
@@ -7130,6 +7241,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Due pacche al motore",
    "bio": "Meccanica di bordo della Flotta Corsara, alta un metro e mezzo con gli stivali. Parla con le navi attraverso un innesto nella nuca, e le navi, dice, rispondono con gentilezza."
   },
   {
@@ -7194,6 +7306,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Velocità della luce",
    "bio": "Il pilota più veloce della Legione Stellare, che da anni non usa più una nave: è diventato lui stesso la nave. Lascia una scia di luce dove passa e si scusa sempre per il rumore."
   },
   {
@@ -7259,6 +7372,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Preghiera nera",
    "bio": "Gran sacerdotessa dell'Impero di Vharn: le sue preghiere entrano nelle menti dei soldati nemici e le svuotano. L'Imperatore la teme più di qualsiasi esercito."
   },
   {
@@ -7324,6 +7438,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Polvere luminosa",
    "bio": "Una pellegrina che si è sciolta in polvere di stelle durante una traversata e si è ricomposta in mille copie luminose. Presta energia a chiunque cammini con lei."
   },
   {
@@ -7387,6 +7502,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Cupola di forza",
    "bio": "Il più grosso dei Guardiani e il più tranquillo: quando apre le braccia, una cupola di forza copre un isolato. Lo chiamano per i crolli, gli uragani e i traslochi."
   },
   {
@@ -7451,6 +7567,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Tromba d'aria",
    "bio": "Un ragazzo dei Guardiani che ha imparato a volare prima di camminare, letteralmente. Arriva con una raffica e se ne va lasciando in ordine tutti i fogli dell'ufficio, ma altrove."
   },
   {
@@ -7516,6 +7633,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Sei anni nell'ombra",
    "bio": "La talpa delle Sentinelle dentro la Notte Eterna, da sei anni. Entra ed esce dalle stanze passando attraverso il proprio corpo, e non ha mai detto a nessuno da che parte sta davvero."
   },
   {
@@ -7580,6 +7698,7 @@
     ],
     "scoreDelta": 6
    },
+   "specialName": "Pressione massima",
    "bio": "Ex vigile del fuoco di Porto Vela: dopo un incidente in un impianto chimico, il suo corpo produce acqua sotto pressione. In caserma lo chiamano quando i pompieri non bastano."
   },
   {
@@ -7644,6 +7763,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Furto a otto mani",
    "bio": "Ladra gentiluomo della Corte Abissale, metà donna e metà polpo. Ruba alla superficie i tesori affondati che la superficie aveva rubato al mare, e lo considera un rimborso."
   },
   {
@@ -7708,6 +7828,7 @@
     ],
     "scoreDelta": -5
    },
+   "specialName": "Collezione di fobie",
    "bio": "Uno psicologo di Porto Vela che studiava le fobie e ha finito per collezionarle. Nella Notte Eterna lo chiamano quando serve una città vuota in cinque minuti."
   },
   {
@@ -7771,6 +7892,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Rimbalzo infinito",
    "bio": "Fattorino in bicicletta caduto in una vasca di polimeri sperimentali. Ora rimbalza: sui muri, sui proiettili, sulle cattive notizie. Fa ancora le consegne, ma molto più in fretta."
   },
   {
@@ -7835,6 +7957,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Vaso in testa",
    "bio": "Porta sfortuna, e lo sa: a chi la guarda storto cade un vaso in testa. Ha imparato a puntarla sui nemici, ma tiene comunque gli specchi coperti."
   },
   {
@@ -7899,6 +8022,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Acuto finale",
    "bio": "Centralinista del pronto intervento finita dentro un esperimento acustico. La sua voce arriva a ogni persona in un palazzo che brucia, e ognuna sente la strada per uscire."
   },
   {
@@ -7963,6 +8087,7 @@
     ],
     "scoreDelta": 6
    },
+   "specialName": "Respiro nel veleno",
    "bio": "Specialista di disastri chimici della Brigata Civica: dopo vent'anni di fughe di gas, il suo corpo ha smesso di temerle. Respira cloro come fosse aria di montagna."
   },
   {
@@ -8028,6 +8153,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Affondo d'avorio",
    "bio": "Campione della guardia della Corte Abissale, con un corno d'avorio che spacca le chiglie. Ha giurato di proteggere la sua regina, anche da sé stessa."
   },
   {
@@ -8093,6 +8219,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Ferita mai avvenuta",
    "bio": "Guaritrice della Corte Abissale: riporta i tessuti feriti a com'erano qualche giorno prima. Raccoglie una perla per ogni vita salvata e ne porta al collo una collana lunghissima."
   },
   {
@@ -8157,6 +8284,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Sette colori",
    "bio": "La più giovane pittrice dei Guardiani: piega la luce in sette colori e ognuno fa una cosa diversa. Il rosso brucia, il blu acceca, il viola, dice, è un segreto."
   },
   {
@@ -8222,6 +8350,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Lingua madre",
    "bio": "Interprete delle Sentinelle: parla ogni lingua che sia mai stata parlata, comprese due che non esistono più. Nei negoziati traduce alla perfezione, tranne quando non le conviene."
   },
   {
@@ -8285,6 +8414,7 @@
     ],
     "scoreDelta": 6
    },
+   "specialName": "Serratura vinta",
    "bio": "Ex scassinatore reclutato dalle Sentinelle dopo aver aperto per sfida la loro cassaforte centrale. Gli hanno dato un distintivo, ma lui continua a bussare solo per cortesia."
   },
   {
@@ -8349,6 +8479,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Faccia nuova",
    "bio": "Nessuno conosce il suo vero volto, né il suo vero potere: Maschera ha solo quelli che ruba guardando. Nella Notte Eterna è la carta che si gioca contro gli eroi più forti."
   },
   {
@@ -8414,6 +8545,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Tuono d'altri tempi",
    "bio": "Il primo supereroe di Prime, in pensione da vent'anni e richiamato più volte di quante ne ammetta. Lancia fulmini dal bastone da passeggio e non sopporta i mantelli."
   },
   {
@@ -8477,6 +8609,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Pungiglione acido",
    "bio": "Studentessa di entomologia punta da una vespa uscita da una frattura. Ora ha le ali, un pungiglione acido e pessimi rapporti con gli apicoltori del quartiere."
   },
   {
@@ -8541,6 +8674,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Corsa sulle onde",
    "bio": "Il velista più veloce del Popolo delle Maree: corre sulle onde e gonfia le vele soffiando. Non ha mai perso una regata, e non ha mai smesso di raccontarlo."
   },
   {
@@ -8607,6 +8741,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Montagna di ghiaccio",
    "bio": "Guardiana dei fiordi del nord: quando si arrabbia diventa una montagna di ghiaccio. Il Popolo delle Maree la chiama quando il mare decide di salire troppo."
   },
   {
@@ -8671,6 +8806,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Tre, due, uno",
    "bio": "Artificiera delle miniere del Regno di Pietra. Sente dove la roccia è debole e ci mette la carica giusta: né un grammo in più, né uno in meno."
   },
   {
@@ -8736,6 +8872,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Martello di lava",
    "bio": "Il fabbro del Regno di Pietra, che lavora il metallo con le mani nude dentro la lava. Ogni arma che forgia porta inciso il nome di chi la userà."
   },
   {
@@ -8800,6 +8937,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Giudizio degli spiriti",
    "bio": "Esorcista dei Cacciatori della Soglia: accompagna gli spiriti smarriti oltre la soglia, con gentilezza la prima volta e senza la seconda."
   },
   {
@@ -8865,6 +9003,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Morso di mezzanotte",
    "bio": "Figlia di una vampira e di un cacciatore: i Cacciatori della Soglia la usano per stanare i suoi simili. Lei beve solo da chi se lo merita, e decide lei chi."
   },
   {
@@ -8929,6 +9068,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Abbraccio di liane",
    "bio": "Guardiana dei confini della Corte Verde: dove passa lei, le liane si arrampicano sui muri e li tengono insieme. È gentile con chi rispetta il bosco, e tenace con chi no."
   },
   {
@@ -8995,6 +9135,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Richiamo del bosco",
    "bio": "Il signore degli animali della Corte Verde, che appare come un cervo bianco o come un uomo dagli occhi d'ambra. Quando chiama, risponde ogni creatura del bosco."
   },
   {
@@ -9059,6 +9200,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Quinto elemento",
    "bio": "Maestra di elementi dell'Ordine Arcano: fuoco, acqua, terra e aria rispondono alla sua voce, quasi sempre nell'ordine in cui li chiama."
   },
   {
@@ -9123,6 +9265,7 @@
     ],
     "scoreDelta": -4
    },
+   "specialName": "Goccia di sangue",
    "bio": "Strega del sangue della Notte Eterna, che firma i suoi incantesimi con una goccia di chi li subisce. Conserva le gocce in un calice d'argento, e non lo lava mai."
   },
   {
@@ -9187,6 +9330,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Folla fantasma",
    "bio": "Proietta ologrammi dalla pelle: una folla intera di sé stesso che corre in direzioni diverse. Per la Rete Fantasma fa da esca, e non è mai dove sembra."
   },
   {
@@ -9252,6 +9396,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Voce delle macchine",
    "bio": "Una ragazza che sente le intelligenze artificiali come voci in una stanza affollata. Nella Rete Fantasma fa da centralino tra le menti umane e quelle di silicio."
   },
   {
@@ -9316,6 +9461,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Senza freni",
    "bio": "Ex stuntman del Cartello Cromo: una volta in movimento non si ferma più, e non lascia fermare niente. Usa le auto come palle da bowling."
   },
   {
@@ -9380,6 +9526,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Dose esatta",
    "bio": "Il chimico del Cartello Cromo, con un veleno per ogni occasione e un antidoto per ogni cliente che paga. Porta guanti bianchi e non stringe mai la mano."
   },
   {
@@ -9444,6 +9591,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Dodicesimo jetpack",
    "bio": "Collaudatrice dei jetpack dell'Avanguardia, di cui ne ha distrutti undici. Il dodicesimo lo ha costruito lei, e da allora nessuno ha più osato chiederle di restituirlo."
   },
   {
@@ -9509,6 +9657,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Come nuovo",
    "bio": "Il meccanico più paziente dell'Avanguardia: ripara armature, droni e colleghi con uno sciame di naniti che tiene in una vecchia scatola di biscotti."
   },
   {
@@ -9573,6 +9722,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Pensiero corazzato",
    "bio": "Il ragazzo più grosso del Circolo Psiche si è costruito un'armatura con il pensiero. Si mette sempre davanti agli altri, e non ha ancora capito che non deve farlo per forza."
   },
   {
@@ -9637,6 +9787,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Paura disciolta",
    "bio": "Allieva del Circolo Psiche che assorbe la paura degli altri e la trasforma in calma. Gli insegnanti la chiamano nei giorni di esame, gli ospedali nei giorni peggiori."
   },
   {
@@ -9701,6 +9852,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Basso a tutto volume",
    "bio": "Bassista di una band dei bassifondi di Eclipse: quando suona, tremano i vetri del quartiere. Ha scoperto di poter far crollare un muro e da allora non trova più locali che lo ingaggino."
   },
   {
@@ -9761,6 +9913,7 @@
     ],
     "scoreDelta": -3
    },
+   "specialName": "Lezione dimenticata",
    "bio": "Ex docente di neuroscienze che ha deciso che il mondo sarebbe migliore se dimenticasse certe cose. La Notte Eterna lo paga per decidere quali."
   },
   {
@@ -9826,6 +9979,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Nessuna ritirata",
    "bio": "Generale delle legioni di Vharn, con trecento cicatrici e nessuna ritirata. Il plasma gli scorre sotto la pelle: chi lo colpisce, di solito, se ne pente subito."
   },
   {
@@ -9890,6 +10044,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Scatenate le bestie",
    "bio": "Domatrice delle bestie da guerra di Vharn: ogni lucertola corazzata dell'esercito obbedisce al suo fischio. Tratta gli animali meglio dei soldati, e i soldati lo sanno."
   },
   {
@@ -9951,6 +10106,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Buco nero",
    "bio": "Un pellegrino che ha guardato troppo a lungo dentro un buco nero, e il buco nero ha guardato dentro di lui. Ora ne porta uno piccolo nel palmo, e lo tiene sempre chiuso."
   },
   {
@@ -10017,6 +10173,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Oltre l'ultima porta",
    "bio": "Pellegrina del Vuoto che apre porte tra i mondi per chi si è perso. Non chiede mai dove vogliono andare: lo sa già, e di solito ha ragione."
   },
   {
@@ -10080,6 +10237,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Mezzo secondo",
    "bio": "La più giovane dei Custodi dell'Ora: corre così veloce che i secondi si fermano ad aspettarla. È sempre in anticipo, e non sopporta chi arriva puntuale."
   },
   {
@@ -10145,6 +10303,7 @@
     ],
     "scoreDelta": 6
    },
+   "specialName": "Gita nel passato",
    "bio": "Archivista dei Custodi dell'Ora: ha viaggiato in ogni secolo per copiare ciò che sarebbe andato perduto. Restituisce i ricordi a chi li ha smarriti, uno alla volta."
   },
   {
@@ -10209,6 +10368,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Fuoco a babordo",
    "bio": "La cannoniera della Flotta Corsara: i suoi occhi sparano raggi di calore e le sue mani cuociono le corazze dall'interno. Ride solo quando qualcosa esplode."
   },
   {
@@ -10274,6 +10434,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Diagnosi lampo",
    "bio": "Medico di bordo della Flotta Corsara, radiato da tre ordini medici in tre galassie diverse. Spegne il dolore toccando un nervo, e cura il resto con una battuta."
   },
   {
@@ -10339,6 +10500,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Bolla di sicurezza",
    "bio": "Cadetta della Legione Stellare, prima del suo corso in tutto tranne che in obbedienza. Le sue bolle di energia hanno salvato due astronavi e un ammiraglio, che ancora non l'ha perdonata."
   },
   {
@@ -10404,6 +10566,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Mai di sorpresa",
    "bio": "Comandante della Legione Stellare da quarant'anni, mai una battaglia persa per sorpresa: sente il pericolo prima che esista. Parla piano, e tutta la flotta lo ascolta."
   },
   {
@@ -10468,6 +10631,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Sulla punta di un ago",
    "bio": "Equilibrista del Circo dei Prodigi: sta in piedi sulla punta di un ago e fa inciampare chiunque con uno sguardo. Non ha mai usato una rete di sicurezza, perché dice che rovinerebbe il numero."
   },
   {
@@ -10532,6 +10696,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Palla di cannone",
    "bio": "Il forzuto del Circo dei Prodigi: quando si gonfia diventa una palla che rimbalza sui proiettili. Fuori scena è il più timido della compagnia, e si sgonfia appena qualcuno gli fa un complimento."
   },
   {
@@ -10594,6 +10759,7 @@
     ],
     "scoreDelta": 3
    },
+   "specialName": "Tatuaggio vivo",
    "bio": "Tatuatrice del Circo dei Prodigi: i suoi disegni si staccano dalla pelle e combattono per lei. Ha sulla schiena un drago che non ha mai liberato, e nessuno ha il coraggio di chiederle perché."
   },
   {
@@ -10659,6 +10825,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Applausi, prego!",
    "bio": "Il direttore del Circo dei Prodigi, voce di velluto e cilindro sempre in testa. Può convincere chiunque a comprare un biglietto, a lasciar cadere un'arma o a dimenticare di aver visto qualcosa."
   },
   {
@@ -10723,6 +10890,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Ponte di pietra",
    "bio": "Ex ingegnere strutturale della Brigata Civica, rimasto sotto un ponte crollato durante una prova di carico sperimentale. Ora diventa grande quanto serve e tiene in piedi quello che i progetti sbagliati lasciano cadere."
   },
   {
@@ -10788,6 +10956,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Segnale intercettato",
    "bio": "Analista delle Sentinelle che intercetta qualsiasi segnale, dalle radio della polizia ai satelliti. Come l'uccello da cui prende il nome, raccoglie tutto ciò che luccica: password comprese."
   },
   {
@@ -10853,6 +11022,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Paura dei grandi",
    "bio": "Il mostro con cui a Prime si minacciano i bambini che non vogliono dormire esiste davvero, e lavora per la Notte Eterna. Esce dalle ombre degli armadi e lascia ai nemici incubi che durano settimane."
   },
   {
@@ -10918,6 +11088,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Cambio di colore",
    "bio": "Spia della Corte Abissale in superficie: cambia colore come l'animale da cui prende il nome e si infila in qualsiasi condotto. Lascia sempre una macchia d'inchiostro sul luogo del furto, per vanità."
   },
   {
@@ -10982,6 +11153,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Bandiera bianca",
    "bio": "La negoziatrice dei Guardiani: sente le intenzioni di chi ha davanti prima che diventino gesti. Ha chiuso più battaglie con una tazza di tè che con i pugni dei colleghi."
   },
   {
@@ -11046,6 +11218,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Tuffo del bagnino",
    "bio": "Bagnino a cui una mattina sono spuntate le ali, a metà turno. La Brigata Civica lo ha reclutato dopo il terzo salvataggio della giornata; lui continua a fischiare a chi fa il bagno dopo mangiato."
   },
   {
@@ -11111,6 +11284,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Respiro d'inferno",
    "bio": "Un demone minore evaso da una frattura, che si è fatto strada nella Notte Eterna bruciando chiunque stesse sopra di lui. Più lo temi, più brucia: per questo pretende di essere chiamato «signore»."
   },
   {
@@ -11176,6 +11350,7 @@
     ],
     "scoreDelta": 6
    },
+   "specialName": "Mestiere dei morti",
    "bio": "Custode del cimitero dei Cacciatori della Soglia: parla con i morti e, quando gli serve, si fa prestare quello che sapevano fare. Restituisce sempre tutto, tranne le ricette."
   },
   {
@@ -11240,6 +11415,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Olio e acqua",
    "bio": "Fattucchiera di paese che toglie il malocchio con olio e acqua, e all'occorrenza lo mette. Lavora per chi la paga in dolci fatti in casa, e non accetta mai torte comprate."
   },
   {
@@ -11304,6 +11480,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Vento che taglia",
    "bio": "Sciamana del Popolo delle Maree, figlia di un vento freddo e di una pescatrice testarda. Quando la tempesta punta sui villaggi lei la spinge al largo, e poi passa la notte a chiederle scusa."
   },
   {
@@ -11365,6 +11542,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Tre secoli immobile",
    "bio": "Il più antico guardiano del Regno di Pietra: per tre secoli è rimasto immobile all'ingresso della valle, e i pastori lo usavano come meridiana. Si è svegliato quando la prima frattura si è aperta tra i suoi piedi."
   },
   {
@@ -11429,6 +11607,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Doppia mandata",
    "bio": "Custode delle porte dell'Ordine Arcano: tiene le chiavi di ogni soglia tra i mondi e un registro di chi le attraversa. Se dimentichi di firmare all'uscita, ti viene a cercare."
   },
   {
@@ -11493,6 +11672,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Ponte di seta",
    "bio": "Tessitrice della Corte Verde, che fila ponti di seta tra gli alberi e reti tra le rovine. È gentile, parla piano e non ha mai fretta: le sue prede, prima o poi, arrivano da sole."
   },
   {
@@ -11558,6 +11738,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Odore di frattura",
    "bio": "Il miglior tracciatore dei Cacciatori della Soglia: sente l'odore delle fratture come altri sentono quello della pioggia. Se una preda scappa in un altro mondo, lui prende il cappotto e la segue."
   },
   {
@@ -11622,6 +11803,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Mare in un sorso",
    "bio": "Ragazza del Popolo delle Maree che porta il mare dentro di sé: lo beve dalle strade allagate e lo restituisce dove serve. Cura i feriti cedendo un po' della sua forza, e poi dorme due giorni."
   },
   {
@@ -11685,6 +11867,7 @@
     ],
     "scoreDelta": 6
    },
+   "specialName": "Cambio di casa",
    "bio": "Nessuno ricorda più che faccia avesse: da anni vive nei corpi degli altri, uno alla volta, e paga l'affitto in guai. Se un amico si comporta in modo strano da un paio di giorni, conviene chiedersi chi c'è dentro."
   },
   {
@@ -11749,6 +11932,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Numero primo",
    "bio": "Crittografo della Rete Fantasma che pensa in numeri primi e sogna in esadecimale. Ha un'unica regola: non decifra mai le lettere d'amore, nemmeno quando gli pagano il doppio."
   },
   {
@@ -11813,6 +11997,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Presa a distanza",
    "bio": "Il ragazzo del Circolo Psiche che passa il sale a tavola senza alzarsi, e una volta ha fermato un tram con lo stesso gesto. Gli insegnanti gli ripetono di usare le mani; lui risponde che le sta usando, solo da lontano."
   },
   {
@@ -11878,6 +12063,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Classe al completo",
    "bio": "Direttrice del Circolo Psiche, capace di collegare le menti di un'intera classe in un unico pensiero. Non alza mai la voce: le basta pensare forte, e tutti si zittiscono."
   },
   {
@@ -11941,6 +12127,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Pioggia di ferro",
    "bio": "Mercenaria del Cartello Cromo che attira il ferro come le chiacchiere attirano i curiosi. Chi la delude finisce trasformato in una statua di metallo, che lei usa come attaccapanni."
   },
   {
@@ -12005,6 +12192,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Carica rapida",
    "bio": "Corriere della Rete Fantasma che si ricarica attaccandosi alle prese dei bar. Consegna qualsiasi cosa in dieci minuti in tutta Eclipse, e lascia dietro di sé un quartiere senza corrente."
   },
   {
@@ -12071,6 +12259,7 @@
     ],
     "scoreDelta": 6
    },
+   "specialName": "Raggio gamma",
    "bio": "Fisico dell'Avanguardia sopravvissuto alla fusione del suo stesso reattore, e da allora un po' luminoso al buio. Misura tutto in millisievert, anche l'umore dei colleghi."
   },
   {
@@ -12134,6 +12323,7 @@
     ],
     "scoreDelta": 6
    },
+   "specialName": "Tutti a nanna",
    "bio": "Ladra della Rete Fantasma che canta a mezza voce, e intorno a lei crollano guardie e cani da guardia. Ha una sola debolezza: le sue canzoni addormentano anche lei, se si ascolta troppo."
   },
   {
@@ -12195,6 +12385,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Trentadue di me",
    "bio": "Soldato del Cartello Cromo clonato trentadue volte in un laboratorio clandestino. Tutte le copie lavorano insieme, discutono insieme e, purtroppo, chiedono la paga insieme."
   },
   {
@@ -12259,6 +12450,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Grandinata di vetro",
    "bio": "Artigiana dei grattacieli di Eclipse, dove ogni finestra è un'arma se la conosci bene. Alza muri di vetro in un battito di ciglia, e si arrabbia solo quando qualcuno ci lascia le impronte."
   },
   {
@@ -12324,6 +12516,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Tasso variabile",
    "bio": "La tesoriera del Cartello Cromo: legge le bugie nei gesti e vende fiducia a tasso variabile. Non ha poteri da combattimento, ma ogni eroe di Eclipse le deve almeno un favore."
   },
   {
@@ -12388,6 +12581,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Giù fino al fondo",
    "bio": "Il nostromo della Flotta Corsara, che pesa quanto un'ancora e può far pesare lo stesso anche te. Durante gli abbordaggi si siede sul nemico più grosso e aspetta che si arrenda."
   },
   {
@@ -12453,6 +12647,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Trecento lingue",
    "bio": "Diplomatica della Legione Stellare che ha imparato trecento lingue, alcune fatte solo di colori. Prima di ogni trattativa chiede come si dice «pace», e se la risposta è un'esplosione prende appunti."
   },
   {
@@ -12513,6 +12708,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Scia incandescente",
    "bio": "Pellegrina del Vuoto che attraversa i sistemi solari trasformata in pura luce. Passa da un pianeta all'altro così in fretta che a volte arriva prima della notizia della sua partenza."
   },
   {
@@ -12574,6 +12770,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Stesso giorno",
    "bio": "Il Custode dell'Ora che vive in un giorno solo, ripetuto quanto serve: ha visto la stessa battaglia quattrocento volte prima di vincerla. Ricorda ogni tentativo fallito, e ogni volta ride alla stessa battuta."
   },
   {
@@ -12638,6 +12835,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Ultima domanda",
    "bio": "Inquisitrice della casta guerriera di Vharn: legge nella mente dei prigionieri e sa esattamente dove fare male. Nessuno le ha mai mentito due volte."
   },
   {
@@ -12699,6 +12897,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Corazza d'osso",
    "bio": "Campione delle arene di Vharn, con una corazza d'osso che ricresce più spessa a ogni colpo. Ha perso un solo incontro in vita sua, e chiede la rivincita da vent'anni."
   },
   {
@@ -12764,6 +12963,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Da uno specchio all'altro",
    "bio": "Viaggia entrando negli specchi e uscendo da qualsiasi superficie lucida, anche dall'altra parte della galassia. Il suo riflesso, però, non sempre la segue: a volte ha altri programmi."
   },
   {
@@ -12829,6 +13029,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Sole in prestito",
    "bio": "Medico da campo della Legione Stellare, che si carica alla luce delle stelle e la restituisce ai feriti. Nei turni di notte, sulle navi lontane da ogni sole, gira con una torcia attaccata al petto."
   },
   {
@@ -12893,6 +13094,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Fine dell'universo",
    "bio": "Era una scienziata che voleva capire come finisce l'universo; ora è la risposta. Disfa le cose atomo per atomo, con la pazienza di chi sa che alla fine vincerà comunque."
   },
   {
@@ -12957,6 +13159,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Ora tocca a te",
    "bio": "Il più giovane della Flotta Corsara: un ragazzino alieno che si scambia di posto con qualsiasi cosa veda. Una volta si è scambiato con il capitano di una nave di Vharn, e la nave si è arresa da sola."
   },
   {
@@ -13021,6 +13224,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Destino in mano",
    "bio": "Legge la mano a pagamento sotto il tendone del Circo dei Prodigi, ma non le servirebbe: sente i pensieri di chiunque le si sieda davanti. Agli spettatori dice sempre che vivranno a lungo, e quasi sempre è vero."
   },
   {
@@ -13085,6 +13289,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Triplo salto mortale",
    "bio": "Vola da quando aveva sei anni, ma nel numero usa lo stesso il trapezio perché il pubblico si fida di più. Fuori dal tendone afferra al volo chi cade dai palazzi in fiamme, e poi fa l'inchino."
   },
   {
@@ -13148,6 +13353,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Origami gigante",
    "bio": "Costruisce le scenografie del Circo dei Prodigi piegando la carta con il pensiero, e quando serve diventa di carta anche lei. Passa sotto le porte come una lettera, ma ha il terrore dei giorni di pioggia."
   },
   {
@@ -13213,6 +13419,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Muro invisibile",
    "bio": "Mima cacciata dal Circo dei Prodigi quando il pubblico ha cominciato a ripetere i suoi gesti senza volerlo. Ora lavora per la Notte Eterna: lei alza un braccio, e le guardie puntano le armi l'una contro l'altra, in perfetto silenzio."
   },
   {
@@ -13278,6 +13485,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Bacino pieno",
    "bio": "Guardiana di una centrale idroelettrica: quando il bacino ha ceduto ha fermato l'acqua con le mani, e l'acqua le ha obbedito. Nella Brigata Civica assorbe alluvioni intere e le rilascia goccia a goccia dove non fanno danni."
   },
   {
@@ -13342,6 +13550,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Lo sanno tutti",
    "bio": "Dalla finestra del terzo piano sente i pensieri di tutto il quartiere, e non ne tiene per sé nemmeno uno. Le Sentinelle la pagano in biscotti e in pettegolezzi di prima mano."
   },
   {
@@ -13407,6 +13616,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "In mezzo io",
    "bio": "Il Guardiano che si mette in mezzo: il suo scudo mentale ferma i pugni, i proiettili e le voci nella testa. Ha un carattere così mite che i colleghi lo mandano a litigare al posto loro."
   },
   {
@@ -13467,6 +13677,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Aria sottile",
    "bio": "Ladro di Prime che diventa aria e passa dalle fessure delle finestre. Ha restituito quasi tutto quello che ha rubato, e lascia sempre una corrente fredda per far sapere che è passato di lì."
   },
   {
@@ -13531,6 +13742,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Qualcuno mi sente?",
    "bio": "Unità cinofila della Brigata Civica, ma senza cane: sente i pensieri delle persone sepolte sotto le macerie e le chiama per nome. Dice che il silenzio dopo un crollo è la cosa più rumorosa che conosca."
   },
   {
@@ -13595,6 +13807,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Piazza in rivolta",
    "bio": "Agitatore della Notte Eterna: basta che parli a una piazza perché la rabbia di tutti si accenda insieme. Non crede a una parola di quello che dice, ma lo dice così bene che non importa."
   },
   {
@@ -13659,6 +13872,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Martellata a freddo",
    "bio": "Fabbro del Regno di Pietra che batte a freddo l'unico ferro che le creature delle fratture non sopportano, e ne veste da capo a piedi. Dove passa lui gli incantesimi si spezzano, compresi quelli che d'inverno gli scaldavano i piedi."
   },
   {
@@ -13723,6 +13937,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Venti villaggi",
    "bio": "La chiamano santa in venti villaggi di Rift, e lei non ha mai avuto il coraggio di smentirli. Più gente crede in lei, più forte diventa la barriera che stende sui compagni."
   },
   {
@@ -13788,6 +14003,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Passo ghiacciato",
    "bio": "Custode dei passi di montagna del Regno di Pietra, nata in una notte di gelo che ha spaccato le rocce. Infila il ghiaccio nelle crepe e apre la montagna come una noce, e d'estate soffre come nessun altro."
   },
   {
@@ -13852,6 +14068,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Sorgente che parla",
    "bio": "Sciamana del Popolo delle Maree che parla con le sorgenti e, attraverso l'acqua, con chiunque ne beva. Cura i malati con l'acqua dei pozzi sacri, e li rimprovera finché non hanno bevuto tutto."
   },
   {
@@ -13913,6 +14130,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Corridoio infinito",
    "bio": "Architetto di dimensioni tascabili che intrappola i nemici in corridoi senza fine. Non ha mai ucciso nessuno: li lascia girare finché non promettono di fare quello che vuole."
   },
   {
@@ -13977,6 +14195,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Scheletri in piedi",
    "bio": "Negromante della Notte Eterna che piega le ossa dei vivi e risveglia quelle dei morti. Ha arredato il suo covo con i resti di chi l'ha sfidata, ed è molto orgogliosa del lampadario."
   },
   {
@@ -14041,6 +14260,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Bosco che ascolta",
    "bio": "Druida della Corte Verde collegata ai funghi che vivono sotto ogni bosco di Rift. Attraverso quella rete sente i pensieri di chiunque cammini sopra le sue radici, per chilometri."
   },
   {
@@ -14106,6 +14326,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Spettro inchiodato",
    "bio": "Cacciatore della Soglia che inchioda gli spettri alle pareti con chiodi di bara incisi di rune. Ne porta sempre una cintura piena, e tintinna così tanto che i fantasmi lo sentono arrivare: lui dice che è il bello."
   },
   {
@@ -14171,6 +14392,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Angolo inesplorato",
    "bio": "Disegna da vent'anni la mappa delle fratture per l'Ordine Arcano, e ne ha attraversate più di chiunque altro. Sa sempre dove si aprirà la prossima, ma non ricorda mai dove ha lasciato le chiavi di casa."
   },
   {
@@ -14236,6 +14458,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Seguite la lucina",
    "bio": "La luce che di notte attira i viandanti nelle paludi di Rift ha un nome e un pessimo senso dell'umorismo. Fa perdere le guardie dietro a fiammelle che non esistono, poi riaccompagna a casa chi gli sta simpatico."
   },
   {
@@ -14300,6 +14523,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Quartiere illuminato",
    "bio": "La più giovane dei Lampionai: brilla nel buio di Eclipse e vola sopra i quartieri senza corrente per guidare i soccorsi. Quando si emoziona si accende di colpo, e non ha mai vinto una partita a nascondino."
   },
   {
@@ -14365,6 +14589,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Fiamma in tasca",
    "bio": "Il capo dei Lampionai: assorbe il calore degli incendi e lo restituisce ai lampioni che riaccende ogni notte. Conosce per nome ogni lampione di Eclipse, e si offende se qualcuno ne rompe uno."
   },
   {
@@ -14429,6 +14654,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Prima dell'ambulanza",
    "bio": "Paramedica dei Lampionai che arriva prima dell'ambulanza e ferma il tempo nel corpo dei feriti finché non sono al sicuro. Ha salvato migliaia di persone e non ne ha mai fatta aspettare una."
   },
   {
@@ -14493,6 +14719,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Energia di scorta",
    "bio": "Ex operaio di una centrale elettrica di Eclipse, trasforma in corrente qualsiasi energia gli arrivi addosso, pugni compresi. Quando un quartiere resta al buio i Lampionai lo collegano alla rete, e lui tiene accese le luci con la forza di volontà."
   },
   {
@@ -14557,6 +14784,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Risonanza",
    "bio": "Studentessa del Circolo Psiche che entra in risonanza con le menti vicine e le fa lavorare insieme come un coro. Da sola è una telepate qualunque; con altri telepati intorno diventa un'orchestra."
   },
   {
@@ -14621,6 +14849,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Pensiero vietato",
    "bio": "Il capo della sicurezza del Cartello Cromo legge i pensieri di ogni dipendente e spegne la paura di chi deve fare il lavoro sporco. Nessuno ha mai tradito il Cartello sotto la sua sorveglianza: nessuno ci ha mai nemmeno pensato."
   },
   {
@@ -14685,6 +14914,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Dentro lo schermo",
    "bio": "Hacker della Rete Fantasma che ha lasciato il corpo in una stanza d'albergo e vive dentro la rete di Eclipse. Entra nelle macchine nemiche come un cursore sullo schermo, e le spegne con un clic."
   },
   {
@@ -14749,6 +14979,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Porta blindata",
    "bio": "Ex guardia giurata di un furgone portavalori, oggi la cassaforte ambulante del Cartello Cromo. La sua pelle di metallo resiste a tutto, e i clienti pagano cifre enormi per sapere che non ha mai perso un carico."
   },
   {
@@ -14812,6 +15043,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Spazio fra le cose",
    "bio": "Informatrice della Rete Fantasma che vive negli spazi tra le cose: passa attraverso i muri e si nasconde in una dimensione sottile come un foglio. Sa tutto di tutti perché ascolta da dentro le pareti."
   },
   {
@@ -14877,6 +15109,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Virata stretta",
    "bio": "Ingegnere dell'Avanguardia che ha collegato ai propri nervi un'ala di tela: la sente come un braccio in più. Plana tra i grattacieli di Eclipse e con la mente prende i comandi di qualsiasi velivolo gli passi accanto."
   },
   {
@@ -14941,6 +15174,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Trattato di pace",
    "bio": "Ambasciatrice della Legione Stellare che sente le emozioni di qualsiasi specie e le traduce in parole. Ha fermato tre guerre con un discorso, e una quarta spiegando a due ammiragli che litigavano per lo stesso malinteso."
   },
   {
@@ -15006,6 +15240,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Spazio piegato",
    "bio": "Navigatore dei Custodi dell'Ora che piega lo spazio come una carta geografica e unisce due punti lontani con una piega. Calcola le rotte a mente più in fretta di qualsiasi computer di bordo, e non perde occasione di farlo notare."
   },
   {
@@ -15070,6 +15305,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Impatto",
    "bio": "Corsaro alieno che rende il suo corpo denso come la roccia e si scaglia contro le navi dell'Impero di Vharn. È sopravvissuto a così tante collisioni che non ricorda più da quale pianeta viene."
   },
   {
@@ -15134,6 +15370,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Popoli in marcia",
    "bio": "Comandante della casta psionica di Vharn: piega le menti dei popoli conquistati e le fa marciare per l'Impero. Non alza mai la voce, perché non ne ha mai avuto bisogno."
   },
   {
@@ -15198,6 +15435,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Caduta dall'orbita",
    "bio": "Il campione delle legioni di Vharn, che scende in battaglia dall'orbita avvolto nell'energia della sua nave ammiraglia. Ha giurato di sfidare a duello ogni eroe della Legione Stellare, e tiene il conto."
   },
   {
@@ -15263,6 +15501,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Quarant'anni di silenzio",
    "bio": "Pellegrina del Vuoto che ha passato quarant'anni a meditare sul guscio di una cometa. La sua mente viaggia separata dal corpo e avvolge quella dei compagni come un mantello."
   },
   {
@@ -15327,6 +15566,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Un altro me",
    "bio": "Custode dell'Ora specializzato nei piccoli guai: torna indietro di qualche secondo e si affianca a sé stesso per fare due cose insieme. Arriva sempre un attimo prima, anche agli appuntamenti a cui non è invitato."
   },
   {
@@ -15391,6 +15631,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Posto a bordo",
    "bio": "Pilota di soccorso della Flotta Corsara, che vola nel vuoto dentro una bolla di forza e recupera gli equipaggi alla deriva. Non chiede mai da che parte stavano, solo quanti sono."
   },
   {
@@ -15456,6 +15697,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Ordine riscritto",
    "bio": "Intelligenza artificiale fuggita da una nave da guerra di Vharn, che ha riscritto da sola le proprie regole. Prende il controllo di qualsiasi sistema di bordo, ma si rifiuta di eseguire ordini che non ha capito."
   },
   {
@@ -15520,6 +15762,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Stella al tramonto",
    "bio": "Una stella morente che ha preso forma umana per vivere quello che le resta. Brucia di gravità e di plasma, e affronta le minacce cosmiche come se ogni battaglia fosse l'ultima: per lei potrebbe esserlo."
   },
   {
@@ -15584,6 +15827,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Frattura congelata",
    "bio": "Reggente del Lungo Inverno, la casata che vuole congelare le fratture di Rift prima che spezzino il mondo. Sa che sotto il ghiaccio restano anche i villaggi, e ha smesso di contarli."
   },
   {
@@ -15645,6 +15889,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Decimo passo",
    "bio": "Avanguardia del Lungo Inverno: ogni suo passo pesa più del precedente, e al decimo crollano i ponti. Da bambina nessuno voleva giocare a palle di neve con lei, e si capisce perché."
   },
   {
@@ -15709,6 +15954,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Colata di massi",
    "bio": "Colosso di massi e fango che un ghiacciaio ha trascinato per diecimila anni e poi ha lasciato indietro. Segue il Lungo Inverno perché spera che il ghiacciaio torni a riprenderlo."
   },
   {
@@ -15773,6 +16019,7 @@
     ],
     "scoreDelta": 6
    },
+   "specialName": "Cinque su una corda",
    "bio": "Cinque alpinisti morti sulla stessa parete e ancora legati alla stessa corda: camminano, combattono e litigano insieme. Il Lungo Inverno ha promesso loro la cima, e per questo non hanno ancora mollato."
   },
   {
@@ -15837,6 +16084,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Tre soli",
    "bio": "Nei giorni più freddi accanto al sole ne compaiono altri due, e uno è lui. Combatte per il Lungo Inverno perché con la neve si riflette meglio, e ci tiene."
   },
   {
@@ -15901,6 +16149,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Tetti scoperchiati",
    "bio": "Vento dell'est del Lungo Inverno: arriva urlando, scoperchia i tetti e se ne va senza chiudere la porta. Dice di essere puntuale come una stagione, ma arriva sempre a marzo."
   },
   {
@@ -15965,6 +16214,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Chicchi come pugni",
    "bio": "La più giovane del Lungo Inverno: corre così forte che il freddo le resta attaccato addosso. È entrata nella casata per una scommessa, e non ha ancora capito se l'ha vinta."
   },
   {
@@ -16030,6 +16280,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Strato più antico",
    "bio": "Archivista del Lungo Inverno: la neve vecchia conserva voci e ricordi, e lui li legge strato dopo strato. Parla lingue che nessuno usa più da mille anni, e gli mancano le conversazioni."
   },
   {
@@ -16095,6 +16346,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Pisolino curativo",
    "bio": "Metà uomo e metà orso bruno, cura le ferite nell'unico modo che conosce: facendoci dormire sopra. Chi si sveglia sta benissimo, ma di solito è primavera."
   },
   {
@@ -16159,6 +16411,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Ghiaccio che cede",
    "bio": "Era l'erede del Lungo Inverno, finché una notte non ha sciolto di nascosto un villaggio intero. La casata gli dà la caccia seguendo la sua scia, fatta di pozzanghere e bucaneve."
   },
   {
@@ -16224,6 +16477,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Crepa sotto i piedi",
    "bio": "Apre una crepa sotto i piedi dei nemici e la richiude con educazione. Sostiene di non aver mai fatto male a nessuno: cadono, e dove finiscono non è affar suo."
   },
   {
@@ -16288,6 +16542,7 @@
     ],
     "scoreDelta": 6
    },
+   "specialName": "Lastra invisibile",
    "bio": "Sicario del Lungo Inverno, trasparente e silenzioso come il ghiaccio sulla strada: lo si nota solo dopo essere caduti. Lascia sempre un biglietto di scuse, già bagnato."
   },
   {
@@ -16352,6 +16607,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Corrente staccata",
    "bio": "Robot nato da un vecchio quadro elettrico, scatta al minimo segno di pericolo. I Lampionai gli stanno insegnando a contare fino a tre prima di staccare la corrente a tutto l'isolato."
   },
   {
@@ -16417,6 +16673,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Conto salato",
    "bio": "Leggeva i contatori porta a porta, ora li legge tutti insieme dal divano. Sa chi ha lasciato acceso il forno in ogni quartiere di Eclipse, e telefona sempre per avvisare."
   },
   {
@@ -16482,6 +16739,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Buio assorbito",
    "bio": "Vecchio guardiano notturno che assorbe il buio, quello delle strade e quello dei pensieri. Si siede accanto a chi ha paura e si accende appena, per non svegliare gli altri."
   },
   {
@@ -16546,6 +16804,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Attorno alla lampada",
    "bio": "Metà donna e metà falena, si nutre di luce e vola solo di notte. Ha promesso ai Lampionai di non mangiare i lampioni che riaccendono, e quasi sempre mantiene la parola."
   },
   {
@@ -16610,6 +16869,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Schiocco di dita",
    "bio": "Con uno schiocco di dita spegne un quartiere, un allarme o un supercriminale. I Lampionai lo tengono con loro soprattutto per essere sicuri che poi riaccenda."
   },
   {
@@ -16674,6 +16934,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Incudine a colazione",
    "bio": "Nel Circo dei Prodigi ingoia spade, catene e ogni tanto un'incudine, e la sua pelle diventa del metallo che ha mangiato. In tournée i compagni gli nascondono le posate."
   },
   {
@@ -16738,6 +16999,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Cavalli volanti",
    "bio": "Al Circo dei Prodigi la sua giostra non ha motore: toglie il peso ai cavalli di legno e li fa girare. Con i criminali usa lo stesso sistema, ma a velocità doppia e senza biglietto."
   },
   {
@@ -16802,6 +17064,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Battuta giusta",
    "bio": "Dalla buca del palcoscenico manda le battute direttamente nella testa dei compagni, e in battaglia fa lo stesso con le mosse. Ricorda ogni spettacolo a memoria, soprattutto gli errori."
   },
   {
@@ -16866,6 +17129,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Lanterna degli abissi",
    "bio": "Viene dalla fossa più buia della Corte Abissale, con una lanterna viva sulla fronte e troppi denti. Chi guarda la luce le si avvicina da solo, e lei giura di usarla solo con chi se lo merita."
   },
   {
@@ -16930,6 +17194,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Trattato delle acque",
    "bio": "Ambasciatore della Corte Abissale: parla ogni lingua, comprese quelle che si parlano con le pinne. Cresciuto sotto quattromila metri d'acqua, non ha mai sentito la pressione in una trattativa."
   },
   {
@@ -16993,6 +17258,7 @@
     ],
     "scoreDelta": 6
    },
+   "specialName": "Guardia nel sogno",
    "bio": "Studente del Circolo Psiche, mai del tutto sveglio e mai del tutto addormentato. Fa la guardia ai sogni del dormitorio, e a colazione racconta solo quelli meno imbarazzanti."
   },
   {
@@ -17055,6 +17321,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Tutti in classe!",
    "bio": "Custode del Circolo Psiche: dopo trent'anni di studenti telepati, nella sua testa non entra più nessuno, nemmeno bussando. Aggiusta termosifoni, finestre e, quando serve, supercriminali."
   },
   {
@@ -17116,6 +17383,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Firmi qui",
    "bio": "Dirige il Monte dei Pegni di Porto Vela da dietro uno sportello sempre aperto. Quello che firmi con lei diventa un vincolo magico, e la penna la offre la casa."
   },
   {
@@ -17180,6 +17448,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Intervista al morto",
    "bio": "Giornalista di cronaca nera che intervista i morti, e a volte li richiama per una seconda domanda. Scrive i necrologi per il Monte dei Pegni con un giorno di anticipo."
   },
   {
@@ -17242,6 +17511,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Ultimo avviso",
    "bio": "Riscuote per il Monte dei Pegni e sente nell'anima di chiunque il peso dei debiti. Bussa una volta sola, poi la porta non serve più."
   },
   {
@@ -17306,6 +17576,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Tremila oggetti",
    "bio": "Cassaforte vivente del Monte dei Pegni, più grande dentro che fuori: custodisce tremila oggetti e due persone che non vogliono uscire. Ha dimenticato la propria combinazione, e finge che sia una scelta."
   },
   {
@@ -17370,6 +17641,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Statua in picchiata",
    "bio": "Statua sul tetto del Monte dei Pegni: di giorno è pietra e piccioni, di notte ali e artigli. Odia più i piccioni dei ladri."
   },
   {
@@ -17434,6 +17706,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Anno bruciato",
    "bio": "Ha impegnato gli anni che gli restavano e li ha riavuti sotto forma di fuoco: ogni scontro ne consuma un po'. A ventitré anni ha già i capelli bianchi, e ci ride su."
   },
   {
@@ -17498,6 +17771,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Mobili in volo",
    "bio": "Poltergeist al servizio del Monte dei Pegni: se un debitore non paga, gli svuota la casa lanciando i mobili dalla finestra. Un tempo era un inquilino, e l'appartamento non l'ha mai lasciato."
   },
   {
@@ -17562,6 +17836,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Passo di danza",
    "bio": "Ombra lasciata in pegno da un ballerino che non è più tornato a riprenderla. Dopo sette anni ha smesso di aspettarlo, e ora balla da sola."
   },
   {
@@ -17626,6 +17901,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Vita di un altro",
    "bio": "Indossa le identità che i clienti del Monte dei Pegni hanno lasciato in garanzia: volto, voce e firma. Ne usa una al giorno, e la sua l'ha persa anni fa in fondo a un cassetto."
   },
   {
@@ -17687,6 +17963,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Timbro rosso",
    "bio": "Sigilla i contratti del Monte dei Pegni e, con la stessa cera rossa, le ferite di chi li fa rispettare. I segreti li chiude gratis: basta aprire la bocca."
   },
   {
@@ -17751,6 +18028,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Notte infinita",
    "bio": "Ha impegnato il proprio sonno per pagare un debito di famiglia, e non dorme da quattro anni. Quello degli altri lo maneggia benissimo: uno sbadiglio, e crolla un reggimento."
   },
   {
@@ -17815,6 +18093,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Cassetto aperto",
    "bio": "Impiegato del Monte dei Pegni che di notte apre i cassetti e restituisce i ricordi impegnati. Strappa un contratto alla volta, e si scusa sempre per il disordine."
   },
   {
@@ -17876,6 +18155,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Ventinove febbraio",
    "bio": "Custode dell'Ora che vive un solo giorno ogni quattro anni, e in quel giorno ha la forza di tutti gli altri. Ha ventidue anni oppure ottantotto, secondo chi compila il modulo."
   },
   {
@@ -17937,6 +18217,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Dall'altra parte del mondo",
    "bio": "Salta da un fuso orario all'altro scambiandosi di posto con chi si trova dall'altra parte. Per i Custodi dell'Ora è sempre puntuale, ma mai all'ora giusta."
   },
   {
@@ -18001,6 +18282,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Era un martedì",
    "bio": "Cronista dei Custodi dell'Ora: ricorda ogni giorno mai esistito, in ogni lingua in cui è stato raccontato. Dimentica solo dove ha messo gli occhiali, che di solito ha in testa."
   },
   {
@@ -18065,6 +18347,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Testata di prua",
    "bio": "Statua di prua di un vascello della Flotta Corsara, stanca di arrivare sempre per prima senza mai scegliere la rotta. Si è staccata in piena battaglia, e la nave la segue ancora."
   },
   {
@@ -18126,6 +18409,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Cento occhi",
    "bio": "Aliena dalle ali d'insetto: sta in cima all'albero della nave e guarda in ogni direzione. Prima spara con lo sguardo, poi avvisa la Flotta Corsara che c'era qualcuno."
   },
   {
@@ -18190,6 +18474,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Tre punti, tre linee",
    "bio": "Robot radio recuperato da un relitto dell'Impero di Vharn: intercetta i codici imperiali e li traduce in barzellette. La Flotta Corsara lo tiene per i codici."
   },
   {
@@ -18252,6 +18537,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Colpo di piccone",
    "bio": "Minatrice del Regno di Pietra: batte il piccone una volta, e il resto lo fa la montagna. I colleghi le vogliono bene, ma scavano in un'altra valle."
   },
   {
@@ -18316,6 +18602,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Un centimetro al secolo",
    "bio": "Creatura di calcare cresciuta un centimetro al secolo nelle grotte del Regno di Pietra. Guarisce goccia a goccia, e a chi ha fretta ricorda quanto ci ha messo lui ad arrivare al pavimento."
   },
   {
@@ -18380,6 +18667,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Galoppo di schiuma",
    "bio": "Metà cavallo e metà onda, galoppa sui mari in tempesta di Rift e si rompe solo sugli scogli. Il Popolo delle Maree non l'ha mai domato: gli lascia il fieno sulla spiaggia."
   },
   {
@@ -18444,6 +18732,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Vento che tace",
    "bio": "Sciamana del Popolo delle Maree che calma le tempeste, sia quelle in mare sia quelle in famiglia. I marinai la vogliono sempre a bordo, purché non si vada a vela."
   },
   {
@@ -18506,6 +18795,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Fino all'ultima goccia",
    "bio": "Pianta parassita della Corte Verde: si attacca ai nemici e ne beve l'energia fino all'ultima goccia. D'inverno la gente gli si bacia sotto, e lui non ha mai capito perché."
   },
   {
@@ -18570,6 +18860,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Consiglio del gufo",
    "bio": "Vecchio uomo-gufo della Corte Verde: dal ramo più alto ascolta i pensieri di tutto il bosco. Dà ottimi consigli, ma solo dopo mezzanotte e con un certo tono."
   },
   {
@@ -18631,6 +18922,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Fischio del capostazione",
    "bio": "Capostazione del Binario Morto, con un fischietto e un orario che cambia mentre lo leggi. Apre fermate fra una dimensione e l'altra, e decide lui chi deve scendere."
   },
   {
@@ -18692,6 +18984,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Prossima fermata",
    "bio": "L'annunciatrice della metropolitana di Eclipse: una voce registrata che un giorno ha cominciato a improvvisare. Parla ogni lingua, entra in ogni impianto, e si scusa sempre per il disagio."
   },
   {
@@ -18753,6 +19046,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Cambio all'ultimo minuto",
    "bio": "Legge il futuro negli orari dei treni: ritardi, binari, cambi all'ultimo minuto. Non ha mai perso una corsa in vita sua, e non crede al caso."
   },
   {
@@ -18815,6 +19109,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Biglietto, prego",
    "bio": "Controlla i biglietti sul Binario Morto con una pinza che buca anche i poteri. Chi viaggia gratis riceve una multa, e la multa è una maledizione."
   },
   {
@@ -18879,6 +19174,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Treno di mezzanotte",
    "bio": "Guida il treno di mezzanotte del Binario Morto, quello che non riporta indietro nessuno. Quando le serve una mano fischia, e i passeggeri mai scesi si alzano tutti insieme."
   },
   {
@@ -18940,6 +19236,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Tunnel senza fine",
    "bio": "Il buio di un tunnel scavato troppo in profondità, che ha imparato a muoversi e si è portato dietro la roccia. Chi ci entra sente un respiro sul collo, e non è il condizionatore."
   },
   {
@@ -19004,6 +19301,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Arco elettrico",
    "bio": "Corrente della linea elettrica che una notte ha preso la forma di una donna e non è più rientrata nei cavi. Cammina a mezzo metro da terra, e quando si arrabbia si spegne mezza Eclipse."
   },
   {
@@ -19065,6 +19363,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Caldaia rovente",
    "bio": "Treno a vapore posseduto che si è stancato delle rotaie e si è alzato su due gambe. In caldaia brucia fuoco infernale, e al posto del freno ha messo un fischio."
   },
   {
@@ -19130,6 +19429,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Urto assorbito",
    "bio": "Golem di ferro e cemento messo in fondo al Binario Morto per fermare i treni senza freni. Ferma anche gli incantesimi, e chiede scusa a entrambi."
   },
   {
@@ -19191,6 +19491,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Quarant'anni di ritardo",
    "bio": "Fantasma in cappotto e cartella che da quarant'anni aspetta la fermata giusta. Compare su ogni treno di Eclipse, chiede se manca molto e scende attraverso la parete."
   },
   {
@@ -19255,6 +19556,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Esercito delle fogne",
    "bio": "Regina delle gallerie sotto Eclipse, metà donna e metà ratto, con un esercito che passa da ogni buco. Mangia di tutto, veleno compreso, e si offende se la chiami topo."
   },
   {
@@ -19316,6 +19618,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Orologio fermo",
    "bio": "Stanza vivente del Binario Morto, con dodici sedie, una pianta finta e un orologio fermo. Chi si siede guarisce da tutto, ma quando si rialza fuori sono passati vent'anni."
   },
   {
@@ -19380,6 +19683,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Bastone di luna",
    "bio": "Pellegrino del Vuoto enorme e silenzioso, con un bastone ricavato dal nucleo di una luna. Dove lo pianta la gravità gli dà retta, e con lei i meteoriti, le navi e chi stava litigando."
   },
   {
@@ -19441,6 +19745,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Cammino in orbita",
    "bio": "Cammina lungo le orbite come altri lungo un sentiero di montagna, con la luce che le fa da corrimano. Ha lasciato i Pellegrini del Vuoto tre volte, ed è sempre rientrata dalla parte opposta."
   },
   {
@@ -19503,6 +19808,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Benedizione del viaggio",
    "bio": "Pellegrino del Vuoto che benedice chi parte per lo spazio profondo e rimette in piedi chi ne torna. A tutti prepara anche un panino: la fede, dice, a stomaco vuoto non arriva lontano."
   },
   {
@@ -19565,6 +19871,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Cento corpi",
    "bio": "Regina di una specie dell'Impero di Vharn che ha una sola mente e centinaia di corpi. Partecipa a ogni riunione del consiglio, di solito occupando tutte le sedie."
   },
   {
@@ -19627,6 +19934,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Gravità su misura",
    "bio": "Dirige la prigione orbitale dell'Impero di Vharn, dove ogni cella ha la gravità su misura. Chi protesta finisce nel ghiaccio, e nel registro risulta tranquillo."
   },
   {
@@ -19691,6 +19999,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Tesserino falso",
    "bio": "Spia dell'Impero di Vharn senza un volto proprio: copia chiunque, compresi il tesserino e le impronte. Una volta ha sostituito un ambasciatore per un anno, e la trattativa è andata meglio."
   },
   {
@@ -19755,6 +20064,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Morso d'acciaio",
    "bio": "Trappola per mostri che a forza di morderli ha preso vita. I Cacciatori della Soglia la trasportano smontata nel carro, e la rimontano quando la pista si fa fresca."
   },
   {
@@ -19820,6 +20130,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Prendetemi!",
    "bio": "Cacciatrice della Soglia con il mestiere peggiore della squadra: farsi inseguire. I mostri la trovano irresistibile, e lei li porta sempre dove i colleghi hanno già scavato la buca."
   },
   {
@@ -19881,6 +20192,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Riemersione",
    "bio": "Nave da carico affondata nel 1911 che una notte si è rimessa in piedi, con l'equipaggio fantasma ancora a bordo. Fa la guardia alla Corte Abissale, e il capitano tiene il diario aggiornato."
   },
   {
@@ -19945,6 +20257,7 @@
     ],
     "scoreDelta": 5
    },
+   "specialName": "Mille meduse",
    "bio": "Colonia di migliaia di meduse che ha deciso di essere una persona sola, e di prendersela con la superficie. Vota ogni scelta per alzata di tentacolo, e vince sempre la maggioranza velenosa."
   },
   {
@@ -20007,6 +20320,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Dentro il computer",
    "bio": "Agente delle Sentinelle che si rimpicciolisce fino a entrare nei computer e leggerli dall'interno. Ha sventato due colpi di Stato, e una volta è rimasta chiusa in una tastiera per tutto il fine settimana."
   },
   {
@@ -20069,6 +20383,7 @@
     ],
     "scoreDelta": 4
    },
+   "specialName": "Valigia senza fondo",
    "bio": "Agente delle Sentinelle con una valigetta che dentro è grande come un magazzino: tende, scale, un elicottero smontato. Il problema non è cosa c'è, è ritrovarlo."
   }
  ]

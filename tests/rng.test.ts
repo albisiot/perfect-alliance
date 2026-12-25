@@ -3,7 +3,7 @@ import { createGameReducer, initialAppState, type Action, type AppState } from '
 import { simulateRun } from '../src/domain/analytics.ts';
 import { getValidRoles } from '../src/domain/draft.ts';
 import { cyrb53, hashToUnit, makeSeedString, mulberry32, streamFor } from '../src/domain/rng.ts';
-import { autoDraft, realData } from './helpers.ts';
+import { assignSpecials, autoDraft, realData } from './helpers.ts';
 
 const data = realData();
 
@@ -87,6 +87,8 @@ describe('V03 le interazioni della UI non consumano lo stream del dominio', () =
     }
     expect(noisy.run!.picks).toEqual(quiet.run!.picks);
     expect(noisy.run!.offerHistory).toEqual(quiet.run!.offerHistory);
+    quiet = { ...quiet, run: assignSpecials(quiet.run!) };
+    noisy = { ...noisy, run: assignSpecials(noisy.run!) };
     quiet = apply(quiet, [{ type: 'START_SIMULATION' }]);
     noisy = apply(noisy, [{ type: 'START_SIMULATION' }]);
     expect(noisy.result!.missions).toEqual(quiet.result!.missions);

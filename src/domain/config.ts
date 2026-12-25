@@ -4,7 +4,7 @@ import type { DraftDimension, MissionType, Rarity, StatKey } from './types';
  * Versione del motore: cambia quando cambiano algoritmi o la derivazione dei numeri casuali.
  * Fa parte del seed dei roll delle missioni: due versioni diverse non sono confrontabili.
  */
-export const ENGINE_VERSION = '1.3.0';
+export const ENGINE_VERSION = '1.4.0';
 
 export type RatingBand = { grade: 'S' | 'A' | 'B' | 'C' | 'D'; minExpectedWins: number };
 
@@ -32,6 +32,11 @@ export type Ruleset = {
   synergyCap: { min: number; max: number };
   passiveCap: { min: number; max: number };
   passiveDelta: { min: number; max: number };
+  /**
+   * Abilità speciali (D-087): ogni eroe usa la sua in una sola categoria, nelle `missions` missioni più difficili che la
+   * partita ha in quella categoria. Vale (contributo dell'eroe − `pivot`) × `factor` punti, fra 0 e `max`.
+   */
+  special: { missions: number; pivot: number; factor: number; max: number };
   /**
    * Distacco (D-081): il punteggio di squadra si allontana da `pivot` di `factor` volte (1 = nessun effetto).
    * Allarga la distanza fra le squadre: sopra il perno si stacca, sotto affonda.
@@ -74,7 +79,7 @@ export type Ruleset = {
  */
 export const DEFAULT_RULESET: Ruleset = {
   id: 'classic',
-  version: '0.7.0-s99',
+  version: '0.8.0-s99',
   stats: { min: 0, max: 99, engineMultiplier: 1 },
   roles: { minAffinity: 50, duoBestRoles: 2 },
   // D-077: il ruolo giusto, la specializzazione e i ruoli chiave della missione contano di più
@@ -90,12 +95,14 @@ export const DEFAULT_RULESET: Ruleset = {
   synergyCap: { min: -20, max: 20 },
   passiveCap: { min: -10, max: 10 },
   passiveDelta: { min: -8, max: 8 },
+  // D-087: sotto 50 di contributo non vale niente, quindi assegnarla all'eroe sbagliato non serve; il massimo arriva a 90.
+  special: { missions: 5, pivot: 50, factor: 0.3, max: 12 },
   amplification: { pivot: 65, factor: 2 },
   teamScoreClamp: { min: 0, max: 100 },
   // D-081: distacco ×2 attorno a 65. La specifica partiva da bias 12 / temperatura 5; il bias si ritara a ogni
   // cambio di regole perché la strategia Balanced resti sotto il 2% di 100-0 (D-022, D-077: 8,5; D-081: 3,5; D-082: 1,5; D-086:
-  // −5,6, perché i duo alzano il punteggio delle squadre pensate).
-  probability: { advantageBias: -5.6, temperature: 3.5, min: 0.005, max: 0.9995 },
+  // −5,6, perché i duo alzano il punteggio delle squadre pensate; D-087: −10, per lo stesso motivo con le abilità speciali).
+  probability: { advantageBias: -10, temperature: 3.5, min: 0.005, max: 0.9995 },
   mastery: { min: 1, max: 100 },
   draft: {
     rounds: 5,

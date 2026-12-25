@@ -5,7 +5,7 @@ Riassunto operativo di come funziona il gioco e di come estenderlo. Le scelte ri
 ## Ciclo di gioco
 
 1. **Draft** — 5 round. A ogni round il motore estrae due condizioni (universo, fazione, origine, categoria di potere, allineamento, livello di potere, ruolo) e propone gli eroi che le soddisfano entrambe. Le condizioni compaiono con un'estrazione animata (i valori scorrono e si fermano uno dopo l'altro; un tocco o Invio la salta), poi arrivano le carte. Il giocatore tocca un eroe: nella squadra in alto (che resta visibile mentre si scorrono le carte) e nel pannello sotto la carta si illuminano i ruoli che può occupare (Tank, Assaltatore, Specialista, Stratega, Supporto; affinità minima 50), e un tocco su uno di questi lo mette in squadra. Le scelte sono definitive; un reroll per partita. In due round per partita, dal secondo in poi e uguali per lo stesso seed, le condizioni sono scelte fra quelle che rispetta un compagno di duo di chi è già in squadra, e la sua carta c'è sempre (D-086).
-2. **Conferma** — scelta del capitano.
+2. **Conferma** — scelta del capitano e assegnazione delle abilità speciali, una categoria di missioni per ogni eroe (D-087).
 3. **Simulazione** — 100 missioni in 9 categorie, ognuna con pesi propri su statistiche, utilità dei poteri e ruoli chiave. Ogni partita le pesca con il proprio seed da un archivio di 200, sempre nelle stesse quantità per categoria e fascia di difficoltà (`classic.missionDraw`, D-077): con lo stesso seed le missioni sono le stesse (Daily Challenge compresa), e le anteprime del draft usano quelle della partita.
 4. **Risultati** — record, successi attesi, probabilità teorica del 100-0, MVP, categoria più debole, dettaglio riconciliato di ogni missione, obiettivi sbloccati ed eroi nuovi nell'album.
 5. **Progressi** (D-078) — serie di giorni di fila con una Daily conclusa (conta il giorno del seed; resta viva fino alla fine del giorno dopo), obiettivi sbloccati una volta per sempre, album con un posto per ciascuno dei 312 eroi (le varianti contano come lo stesso eroe). Tutto nel salvataggio locale, in `src/application/progress.ts`.
@@ -19,19 +19,26 @@ Core            = contributi ordinati × 0,35 / 0,25 / 0,18 / 0,13 / 0,09
 Copertura       = −7 + 12 × miglior (padronanza/100 × (0,5 + 0,5 × utilità))   (solo se la missione richiede poteri)
 Capitano        = (CaptainFit − 60) × 0,1,   CaptainFit = 0,45 INT + 0,35 VOL + 0,20 COM
 Sinergie        ∈ [−20, +20]   Passive ∈ [−10, +10]
-Somma           = Core + Copertura + Capitano + Sinergie + Passive
+Abilità         = clamp((contributo di chi la usa − 50) × 0,3, 0, 12)      (solo nelle missioni scelte, D-087)
+Somma           = Core + Copertura + Capitano + Sinergie + Passive + Abilità
 TeamScore       = clamp(65 + 2 × (Somma − 65), 0, 100)      (distacco, D-081)
-p(successo)     = logistic((TeamScore − difficoltà − 5,6) / 3,5), limitata a [0,005; 0,9995]
+p(successo)     = logistic((TeamScore − difficoltà − 10) / 3,5), limitata a [0,005; 0,9995]
 successo        ⇔ roll < p      (roll deterministico da seed e missione)
 ```
 
-Tutti i parametri sono in `src/domain/config.ts` (`DEFAULT_RULESET`, versionato). Fasce di difficoltà: facili 43–52 (30 a partita), medie 53–63 (40), difficili 64–74 (25), superboss 81–87 (5). Effetto sul bilanciamento in `docs/BALANCE_REPORT.md`: una squadra scelta a caso vince in media circa 55 missioni (nove su dieci fra 29 e 80), la strategia di riferimento circa 88 (fra 73 e 98), quella che sceglie apposta il peggio circa 18 (prima di D-081: 80 a caso e 92 ragionando). Quasi due eroi su tre hanno Magia 0: nelle missioni di magia quella statistica pesa 0,30–0,35 e non di più, altrimenti senza un mago non si vincono (D-082).
+Tutti i parametri sono in `src/domain/config.ts` (`DEFAULT_RULESET`, versionato). Fasce di difficoltà: facili 43–52 (30 a partita), medie 53–63 (40), difficili 64–74 (25), superboss 81–87 (5). Effetto sul bilanciamento in `docs/BALANCE_REPORT.md`: una squadra scelta a caso vince in media circa 51 missioni (nove su dieci fra 25 e 77), la strategia di riferimento circa 89 (fra 74 e 99), quella che sceglie apposta il peggio circa 13 (prima di D-081: 80 a caso e 92 ragionando). Quasi due eroi su tre hanno Magia 0: nelle missioni di magia quella statistica pesa 0,30–0,35 e non di più, altrimenti senza un mago non si vincono (D-082).
 
 ## Duo dinamici (D-086)
 
 In `src/data/synergies.json`, l'elenco `duos` contiene le coppie di eroi legati (217), ognuna con il nome della mossa combinata e le due categorie di missioni in cui funziona. Un duo è attivo solo se ognuno dei due eroi è in uno dei suoi due ruoli migliori (`roles.duoBestRoles`, calcolati in `HeroDerived.duoRoles`): così ogni coppia può funzionare, ma non in qualunque posto. Attivo, vale +2 in ogni missione (regola `duo`) e altri +8 nelle categorie della mossa (regola `duo-move`).
 
 Nel draft la carta dice con chi fa coppia, il nome e le categorie della mossa, oppure perché il duo è spento; il ruolo che lo fa funzionare ha il segno «duo». Le mosse compaiono fra le sinergie attive, nel dettaglio delle missioni e nella scheda dell'eroe con i rivali. In Hero IQ restano nascoste fino al risultato. L'offerta porta un compagno solo se il duo può ancora attivarsi, evita le condizioni sulle fazioni già in squadra (darebbero l'affiliazione a tutte le carte) e cerca un'offerta piena: chi pesca a caso prende il compagno una volta su otto.
+
+## Abilità speciali (D-087)
+
+Ogni variante ha un'abilità con un nome proprio (`specialName` in `src/data/heroes.json`). A squadra completa il giocatore assegna ogni eroe a una categoria di missioni diversa: l'abilità funziona solo lì, nelle 5 missioni più difficili che la partita ha in quella categoria (`specialMissions`). Vale fino a 12 punti e dipende dal contributo dell'eroe in quella missione, cioè da statistiche, affinità con il ruolo occupato e ruolo chiave: sotto 50 non vale niente. I parametri sono in `special` di `DEFAULT_RULESET`.
+
+La conferma mostra per ogni categoria la potenza dell'eroe in tacche (media dei punti: meno di 1 nessuna, meno di 4 una, meno di 8 due, da 8 in su tre) e come andrebbero quelle missioni senza abilità: «quasi perse» sotto il 25% di probabilità media, «in bilico» fino all'80%, poi «quasi vinte» (`specialBoard`). Scegliere una categoria già presa scambia i due eroi (`setSpecial`). Finché ne manca una non si può simulare. Nel draft la carta mostra il nome dell'abilità e le due categorie in cui è più forte. Dopo la simulazione, i risultati dicono quante missioni sono state vinte solo grazie a ognuna: stesso tiro, senza i suoi punti (`specialReports`). In Hero IQ potenza, categorie forti e situazione restano nascoste.
 
 ## Struttura del codice
 
@@ -46,7 +53,7 @@ src/
     matching.ts    fattibilità del roster (matching bipartito; indice di Hall per le verifiche in blocco)
     offers.ts      strategie di offerta ("come arrivano gli eroi")
     modes.ts       registro delle modalità
-    draft.ts       stato della partita, scelte, reroll, capitano
+    draft.ts       stato della partita, scelte, reroll, capitano, abilità speciali
     synergies.ts   valutatori di sinergie e passive
     missions.ts    missioni della partita, pescate dall'archivio con il seed (D-077)
     simulation.ts  formule della sezione 7
@@ -71,7 +78,7 @@ tests/           test Vitest (D01–D08, S01–S12, V01–V06, P01–P03, reduce
 | Cosa | Come |
 |---|---|
 | **Poteri** | Aggiornare il master Excel e lanciare `npm run import:powers` (aggiornare i conteggi attesi in `src/data/powers.import.json`). Per farli contare nelle missioni, mappare i tag in `src/data/power-tags.json`. |
-| **Eroi** | Aggiungere voci a `src/data/heroes.json` (statistiche 0–99, affinità 0–100, poteri con padronanza 1–100, passiva). `npm run validate:data` segnala ogni errore. Varianti: stesso `characterId`, `id` diverso. |
+| **Eroi** | Aggiungere voci a `src/data/heroes.json` (statistiche 0–99, affinità 0–100, poteri con padronanza 1–100, passiva, nome dell'abilità speciale diverso da tutti gli altri). `npm run validate:data` segnala ogni errore. Varianti: stesso `characterId`, `id` diverso. |
 | **Missioni** | Aggiungere/modificare `src/data/missions.json`, l'archivio da cui ogni partita pesca le sue missioni. I pesi di statistiche e utilità devono sommare 1 e la difficoltà deve stare in una fascia. Quante missioni una partita pesca per categoria e fascia lo dice `classic.missionDraw`; la validazione controlla che l'archivio ne abbia abbastanza in ogni casella. Una missione nuova in una casella già coperta aggiunge varietà senza cambiare la struttura delle partite. |
 | **Sinergie** | Regole dichiarative in `src/data/synergies.json` (duo, rivali, combinazioni di tag). Un duo nuovo è una voce di `duos` con i due eroi, il nome della mossa e le categorie. Per un *nuovo tipo* di regola: aggiungere il caso a `SynergyRule` (types.ts) e un valutatore in `synergies.ts`. |
 | **Modo di proporre gli eroi** | Implementare un `OfferStrategy` in `offers.ts` e registrarlo con `registerOfferStrategy`. |

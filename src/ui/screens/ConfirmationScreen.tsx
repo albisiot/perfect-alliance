@@ -1,22 +1,26 @@
-import { useMemo, useState } from 'preact/hooks';
+import { useMemo, useRef, useState } from 'preact/hooks';
 import { categoryPreview } from '../../application/selectors';
 import { getDerived, getHero } from '../../domain/catalog';
+import { specialsReady } from '../../domain/draft';
 import { runMissions } from '../../domain/missions';
 import { getMode } from '../../domain/modes';
 import { HeroAvatar } from '../components/HeroAvatar';
 import { HeroDetail } from '../components/HeroDetail';
 import { RunInfo } from '../components/RunInfo';
+import { SpecialBoard } from '../components/SpecialBoard';
 import { SynergyList } from '../components/SynergyList';
 import { useGame } from '../context';
 import { name, roleName, signed } from '../format';
 import { MISSION_TYPE_ICONS, T } from '../strings';
 
 export function ConfirmationScreen() {
-  const { data, state, dispatch } = useGame();
+  const { data, state, dispatch, reducedMotion } = useGame();
   const run = state.run!;
   const mode = getMode(run.modeId);
   const hide = !!mode.hideStatsDuringDraft;
   const [detailId, setDetailId] = useState<string | null>(null);
+  const specials = useRef<HTMLElement>(null);
+  const ready = specialsReady(run);
   const preview = useMemo(() => (hide ? [] : categoryPreview(run.picks, data, runMissions(run.seed, data))), [hide, run.picks, run.seed, data]);
 
   return (
@@ -61,6 +65,8 @@ export function ConfirmationScreen() {
         </div>
       </section>
 
+      <SpecialBoard run={run} hide={hide} sectionRef={specials} />
+
       <section className="card" aria-labelledby="syn-title">
         <h2 id="syn-title">{T.synergies}</h2>
         <SynergyList roster={run.picks} hide={hide} />
@@ -84,9 +90,16 @@ export function ConfirmationScreen() {
       </section>
 
       <div className="actions sticky-actions">
-        <button type="button" className="btn btn-primary btn-large" disabled={!run.captainId} onClick={() => dispatch({ type: 'START_SIMULATION' })}>
-          {T.simulate}
-        </button>
+        {ready ? (
+          <button type="button" className="btn btn-primary btn-large" disabled={!run.captainId} onClick={() => dispatch({ type: 'START_SIMULATION' })}>
+            {T.simulate}
+          </button>
+        ) : (
+          // Finché manca un'abilità il pulsante porta al punto in cui assegnarla.
+          <button type="button" className="btn btn-large" onClick={() => specials.current?.scrollIntoView({ block: 'start', behavior: reducedMotion ? 'auto' : 'smooth' })}>
+            {T.assignSpecials} ({run.picks.filter((p) => p.special).length}/{run.picks.length})
+          </button>
+        )}
       </div>
 
       {detailId && <HeroDetail heroId={detailId} onClose={() => setDetailId(null)} hideStats={hide} />}

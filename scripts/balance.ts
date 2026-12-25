@@ -20,9 +20,9 @@ import { DEFAULT_RULESET, ENGINE_VERSION } from '../src/domain/config.ts';
 import { commitPick, createRun, freeRoles, getValidRoles, type RunState } from '../src/domain/draft.ts';
 import { difficultyBandOf, runMissions } from '../src/domain/missions.ts';
 import { streamFor, type Rng } from '../src/domain/rng.ts';
-import { buildTeam, calculateMissionScore, captainScore, finalScore, missionProbabilities, simulateMissions, successProbability, type TeamSlot } from '../src/domain/simulation.ts';
+import { buildTeam, calculateMissionScore, captainScore, finalScore, missionProbabilities, simulateMissions, specialDelta, specialMissions, successProbability, type TeamSlot } from '../src/domain/simulation.ts';
 import { duoDelta, presentDuos, type TeamMember } from '../src/domain/synergies.ts';
-import { MISSION_TYPES, ROLES, STAT_KEYS, type HeroVariant, type Mission, type Role, type RosterSlot } from '../src/domain/types.ts';
+import { MISSION_TYPES, ROLES, STAT_KEYS, type HeroVariant, type Mission, type MissionType, type Role, type RosterSlot } from '../src/domain/types.ts';
 import { loadGameData } from '../src/domain/validation.ts';
 
 const STRATEGIES = ['worst', 'random', 'overall', 'role', 'balanced'] as const;
@@ -88,6 +88,7 @@ function placeholder(role: Role): TeamMember {
     stats: Object.fromEntries(STAT_KEYS.map((k) => [k, NEUTRAL_PROFILE.stat])) as HeroVariant['stats'],
     roleAffinity: Object.fromEntries(ROLES.map((r) => [r, NEUTRAL_PROFILE.affinity])) as HeroVariant['roleAffinity'],
     passive: { id: 'none', name: '', description: '', missionTypes: [], scoreDelta: 0 },
+    specialName: '',
     bio: '',
   };
   return { hero, derived: { ...placeholderDerived, eligibleRoles: [role] }, role };
@@ -154,6 +155,62 @@ function chooseCaptain(strategy: StrategyId, run: RunState): string {
   return argmax(run.picks, (p) => [missionProbabilities(team, p.heroId, data, missions).reduce((s, x) => s + x, 0)]).heroId;
 }
 
+/** Effetto delle abilità speciali (D-087) per ogni eroe e categoria (`MISSION_TYPES`): bonus medio e successi attesi guadagnati. */
+type SpecialEffects = { power: number[][]; gain: number[][]; withoutSpecials: number };
+
+function specialEffects(picks: RosterSlot[], captainId: string, missions: readonly Mission[]): SpecialEffects {
+  const rs = data.ruleset;
+  const team = buildTeam(picks, data);
+  const targets = specialMissions(missions, rs);
+  const table = () => picks.map(() => MISSION_TYPES.map(() => 0));
+  const out: SpecialEffects = { power: table(), gain: table(), withoutSpecials: 0 };
+  for (const m of missions) {
+    const b = calculateMissionScore(team, captainId, m, data);
+    const p = successProbability(b.total, m.difficulty, rs);
+    out.withoutSpecials += p;
+    if (!targets.has(m.id)) continue;
+    const c = MISSION_TYPES.indexOf(m.type);
+    b.contributions.forEach((x, h) => {
+      const delta = specialDelta(x.value, rs);
+      out.power[h][c] += delta / rs.special.missions;
+      out.gain[h][c] += successProbability(finalScore(b.rawTotal + delta, rs), m.difficulty, rs) - p;
+    });
+  }
+  return out;
+}
+
+/** Assegna ogni eroe a una categoria diversa in modo che la somma dei valori sia la più alta possibile. */
+function assign(values: number[][]): number[] {
+  let best = new Map<number, { sum: number; cats: number[] }>([[0, { sum: 0, cats: [] }]]);
+  for (const row of values) {
+    const next: typeof best = new Map();
+    for (const [used, { sum, cats }] of best)
+      row.forEach((v, c) => {
+        if (used & (1 << c)) return;
+        const key = used | (1 << c);
+        const old = next.get(key);
+        if (!old || sum + v > old.sum) next.set(key, { sum: sum + v, cats: [...cats, c] });
+      });
+    best = next;
+  }
+  return [...best.values()].reduce((a, b) => (b.sum > a.sum ? b : a)).cats;
+}
+
+const negated = (t: number[][]) => t.map((r) => r.map((v) => -v));
+const sumOf = (t: number[][], cats: number[]) => cats.reduce((s, c, h) => s + t[h][c], 0);
+
+/**
+ * Categorie delle abilità speciali: Random le tira a sorte, le strategie greedy guardano solo dove ogni eroe è più forte,
+ * Balanced conta anche quanto servono lì (come il giocatore che legge «in bilico»), Worst le spreca.
+ */
+function chooseSpecials(strategy: StrategyId, fx: SpecialEffects, rng: Rng): number[] {
+  if (strategy === 'random') return rng.shuffle(MISSION_TYPES.map((_, c) => c)).slice(0, fx.gain.length);
+  if (strategy === 'worst') return assign(negated(fx.gain));
+  return assign(strategy === 'balanced' ? fx.gain : fx.power);
+}
+
+const withSpecials = (picks: RosterSlot[], cats: number[]): RosterSlot[] => picks.map((p, h) => ({ ...p, special: MISSION_TYPES[cats[h]] as MissionType }));
+
 /** Draft completo con una strategia (usato anche da script di analisi). */
 export function draftWith(strategy: StrategyId, seed: string): { picks: RosterSlot[]; captainId: string } {
   let run = createRun({ runId: seed, seed, modeId: 'classic' }, data);
@@ -162,7 +219,9 @@ export function draftWith(strategy: StrategyId, seed: string): { picks: RosterSl
     const choice = policies[strategy](run, rng);
     run = commitPick(run, choice.heroId, choice.role, data);
   }
-  return { picks: run.picks, captainId: chooseCaptain(strategy, run) };
+  const captainId = chooseCaptain(strategy, run);
+  const fx = specialEffects(run.picks, captainId, runMissions(seed, data));
+  return { picks: withSpecials(run.picks, chooseSpecials(strategy, fx, rng)), captainId };
 }
 
 // ---------------------------------------------------------------------------
@@ -222,6 +281,10 @@ type Chunk = {
   duos: number[];
   activeDuos: number[];
   moveMissions: number;
+  /** Successi attesi della stessa squadra (D-087): senza abilità, a caso (media esatta), dove l'eroe è più forte, assegnate al meglio. */
+  specials: { none: number; random: number; power: number; best: number };
+  /** Quante volte ogni categoria riceve un'abilità. */
+  specialUse: Record<string, number>;
   offers: number;
   offersGe3: number;
   fallbacks: number;
@@ -233,7 +296,7 @@ type Chunk = {
 };
 
 function runChunk(strategy: StrategyId, from: number, to: number): Chunk {
-  const c: Chunk = { strategy, drafts: 0, valid: 0, wins: [], expected: [], logPerfect: [], heroUse: {}, heroRoleUse: {}, catWins: {}, catExpected: {}, duos: [], activeDuos: [], moveMissions: 0, offers: 0, offersGe3: 0, fallbacks: 0, emptyOffers: 0, pairCounts: {}, draftMs: 0, simMs: 0, errors: [] };
+  const c: Chunk = { strategy, drafts: 0, valid: 0, wins: [], expected: [], logPerfect: [], heroUse: {}, heroRoleUse: {}, catWins: {}, catExpected: {}, duos: [], activeDuos: [], moveMissions: 0, specials: { none: 0, random: 0, power: 0, best: 0 }, specialUse: {}, offers: 0, offersGe3: 0, fallbacks: 0, emptyOffers: 0, pairCounts: {}, draftMs: 0, simMs: 0, errors: [] };
   const inc = (o: Record<string, number>, k: string, v = 1) => (o[k] = (o[k] ?? 0) + v);
   for (let i = from; i < to; i++) {
     const seed = `BAL-${i}`;
@@ -253,9 +316,12 @@ function runChunk(strategy: StrategyId, from: number, to: number): Chunk {
         run = commitPick(run, choice.heroId, choice.role, data);
       }
       const captain = chooseCaptain(strategy, run);
+      const fx = specialEffects(run.picks, captain, runMissions(seed, data));
+      const cats = chooseSpecials(strategy, fx, rng);
+      const roster = withSpecials(run.picks, cats);
       c.draftMs += performance.now() - t0;
       const t1 = performance.now();
-      const results = simulateMissions(run.picks, captain, seed, data, runMissions(seed, data));
+      const results = simulateMissions(roster, captain, seed, data, runMissions(seed, data));
       c.simMs += performance.now() - t1;
       const ok = new Set(run.picks.map((p) => getHero(data, p.heroId).characterId)).size === 5 && new Set(run.picks.map((p) => p.role)).size === 5;
       if (ok) c.valid++;
@@ -267,6 +333,11 @@ function runChunk(strategy: StrategyId, from: number, to: number): Chunk {
       c.duos.push(duos.length);
       c.activeDuos.push(active.length);
       c.moveMissions += results.filter((r) => active.some((d) => d.duo.missionTypes.includes(r.type))).length;
+      c.specials.none += fx.withoutSpecials;
+      c.specials.random += fx.withoutSpecials + fx.gain.flat().reduce((s, x) => s + x, 0) / MISSION_TYPES.length;
+      c.specials.power += fx.withoutSpecials + sumOf(fx.gain, assign(fx.power));
+      c.specials.best += fx.withoutSpecials + sumOf(fx.gain, assign(fx.gain));
+      for (const k of cats) inc(c.specialUse, MISSION_TYPES[k]);
       for (const p of run.picks) {
         inc(c.heroUse, getHero(data, p.heroId).characterId);
         inc(c.heroRoleUse, `${getHero(data, p.heroId).characterId}|${p.role}`);
@@ -301,6 +372,8 @@ function mergeChunks(chunks: Chunk[]): Chunk {
     out.duos.push(...c.duos);
     out.activeDuos.push(...c.activeDuos);
     out.moveMissions += c.moveMissions;
+    add(out.specials, c.specials);
+    add(out.specialUse, c.specialUse);
     out.offers += c.offers;
     out.offersGe3 += c.offersGe3;
     out.fallbacks += c.fallbacks;
@@ -322,7 +395,8 @@ type OracleTeam = { roster: RosterSlot[]; captainId: string; expected: number; p
 /**
  * L'oracle valuta le squadre sull'intero archivio di missioni (D-077): ogni missione pesa quanto la probabilità di
  * essere pescata (missioni per partita della sua casella / missioni della casella), così i successi attesi sono
- * quelli di una partita media. La probabilità del 100-0 è la media su 200 partite di prova.
+ * quelli di una partita media. La ricerca ignora le abilità speciali, che dipendono dalle missioni pescate: contano nella
+ * misura finale, che è la media su 200 partite di prova.
  */
 const INCLUSION = data.missions.map((m) => {
   const band = difficultyBandOf(m.difficulty, data)!;
@@ -332,22 +406,29 @@ const INCLUSION = data.missions.map((m) => {
 const MISSION_INDEX = new Map(data.missions.map((m, i) => [m.id, i]));
 const ORACLE_DRAWS = Array.from({ length: 200 }, (_, k) => runMissions(`ORACLE-${k}`, data).map((m) => MISSION_INDEX.get(m.id)!));
 
-function evaluateTeam(roster: RosterSlot[]): { expected: number; captainId: string; probs: number[] } {
+function evaluateTeam(roster: RosterSlot[]): { expected: number; captainId: string } {
   const team = buildTeam(roster, data);
   const rs = data.ruleset;
   // Il capitano cambia solo il termine di capitanato: il resto del punteggio si calcola una volta sola.
   const withoutCaptain = data.missions.map((m) => calculateMissionScore(team, null, m, data).rawTotal);
-  let best = { expected: -1, captainId: roster[0].heroId, probs: [] as number[] };
+  let best = { expected: -1, captainId: roster[0].heroId };
   for (const slot of team) {
     const captain = captainScore(slot.member, rs).value;
-    const probs = data.missions.map((m, i) => successProbability(finalScore(withoutCaptain[i] + captain, rs), m.difficulty, rs));
-    const expected = probs.reduce((s, x, i) => s + x * INCLUSION[i], 0);
-    if (expected > best.expected) best = { expected, captainId: slot.member!.hero.id, probs };
+    const expected = data.missions.reduce((s, m, i) => s + successProbability(finalScore(withoutCaptain[i] + captain, rs), m.difficulty, rs) * INCLUSION[i], 0);
+    if (expected > best.expected) best = { expected, captainId: slot.member!.hero.id };
   }
   return best;
 }
 
-const perfectRunChance = (probs: number[]) => mean(ORACLE_DRAWS.map((draw) => Math.exp(draw.reduce((s, i) => s + Math.log(probs[i]), 0))));
+/** Successi attesi e probabilità del 100-0 di una squadra, in media sulle partite di prova, con le abilità speciali assegnate al meglio in ognuna. */
+function overDraws(roster: RosterSlot[], captainId: string): { expected: number; perfect: number } {
+  const runs = ORACLE_DRAWS.map((draw) => {
+    const missions = draw.map((i) => data.missions[i]);
+    const best = withSpecials(roster, assign(specialEffects(roster, captainId, missions).gain));
+    return missionProbabilities(buildTeam(best, data), captainId, data, missions);
+  });
+  return { expected: mean(runs.map((probs) => probs.reduce((s, p) => s + p, 0))), perfect: mean(runs.map((probs) => Math.exp(probs.reduce((s, p) => s + Math.log(p), 0)))) };
+}
 
 /** Riavvii da `from` a `to`: ognuno ha il proprio stream casuale, quindi si possono dividere fra i processi senza cambiare il risultato. */
 function oracleSearch(from: number, to: number): OracleTeam[] {
@@ -397,7 +478,7 @@ function oracleSearch(from: number, to: number): OracleTeam[] {
       if (!improved) break;
     }
     const ev = evaluateTeam(roster);
-    found.push({ roster, captainId: ev.captainId, expected: ev.expected, perfect: perfectRunChance(ev.probs) });
+    found.push({ roster, captainId: ev.captainId, ...overDraws(roster, ev.captainId) });
   }
   return found;
 }
@@ -477,6 +558,7 @@ function report(results: Record<StrategyId, Chunk>, oracleTeams: OracleTeam[], d
   L.push(`- Probabilità: logistic((score − difficoltà ${rs.probability.advantageBias < 0 ? '−' : '+'} ${Math.abs(rs.probability.advantageBias)}) / ${rs.probability.temperature}), limiti ${rs.probability.min}–${rs.probability.max}.`);
   L.push(`- ${drafts.toLocaleString('it-IT')} draft per strategia con seed fisse \`BAL-0 … BAL-${drafts - 1}\` (le stesse per tutte le strategie; Worst solo i primi ${draftsFor('worst', drafts).toLocaleString('it-IT')}); durata totale ${f1(elapsedS)} s su ${os.cpus().length} core.`);
   L.push(`- Balanced valuta ogni (candidato, ruolo) su un campione stratificato di ${SAMPLE_SIZE} missioni della partita, con gli slot vuoti riempiti da un profilo neutro (statistiche ${NEUTRAL_PROFILE.stat}, affinità ${NEUTRAL_PROFILE.affinity}, nessun tag/potere/sinergia) e sceglie il capitano migliore; Worst usa la stessa stima ma prende apposta la scelta peggiore; le altre strategie usano il capitano predefinito.`);
+  L.push('- Abilità speciali (D-087): a squadra completa Random le assegna a caso, le strategie greedy dove ogni eroe è più forte, Balanced dove guadagna più successi attesi, Worst dove ne guadagna meno. Nessuna strategia ne tiene conto durante il draft.');
   L.push('- Le strategie vedono solo l’offerta del round corrente. L’oracle è una ricerca offline sull’intero catalogo e sull’intero archivio di missioni e non è un avversario giocabile.', '');
 
   L.push('## Risultati per strategia', '');
@@ -553,6 +635,19 @@ function report(results: Record<StrategyId, Chunk>, oracleTeams: OracleTeam[], d
   }
   L.push('');
 
+  L.push('## Abilità speciali (D-087)', '');
+  L.push(
+    `Ogni eroe usa la sua in una categoria diversa, nelle ${rs.special.missions} missioni più difficili che la partita ha lì: vale (contributo − ${rs.special.pivot}) × ${rs.special.factor}, da 0 a ${rs.special.max} punti. Successi attesi della stessa squadra secondo come vengono assegnate:`,
+    '',
+  );
+  L.push('| Squadra scelta da | Senza abilità | A caso | Dove l’eroe è più forte | Assegnate al meglio | Bene invece che a caso |', '|---|---|---|---|---|---|');
+  for (const s of STRATEGIES) {
+    const { none, random, power, best } = results[s].specials;
+    const n = results[s].drafts;
+    L.push(`| ${STRATEGY_LABEL[s]} | ${f2(none / n)} | ${f2(random / n)} | ${f2(power / n)} | ${f2(best / n)} | +${f2((best - random) / n)} |`);
+  }
+  L.push('', `Categorie scelte da Balanced: ${[...MISSION_TYPES].sort((x, y) => (b.specialUse[y] ?? 0) - (b.specialUse[x] ?? 0)).map((t) => `${t} ${pc((b.specialUse[t] ?? 0) / b.drafts, 0)}`).join(', ')}.`, '');
+
   L.push('## Offerte (stessa generazione per tutte le strategie fino alla prima scelta divergente; dati della strategia Random)', '');
   L.push(`- Offerte generate: ${r.offers.toLocaleString('it-IT')}; con ≥ 3 identità eleggibili: ${pc(offersGe3)}; fallback: ${pc(fallback, 2)}; offerte vuote: ${r.emptyOffers}.`, '');
   L.push('| Coppia di dimensioni | Frequenza |', '|---|---|');
@@ -569,7 +664,7 @@ function report(results: Record<StrategyId, Chunk>, oracleTeams: OracleTeam[], d
   L.push('');
 
   L.push('## Oracle (ricerca offline, intero catalogo)', '');
-  L.push('Successi attesi in una partita media; P(100-0) media su 200 partite di prova.', '');
+  L.push('Successi attesi e P(100-0) sono medie su 200 partite di prova, con le abilità speciali assegnate al meglio in ognuna.', '');
   L.push('| # | Squadra (ruolo) | Capitano | Successi attesi | P(100-0) teorica |', '|---|---|---|---|---|');
   oracleTeams.forEach((t, i) => {
     L.push(`| ${i + 1} | ${t.roster.map((s) => `${getHero(data, s.heroId).name} (${s.role})`).join(', ')} | ${getHero(data, t.captainId).name} | ${f2(t.expected)} | ${sci(t.perfect)} |`);
@@ -596,7 +691,7 @@ function report(results: Record<StrategyId, Chunk>, oracleTeams: OracleTeam[], d
   L.push('## Note', '');
   L.push('- I target sono orientativi e riferiti a un catalogo a regime (200+ eroi): con ~40 identità le metriche di varietà delle offerte possono non essere raggiungibili; sono riportate senza correzioni a posteriori.');
   L.push('- Gli esiti non vengono mai alterati per forzare i target: eventuali ritocchi vanno fatti in configurazione (bias, temperatura, difficoltà, limiti) e il benchmark va rieseguito.');
-  L.push('- Storia della calibrazione (valori iniziali della specifica, combinazioni provate, scelta finale): `docs/DECISIONS.md`, voci D-022, D-077, D-081, D-082 e D-086.');
+  L.push('- Storia della calibrazione (valori iniziali della specifica, combinazioni provate, scelta finale): `docs/DECISIONS.md`, voci D-022, D-077, D-081, D-082, D-086 e D-087.');
   return L.join('\n') + '\n';
 }
 

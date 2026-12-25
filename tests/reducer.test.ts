@@ -5,7 +5,7 @@ import { getValidRoles } from '../src/domain/draft.ts';
 import { runMissions } from '../src/domain/missions.ts';
 import { dailySeedFor, GAME_MODES, getMode } from '../src/domain/modes.ts';
 import { MISSION_TYPES, ROLES, type Role } from '../src/domain/types.ts';
-import { realData } from './helpers.ts';
+import { assignSpecials, realData } from './helpers.ts';
 
 const data = realData();
 const reduce = createGameReducer(data);
@@ -20,9 +20,15 @@ function draftToConfirmation(seed = 'REDUCER'): AppState {
   return s;
 }
 
+/** Fino alla conferma con le abilità speciali già assegnate: si può simulare. */
+function readyToSimulate(seed?: string): AppState {
+  const s = draftToConfirmation(seed);
+  return { ...s, run: assignSpecials(s.run!) };
+}
+
 describe('Macchina a stati home → draft → conferma → simulazione → risultati', () => {
   it('percorso completo', () => {
-    let s = draftToConfirmation();
+    let s = readyToSimulate();
     expect(s.screen).toBe('confirmation');
     expect(s.run!.picks).toHaveLength(5);
     s = apply(s, { type: 'START_SIMULATION' });
@@ -34,7 +40,7 @@ describe('Macchina a stati home → draft → conferma → simulazione → risul
   });
 
   it('doppia conferma e doppia simulazione sono ignorate', () => {
-    const conf = draftToConfirmation('DOUBLE');
+    const conf = readyToSimulate('DOUBLE');
     expect(apply(conf, { type: 'CONFIRM_PICK' })).toBe(conf);
     const sim = apply(conf, { type: 'START_SIMULATION' });
     expect(apply(sim, { type: 'START_SIMULATION' })).toBe(sim);
@@ -119,7 +125,7 @@ describe('Modalità', () => {
 
 describe('Selettori', () => {
   it('anteprima per categoria, sinergie e testo di condivisione', () => {
-    const s = apply(draftToConfirmation('SEL'), { type: 'START_SIMULATION' });
+    const s = apply(readyToSimulate('SEL'), { type: 'START_SIMULATION' });
     const preview = categoryPreview(s.run!.picks, data, runMissions(s.run!.seed, data));
     expect(preview.map((p) => p.type)).toEqual([...MISSION_TYPES]);
     for (const p of preview) {

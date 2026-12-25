@@ -2,7 +2,7 @@
  * Motore matematico della simulazione (sezione 7). Funzioni pure e deterministiche.
  * Nessun arrotondamento intermedio: arrotondare solo in visualizzazione.
  */
-import { getDerived, getHero, statValue, type GameData } from './catalog';
+import { getDerived, getHero, sortMissions, statValue, type GameData } from './catalog';
 import { ENGINE_VERSION, type Ruleset } from './config';
 import { runMissions } from './missions';
 import { hashToUnit } from './rng';
@@ -13,6 +13,7 @@ import {
   type HeroVariant,
   type Mission,
   type MissionResult,
+  type MissionType,
   type Modifier,
   type PowerDefinition,
   type Role,
@@ -21,12 +22,12 @@ import {
   type SlotContribution,
 } from './types';
 
-export type TeamSlot = { role: Role; member: TeamMember | null };
+export type TeamSlot = { role: Role; member: TeamMember | null; special?: MissionType };
 
 export const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 
 export function buildTeam(roster: RosterSlot[], data: GameData): TeamSlot[] {
-  return roster.map((s) => ({ role: s.role, member: { hero: getHero(data, s.heroId), derived: getDerived(data, s.heroId), role: s.role } }));
+  return roster.map((s) => ({ role: s.role, special: s.special, member: { hero: getHero(data, s.heroId), derived: getDerived(data, s.heroId), role: s.role } }));
 }
 
 // --- 7.1 Prestazione del singolo personaggio ---------------------------------
@@ -122,9 +123,31 @@ export function effectiveCaptain(members: TeamMember[], captainId: string | null
   return best;
 }
 
+// --- Abilità speciali (D-087) ---------------------------------------------
+
+/** ID delle missioni in cui si usano le abilità speciali: in ogni categoria, le più difficili fra quelle della partita. */
+export function specialMissions(missions: readonly Mission[], ruleset: Ruleset): ReadonlySet<string> {
+  const left = new Map<MissionType, number>();
+  const out = new Set<string>();
+  for (const m of sortMissions([...missions]).reverse()) {
+    const n = left.get(m.type) ?? ruleset.special.missions;
+    if (n <= 0) continue;
+    out.add(m.id);
+    left.set(m.type, n - 1);
+  }
+  return out;
+}
+
+/** Punti dell'abilità di un eroe in una missione, dal suo contributo: un eroe poco adatto non aggiunge niente. */
+export function specialDelta(contribution: number, ruleset: Ruleset): number {
+  const { pivot, factor, max } = ruleset.special;
+  return clamp((contribution - pivot) * factor, 0, max);
+}
+
 // --- Punteggio completo ---------------------------------------------------
 
-export function calculateMissionScore(team: TeamSlot[], captainId: string | null, mission: Mission, data: GameData): ScoreBreakdown {
+/** `special`: la missione è fra quelle in cui si usano le abilità speciali (`specialMissions`). */
+export function calculateMissionScore(team: TeamSlot[], captainId: string | null, mission: Mission, data: GameData, special = false): ScoreBreakdown {
   const rs = data.ruleset;
   const members = team.map((s) => s.member).filter((m): m is TeamMember => m !== null);
   const contributions = team.map((s) => slotContribution(s, mission, rs));
@@ -141,9 +164,13 @@ export function calculateMissionScore(team: TeamSlot[], captainId: string | null
   const pasRaw = pasItems.reduce((s, i) => s + i.delta, 0);
   const passives = { items: pasItems, raw: pasRaw, value: clamp(pasRaw, rs.passiveCap.min, rs.passiveCap.max) };
 
-  const rawTotal = core + coverage.value + captain.value + synergy.value + passives.value;
+  // In una categoria c'è al massimo un'abilità: lo garantisce `setSpecial`.
+  const user = special ? team.findIndex((s) => s.member && s.special === mission.type) : -1;
+  const ability = user < 0 ? { heroId: null, value: 0 } : { heroId: contributions[user].heroId, value: specialDelta(contributions[user].value, rs) };
+
+  const rawTotal = core + coverage.value + captain.value + synergy.value + passives.value + ability.value;
   const amplified = amplifiedScore(rawTotal, rs);
-  return { missionId: mission.id, contributions, core, coverage, captain, synergy, passives, rawTotal, amplified, total: finalScore(rawTotal, rs) };
+  return { missionId: mission.id, contributions, core, coverage, captain, synergy, passives, special: ability, rawTotal, amplified, total: finalScore(rawTotal, rs) };
 }
 
 /** Punteggio con il distacco (D-081): la distanza dal perno conta `factor` volte. Non ancora limitato fra 0 e 100. */
@@ -158,7 +185,7 @@ export function finalScore(rawTotal: number, ruleset: Ruleset): number {
 }
 
 /** Elenco dei modificatori riconciliato con il TeamScore (Core + somma dei delta = TeamScore). */
-export function breakdownModifiers(b: ScoreBreakdown): Modifier[] {
+export function breakdownModifiers(b: ScoreBreakdown, data: GameData): Modifier[] {
   const out: Modifier[] = [];
   if (b.coverage.required.length) out.push({ id: 'coverage', label: 'Copertura dei poteri', delta: b.coverage.value });
   if (b.captain.heroId) out.push({ id: 'captain', label: 'Capitanato', delta: b.captain.value });
@@ -166,6 +193,10 @@ export function breakdownModifiers(b: ScoreBreakdown): Modifier[] {
   if (b.synergy.value !== b.synergy.raw) out.push({ id: 'synergy:cap', label: 'Limite complessivo sinergie', delta: b.synergy.value - b.synergy.raw });
   out.push(...b.passives.items);
   if (b.passives.value !== b.passives.raw) out.push({ id: 'passives:cap', label: 'Limite complessivo passive', delta: b.passives.value - b.passives.raw });
+  if (b.special.heroId) {
+    const hero = getHero(data, b.special.heroId);
+    out.push({ id: `special:${hero.id}`, label: `Abilità speciale: ${hero.specialName} (${hero.name})`, delta: b.special.value });
+  }
   if (b.amplified !== b.rawTotal) out.push({ id: 'amplification', label: b.amplified > b.rawTotal ? 'Distacco (somma alta: si guadagna)' : 'Distacco (somma bassa: si perde)', delta: b.amplified - b.rawTotal });
   if (b.total !== b.amplified) out.push({ id: 'teamscore:clamp', label: 'Limite punteggio 0–100', delta: b.total - b.amplified });
   return out;
@@ -189,8 +220,8 @@ export function resolveOutcome(roll: number, probability: number): boolean {
   return roll < probability;
 }
 
-export function simulateMission(team: TeamSlot[], captainId: string | null, mission: Mission, runSeed: string, data: GameData): MissionResult {
-  const breakdown = calculateMissionScore(team, captainId, mission, data);
+export function simulateMission(team: TeamSlot[], captainId: string | null, mission: Mission, runSeed: string, data: GameData, special = false): MissionResult {
+  const breakdown = calculateMissionScore(team, captainId, mission, data, special);
   const probability = successProbability(breakdown.total, mission.difficulty, data.ruleset);
   const roll = missionRoll(runSeed, mission.id);
   const contributions: Record<string, number> = {};
@@ -204,7 +235,7 @@ export function simulateMission(team: TeamSlot[], captainId: string | null, miss
     probability,
     roll,
     contributions,
-    modifiers: breakdownModifiers(breakdown),
+    modifiers: breakdownModifiers(breakdown, data),
     breakdown,
   };
 }
@@ -212,10 +243,12 @@ export function simulateMission(team: TeamSlot[], captainId: string | null, miss
 /** Simula le missioni della partita (di default quelle pescate con il seed, D-077). */
 export function simulateMissions(roster: RosterSlot[], captainId: string | null, runSeed: string, data: GameData, missions: Mission[] = runMissions(runSeed, data)): MissionResult[] {
   const team = buildTeam(roster, data);
-  return missions.map((m) => simulateMission(team, captainId, m, runSeed, data));
+  const targets = specialMissions(missions, data.ruleset);
+  return missions.map((m) => simulateMission(team, captainId, m, runSeed, data, targets.has(m.id)));
 }
 
-/** Probabilità di successo per missione senza roll (per anteprime, MVP e benchmark). */
+/** Probabilità di successo per missione senza roll (per anteprime, MVP e benchmark). `missions`: tutte quelle della partita. */
 export function missionProbabilities(team: TeamSlot[], captainId: string | null, data: GameData, missions: readonly Mission[]): number[] {
-  return missions.map((m) => successProbability(calculateMissionScore(team, captainId, m, data).total, m.difficulty, data.ruleset));
+  const targets = specialMissions(missions, data.ruleset);
+  return missions.map((m) => successProbability(calculateMissionScore(team, captainId, m, data, targets.has(m.id)).total, m.difficulty, data.ruleset));
 }

@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'preact';
-import type { HeroBonds } from '../../application/selectors';
+import type { HeroBonds, SpecialLevel } from '../../application/selectors';
 import { getDerived } from '../../domain/catalog';
-import { STAT_KEYS, type HeroVariant, type Role } from '../../domain/types';
+import { STAT_KEYS, type HeroVariant, type MissionType, type Role } from '../../domain/types';
 import { useGame } from '../context';
 import { name, roleName, shownVariant } from '../format';
 import { STAT_LABELS, T } from '../strings';
@@ -13,6 +13,7 @@ import { MissionTypeNames } from './SynergyList';
  * intestazione (ritratto, nome, universo · livello · allineamento, overall), fazioni e origini con le tre
  * statistiche migliori sulla stessa riga, poteri di seguito invece che uno per riga, ruoli con «Dettagli» accanto.
  * Se in squadra c'è già un compagno di duo o un rivale, una riga lo dice con la mossa combinata (D-086).
+ * Sotto i poteri, l'abilità speciale con le due categorie in cui è più forte (D-087).
  * Il contenuto è fatto di soli `span` perché sta dentro il pulsante di selezione.
  */
 export function HeroCard({
@@ -23,6 +24,7 @@ export function HeroCard({
   hideStats,
   validRoles,
   teamBonds,
+  special,
   style,
 }: {
   hero: HeroVariant;
@@ -34,6 +36,8 @@ export function HeroCard({
   validRoles?: Role[];
   /** Duo e rivali già in squadra. */
   teamBonds?: HeroBonds;
+  /** Categorie in cui la sua abilità speciale è più forte, in ordine. */
+  special?: { type: MissionType; level: SpecialLevel }[];
   style?: CSSProperties;
 }) {
   const { data } = useGame();
@@ -94,6 +98,14 @@ export function HeroCard({
             </span>
           );
         })}
+      </span>
+      <span className="hero-special">
+        <span className="muted">Abilità</span> <b>{hero.specialName}</b>
+        {!hideStats && special && special.length > 0 && (
+          <span className="muted">
+            <span className="sr-only">, forte in</span> <MissionTypeNames types={special.slice(0, 2).map((x) => x.type)} />
+          </span>
+        )}
       </span>
       {teamBonds?.duos.map((duo) => {
         // Il duo funziona solo se ognuno dei due è in uno dei suoi ruoli migliori: se non può più succedere, la carta dice perché.

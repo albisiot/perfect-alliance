@@ -70,7 +70,7 @@ describe('S01 esempio numerico della sezione 7.6', () => {
   });
 
   it('la spiegazione è riconciliata: Core + modificatori = TeamScore', () => {
-    const sum = b.core + breakdownModifiers(b).reduce((s, m) => s + m.delta, 0);
+    const sum = b.core + breakdownModifiers(b, fx).reduce((s, m) => s + m.delta, 0);
     expect(sum).toBeCloseTo(b.total, 10);
   });
 
@@ -195,7 +195,7 @@ describe('S06 limiti e riconciliazione', () => {
     expect(b.passives.value).toBe(rs.passiveCap.max);
     expect(b.synergy.raw).toBe(30);
     expect(b.synergy.value).toBe(rs.synergyCap.max);
-    const mods = breakdownModifiers(b);
+    const mods = breakdownModifiers(b, fx);
     expect(mods.some((m) => m.id === 'passives:cap')).toBe(true);
     expect(mods.some((m) => m.id === 'synergy:cap')).toBe(true);
     expect(b.core + mods.reduce((s, m) => s + m.delta, 0)).toBeCloseTo(b.total, 10);
@@ -211,7 +211,7 @@ describe('S06 limiti e riconciliazione', () => {
     expect(finalScore(5, rs)).toBe(0);
     const run = autoDraft(data, 'DISTACCO');
     const b = calculateMissionScore(buildTeam(run.picks, data), run.captainId, data.missions[0], data);
-    const item = breakdownModifiers(b).find((m) => m.id === 'amplification')!;
+    const item = breakdownModifiers(b, data).find((m) => m.id === 'amplification')!;
     expect(item.delta).toBeCloseTo((factor - 1) * (b.rawTotal - pivot), 10);
   });
 
@@ -221,7 +221,7 @@ describe('S06 limiti e riconciliazione', () => {
       const team = buildTeam(run.picks, data);
       for (const m of data.missions) {
         const b = calculateMissionScore(team, run.captainId, m, data);
-        expect(b.core + breakdownModifiers(b).reduce((s, x) => s + x.delta, 0)).toBeCloseTo(b.total, 9);
+        expect(b.core + breakdownModifiers(b, data).reduce((s, x) => s + x.delta, 0)).toBeCloseTo(b.total, 9);
         expect(b.total).toBeGreaterThanOrEqual(0);
         expect(b.total).toBeLessThanOrEqual(100);
         expect(b.synergy.value).toBeGreaterThanOrEqual(rs.synergyCap.min);

@@ -2,6 +2,7 @@
  * Testi dell'interfaccia (italiano). Centralizzati per permettere in futuro altre lingue.
  * I nomi delle voci di tassonomia (universi, fazioni, ruoli…) vengono dai dati.
  */
+import type { SpecialOutlook } from '../application/selectors';
 import type { DraftDimension, MissionType, Role, StatKey, UtilityKey } from '../domain/types';
 
 export const APP_TITLE = 'Perfect Alliance';
@@ -78,6 +79,13 @@ export const ROLE_STATUS_TEXT = {
   blocked: 'Renderebbe impossibile completare la squadra',
 } as const;
 
+/** Come andrebbero, senza abilità, le missioni più dure di una categoria (D-087). */
+export const OUTLOOK_TEXT: Record<SpecialOutlook, string> = {
+  lost: 'quasi perse',
+  open: 'in bilico',
+  won: 'quasi vinte',
+};
+
 export const T = {
   newGame: 'Nuova partita',
   resume: 'Riprendi partita',
@@ -131,6 +139,11 @@ export const T = {
   duoHint: 'Il duo funziona se ognuno dei due è in uno dei suoi due ruoli migliori.',
   bonds: 'Duo e rivali',
   noBonds: 'Nessun duo e nessun rivale: lavora da solo.',
+  special: 'Abilità speciale',
+  specials: 'Abilità speciali',
+  specialPower: 'potenza',
+  specialUsed: 'Con abilità',
+  assignSpecials: 'Assegna le abilità',
   captain: 'Capitano',
   chooseCaptain: 'Scegli il capitano',
   simulate: 'Simula 100 missioni',

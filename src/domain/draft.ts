@@ -9,7 +9,7 @@ import { RosterFeasibility } from './matching';
 import { getMode } from './modes';
 import { getOfferStrategy, offerKey, satisfiesCondition, type AssignableHero } from './offers';
 import { streamFor } from './rng';
-import { ROLES, type DraftOffer, type HeroVariant, type Role, type RosterSlot } from './types';
+import { ROLES, type DraftOffer, type HeroVariant, type MissionType, type Role, type RosterSlot } from './types';
 
 export const RUN_SCHEMA_VERSION = 1;
 
@@ -214,8 +214,23 @@ export function setCaptain(state: RunState, heroId: string): RunState {
   return { ...state, captainId: heroId };
 }
 
+/**
+ * Assegna l'abilità speciale di un eroe a una categoria di missioni (D-087). Ogni categoria ne accetta una sola: se
+ * è già di un compagno, i due si scambiano (il compagno resta senza se questo eroe non l'aveva ancora assegnata).
+ */
+export function setSpecial(state: RunState, heroId: string, type: MissionType): RunState {
+  if (state.phase !== 'confirmation') throw new DomainError('WRONG_PHASE', 'Le abilità speciali si assegnano a draft completato, prima della simulazione');
+  const slot = state.picks.find((p) => p.heroId === heroId);
+  if (!slot) throw new DomainError('NOT_IN_ROSTER', `${heroId} non fa parte della squadra`);
+  const picks = state.picks.map((p) => (p === slot ? { ...p, special: type } : p.special === type ? { ...p, special: slot.special } : p));
+  return { ...state, picks };
+}
+
+export const specialsReady = (state: Pick<RunState, 'picks'>): boolean => state.picks.every((p) => p.special);
+
 export function markSimulated(state: RunState): RunState {
   if (state.phase !== 'confirmation') throw new DomainError('WRONG_PHASE', 'Simulazione già eseguita o draft incompleto');
   if (!state.captainId) throw new DomainError('NO_CAPTAIN', 'Capitano non selezionato');
+  if (!specialsReady(state)) throw new DomainError('NO_SPECIALS', "Manca l'abilità speciale di almeno un eroe");
   return { ...state, phase: 'simulated' };
 }

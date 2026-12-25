@@ -1,5 +1,5 @@
 {
- "meta": { "dataVersion": "0.15.0" },
+ "meta": { "dataVersion": "0.16.0" },
  "rules": [
   { "id": "affiliation", "type": "sharedFaction", "label": "Affiliazione", "minMembers": 2, "delta": 4 },
   { "id": "tight-team", "type": "sharedFaction", "label": "Squadra affiatata", "minMembers": 3, "delta": 2 },

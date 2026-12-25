@@ -1,6 +1,6 @@
 import { Fragment, type CSSProperties } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { categoryPreview, heroBonds } from '../../application/selectors';
+import { categoryPreview, heroBonds, heroSpecial } from '../../application/selectors';
 import { getDerived, getHero } from '../../domain/catalog';
 import { canReroll, explainRoles, getValidRoles, type RoleExplanation } from '../../domain/draft';
 import { runMissions } from '../../domain/missions';
@@ -41,6 +41,9 @@ export function DraftScreen() {
   const preview = useMemo(() => (hide ? [] : categoryPreview(previewRoster, data, runMissions(run.seed, data))), [hide, previewRoster, run.seed, data]);
   // Compagni di duo e rivali già in squadra, per ogni carta (D-086). In Hero IQ si scoprono nel risultato.
   const bonds = useMemo(() => new Map(hide ? [] : (run.currentOffer?.candidates ?? []).map((id) => [id, heroBonds(getHero(data, id).characterId, data, run.picks)])), [hide, run, data]);
+
+  // Dove è più forte l'abilità speciale di ogni candidato, nel migliore dei ruoli che può ancora prendere (D-087).
+  const specials = useMemo(() => new Map(hide ? [] : [...validRoles].map(([id, roles]) => [id, heroSpecial(id, roles, runMissions(run.seed, data), data)])), [hide, validRoles, run.seed, data]);
 
   // Prima si estraggono le condizioni (animazione), poi compaiono le carte. Con le animazioni ridotte tutto subito.
   const revealKey = offer ? `${run.runId}:${offer.round}:${offer.rerollIndex}:${offerKey(offer)}` : '';
@@ -99,6 +102,7 @@ export function DraftScreen() {
                       hideStats={hide}
                       validRoles={validRoles.get(id) ?? []}
                       teamBonds={bonds.get(id)}
+                      special={specials.get(id)}
                     />
                     {selected === id && (
                       <RolePanel

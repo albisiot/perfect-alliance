@@ -1769,6 +1769,175 @@ div.hero-card-main {
   flex: 1;
 }
 
+/* --- Abilità speciali (D-087) ----------------------------------------- */
+.specials {
+  margin-bottom: 1rem;
+  scroll-margin-top: 0.5rem;
+}
+
+.special-heroes {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.special-hero,
+.special-tile {
+  appearance: none;
+  position: relative;
+  min-width: 0;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.special-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.4rem 0.2rem 0.35rem;
+}
+
+.special-hero-name {
+  max-width: 100%;
+  overflow-wrap: break-word;
+  font-size: 0.7rem;
+  line-height: 1.15;
+}
+
+.special-hero-choice {
+  margin-top: auto;
+  font-size: 1rem;
+  line-height: 1.2;
+  color: var(--warn);
+}
+
+.special-hero.is-set .special-hero-choice {
+  color: var(--accent-2);
+}
+
+.special-hero[aria-pressed='true'],
+.special-tile[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.special-title {
+  margin: 0.7rem 0 0.4rem;
+}
+
+.special-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.special-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  padding: 0.45rem 0.35rem;
+  text-align: left;
+}
+
+.special-tile-name {
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.special-outlook {
+  font-size: 0.7rem;
+  line-height: 1.2;
+  color: var(--muted);
+}
+
+.special-outlook.is-open {
+  color: var(--warn);
+}
+
+/* La riga del nome c'è sempre: le caselle non cambiano altezza quando una categoria viene presa. */
+.special-owner {
+  max-width: 100%;
+  min-height: 1.2em;
+  overflow-wrap: break-word;
+  font-size: 0.7rem;
+  line-height: 1.2;
+  color: var(--accent-2);
+}
+
+.special-tile.is-taken {
+  border-style: dashed;
+  border-color: rgb(46 230 255 / 0.5);
+}
+
+.pips {
+  display: inline-flex;
+}
+
+.pip {
+  display: inline-block;
+  width: 0.9rem;
+  height: 0.4rem;
+  margin-right: 0.15rem;
+  border-radius: 2px;
+  background: var(--border);
+}
+
+.pip.is-on {
+  background: var(--accent-2);
+}
+
+.special-list,
+.special-report {
+  list-style: none;
+  margin: 0.4rem 0;
+  padding: 0;
+}
+
+.special-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  max-width: 20rem;
+  padding: 0.15rem 0;
+  font-size: 0.85rem;
+}
+
+.special-report li {
+  display: grid;
+  grid-template-columns: 1.6rem 1fr auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.special-report-icon {
+  font-size: 1.2rem;
+  text-align: center;
+}
+
+.special-report-score {
+  text-align: right;
+}
+
+/* L'icona di una categoria resta sulla stessa riga del suo nome. */
+.nowrap {
+  white-space: nowrap;
+}
+
+.hero-special {
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
 /* --- Simulazione -------------------------------------------------- */
 /* Contatore da cabinato (tocco arcade). */
 .sim-counter {
@@ -1831,6 +2000,12 @@ div.hero-card-main {
   border: 2px solid var(--loss);
   color: #ffd6de;
   animation: pop 0.25s ease-out;
+}
+
+/* Missione in cui si usa un'abilità speciale: riga rosa in basso, visibile anche prima dell'esito. */
+.mission-cell.has-special,
+.sim-key.has-special {
+  border-bottom: 3px solid var(--accent);
 }
 
 @keyframes pop {

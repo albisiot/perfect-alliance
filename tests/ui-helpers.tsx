@@ -8,8 +8,8 @@ import userEvent from '@testing-library/user-event';
 import { expect } from 'vitest';
 import { simulateRun, type RunResult } from '../src/domain/analytics.ts';
 import { getHero, type GameData } from '../src/domain/catalog.ts';
-import { commitPick, createRun, getValidRoles, setCaptain, type RunState } from '../src/domain/draft.ts';
-import type { Role } from '../src/domain/types.ts';
+import { commitPick, createRun, getValidRoles, setCaptain, setSpecial, type RunState } from '../src/domain/draft.ts';
+import { MISSION_TYPES, type MissionType, type Role } from '../src/domain/types.ts';
 import { App } from '../src/ui/App.tsx';
 import { roleName } from '../src/ui/format.ts';
 
@@ -70,11 +70,14 @@ export function playButton(modeName?: string): HTMLElement {
   return within(card).getByRole('button', { name: 'Gioca' });
 }
 
+/** Casella di una categoria nel riquadro delle abilità speciali. */
+export const specialTile = (type: MissionType) => document.querySelectorAll<HTMLElement>('.special-tile')[MISSION_TYPES.indexOf(type)];
+
 /**
  * Dal primo round del draft ai risultati, toccando lo schermo e, in parallelo, con le funzioni del motore; a ogni
  * round controlla che le carte mostrate siano quelle dell'offerta. Per non scegliere sempre la prima carta e il primo
  * ruolo, al round n parte dalla carta n e prende l'ultimo ruolo valido. Capitano: il primo eroe scelto diverso da
- * quello proposto. Restituisce la partita e il risultato calcolati dal motore.
+ * quello proposto. Abilità speciali: gli eroi nell'ordine di scelta nelle ultime cinque categorie. Restituisce la partita e il risultato calcolati dal motore.
  */
 /**
  * Limite di tempo per i test che giocano una partita intera con `playToResults`. Da soli durano 1–2 secondi, ma con
@@ -105,6 +108,12 @@ export async function playToResults(user: User, data: GameData, seed: string, mo
   await user.click(radio(captainId));
   expect(radio(captainId).getAttribute('aria-checked')).toBe('true');
   run = setCaptain(run, captainId);
+  // Finché manca un'abilità non si può simulare; dopo ogni scelta tocca da solo all'eroe successivo.
+  for (const [i, { heroId }] of run.picks.entries()) {
+    expect(screen.queryByRole('button', { name: 'Simula 100 missioni' })).toBeNull();
+    await user.click(specialTile(MISSION_TYPES[8 - i]));
+    run = setSpecial(run, heroId, MISSION_TYPES[8 - i]);
+  }
   await user.click(screen.getByRole('button', { name: 'Simula 100 missioni' }));
   await user.click(screen.getByRole('button', { name: 'Salta animazione' }));
   await user.click(screen.getByRole('button', { name: 'Vedi risultati' }));

@@ -3,7 +3,8 @@
  * (nessuna formula duplicata nella UI).
  */
 import { duoPartner, getDerived, getHero, type GameData } from '../domain/catalog';
-import { baseScore, buildTeam, coverageScore, roleFit } from '../domain/simulation';
+import type { RunResult } from '../domain/analytics';
+import { baseScore, buildTeam, calculateMissionScore, coverageScore, finalScore, resolveOutcome, roleFit, slotContribution, specialDelta, specialMissions, successProbability } from '../domain/simulation';
 import { duoDelta, evaluateTeamSynergies, presentDuos, type TeamMember } from '../domain/synergies';
 import { MISSION_TYPES, STAT_KEYS, type HeroVariant, type Mission, type MissionType, type Modifier, type Role, type RosterSlot, type StatKey } from '../domain/types';
 import { dailyDayOfSeed, dailyMode } from '../domain/modes';
@@ -71,6 +72,68 @@ export type TeamMove = { id: string; move: string; names: [string, string]; miss
 export function teamMoves(roster: RosterSlot[], data: GameData): TeamMove[] {
   const delta = duoDelta(data, 'duoMove');
   return presentDuos(data, membersOf(roster, data)).map(({ key, duo, active, a, b }) => ({ id: `move:${key}`, move: duo.move, names: [a.hero.name, b.hero.name], missionTypes: duo.missionTypes, delta, active }));
+}
+
+// --- Abilità speciali (D-087) ---------------------------------------------
+
+/** Potenza di un'abilità in tacche: 0 = non serve, 3 = vicina al massimo. */
+export type SpecialLevel = 0 | 1 | 2 | 3;
+
+function specialLevel(points: number, data: GameData): SpecialLevel {
+  const share = points / data.ruleset.special.max;
+  return share < 1 / 12 ? 0 : share < 1 / 3 ? 1 : share < 2 / 3 ? 2 : 3;
+}
+
+/** Le missioni della partita in cui si usano le abilità, per categoria. */
+function specialTargets(missions: readonly Mission[], data: GameData): { type: MissionType; missions: Mission[] }[] {
+  const ids = specialMissions(missions, data.ruleset);
+  return MISSION_TYPES.map((type) => ({ type, missions: missions.filter((m) => m.type === type && ids.has(m.id)) }));
+}
+
+const average = (values: number[]) => (values.length ? values.reduce((s, v) => s + v, 0) / values.length : 0);
+
+function specialPower(member: TeamMember, targets: Mission[], data: GameData): number {
+  return average(targets.map((m) => specialDelta(slotContribution({ role: member.role, member }, m, data.ruleset).value, data.ruleset)));
+}
+
+/** Categorie in cui l'abilità di un eroe serve, dalla più forte; con più ruoli possibili conta il migliore. */
+export function heroSpecial(heroId: string, roles: readonly Role[], missions: readonly Mission[], data: GameData): { type: MissionType; level: SpecialLevel }[] {
+  const members = roles.flatMap((role) => membersOf([{ heroId, role }], data));
+  return specialTargets(missions, data)
+    .map(({ type, missions: targets }) => ({ type, points: Math.max(0, ...members.map((m) => specialPower(m, targets, data))) }))
+    .sort((a, b) => b.points - a.points)
+    .map(({ type, points }) => ({ type, level: specialLevel(points, data) }))
+    .filter((x) => x.level > 0);
+}
+
+/** Come andrebbero senza abilità le missioni più dure di una categoria. */
+export type SpecialOutlook = 'lost' | 'open' | 'won';
+export type SpecialCategory = { type: MissionType; outlook: SpecialOutlook; levels: Record<string, SpecialLevel> };
+
+/** Tabellone per assegnare le abilità: per ogni categoria, la situazione della squadra e la potenza di ogni eroe. */
+export function specialBoard(roster: RosterSlot[], captainId: string | null, missions: readonly Mission[], data: GameData): SpecialCategory[] {
+  const team = buildTeam(roster, data);
+  return specialTargets(missions, data).map(({ type, missions: targets }) => {
+    const chance = average(targets.map((m) => successProbability(calculateMissionScore(team, captainId, m, data).total, m.difficulty, data.ruleset)));
+    return {
+      type,
+      outlook: chance < 0.25 ? 'lost' : chance < 0.8 ? 'open' : 'won',
+      levels: Object.fromEntries(team.map((s) => [s.member!.hero.id, specialLevel(specialPower(s.member!, targets, data), data)])),
+    };
+  });
+}
+
+/** Com'è andata un'abilità: missioni in cui è stata usata, vinte, e vinte solo grazie a lei (stesso tiro, senza i suoi punti). */
+export type SpecialReport = { heroId: string; type: MissionType; used: number; wins: number; saved: number };
+
+export function specialReports(result: Pick<RunResult, 'roster' | 'missions'>, data: GameData): SpecialReport[] {
+  return result.roster.flatMap(({ heroId, special }) => {
+    if (!special) return [];
+    const used = result.missions.filter((m) => m.breakdown.special.heroId === heroId);
+    const won = used.filter((m) => m.success);
+    const alone = (m: (typeof used)[number]) => successProbability(finalScore(m.breakdown.rawTotal - m.breakdown.special.value, data.ruleset), m.difficulty, data.ruleset);
+    return [{ heroId, type: special, used: used.length, wins: won.length, saved: won.filter((m) => !resolveOutcome(m.roll, alone(m))).length }];
+  });
 }
 
 export type HeroBonds = {

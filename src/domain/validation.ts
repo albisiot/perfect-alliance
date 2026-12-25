@@ -93,6 +93,7 @@ export function validateCatalog(raw: RawCatalog, ruleset: Ruleset): ValidationRe
   // --- Eroi ---------------------------------------------------------------
   const heroIds = new Set<string>();
   const characterIds = new Set<string>();
+  const specialNames = new Set<string>();
   const { min: smin, max: smax } = ruleset.stats;
   const isAllyTagKnown = (t: string) => {
     const [prefix, value] = t.includes(':') ? t.split(':', 2) : ['', t];
@@ -121,6 +122,10 @@ export function validateCatalog(raw: RawCatalog, ruleset: Ruleset): ValidationRe
     if (!h.characterId) err(path, 'characterId mancante');
     characterIds.add(h.characterId);
     if (!h.name?.trim()) err(path, 'Nome mancante');
+    const special = h.specialName?.trim().toLowerCase();
+    if (!special) err(path, "Nome dell'abilità speciale mancante");
+    else if (specialNames.has(special)) err(path, `Nome dell'abilità speciale ripetuto: ${h.specialName}`);
+    specialNames.add(special);
     if (!universeIds.has(h.universeId)) err(path, `Universo sconosciuto: ${h.universeId}`);
     if (!h.factionIds?.length) err(path, 'Almeno una fazione richiesta');
     h.factionIds?.forEach((f) => !factionIds.has(f) && err(path, `Fazione sconosciuta: ${f}`));

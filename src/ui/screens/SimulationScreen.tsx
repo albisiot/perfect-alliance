@@ -52,7 +52,7 @@ export function SimulationScreen() {
           return (
             <li
               key={m.missionId}
-              className={`mission-cell${visible ? (m.success ? ' is-win' : ' is-loss') : ''}`}
+              className={`mission-cell${visible ? (m.success ? ' is-win' : ' is-loss') : ''}${m.breakdown.special.heroId ? ' has-special' : ''}`}
               title={visible ? `${mission.title}: ${m.success ? T.success : T.failure}` : mission.title}
             >
               <span aria-hidden="true">{visible ? MISSION_TYPE_ICONS[m.type] : ''}</span>
@@ -74,6 +74,10 @@ export function SimulationScreen() {
         <li>
           <span className="sim-key" />
           {T.toPlay}
+        </li>
+        <li>
+          <span className="sim-key has-special" />
+          {T.specialUsed}
         </li>
       </ul>
       {/* Ultima missione rivelata: cambia a ogni passo, quindi non è una regione annunciata (lo è già il contatore). */}

@@ -1,20 +1,25 @@
-import { heroBonds } from '../../application/selectors';
+import { heroBonds, heroSpecial, roleOf } from '../../application/selectors';
 import { getDerived, getHero } from '../../domain/catalog';
+import { runMissions } from '../../domain/missions';
 import { ROLES } from '../../domain/types';
 import { useGame } from '../context';
 import { name, roleName, shownVariant, tagLabel } from '../format';
 import { T, MISSION_TYPE_ICONS } from '../strings';
 import { HeroAvatar } from './HeroAvatar';
 import { Modal } from './Modal';
+import { SpecialPips } from './SpecialBoard';
 import { StatBars } from './StatBars';
 import { MissionTypeNames } from './SynergyList';
 
 export function HeroDetail({ heroId, onClose, hideStats }: { heroId: string; onClose: () => void; hideStats?: boolean }) {
-  const { data } = useGame();
+  const { data, state } = useGame();
   const hero = getHero(data, heroId);
   const d = getDerived(data, heroId);
   const labels = data.taxonomy.missionTags;
   const bonds = heroBonds(hero.characterId, data);
+  // Abilità speciale: nel suo ruolo se è in squadra, altrimenti nel migliore; sulle missioni della partita, se ce n'è una.
+  const role = state.run ? roleOf(state.run.picks, heroId) : undefined;
+  const special = hideStats ? [] : heroSpecial(heroId, role ? [role] : d.eligibleRoles, state.run ? runMissions(state.run.seed, data) : data.missions, data);
   return (
     <Modal
       onClose={onClose}
@@ -120,6 +125,31 @@ export function HeroDetail({ heroId, onClose, hideStats }: { heroId: string; onC
           {hero.passive.requiredAllyTags?.length ? ` · alleati con: ${hero.passive.requiredAllyTags.map((t) => tagLabel(data, t)).join(', ')}` : ''}
           {!hideStats && ` · ${hero.passive.scoreDelta > 0 ? '+' : ''}${hero.passive.scoreDelta}`}
         </p>
+      </section>
+
+      <section>
+        <h3>
+          {T.special}: {hero.specialName}
+        </h3>
+        <p className="muted small">
+          Si usa in una sola categoria, nelle {data.ruleset.special.missions} missioni più difficili.
+          {!hideStats && (role ? ` Potenza come ${roleName(data, role)}:` : ' Potenza nel suo ruolo migliore:')}
+        </p>
+        {!hideStats &&
+          (special.length === 0 ? (
+            <p className="small">Troppo debole in ogni categoria.</p>
+          ) : (
+            <ul className="special-list">
+              {special.map((x) => (
+                <li key={x.type}>
+                  <span>
+                    <MissionTypeNames types={[x.type]} />
+                  </span>
+                  <SpecialPips level={x.level} />
+                </li>
+              ))}
+            </ul>
+          ))}
       </section>
 
       <section>

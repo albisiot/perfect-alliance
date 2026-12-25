@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import { dailyAttemptNumber, dailyAttemptsLeft, dailyDay } from '../../application/persistence';
 import { achievementsOfRun, albumPages, newInAlbum } from '../../application/progress';
-import { dayLabel, shareText } from '../../application/selectors';
+import { dayLabel, shareText, specialReports } from '../../application/selectors';
 import { getHero } from '../../domain/catalog';
 import { dailyDayOfSeed, dailyMode, utcDay } from '../../domain/modes';
 import type { MissionResult } from '../../domain/types';
@@ -47,6 +47,8 @@ export function ResultsScreen() {
   const albumNew = result.roster.map((s) => getHero(data, s.heroId)).filter((h) => newIds.has(h.characterId));
   const album = albumNew.length > 0 ? albumPages(save.album, data) : [];
   const streakDays = resultDay && save.streak.lastDay === resultDay ? save.streak.current : 0;
+
+  const specials = specialReports(result, data);
 
   const expectedKpis = (
     <>
@@ -170,6 +172,34 @@ export function ResultsScreen() {
         <TeamShowcase picks={result.roster} captainId={result.captainId} mvpId={mvp.id} onDetails={setHeroDetail} />
         {advanced && contribList}
       </section>
+
+      {specials.length > 0 && (
+        <section className="card" aria-labelledby="specials-title">
+          <h2 id="specials-title">{T.specials}</h2>
+          <ul className="special-report">
+            {specials.map((s) => (
+              <li key={s.heroId}>
+                <span className="special-report-icon" aria-hidden="true">
+                  {MISSION_TYPE_ICONS[s.type]}
+                </span>
+                <span>
+                  <b>{getHero(data, s.heroId).specialName}</b>
+                  <span className="table-sub">
+                    {getHero(data, s.heroId).name}, {name(data, 'missionTypes', s.type)}
+                  </span>
+                </span>
+                <span className="special-report-score">
+                  <b>
+                    {s.wins}/{s.used}
+                  </b>
+                  <span className="table-sub">{s.saved > 0 ? `${s.saved} grazie a lei` : 'nessuna in più'}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="help">Missioni vinte fra le {data.ruleset.special.missions} in cui è stata usata, e quante senza l’abilità sarebbero state perse.</p>
+        </section>
+      )}
 
       {(unlockedNow.length > 0 || albumNew.length > 0) && (
         <section className="card run-progress" aria-labelledby="run-progress-title">

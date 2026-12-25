@@ -2,11 +2,11 @@
 import { RAW_CATALOG } from '../src/data/index.ts';
 import { buildGameData, deriveHero, type GameData, type RawCatalog } from '../src/domain/catalog.ts';
 import { DEFAULT_RULESET, type Ruleset } from '../src/domain/config.ts';
-import { commitPick, createRun, getValidRoles, type RunState } from '../src/domain/draft.ts';
+import { commitPick, createRun, getValidRoles, setSpecial, type RunState } from '../src/domain/draft.ts';
 import { streamFor, type Rng } from '../src/domain/rng.ts';
 import type { TeamSlot } from '../src/domain/simulation.ts';
 import { loadGameData } from '../src/domain/validation.ts';
-import { ROLES, STAT_KEYS, type HeroVariant, type Mission, type PassiveEffect, type Role, type RosterSlot, type StatKey, type SynergiesFile } from '../src/domain/types.ts';
+import { MISSION_TYPES, ROLES, STAT_KEYS, type HeroVariant, type Mission, type PassiveEffect, type Role, type RosterSlot, type StatKey, type SynergiesFile } from '../src/domain/types.ts';
 
 let cached: GameData | null = null;
 /** Catalogo reale incluso nel gioco, validato. */
@@ -56,6 +56,7 @@ export function makeHero(s: HeroSpec): HeroVariant {
     stats,
     roleAffinity,
     passive: s.passive ?? { ...NO_PASSIVE, id: `${s.id}-none` },
+    specialName: `Abilità ${s.id}`,
     bio: 'Fixture di test.',
   };
 }
@@ -118,6 +119,9 @@ export function autoDraft(data: GameData, seed: string, modeId = 'classic', poli
   }
   return run;
 }
+
+/** Abilità speciali assegnate nell'ordine delle scelte e delle categorie (D-087): serve per poter simulare. */
+export const assignSpecials = (run: RunState): RunState => run.picks.reduce((r, p, i) => setSpecial(r, p.heroId, MISSION_TYPES[i]), run);
 
 export function rosterOf(run: RunState): RosterSlot[] {
   return run.picks;

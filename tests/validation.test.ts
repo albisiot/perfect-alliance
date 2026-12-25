@@ -151,6 +151,15 @@ describe('V02 ID e riferimenti', () => {
     expect(validate(raw).ok).toBe(false);
   });
 
+  it("nome dell'abilità speciale mancante o ripetuto (D-087)", () => {
+    const missing = rawCopy();
+    missing.heroes.heroes[0].specialName = ' ';
+    expect(hasError(missing, /abilità speciale mancante/)).toBe(true);
+    const repeated = rawCopy();
+    repeated.heroes.heroes[1].specialName = repeated.heroes.heroes[0].specialName.toUpperCase();
+    expect(hasError(repeated, /abilità speciale ripetuto/)).toBe(true);
+  });
+
   it('ID missione duplicato', () => {
     const raw = rawCopy();
     raw.missions.missions[1].id = raw.missions.missions[0].id;

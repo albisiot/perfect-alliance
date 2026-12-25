@@ -5,8 +5,8 @@
  */
 import { simulateRun, type RunResult } from '../domain/analytics';
 import { DomainError, type GameData } from '../domain/catalog';
-import { canReroll, commitPick, createRun, getValidRoles, markSimulated, rerollOffer, setCaptain, type RunState } from '../domain/draft';
-import type { Role } from '../domain/types';
+import { canReroll, commitPick, createRun, getValidRoles, markSimulated, rerollOffer, setCaptain, setSpecial, type RunState } from '../domain/draft';
+import type { MissionType, Role } from '../domain/types';
 
 export type Screen = 'home' | 'draft' | 'confirmation' | 'simulating' | 'results' | 'catalog' | 'rules' | 'progress';
 
@@ -28,6 +28,7 @@ export type Action =
   | { type: 'PICK_ROLE'; role: Role }
   | { type: 'REROLL' }
   | { type: 'SET_CAPTAIN'; heroId: string }
+  | { type: 'SET_SPECIAL'; heroId: string; missionType: MissionType }
   | { type: 'START_SIMULATION' }
   | { type: 'SHOW_RESULTS' }
   | { type: 'RESUME_RUN'; run: RunState }
@@ -83,6 +84,10 @@ export function createGameReducer(data: GameData) {
       case 'SET_CAPTAIN': {
         if (!state.run || state.run.phase !== 'confirmation') return state;
         return { ...state, run: setCaptain(state.run, action.heroId) };
+      }
+      case 'SET_SPECIAL': {
+        if (!state.run || state.run.phase !== 'confirmation') return state;
+        return { ...state, run: setSpecial(state.run, action.heroId, action.missionType) };
       }
       case 'START_SIMULATION': {
         // Guardia: una sola simulazione per partita, calcolata prima dell'animazione.

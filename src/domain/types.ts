@@ -131,13 +131,16 @@ export type HeroVariant = {
   stats: Stats;
   roleAffinity: Record<Role, number>;
   passive: PassiveEffect;
+  /** Nome dell'abilità speciale (D-087); quanto vale dipende da statistiche, ruolo e missione. */
+  specialName: string;
   bio: string;
   imageUrl?: string;
 };
 
 export type HeroesFile = { meta: { dataVersion: string }; heroes: HeroVariant[] };
 
-export type RosterSlot = { heroId: string; role: Role };
+/** `special`: categoria di missioni in cui l'eroe usa la sua abilità speciale, scelta a squadra completa (D-087). */
+export type RosterSlot = { heroId: string; role: Role; special?: MissionType };
 
 // ---------------------------------------------------------------------------
 // Missioni
@@ -263,6 +266,8 @@ export type ScoreBreakdown = {
   captain: { heroId: string | null; captainFit: number; value: number };
   synergy: { items: Modifier[]; raw: number; value: number };
   passives: { items: Modifier[]; raw: number; value: number };
+  /** Abilità speciale usata nella missione (D-087); `heroId` null se nessuno la usa qui. */
+  special: { heroId: string | null; value: number };
   /** Nucleo + modificatori, prima del distacco. */
   rawTotal: number;
   /** Dopo il distacco (D-081), prima del limite 0–100. */
