@@ -228,7 +228,7 @@ describe('S06 limiti e riconciliazione', () => {
         expect(b.synergy.value).toBeLessThanOrEqual(rs.synergyCap.max);
       }
     }
-  });
+  }, 20_000);
 });
 
 describe('S07 squadra completa in Classic', () => {

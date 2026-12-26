@@ -1,5 +1,5 @@
 {
-  "meta": { "dataVersion": "0.16.0" },
+  "meta": { "dataVersion": "0.17.0" },
   "universes": [
     { "id": "prime", "name": "Prime", "description": "La Terra contemporanea, dove i supereroi sono una realtà pubblica." },
     { "id": "rift", "name": "Rift", "description": "Un mondo attraversato da fratture dimensionali e antiche magie." },
@@ -31,6 +31,7 @@
     { "id": "long_winter", "name": "Lungo Inverno", "generic": false, "description": "Casata in esilio che vuole congelare le fratture di Rift prima che spezzino il mondo, insieme a tutto quello che c'è intorno." },
     { "id": "pawnbrokers", "name": "Monte dei Pegni", "generic": false, "description": "Banco dei pegni nascosto a Porto Vela, dove si impegnano ricordi, ombre e anni di vita: ci lavorano i padroni e i debitori mai riusciti a riscattarsi." },
     { "id": "dead_track", "name": "Binario Morto", "generic": false, "description": "Linea della metropolitana di Eclipse che non compare su nessuna mappa: ci viaggiano maghi, spiriti e chi ha perso l'ultima corsa." },
+    { "id": "erased_sky", "name": "Cielo Cancellato", "generic": false, "description": "Le costellazioni che gli astronomi hanno tolto dalle mappe del cielo: qualcuna rivuole il suo posto, qualcuna si è trovata un altro lavoro." },
     { "id": "independent", "name": "Indipendenti", "generic": true, "description": "Nessuna affiliazione stabile." }
   ],
   "origins": [

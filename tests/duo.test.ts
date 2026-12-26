@@ -85,7 +85,7 @@ describe('offerte con il compagno', () => {
         }
       });
     }
-    // Quasi sempre un compagno c'è: 22 eroi su 312 non hanno duo.
+    // Quasi sempre un compagno c'è: tutti gli eroi hanno almeno un duo (D-089).
     expect(checked).toBeGreaterThan(withoutPartner * 2);
   }, 20_000);
 

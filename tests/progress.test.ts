@@ -91,13 +91,13 @@ describe('Album degli eroi', () => {
       'voltaria-base': { runs: 1, bestWins: 95, firstDateIso: '2026-12-20T00:00:00.000Z', firstRunId: 'r1' },
     };
     const pages = albumPages(album, data);
-    expect(pages).toHaveLength(312);
+    expect(pages).toHaveLength(337);
     const voltaria = pages.filter((p) => p.hero.characterId === 'voltaria');
     expect(voltaria).toHaveLength(1);
     expect(voltaria[0]).toMatchObject({ used: true, runs: 4, bestWins: 95, firstRunId: 'r1' });
     expect(voltaria[0].hero.id).toBe('voltaria-overload');
     expect(newInAlbum(album, data, 'r2')).toEqual([]);
-    expect(progressFacts({ ...emptySave(), album }, data)).toMatchObject({ albumCount: 1, albumTotal: 312 });
+    expect(progressFacts({ ...emptySave(), album }, data)).toMatchObject({ albumCount: 1, albumTotal: 337 });
   });
 });
 

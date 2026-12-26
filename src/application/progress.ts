@@ -4,7 +4,7 @@
  *
  * - Serie: giorni UTC consecutivi in cui si è conclusa almeno una partita della Daily (conta il giorno del seed).
  * - Album: per ogni variante schierata, partite giocate, miglior record e prima partita; nell'interfaccia le varianti
- *   si raggruppano per identità (312 eroi).
+ *   si raggruppano per identità (337 eroi).
  * - Obiettivi: sbloccati una volta per sempre, anche se cambiano le regole. Quelli che dipendono da una partita si
  *   controllano su ogni partita registrata; quelli a traguardo (partite, serie, album) sullo stato complessivo.
  */

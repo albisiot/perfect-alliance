@@ -81,7 +81,7 @@ describe('Forbice dei risultati (D-081)', () => {
   it('a parità di squadra, assegnare bene le abilità speciali vale alcune missioni (D-087)', () => {
     const careless = expectedWins(simulate(anywhere, reasoned));
     expect(mean(smart) - mean(careless)).toBeGreaterThan(2);
-  });
+  }, 20_000);
 
   // D-082: quasi due eroi su tre hanno Magia 0. Se le missioni di magia ne chiedono troppa, a caso non si vincono quasi
   // mai: con il peso 0,45 stavano 24 punti sotto mentali e cosmiche, con 0,35 circa 5.

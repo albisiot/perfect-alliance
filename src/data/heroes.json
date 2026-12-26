@@ -1,6 +1,6 @@
 {
  "meta": {
-  "dataVersion": "0.16.0",
+  "dataVersion": "0.17.0",
   "note": "Personaggi originali e fittizi creati per il prototipo. Statistiche 0–99."
  },
  "heroes": [
@@ -20385,6 +20385,1611 @@
    },
    "specialName": "Valigia senza fondo",
    "bio": "Agente delle Sentinelle con una valigetta che dentro è grande come un magazzino: tende, scale, un elicottero smontato. Il problema non è cosa c'è, è ritrovarlo."
+  },
+  {
+   "id": "quadrante",
+   "characterId": "quadrante",
+   "name": "Quadrante",
+   "variantName": "Classico",
+   "universeId": "astral",
+   "factionIds": [
+    "erased_sky"
+   ],
+   "originIds": [
+    "magic",
+    "cosmic"
+   ],
+   "powers": [
+    {
+     "powerId": "manipolazione_dello_spazio",
+     "mastery": 90
+    },
+    {
+     "powerId": "distorsione_delle_distanze",
+     "mastery": 86
+    },
+    {
+     "powerId": "magia_dei_simboli",
+     "mastery": 82
+    }
+   ],
+   "alignment": "villain",
+   "powerTier": "global",
+   "stats": {
+    "FOR": 24,
+    "VEL": 36,
+    "RES": 56,
+    "INT": 92,
+    "VOL": 84,
+    "PER": 90,
+    "ENE": 54,
+    "MAG": 86,
+    "PSI": 28,
+    "COM": 26,
+    "TEC": 64,
+    "FUR": 30
+   },
+   "roleAffinity": {
+    "tank": 25,
+    "assault": 45,
+    "specialist": 60,
+    "strategist": 95,
+    "support": 40
+   },
+   "passive": {
+    "id": "redrawn-borders",
+    "name": "Confini ritoccati",
+    "description": "Una riga sulla mappa, e la fortezza è dall'altra parte.",
+    "missionTypes": [
+     "cosmic",
+     "magic"
+    ],
+    "scoreDelta": 4
+   },
+   "specialName": "Mappa corretta a mano",
+   "bio": "Costellazione dello strumento con cui si misuravano le stelle, finché non l'hanno tolta dalle mappe. Adesso le misure le prende lui, e i confini si spostano finché non tornano i conti."
+  },
+  {
+   "id": "scettro",
+   "characterId": "scettro",
+   "name": "Scettro",
+   "variantName": "Classico",
+   "universeId": "astral",
+   "factionIds": [
+    "erased_sky"
+   ],
+   "originIds": [
+    "magic",
+    "divine"
+   ],
+   "powers": [
+    {
+     "powerId": "controllo_mentale",
+     "mastery": 88
+    },
+    {
+     "powerId": "vincolo_magico",
+     "mastery": 84
+    },
+    {
+     "powerId": "campi_di_forza",
+     "mastery": 76
+    }
+   ],
+   "alignment": "villain",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 26,
+    "VEL": 33,
+    "RES": 60,
+    "INT": 84,
+    "VOL": 94,
+    "PER": 64,
+    "ENE": 50,
+    "MAG": 76,
+    "PSI": 70,
+    "COM": 34,
+    "TEC": 10,
+    "FUR": 38
+   },
+   "roleAffinity": {
+    "tank": 40,
+    "assault": 35,
+    "specialist": 30,
+    "strategist": 94,
+    "support": 60
+   },
+   "passive": {
+    "id": "on-your-knees",
+    "name": "In ginocchio",
+    "description": "Davanti a lui anche le guardie si ricordano di avere un re.",
+    "missionTypes": [
+     "mental",
+     "magic"
+    ],
+    "requiredMissionTags": [
+     "guards"
+    ],
+    "scoreDelta": 5
+   },
+   "specialName": "Il re sono io",
+   "bio": "Lo avevano messo in cielo per lusingare un re, poi il re è morto e l'hanno tolto. Da allora lo scettro comanda da solo, e si è accorto che gli viene meglio."
+  },
+  {
+   "id": "trefauci",
+   "characterId": "trefauci",
+   "name": "Trefauci",
+   "variantName": "Classico",
+   "universeId": "astral",
+   "factionIds": [
+    "erased_sky"
+   ],
+   "originIds": [
+    "cosmic",
+    "magic"
+   ],
+   "powers": [
+    {
+     "powerId": "superforza",
+     "mastery": 90
+    },
+    {
+     "powerId": "generazione_di_fuoco_infernale",
+     "mastery": 84
+    },
+    {
+     "powerId": "superolfatto",
+     "mastery": 80
+    }
+   ],
+   "alignment": "villain",
+   "powerTier": "global",
+   "stats": {
+    "FOR": 90,
+    "VEL": 53,
+    "RES": 88,
+    "INT": 21,
+    "VOL": 69,
+    "PER": 69,
+    "ENE": 57,
+    "MAG": 53,
+    "PSI": 0,
+    "COM": 65,
+    "TEC": 0,
+    "FUR": 20
+   },
+   "roleAffinity": {
+    "tank": 95,
+    "assault": 82,
+    "specialist": 35,
+    "strategist": 20,
+    "support": 15
+   },
+   "passive": {
+    "id": "majority-vote",
+    "name": "Due contro uno",
+    "description": "Due teste votano per mordere, la terza si adegua.",
+    "missionTypes": [
+     "combat",
+     "superboss"
+    ],
+    "scoreDelta": 4
+   },
+   "specialName": "Voto unanime",
+   "bio": "Cane a tre teste che ringhiava in cielo accanto a Ercole, finché hanno ridisegnato la mappa senza di lui. Decide tutto a votazione, e sul mordere non c'è mai stato un voto contrario."
+  },
+  {
+   "id": "chiglia",
+   "characterId": "chiglia",
+   "name": "Chiglia",
+   "variantName": "Classica",
+   "universeId": "astral",
+   "factionIds": [
+    "erased_sky"
+   ],
+   "originIds": [
+    "cosmic"
+   ],
+   "powers": [
+    {
+     "powerId": "aumento_delle_dimensioni",
+     "mastery": 90
+    },
+    {
+     "powerId": "duplicazione_corporea",
+     "mastery": 84
+    },
+    {
+     "powerId": "controllo_della_gravita",
+     "mastery": 80
+    }
+   ],
+   "alignment": "villain",
+   "powerTier": "global",
+   "stats": {
+    "FOR": 93,
+    "VEL": 33,
+    "RES": 98,
+    "INT": 53,
+    "VOL": 91,
+    "PER": 61,
+    "ENE": 71,
+    "MAG": 51,
+    "PSI": 10,
+    "COM": 71,
+    "TEC": 10,
+    "FUR": 10
+   },
+   "roleAffinity": {
+    "tank": 96,
+    "assault": 70,
+    "specialist": 25,
+    "strategist": 40,
+    "support": 30
+   },
+   "passive": {
+    "id": "three-fronts",
+    "name": "Su tre fronti",
+    "description": "Una parte attacca, una difende, la terza tiene il conto.",
+    "missionTypes": [
+     "superboss",
+     "cosmic"
+    ],
+    "scoreDelta": 4
+   },
+   "specialName": "Di nuovo intera",
+   "bio": "Era la nave più grande del cielo, finché gli astronomi l'hanno tagliata in tre perché occupava troppo posto. I tre pezzi combattono in tre posti diversi, e rivogliono tutto."
+  },
+  {
+   "id": "trebbiatrice",
+   "characterId": "trebbiatrice",
+   "name": "Trebbiatrice",
+   "variantName": "Classica",
+   "universeId": "astral",
+   "factionIds": [
+    "erased_sky"
+   ],
+   "originIds": [
+    "magic",
+    "cosmic"
+   ],
+   "powers": [
+    {
+     "powerId": "evocazione_di_armi_mistiche",
+     "mastery": 90
+    },
+    {
+     "powerId": "assorbimento_di_luce",
+     "mastery": 82
+    },
+    {
+     "powerId": "superforza",
+     "mastery": 78
+    }
+   ],
+   "alignment": "villain",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 68,
+    "VEL": 54,
+    "RES": 62,
+    "INT": 40,
+    "VOL": 84,
+    "PER": 58,
+    "ENE": 60,
+    "MAG": 70,
+    "PSI": 0,
+    "COM": 86,
+    "TEC": 0,
+    "FUR": 30
+   },
+   "roleAffinity": {
+    "tank": 60,
+    "assault": 94,
+    "specialist": 45,
+    "strategist": 35,
+    "support": 20
+   },
+   "passive": {
+    "id": "harvest-time",
+    "name": "Tempo di mietitura",
+    "description": "Quando le stelle sono mature, passa lei con la falce.",
+    "missionTypes": [
+     "combat",
+     "cosmic"
+    ],
+    "scoreDelta": 4
+   },
+   "specialName": "Raccolto di stelle",
+   "bio": "Dal cielo faceva la guardia ai raccolti, finché l'hanno cancellata e nessuno ha più badato ai campi. Adesso miete la luce delle stelle, un pianeta alla volta, e tiene il conto dei sacchi."
+  },
+  {
+   "id": "chiocciola",
+   "characterId": "chiocciola",
+   "name": "Chiocciola",
+   "variantName": "Classica",
+   "universeId": "astral",
+   "factionIds": [
+    "erased_sky"
+   ],
+   "originIds": [
+    "cosmic",
+    "alien"
+   ],
+   "powers": [
+    {
+     "powerId": "rallentamento_del_tempo",
+     "mastery": 88
+    },
+    {
+     "powerId": "intrappolamento_in_una_dimensione",
+     "mastery": 84
+    },
+    {
+     "powerId": "aumento_della_gravita",
+     "mastery": 76
+    }
+   ],
+   "alignment": "villain",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 52,
+    "VEL": 5,
+    "RES": 92,
+    "INT": 74,
+    "VOL": 98,
+    "PER": 78,
+    "ENE": 70,
+    "MAG": 68,
+    "PSI": 38,
+    "COM": 42,
+    "TEC": 5,
+    "FUR": 80
+   },
+   "roleAffinity": {
+    "tank": 60,
+    "assault": 25,
+    "specialist": 93,
+    "strategist": 55,
+    "support": 45
+   },
+   "passive": {
+    "id": "no-hurry",
+    "name": "Senza fretta",
+    "description": "Chi la insegue arriva sempre troppo tardi, e non sa perché.",
+    "missionTypes": [
+     "cosmic",
+     "infiltration"
+    ],
+    "scoreDelta": 4
+   },
+   "specialName": "Dentro la spirale",
+   "bio": "Chiocciola grande come un quartiere, con una galassia al posto del guscio. Le navi che ci entrano rallentano a ogni giro: la più veloce è lì dentro da novemila anni."
+  },
+  {
+   "id": "refuso",
+   "characterId": "refuso",
+   "name": "Refuso",
+   "variantName": "Classico",
+   "universeId": "astral",
+   "factionIds": [
+    "erased_sky"
+   ],
+   "originIds": [
+    "magic"
+   ],
+   "powers": [
+    {
+     "powerId": "magia_delle_parole",
+     "mastery": 90
+    },
+    {
+     "powerId": "comprensione_universale_delle_lingue",
+     "mastery": 84
+    },
+    {
+     "powerId": "illusioni_magiche",
+     "mastery": 78
+    }
+   ],
+   "alignment": "antihero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 18,
+    "VEL": 47,
+    "RES": 35,
+    "INT": 88,
+    "VOL": 65,
+    "PER": 75,
+    "ENE": 25,
+    "MAG": 86,
+    "PSI": 31,
+    "COM": 23,
+    "TEC": 25,
+    "FUR": 75
+   },
+   "roleAffinity": {
+    "tank": 10,
+    "assault": 30,
+    "specialist": 93,
+    "strategist": 66,
+    "support": 50
+   },
+   "passive": {
+    "id": "errata-corrige",
+    "name": "Errata corrige",
+    "description": "Cambia una lettera sul lasciapassare, e passa.",
+    "missionTypes": [
+     "infiltration",
+     "investigation"
+    ],
+    "scoreDelta": 4
+   },
+   "specialName": "Visto, si stampi",
+   "bio": "Viene dalla costellazione della tipografia, che nessuno stampa più. Quello che compone diventa vero, ma c'è sempre una lettera sbagliata: ha chiesto un ponte e gli è arrivato un conte."
+  },
+  {
+   "id": "solitario",
+   "characterId": "solitario",
+   "name": "Solitario",
+   "variantName": "Classico",
+   "universeId": "astral",
+   "factionIds": [
+    "erased_sky"
+   ],
+   "originIds": [
+    "cosmic",
+    "magic"
+   ],
+   "powers": [
+    {
+     "powerId": "volo_alato",
+     "mastery": 90
+    },
+    {
+     "powerId": "generazione_di_tornado",
+     "mastery": 84
+    },
+    {
+     "powerId": "controllo_degli_spiriti",
+     "mastery": 78
+    }
+   ],
+   "alignment": "antihero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 43,
+    "VEL": 84,
+    "RES": 47,
+    "INT": 41,
+    "VOL": 82,
+    "PER": 75,
+    "ENE": 65,
+    "MAG": 69,
+    "PSI": 10,
+    "COM": 65,
+    "TEC": 0,
+    "FUR": 49
+   },
+   "roleAffinity": {
+    "tank": 30,
+    "assault": 93,
+    "specialist": 70,
+    "strategist": 30,
+    "support": 40
+   },
+   "passive": {
+    "id": "nobodys-flock",
+    "name": "Stormo di nessuno",
+    "description": "In quota ha sempre uno stormo intorno, ma lo vede solo lui.",
+    "missionTypes": [
+     "combat",
+     "catastrophe"
+    ],
+    "requiredMissionTags": [
+     "aerial"
+    ],
+    "scoreDelta": 5
+   },
+   "specialName": "Stormo fantasma",
+   "bio": "Uccello di un'isola dove non ne è rimasto nessuno, messo in cielo per ricordarlo e poi tolto anche da lì. Vola da solo, ma nel suo vento si sentono tutti gli altri."
+  },
+  {
+   "id": "scaleno",
+   "characterId": "scaleno",
+   "name": "Scaleno",
+   "variantName": "Classico",
+   "universeId": "astral",
+   "factionIds": [
+    "erased_sky"
+   ],
+   "originIds": [
+    "cosmic"
+   ],
+   "powers": [
+    {
+     "powerId": "rifrazione_della_luce",
+     "mastery": 88
+    },
+    {
+     "powerId": "sovrapposizione_dimensionale",
+     "mastery": 82
+    },
+    {
+     "powerId": "emissione_laser",
+     "mastery": 78
+    }
+   ],
+   "alignment": "antihero",
+   "powerTier": "enhanced",
+   "stats": {
+    "FOR": 15,
+    "VEL": 66,
+    "RES": 38,
+    "INT": 72,
+    "VOL": 64,
+    "PER": 84,
+    "ENE": 66,
+    "MAG": 22,
+    "PSI": 0,
+    "COM": 44,
+    "TEC": 32,
+    "FUR": 88
+   },
+   "roleAffinity": {
+    "tank": 20,
+    "assault": 62,
+    "specialist": 94,
+    "strategist": 50,
+    "support": 20
+   },
+   "passive": {
+    "id": "third-side",
+    "name": "Il terzo lato",
+    "description": "Visto di taglio non c'è, e le telecamere guardano sempre di taglio.",
+    "missionTypes": [
+     "infiltration",
+     "combat"
+    ],
+    "requiredMissionTags": [
+     "security"
+    ],
+    "scoreDelta": 5
+   },
+   "specialName": "Angolo acuto",
+   "bio": "Triangolo vivente con tre lati diversi, cancellato perché accanto ce n'era uno più bello. Piega la luce, taglia l'acciaio di spigolo e non sopporta chi gli dice di smussare gli angoli."
+  },
+  {
+   "id": "soriana",
+   "characterId": "soriana",
+   "name": "Soriana",
+   "variantName": "Classica",
+   "universeId": "astral",
+   "factionIds": [
+    "erased_sky"
+   ],
+   "originIds": [
+    "cosmic",
+    "magic"
+   ],
+   "powers": [
+    {
+     "powerId": "viaggio_attraverso_le_ombre",
+     "mastery": 88
+    },
+    {
+     "powerId": "intangibilita",
+     "mastery": 84
+    },
+    {
+     "powerId": "induzione_del_sonno",
+     "mastery": 78
+    }
+   ],
+   "alignment": "antihero",
+   "powerTier": "enhanced",
+   "stats": {
+    "FOR": 24,
+    "VEL": 87,
+    "RES": 39,
+    "INT": 61,
+    "VOL": 69,
+    "PER": 90,
+    "ENE": 27,
+    "MAG": 59,
+    "PSI": 47,
+    "COM": 59,
+    "TEC": 0,
+    "FUR": 94
+   },
+   "roleAffinity": {
+    "tank": 10,
+    "assault": 52,
+    "specialist": 95,
+    "strategist": 30,
+    "support": 48
+   },
+   "passive": {
+    "id": "nine-naps",
+    "name": "Nove pisolini",
+    "description": "Chi si ferma ad accarezzarla si sveglia il giorno dopo.",
+    "missionTypes": [
+     "infiltration",
+     "mental"
+    ],
+    "requiredMissionTags": [
+     "night"
+    ],
+    "scoreDelta": 5
+   },
+   "specialName": "Fusa pesanti",
+   "bio": "L'aveva messa in cielo un astronomo che amava i gatti, e un altro l'ha fatta scendere. Attraversa i muri, dorme sulle plance di comando, e chi l'accarezza si addormenta con lei."
+  },
+  {
+   "id": "mongolfiera",
+   "characterId": "mongolfiera",
+   "name": "Mongolfiera",
+   "variantName": "Classica",
+   "universeId": "astral",
+   "factionIds": [
+    "erased_sky"
+   ],
+   "originIds": [
+    "cosmic"
+   ],
+   "powers": [
+    {
+     "powerId": "levitazione",
+     "mastery": 88
+    },
+    {
+     "powerId": "controllo_dell_aria",
+     "mastery": 84
+    },
+    {
+     "powerId": "generazione_di_bolle_energetiche",
+     "mastery": 82
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 34,
+    "VEL": 52,
+    "RES": 70,
+    "INT": 66,
+    "VOL": 90,
+    "PER": 78,
+    "ENE": 72,
+    "MAG": 40,
+    "PSI": 24,
+    "COM": 28,
+    "TEC": 14,
+    "FUR": 44
+   },
+   "roleAffinity": {
+    "tank": 60,
+    "assault": 20,
+    "specialist": 45,
+    "strategist": 40,
+    "support": 95
+   },
+   "passive": {
+    "id": "room-in-the-basket",
+    "name": "C'è posto nel cesto",
+    "description": "Dove non c'è aria, la porta lei.",
+    "missionTypes": [
+     "rescue",
+     "cosmic"
+    ],
+    "requiredMissionTags": [
+     "space"
+    ],
+    "scoreDelta": 5
+   },
+   "specialName": "Aria per tutti",
+   "bio": "Costellazione a forma di pallone che ha fatto pace con le mappe e si è messa a lavorare. Raccoglie i naufraghi dello spazio nelle sue bolle d'aria, e per il panorama non chiede niente."
+  },
+  {
+   "id": "salterio",
+   "characterId": "salterio",
+   "name": "Salterio",
+   "variantName": "Classico",
+   "universeId": "astral",
+   "factionIds": [
+    "erased_sky"
+   ],
+   "originIds": [
+    "magic",
+    "divine"
+   ],
+   "powers": [
+    {
+     "powerId": "guarigione_altrui",
+     "mastery": 90
+    },
+    {
+     "powerId": "ripristino_dei_ricordi",
+     "mastery": 84
+    },
+    {
+     "powerId": "controllo_del_suono",
+     "mastery": 76
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 15,
+    "VEL": 27,
+    "RES": 43,
+    "INT": 69,
+    "VOL": 88,
+    "PER": 71,
+    "ENE": 45,
+    "MAG": 74,
+    "PSI": 65,
+    "COM": 14,
+    "TEC": 5,
+    "FUR": 29
+   },
+   "roleAffinity": {
+    "tank": 20,
+    "assault": 15,
+    "specialist": 35,
+    "strategist": 55,
+    "support": 96
+   },
+   "passive": {
+    "id": "forgotten-tune",
+    "name": "La canzone dimenticata",
+    "description": "Basta un accordo, e ti torna in mente chi sei.",
+    "missionTypes": [
+     "mental",
+     "rescue"
+    ],
+    "scoreDelta": 4
+   },
+   "specialName": "Accordo perduto",
+   "bio": "Arpa di stelle che suona da sola da quando nessuno la cerca più in cielo. La sua musica chiude le ferite e riporta i ricordi persi, compreso quello di dove avevi messo le chiavi."
+  },
+  {
+   "id": "lampadina",
+   "characterId": "lampadina",
+   "name": "Lampadina",
+   "variantName": "Classica",
+   "universeId": "eclipse",
+   "factionIds": [
+    "lamplighters"
+   ],
+   "originIds": [
+    "technology",
+    "mutation"
+   ],
+   "powers": [
+    {
+     "powerId": "invenzione_intuitiva_sovrumana",
+     "mastery": 88
+    },
+    {
+     "powerId": "generazione_di_luce",
+     "mastery": 82
+    },
+    {
+     "powerId": "hacking_sovrumano",
+     "mastery": 78
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "enhanced",
+   "stats": {
+    "FOR": 18,
+    "VEL": 52,
+    "RES": 42,
+    "INT": 98,
+    "VOL": 76,
+    "PER": 80,
+    "ENE": 54,
+    "MAG": 5,
+    "PSI": 5,
+    "COM": 26,
+    "TEC": 94,
+    "FUR": 60
+   },
+   "roleAffinity": {
+    "tank": 15,
+    "assault": 30,
+    "specialist": 55,
+    "strategist": 94,
+    "support": 58
+   },
+   "passive": {
+    "id": "bright-idea",
+    "name": "Idea luminosa",
+    "description": "Più il problema è buio, più lei si accende.",
+    "missionTypes": [
+     "investigation",
+     "catastrophe"
+    ],
+    "requiredMissionTags": [
+     "infrastructure"
+    ],
+    "scoreDelta": 5
+   },
+   "specialName": "Ci sono!",
+   "bio": "Inventrice dei Lampionai: quando le viene un'idea le si accendono i capelli. Ha riparato tre centrali con una forcina, e a nascondino perde sempre."
+  },
+  {
+   "id": "abat-jour",
+   "characterId": "abat-jour",
+   "name": "Abat-jour",
+   "variantName": "Classica",
+   "universeId": "eclipse",
+   "factionIds": [
+    "lamplighters"
+   ],
+   "originIds": [
+    "psychic"
+   ],
+   "powers": [
+    {
+     "powerId": "induzione_del_sonno",
+     "mastery": 88
+    },
+    {
+     "powerId": "controllo_dei_sogni",
+     "mastery": 84
+    },
+    {
+     "powerId": "generazione_di_luce",
+     "mastery": 80
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "enhanced",
+   "stats": {
+    "FOR": 12,
+    "VEL": 39,
+    "RES": 56,
+    "INT": 80,
+    "VOL": 99,
+    "PER": 84,
+    "ENE": 50,
+    "MAG": 14,
+    "PSI": 99,
+    "COM": 10,
+    "TEC": 10,
+    "FUR": 44
+   },
+   "roleAffinity": {
+    "tank": 20,
+    "assault": 15,
+    "specialist": 35,
+    "strategist": 50,
+    "support": 95
+   },
+   "passive": {
+    "id": "bedside-light",
+    "name": "Luce sul comodino",
+    "description": "Finché resta accesa, gli incubi aspettano fuori dalla porta.",
+    "missionTypes": [
+     "mental",
+     "rescue"
+    ],
+    "scoreDelta": 4
+   },
+   "specialName": "Sogni d'oro",
+   "bio": "Ex infermiera del turno di notte che con la sua luce calda fa dormire senza incubi interi quartieri di Eclipse. Ai nemici rimbocca anche le coperte, prima di chiamare qualcuno."
+  },
+  {
+   "id": "semaforo",
+   "characterId": "semaforo",
+   "name": "Semaforo",
+   "variantName": "Classico",
+   "universeId": "eclipse",
+   "factionIds": [
+    "lamplighters"
+   ],
+   "originIds": [
+    "technology"
+   ],
+   "powers": [
+    {
+     "powerId": "induzione_della_paralisi",
+     "mastery": 88
+    },
+    {
+     "powerId": "controllo_della_luce",
+     "mastery": 82
+    },
+    {
+     "powerId": "controllo_dell_energia_cinetica",
+     "mastery": 80
+    }
+   ],
+   "alignment": "antihero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 65,
+    "VEL": 63,
+    "RES": 73,
+    "INT": 47,
+    "VOL": 78,
+    "PER": 78,
+    "ENE": 75,
+    "MAG": 5,
+    "PSI": 10,
+    "COM": 71,
+    "TEC": 43,
+    "FUR": 29
+   },
+   "roleAffinity": {
+    "tank": 70,
+    "assault": 94,
+    "specialist": 45,
+    "strategist": 45,
+    "support": 25
+   },
+   "passive": {
+    "id": "steady-red",
+    "name": "Rosso fisso",
+    "description": "Nel suo incrocio si passa quando lo dice lui.",
+    "missionTypes": [
+     "combat",
+     "rescue"
+    ],
+    "requiredMissionTags": [
+     "urban"
+    ],
+    "scoreDelta": 5
+   },
+   "specialName": "Verde!",
+   "bio": "Semaforo dell'incrocio più pericoloso di Eclipse, che un giorno si è stancato di essere ignorato. Col rosso ti blocca, col verde ti travolge, e il giallo lo usa solo per farti sperare."
+  },
+  {
+   "id": "giocoliera",
+   "characterId": "giocoliera",
+   "name": "Giocoliera",
+   "variantName": "Classica",
+   "universeId": "prime",
+   "factionIds": [
+    "circus_prodigies"
+   ],
+   "originIds": [
+    "mutation",
+    "training"
+   ],
+   "powers": [
+    {
+     "powerId": "telecinesi",
+     "mastery": 90
+    },
+    {
+     "powerId": "superriflessi",
+     "mastery": 84
+    },
+    {
+     "powerId": "generazione_di_onde_d_urto",
+     "mastery": 76
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 34,
+    "VEL": 78,
+    "RES": 48,
+    "INT": 62,
+    "VOL": 78,
+    "PER": 84,
+    "ENE": 66,
+    "MAG": 5,
+    "PSI": 72,
+    "COM": 76,
+    "TEC": 5,
+    "FUR": 82
+   },
+   "roleAffinity": {
+    "tank": 25,
+    "assault": 93,
+    "specialist": 72,
+    "strategist": 35,
+    "support": 40
+   },
+   "passive": {
+    "id": "twelve-in-the-air",
+    "name": "Dodici in aria",
+    "description": "Quello che le tirano addosso entra nel numero.",
+    "missionTypes": [
+     "combat",
+     "rescue"
+    ],
+    "requiredMissionTags": [
+     "crowd"
+    ],
+    "scoreDelta": 5
+   },
+   "specialName": "Tutto per aria",
+   "bio": "Nel Circo dei Prodigi tiene in aria dodici cose insieme: clave, torte, due automobili. Le è caduto qualcosa una volta sola, e il cattivo che c'era sotto se lo ricorda ancora."
+  },
+  {
+   "id": "tendone",
+   "characterId": "tendone",
+   "name": "Tendone",
+   "variantName": "Classico",
+   "universeId": "prime",
+   "factionIds": [
+    "circus_prodigies"
+   ],
+   "originIds": [
+    "magic"
+   ],
+   "powers": [
+    {
+     "powerId": "creazione_di_dimensioni_tascabili",
+     "mastery": 88
+    },
+    {
+     "powerId": "gonfiamento_sferico",
+     "mastery": 80
+    },
+    {
+     "powerId": "animazione_di_oggetti",
+     "mastery": 78
+    }
+   ],
+   "alignment": "antihero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 74,
+    "VEL": 15,
+    "RES": 92,
+    "INT": 52,
+    "VOL": 84,
+    "PER": 58,
+    "ENE": 46,
+    "MAG": 72,
+    "PSI": 10,
+    "COM": 56,
+    "TEC": 5,
+    "FUR": 28
+   },
+   "roleAffinity": {
+    "tank": 95,
+    "assault": 40,
+    "specialist": 35,
+    "strategist": 45,
+    "support": 66
+   },
+   "passive": {
+    "id": "sold-out",
+    "name": "Tutto esaurito",
+    "description": "Sotto di lui ci stanno tutti, anche il palazzo accanto.",
+    "missionTypes": [
+     "rescue",
+     "magic"
+    ],
+    "requiredMissionTags": [
+     "civilians"
+    ],
+    "scoreDelta": 5
+   },
+   "specialName": "Su il telone",
+   "bio": "Il tendone del Circo dei Prodigi in persona: si pianta da solo, cammina sui picchetti e dentro è più grande che fuori. Protegge chiunque ci stia sotto, purché abbia il biglietto."
+  },
+  {
+   "id": "anatema",
+   "characterId": "anatema",
+   "name": "Anatema",
+   "variantName": "Classica",
+   "universeId": "rift",
+   "factionIds": [
+    "arcane_order"
+   ],
+   "originIds": [
+    "divine",
+    "magic"
+   ],
+   "powers": [
+    {
+     "powerId": "maledizioni",
+     "mastery": 88
+    },
+    {
+     "powerId": "proiezione_del_giudizio_spirituale",
+     "mastery": 84
+    },
+    {
+     "powerId": "dissoluzione_di_incantesimi",
+     "mastery": 82
+    }
+   ],
+   "alignment": "antihero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 36,
+    "VEL": 54,
+    "RES": 56,
+    "INT": 70,
+    "VOL": 92,
+    "PER": 70,
+    "ENE": 70,
+    "MAG": 90,
+    "PSI": 40,
+    "COM": 62,
+    "TEC": 0,
+    "FUR": 38
+   },
+   "roleAffinity": {
+    "tank": 35,
+    "assault": 93,
+    "specialist": 30,
+    "strategist": 60,
+    "support": 45
+   },
+   "passive": {
+    "id": "out-of-the-circle",
+    "name": "Fuori dal cerchio",
+    "description": "Quando pronuncia un nome, la magia smette di rispondergli.",
+    "missionTypes": [
+     "magic",
+     "combat"
+    ],
+    "requiredMissionTags": [
+     "arcane"
+    ],
+    "scoreDelta": 5
+   },
+   "specialName": "Scomunica",
+   "bio": "L'Ordine Arcano la manda quando le buone maniere sono finite: le sue scomuniche spezzano gli incantesimi, e anche chi li ha lanciati. Ne tiene pronta una per sé, casomai servisse."
+  },
+  {
+   "id": "sonda",
+   "characterId": "sonda",
+   "name": "Sonda",
+   "variantName": "Classica",
+   "universeId": "eclipse",
+   "factionIds": [
+    "vanguard"
+   ],
+   "originIds": [
+    "technology",
+    "experiment"
+   ],
+   "powers": [
+    {
+     "powerId": "controllo_delle_radiazioni",
+     "mastery": 88
+    },
+    {
+     "powerId": "hacking_sovrumano",
+     "mastery": 84
+    },
+    {
+     "powerId": "volo_per_propulsione",
+     "mastery": 80
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 25,
+    "VEL": 73,
+    "RES": 59,
+    "INT": 77,
+    "VOL": 61,
+    "PER": 88,
+    "ENE": 67,
+    "MAG": 0,
+    "PSI": 0,
+    "COM": 39,
+    "TEC": 92,
+    "FUR": 75
+   },
+   "roleAffinity": {
+    "tank": 35,
+    "assault": 50,
+    "specialist": 94,
+    "strategist": 66,
+    "support": 30
+   },
+   "passive": {
+    "id": "meltdown-proof",
+    "name": "A prova di fusione",
+    "description": "Dove il contatore grida, lei prende appunti.",
+    "missionTypes": [
+     "catastrophe",
+     "infiltration"
+    ],
+    "requiredMissionTags": [
+     "radiation"
+    ],
+    "scoreDelta": 5
+   },
+   "specialName": "Dentro il reattore",
+   "bio": "Macchina dell'Avanguardia mandata a ispezionare un reattore in avaria e data per persa. È tornata sei mesi dopo, da sola, con i dati richiesti, un carattere suo e parecchie domande."
+  },
+  {
+   "id": "bussola",
+   "characterId": "bussola",
+   "name": "Bussola",
+   "variantName": "Classica",
+   "universeId": "prime",
+   "factionIds": [
+    "guardians"
+   ],
+   "originIds": [
+    "psychic",
+    "mutation"
+   ],
+   "powers": [
+    {
+     "powerId": "chiaroveggenza",
+     "mastery": 90
+    },
+    {
+     "powerId": "comunicazione_mentale",
+     "mastery": 84
+    },
+    {
+     "powerId": "controllo_del_magnetismo",
+     "mastery": 76
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 26,
+    "VEL": 50,
+    "RES": 48,
+    "INT": 88,
+    "VOL": 84,
+    "PER": 86,
+    "ENE": 44,
+    "MAG": 5,
+    "PSI": 82,
+    "COM": 44,
+    "TEC": 30,
+    "FUR": 40
+   },
+   "roleAffinity": {
+    "tank": 25,
+    "assault": 35,
+    "specialist": 50,
+    "strategist": 95,
+    "support": 60
+   },
+   "passive": {
+    "id": "true-north",
+    "name": "Nord vero",
+    "description": "Manda ognuno dove serve, un minuto prima che serva.",
+    "missionTypes": [
+     "rescue",
+     "investigation"
+    ],
+    "scoreDelta": 4
+   },
+   "specialName": "Rotta giusta",
+   "bio": "Sente dove sta per succedere qualcosa come un ago sente il nord, e ci manda i Guardiani prima ancora della chiamata. In compenso si perde regolarmente al supermercato."
+  },
+  {
+   "id": "ruspa",
+   "characterId": "ruspa",
+   "name": "Ruspa",
+   "variantName": "Classica",
+   "universeId": "prime",
+   "factionIds": [
+    "civic_brigade"
+   ],
+   "originIds": [
+    "mutation"
+   ],
+   "powers": [
+    {
+     "powerId": "scavo_sovrumano",
+     "mastery": 90
+    },
+    {
+     "powerId": "superforza",
+     "mastery": 86
+    },
+    {
+     "powerId": "controllo_della_terra",
+     "mastery": 78
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 91,
+    "VEL": 53,
+    "RES": 87,
+    "INT": 47,
+    "VOL": 87,
+    "PER": 65,
+    "ENE": 59,
+    "MAG": 0,
+    "PSI": 0,
+    "COM": 77,
+    "TEC": 27,
+    "FUR": 31
+   },
+   "roleAffinity": {
+    "tank": 78,
+    "assault": 94,
+    "specialist": 35,
+    "strategist": 30,
+    "support": 45
+   },
+   "passive": {
+    "id": "bare-hands",
+    "name": "A mani nude",
+    "description": "Sotto un crollo scava più in fretta di una squadra intera.",
+    "missionTypes": [
+     "rescue",
+     "catastrophe"
+    ],
+    "requiredMissionTags": [
+     "collapse"
+    ],
+    "scoreDelta": 5
+   },
+   "specialName": "Via le macerie",
+   "bio": "Caposquadra della Brigata Civica che scava nelle macerie a mani nude, venti tonnellate all'ora. Quando ha finito con i soccorsi passa al responsabile, con lo stesso metodo."
+  },
+  {
+   "id": "emicrania",
+   "characterId": "emicrania",
+   "name": "Emicrania",
+   "variantName": "Classica",
+   "universeId": "eclipse",
+   "factionIds": [
+    "psyche_circle"
+   ],
+   "originIds": [
+    "psychic"
+   ],
+   "powers": [
+    {
+     "powerId": "telepatia",
+     "mastery": 90
+    },
+    {
+     "powerId": "trasmissione_mentale_di_immagini",
+     "mastery": 82
+    },
+    {
+     "powerId": "induzione_della_paralisi",
+     "mastery": 82
+    }
+   ],
+   "alignment": "antihero",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 15,
+    "VEL": 53,
+    "RES": 47,
+    "INT": 77,
+    "VOL": 89,
+    "PER": 77,
+    "ENE": 69,
+    "MAG": 0,
+    "PSI": 99,
+    "COM": 55,
+    "TEC": 5,
+    "FUR": 47
+   },
+   "roleAffinity": {
+    "tank": 15,
+    "assault": 94,
+    "specialist": 45,
+    "strategist": 55,
+    "support": 35
+   },
+   "passive": {
+    "id": "shared-headache",
+    "name": "Mal comune",
+    "description": "Quello che sente lei, lo sente tutto l'isolato.",
+    "missionTypes": [
+     "mental",
+     "combat"
+    ],
+    "scoreDelta": 4
+   },
+   "specialName": "Martello nelle tempie",
+   "bio": "Al Circolo Psiche sta in ultima fila, con le tende chiuse. Può far venire il mal di testa a un esercito intero, ma lo sente anche lei: per questo è sempre di cattivo umore."
+  },
+  {
+   "id": "fossile",
+   "characterId": "fossile",
+   "name": "Fossile",
+   "variantName": "Classico",
+   "universeId": "rift",
+   "factionIds": [
+    "stone_kingdom"
+   ],
+   "originIds": [
+    "magic",
+    "biological"
+   ],
+   "powers": [
+    {
+     "powerId": "memoria_eidetica_sovrumana",
+     "mastery": 90
+    },
+    {
+     "powerId": "retrocognizione",
+     "mastery": 86
+    },
+    {
+     "powerId": "trasformazione_in_pietra",
+     "mastery": 82
+    }
+   ],
+   "alignment": "hero",
+   "powerTier": "global",
+   "stats": {
+    "FOR": 72,
+    "VEL": 14,
+    "RES": 88,
+    "INT": 90,
+    "VOL": 88,
+    "PER": 72,
+    "ENE": 30,
+    "MAG": 66,
+    "PSI": 34,
+    "COM": 40,
+    "TEC": 0,
+    "FUR": 20
+   },
+   "roleAffinity": {
+    "tank": 70,
+    "assault": 35,
+    "specialist": 30,
+    "strategist": 95,
+    "support": 50
+   },
+   "passive": {
+    "id": "happened-before",
+    "name": "Già successo",
+    "description": "In qualche era è già capitato, e lui c'era.",
+    "missionTypes": [
+     "investigation",
+     "superboss"
+    ],
+    "scoreDelta": 4
+   },
+   "specialName": "Ricordo di pietra",
+   "bio": "Drago diventato pietra quando il Regno era ancora un fondale marino. Ricorda ogni guerra, ogni re e ogni errore, e comincia tutti i consigli con «l'ultima volta che è successo»."
+  },
+  {
+   "id": "sargasso",
+   "characterId": "sargasso",
+   "name": "Sargasso",
+   "variantName": "Classico",
+   "universeId": "rift",
+   "factionIds": [
+    "tide_folk"
+   ],
+   "originIds": [
+    "biological",
+    "magic"
+   ],
+   "powers": [
+    {
+     "powerId": "controllo_delle_liane",
+     "mastery": 86
+    },
+    {
+     "powerId": "controllo_dell_acqua",
+     "mastery": 84
+    },
+    {
+     "powerId": "respirazione_subacquea",
+     "mastery": 80
+    }
+   ],
+   "alignment": "antihero",
+   "powerTier": "enhanced",
+   "stats": {
+    "FOR": 58,
+    "VEL": 55,
+    "RES": 72,
+    "INT": 52,
+    "VOL": 72,
+    "PER": 80,
+    "ENE": 52,
+    "MAG": 62,
+    "PSI": 20,
+    "COM": 52,
+    "TEC": 0,
+    "FUR": 76
+   },
+   "roleAffinity": {
+    "tank": 55,
+    "assault": 45,
+    "specialist": 94,
+    "strategist": 25,
+    "support": 45
+   },
+   "passive": {
+    "id": "still-waters",
+    "name": "Mare fermo",
+    "description": "Sott'acqua ogni sua foglia è una mano.",
+    "missionTypes": [
+     "infiltration",
+     "rescue"
+    ],
+    "requiredMissionTags": [
+     "underwater"
+    ],
+    "scoreDelta": 5
+   },
+   "specialName": "Nodo d'alghe",
+   "bio": "Mare d'alghe che un giorno si è alzato in piedi e ha chiesto di entrare nel Popolo delle Maree. Trattiene le navi di chi non paga il pedaggio, e le restituisce con un equipaggio molto più educato."
+  },
+  {
+   "id": "gramigna",
+   "characterId": "gramigna",
+   "name": "Gramigna",
+   "variantName": "Classica",
+   "universeId": "rift",
+   "factionIds": [
+    "verdant_court"
+   ],
+   "originIds": [
+    "biological",
+    "magic"
+   ],
+   "powers": [
+    {
+     "powerId": "rigenerazione_di_arti_e_organi",
+     "mastery": 90
+    },
+    {
+     "powerId": "duplicazione_corporea",
+     "mastery": 84
+    },
+    {
+     "powerId": "controllo_delle_radici",
+     "mastery": 82
+    }
+   ],
+   "alignment": "villain",
+   "powerTier": "elite",
+   "stats": {
+    "FOR": 73,
+    "VEL": 43,
+    "RES": 95,
+    "INT": 47,
+    "VOL": 85,
+    "PER": 63,
+    "ENE": 51,
+    "MAG": 61,
+    "PSI": 10,
+    "COM": 67,
+    "TEC": 0,
+    "FUR": 51
+   },
+   "roleAffinity": {
+    "tank": 95,
+    "assault": 66,
+    "specialist": 48,
+    "strategist": 25,
+    "support": 35
+   },
+   "passive": {
+    "id": "pull-and-regrow",
+    "name": "Strappata, ricresce",
+    "description": "Ogni colpo la divide in due, e tutte e due sono arrabbiate.",
+    "missionTypes": [
+     "combat",
+     "magic"
+    ],
+    "scoreDelta": 4
+   },
+   "specialName": "Rieccomi",
+   "bio": "La Corte Verde l'ha bandita undici volte, e undici volte è rispuntata accanto al trono. La strappi e ricresce in due: nei giardini reali di Rift nessuno la nomina più."
   }
  ]
 }
