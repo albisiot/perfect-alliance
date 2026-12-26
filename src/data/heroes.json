@@ -64,7 +64,7 @@
     "scoreDelta": 5
    },
    "specialName": "Fulmine a comando",
-   "bio": "Ex ricercatrice colpita da una scarica sperimentale: assorbe e dirige l'elettricità come un'estensione del proprio corpo."
+   "bio": "Ex ricercatrice colpita da una scarica sperimentale: assorbe e dirige l'elettricità come un'estensione del proprio corpo. Quando in città salta la corrente, i Guardiani sanno già chi mandare."
   },
   {
    "id": "voltaria-overload",
@@ -130,7 +130,7 @@
     "scoreDelta": -4
    },
    "specialName": "Oltre il limite",
-   "bio": "Una Voltaria che ha superato il punto di non ritorno: potenza devastante, controllo precario."
+   "bio": "Una Voltaria che ha superato il punto di non ritorno: potenza devastante, controllo precario. Sa bene cosa rischia chi le sta vicino, e prima di ogni scontro chiede a tutti di allontanarsi."
   },
   {
    "id": "bastione",
@@ -195,7 +195,7 @@
     "scoreDelta": 5
    },
    "specialName": "Pugno di granito",
-   "bio": "Un muratore la cui pelle si è trasformata in una corazza minerale dopo un incidente in miniera. Non arretra mai."
+   "bio": "Un muratore la cui pelle si è trasformata in una corazza minerale dopo un incidente in miniera. Non arretra mai. Se un palazzo cede lo regge lui, e intanto trova da ridire su chi l'ha costruito."
   },
   {
    "id": "lince-grigia",
@@ -259,7 +259,7 @@
     "scoreDelta": 5
    },
    "specialName": "Balzo tra i tetti",
-   "bio": "Agente delle Sentinelle cresciuta tra i tetti di Porto Vela. Nessun superpotere vistoso, solo anni di addestramento."
+   "bio": "Agente delle Sentinelle cresciuta tra i tetti di Porto Vela. Nessun superpotere vistoso, solo anni di addestramento. Conosce ogni vicolo della città, e per attraversarla non scende quasi mai in strada."
   },
   {
    "id": "ingegno-base",
@@ -324,7 +324,7 @@
     "scoreDelta": 5
    },
    "specialName": "Soluzione elegante",
-   "bio": "Cassio Vantor, fondatore dell'Avanguardia. Progetta soluzioni prima ancora che il problema si presenti."
+   "bio": "Cassio Vantor, fondatore dell'Avanguardia. Progetta soluzioni prima ancora che il problema si presenti. Quando il problema arriva lui è già al successivo, e agli altri lascia le istruzioni."
   },
   {
    "id": "ingegno-armor",
@@ -387,7 +387,7 @@
     "scoreDelta": 3
    },
    "specialName": "Massima potenza",
-   "bio": "Cassio dentro l'armatura sperimentale MK-0: meno elegante, molto più resistente."
+   "bio": "Cassio dentro l'armatura sperimentale MK-0: meno elegante, molto più resistente. La indossa quando le soluzioni eleganti sono finite, e anche in mezzo ai colpi prende appunti su cosa migliorare."
   },
   {
    "id": "sorella-lumen",
@@ -453,7 +453,7 @@
     "scoreDelta": 6
    },
    "specialName": "Alba improvvisa",
-   "bio": "Suora guaritrice al servizio dell'Ordine Arcano. Dove passa, le ferite si chiudono e le ombre arretrano."
+   "bio": "Suora guaritrice al servizio dell'Ordine Arcano. Dove passa, le ferite si chiudono e le ombre arretrano. Veglia i malati fino all'alba, e nelle notti più lunghe l'alba la fa arrivare lei."
   },
   {
    "id": "silenzio",
@@ -515,7 +515,7 @@
     "scoreDelta": 5
    },
    "specialName": "Urlo muto",
-   "bio": "Telepate che non parla da anni: comunica solo con il pensiero. Ascolta tutto, giudica poco."
+   "bio": "Telepate che non parla da anni: comunica solo con il pensiero. Ascolta tutto, giudica poco. Chi prova ad attaccare la mente dei suoi compagni trova una porta chiusa e, dietro, una calma che mette a disagio."
   },
   {
    "id": "ala-cremisi",
@@ -580,7 +580,7 @@
     "scoreDelta": 5
    },
    "specialName": "Picchiata rossa",
-   "bio": "Pilota collaudatrice che ha trasformato un jetpack militare in una tuta da soccorso."
+   "bio": "Pilota collaudatrice che ha trasformato un jetpack militare in una tuta da soccorso. Dall'alto vede chi ha bisogno d'aiuto prima dei radar, e atterra anche dove un pilota prudente non proverebbe."
   },
   {
    "id": "titanella",
@@ -641,7 +641,7 @@
     "scoreDelta": -4
    },
    "specialName": "Passo da gigante",
-   "bio": "Cresce fino a dimensioni colossali. Lavora per chi paga meglio, ma non lascia mai indietro un innocente."
+   "bio": "Cresce fino a dimensioni colossali. Lavora per chi paga meglio, ma non lascia mai indietro un innocente. Per i lavori discreti chiamano qualcun altro: venti metri di statura si notano anche di notte."
   },
   {
    "id": "scia",
@@ -701,7 +701,7 @@
     "scoreDelta": 6
    },
    "specialName": "Cento giri al secondo",
-   "bio": "Il ragazzo più veloce del mondo, ancora alle prese con la pazienza."
+   "bio": "Il ragazzo più veloce del mondo, ancora alle prese con la pazienza. Svuota un palazzo in fiamme prima che suoni l'allarme, poi aspetta gli altri Guardiani sul marciapiede: per lui è quella la parte difficile."
   },
   {
    "id": "rovo",
@@ -767,7 +767,7 @@
     "scoreDelta": 5
    },
    "specialName": "Foresta in un minuto",
-   "bio": "Botanica radicale che difende le foreste con metodi poco ortodossi."
+   "bio": "Botanica radicale che difende le foreste con metodi poco ortodossi. Se qualcuno abbatte un albero, lei ne fa crescere cento in un minuto, di solito in mezzo al cantiere."
   },
   {
    "id": "agente-zero",
@@ -828,7 +828,7 @@
     "scoreDelta": 4
    },
    "specialName": "Fascicolo aperto",
-   "bio": "Nessuno conosce il suo vero nome. Legge le persone come fascicoli aperti."
+   "bio": "Nessuno conosce il suo vero nome. Legge le persone come fascicoli aperti. Alle Sentinelle basta fargli incontrare un sospetto per cinque minuti: quello che vede non lo dimentica più."
   },
   {
    "id": "mastino",
@@ -893,7 +893,7 @@
     "scoreDelta": 4
    },
    "specialName": "Morsa del mastino",
-   "bio": "Picchiatore della Notte Eterna. Guarisce da tutto, dimentica poco e perdona ancora meno."
+   "bio": "Picchiatore della Notte Eterna. Guarisce da tutto, dimentica poco e perdona ancora meno. Gli basta un odore per seguire qualcuno in tutta la città, e quello di Bastione lo riconosce a chilometri di distanza."
   },
   {
    "id": "gelo",
@@ -958,7 +958,7 @@
     "scoreDelta": 5
    },
    "specialName": "Zero assoluto",
-   "bio": "Abbassa la temperatura intorno a sé di cinquanta gradi quando si arrabbia. Ha imparato a non arrabbiarsi."
+   "bio": "Abbassa la temperatura intorno a sé di cinquanta gradi quando si arrabbia. Ha imparato a non arrabbiarsi. Ora spegne gli incendi con tutta calma, e in sede i Guardiani si sono tolti i cappotti."
   },
   {
    "id": "veyra",
@@ -1023,7 +1023,7 @@
     "scoreDelta": 6
    },
    "specialName": "Nona soglia",
-   "bio": "Gran maestra dell'Ordine Arcano, custode delle Soglie. Ha chiuso più portali di quanti ne ricordi."
+   "bio": "Gran maestra dell'Ordine Arcano, custode delle Soglie. Ha chiuso più portali di quanti ne ricordi. Per lei una breccia tra i mondi è come una finestra lasciata aperta: si alza e va a chiuderla, a qualsiasi ora."
   },
   {
    "id": "cavaliere-runico",
@@ -1090,7 +1090,7 @@
     "scoreDelta": 6
    },
    "specialName": "Runa del giuramento",
-   "bio": "Ultimo cavaliere di un ordine estinto. Ogni runa sulla sua armatura è un giuramento mantenuto."
+   "bio": "Ultimo cavaliere di un ordine estinto. Ogni runa sulla sua armatura è un giuramento mantenuto. Sulla spada c'è ancora posto per una: la inciderà quando non resterà più un demone da cacciare."
   },
   {
    "id": "viandante",
@@ -1155,7 +1155,7 @@
     "scoreDelta": 6
    },
    "specialName": "Passaggio a nord-ovest",
-   "bio": "Contrabbandiere di mondi. Conosce scorciatoie che nessuna mappa riporta."
+   "bio": "Contrabbandiere di mondi. Conosce scorciatoie che nessuna mappa riporta. Fa passare persone e merci da un universo all'altro senza chiedere i documenti, e tiene sempre un'uscita pronta per sé."
   },
   {
    "id": "strega-di-cenere",
@@ -1216,7 +1216,7 @@
     "scoreDelta": 4
    },
    "specialName": "Rogo dei grimori",
-   "bio": "Bruciò la propria accademia per rubarne i grimori. Il fuoco che evoca non si spegne con l'acqua."
+   "bio": "Bruciò la propria accademia per rubarne i grimori. Il fuoco che evoca non si spegne con l'acqua. Di quei libri sa a memoria ogni pagina proibita, e la Notte Eterna la paga per recitarle."
   },
   {
    "id": "golem-di-fonte",
@@ -1281,7 +1281,7 @@
     "scoreDelta": 6
    },
    "specialName": "Mille anni di roccia",
-   "bio": "Un guardiano di roccia animato da un antico rito. Parla poco e lentamente, ma ricorda ogni cosa."
+   "bio": "Un guardiano di roccia animato da un antico rito. Parla poco e lentamente, ma ricorda ogni cosa. Sente la terra muoversi con tanto anticipo che riesce ad avvertire tutti, perfino con i suoi tempi."
   },
   {
    "id": "sefira",
@@ -1343,7 +1343,7 @@
     "scoreDelta": 5
    },
    "specialName": "Tre passi avanti",
-   "bio": "Vede ciò che sarà e ciò che è stato. Il presente, ammette, la confonde un po'."
+   "bio": "Vede ciò che sarà e ciò che è stato. Il presente, ammette, la confonde un po'. Nell'Ordine Arcano risponde spesso a domande che nessuno ha ancora fatto, e saluta con affetto persone che conoscerà fra dieci anni."
   },
   {
    "id": "lupo-d-argento",
@@ -1409,7 +1409,7 @@
     "scoreDelta": 5
    },
    "specialName": "Fuori la bestia",
-   "bio": "Cacciatore di mostri che è diventato ciò che cacciava. Tiene la bestia al guinzaglio, quasi sempre."
+   "bio": "Cacciatore di mostri che è diventato ciò che cacciava. Tiene la bestia al guinzaglio, quasi sempre. Il mestiere non l'ha cambiato: ha solo un fiuto migliore, e nelle notti di luna sta lontano dai villaggi."
   },
   {
    "id": "spettro-lieve",
@@ -1474,7 +1474,7 @@
     "scoreDelta": 6
    },
    "specialName": "Brivido freddo",
-   "bio": "Un fantasma che si rifiuta di andarsene finché non avrà scoperto chi l'ha ucciso."
+   "bio": "Un fantasma che si rifiuta di andarsene finché non avrà scoperto chi l'ha ucciso. Attraversa i muri, ascolta dietro le porte e interroga gli altri morti, che purtroppo sono pessimi testimoni."
   },
   {
    "id": "re-frattura",
@@ -1539,7 +1539,7 @@
     "scoreDelta": 5
    },
    "specialName": "Mondo in frantumi",
-   "bio": "Sovrano autoproclamato del mondo spezzato. Considera ogni dimensione una stanza del suo palazzo."
+   "bio": "Sovrano autoproclamato del mondo spezzato. Considera ogni dimensione una stanza del suo palazzo. Entra senza bussare, sposta le pareti come gli pare, e chi protesta si ritrova chiuso in una stanza senza porte."
   },
   {
    "id": "regina-nox",
@@ -1604,7 +1604,7 @@
     "scoreDelta": 5
    },
    "specialName": "Notte senza luna",
-   "bio": "Signora del crimine di Eclipse. Dove la luce si spegne, comincia il suo territorio."
+   "bio": "Signora del crimine di Eclipse. Dove la luce si spegne, comincia il suo territorio. Dà ordini da ogni angolo buio della città, e in una megalopoli dove il sole non sorge mai gli angoli bui non mancano."
   },
   {
    "id": "nox-redenta",
@@ -1669,7 +1669,7 @@
     "scoreDelta": 4
    },
    "specialName": "Mantello d'ombra",
-   "bio": "La stessa Nox, in un futuro in cui ha voltato le spalle alla Notte Eterna. Il passato la segue a ogni passo."
+   "bio": "La stessa Nox, in un futuro in cui ha voltato le spalle alla Notte Eterna. Il passato la segue a ogni passo. Con le ombre che prima facevano paura ora nasconde i civili, e non si aspetta che la perdonino."
   },
   {
    "id": "circuito",
@@ -1734,7 +1734,7 @@
     "scoreDelta": 6
    },
    "specialName": "Password indovinata",
-   "bio": "Hacker cresciuto nei bassifondi digitali di Eclipse. Ha venduto segreti a tutti, tranne agli amici."
+   "bio": "Hacker cresciuto nei bassifondi digitali di Eclipse. Ha venduto segreti a tutti, tranne agli amici. Sostiene che ogni sistema abbia una porta sul retro, e che di solito la password sia il nome del gatto."
   },
   {
    "id": "lama-neon",
@@ -1799,7 +1799,7 @@
     "scoreDelta": 3
    },
    "specialName": "Fendente invisibile",
-   "bio": "Spadaccina cibernetica a contratto con le Sentinelle. Il suo mantello ottico la rende quasi invisibile."
+   "bio": "Spadaccina cibernetica a contratto con le Sentinelle. Il suo mantello ottico la rende quasi invisibile. Nei vicoli illuminati dalle insegne si vede solo il riflesso della lama, e di solito è già tardi."
   },
   {
    "id": "colosso-d-acciaio",
@@ -1864,7 +1864,7 @@
     "scoreDelta": 4
    },
    "specialName": "Dodici tonnellate",
-   "bio": "Un mech da dodici tonnellate pilotato da una veterana dell'Avanguardia. Non ha mai perso un passeggero."
+   "bio": "Un mech da dodici tonnellate pilotato da una veterana dell'Avanguardia. Non ha mai perso un passeggero. Quando piovono macerie si inginocchia sopra i civili, e lei tiene su il morale dall'altoparlante."
   },
   {
    "id": "dottor-morfeo",
@@ -1928,7 +1928,7 @@
     "scoreDelta": 6
    },
    "specialName": "Incubo su misura",
-   "bio": "Psichiatra radiato che ha scoperto come entrare nei sogni altrui. Ora li affitta, li ruba, li distrugge."
+   "bio": "Psichiatra radiato che ha scoperto come entrare nei sogni altrui. Ora li affitta, li ruba, li distrugge. Alla Notte Eterna fornisce incubi su misura, e i clienti li fa ancora accomodare sul lettino."
   },
   {
    "id": "vipera",
@@ -1993,7 +1993,7 @@
     "scoreDelta": 3
    },
    "specialName": "Graffio mortale",
-   "bio": "Assassina della Notte Eterna. Un graffio delle sue unghie basta a fermare un cuore."
+   "bio": "Assassina della Notte Eterna. Un graffio delle sue unghie basta a fermare un cuore. Aspetta immobile sul soffitto finché qualcuno non distrae il bersaglio, e ha fama di non aver mai dovuto graffiare due volte."
   },
   {
    "id": "doc-sutura",
@@ -2056,7 +2056,7 @@
     "scoreDelta": 3
    },
    "specialName": "Cento punti",
-   "bio": "Medico da campo dell'Avanguardia. I suoi naniti ricuciono ferite che nessun ospedale saprebbe curare."
+   "bio": "Medico da campo dell'Avanguardia. I suoi naniti ricuciono ferite che nessun ospedale saprebbe curare. Lavora sotto le esplosioni come in una sala operatoria, e conta i punti a voce alta per distrarre il paziente."
   },
   {
    "id": "polarita",
@@ -2122,7 +2122,7 @@
     "scoreDelta": 5
    },
    "specialName": "Tempesta di metallo",
-   "bio": "Ex ingegnera navale che sente il metallo come un'orchestra. Combatte per i mutanti, a modo suo."
+   "bio": "Ex ingegnera navale che sente il metallo come un'orchestra. Combatte per i mutanti, a modo suo. Di solito vuol dire smontare i carri armati fino all'ultimo bullone, con l'equipaggio ancora seduto dentro."
   },
   {
    "id": "specchio",
@@ -2187,7 +2187,7 @@
     "scoreDelta": 5
    },
    "specialName": "Folla di uno solo",
-   "bio": "Truffatore che può essere in dieci posti contemporaneamente. Nessuno sa quale sia l'originale, forse nemmeno lui."
+   "bio": "Truffatore che può essere in dieci posti contemporaneamente. Nessuno sa quale sia l'originale, forse nemmeno lui. Le copie si danno ragione a vicenda, e una folla che è d'accordo convince chiunque."
   },
   {
    "id": "astra-nova",
@@ -2252,7 +2252,7 @@
     "scoreDelta": 5
    },
    "specialName": "Supernova",
-   "bio": "Campionessa della Legione Stellare, fusa con il cuore di una stella morente."
+   "bio": "Campionessa della Legione Stellare, fusa con il cuore di una stella morente. Nello spazio aperto si muove come a casa, e quella luce la spende per i mondi che non possono difendersi."
   },
   {
    "id": "kor-vath",
@@ -2318,7 +2318,7 @@
     "scoreDelta": 4
    },
    "specialName": "Ultimo della stirpe",
-   "bio": "Veterano di mille battaglie, ultimo della sua specie. Il suo scudo è stato forgiato per proteggere interi pianeti."
+   "bio": "Veterano di mille battaglie, ultimo della sua specie. Il suo scudo è stato forgiato per proteggere interi pianeti. Combatte sempre accanto a un altro legionario, perché sa cosa vuol dire restare soli."
   },
   {
    "id": "zephyra",
@@ -2383,7 +2383,7 @@
     "scoreDelta": 6
    },
    "specialName": "Canto del vento",
-   "bio": "Principessa di un mondo oceanico dove il vento canta. Si è arruolata per vedere altri cieli."
+   "bio": "Principessa di un mondo oceanico dove il vento canta. Si è arruolata per vedere altri cieli. Dove l'aria è avvelenata la ripulisce con un gesto, poi resta ad ascoltare che canzone fa il vento."
   },
   {
    "id": "divoratrice",
@@ -2448,7 +2448,7 @@
     "scoreDelta": 5
    },
    "specialName": "Pasto di stelle",
-   "bio": "Entità che si nutre di soli. Accetta alleanze temporanee quando una minaccia più grande mette in pericolo il suo pasto."
+   "bio": "Entità che si nutre di soli. Accetta alleanze temporanee quando una minaccia più grande mette in pericolo il suo pasto. Agli alleati chiede solo di non brillare troppo."
   },
   {
    "id": "ixil",
@@ -2514,7 +2514,7 @@
     "scoreDelta": 6
    },
    "specialName": "Liturgia delle macchine",
-   "bio": "Sacerdote-ingegnere di un'antica civiltà di macchine. Traduce, ripara e negozia con la stessa calma."
+   "bio": "Sacerdote-ingegnere di un'antica civiltà di macchine. Traduce, ripara e negozia con la stessa calma. Prima di aprire un motore recita una breve liturgia, e molti motori, per rispetto, ripartono da soli."
   },
   {
    "id": "gravis",
@@ -2579,7 +2579,7 @@
     "scoreDelta": 3
    },
    "specialName": "Tutto a terra",
-   "bio": "Mercenario che piega la gravità. Lavora da solo, ma non disdegna un buon partner."
+   "bio": "Mercenario che piega la gravità. Lavora da solo, ma non disdegna un buon partner. I patti sono semplici: lui inchioda a terra il bersaglio, l'altro colpisce, e il compenso si divide a metà."
   },
   {
    "id": "cronista",
@@ -2645,7 +2645,7 @@
     "scoreDelta": 6
    },
    "specialName": "Un secondo avanti",
-   "bio": "Archivista della Legione che vive un secondo avanti rispetto a tutti gli altri."
+   "bio": "Archivista della Legione che vive un secondo avanti rispetto a tutti gli altri. Mette a verbale le battaglie mentre stanno per succedere, e quando il tempo si inceppa è lui a rimetterlo in riga."
   },
   {
    "id": "krill",
@@ -2706,7 +2706,7 @@
     "scoreDelta": -4
    },
    "specialName": "Abbraccio del simbionte",
-   "bio": "Simbionte alieno che ha preso possesso di un cacciatore di taglie. Non è chiaro chi comandi chi."
+   "bio": "Simbionte alieno che ha preso possesso di un cacciatore di taglie. Non è chiaro chi comandi chi. Le taglie le riscuotono ancora, per la Notte Eterna, e sui soldi litigano con la stessa bocca."
   },
   {
    "id": "madre-aurel",
@@ -2769,7 +2769,7 @@
     "scoreDelta": 3
    },
    "specialName": "Risveglio della flotta",
-   "bio": "Guaritrice di una religione stellare dimenticata. Dicono abbia riportato in vita un'intera flotta."
+   "bio": "Guaritrice di una religione stellare dimenticata. Dicono abbia riportato in vita un'intera flotta. Lei non conferma: dice soltanto che quel giorno erano tutti molto stanchi, e che andavano svegliati."
   },
   {
    "id": "argano",
@@ -3159,7 +3159,7 @@
     "scoreDelta": 5
    },
    "specialName": "Lance di corallo",
-   "bio": "Capitana della guardia della Corte Abissale. Il suo corpo si ricopre di corallo vivo che ricresce più forte dopo ogni colpo."
+   "bio": "Capitana della guardia della Corte Abissale. Il suo corpo si ricopre di corallo vivo che ricresce più forte dopo ogni colpo. Nelle inondazioni alza argini vivi, e li lascia lì per la prossima volta."
   },
   {
    "id": "murena",
@@ -3224,7 +3224,7 @@
     "scoreDelta": 4
    },
    "specialName": "Scatto nel buio",
-   "bio": "Esploratrice della Corte Abissale cresciuta tra i relitti. Vede nel buio totale e colpisce prima che la preda capisca da dove."
+   "bio": "Esploratrice della Corte Abissale cresciuta tra i relitti. Vede nel buio totale e colpisce prima che la preda capisca da dove. In superficie aspetta la notte: il sole, dice, toglie il gusto alla caccia."
   },
   {
    "id": "cantore-profondo",
@@ -3288,7 +3288,7 @@
     "scoreDelta": 3
    },
    "specialName": "Nota abissale",
-   "bio": "Custode dei canti della Corte Abissale: la sua voce mentale attraversa chilometri d'oceano e arriva dove le parole non bastano."
+   "bio": "Custode dei canti della Corte Abissale: la sua voce mentale attraversa chilometri d'oceano e arriva dove le parole non bastano. Quando una mente è in tempesta canta piano, finché l'acqua non torna calma."
   },
   {
    "id": "brace",
@@ -3550,7 +3550,7 @@
     "scoreDelta": 6
    },
    "specialName": "Ultima preghiera",
-   "bio": "Un frate itinerante che ha passato la vita a chiudere cimiteri inquieti. Parla poco, prega molto, non dimentica un nome."
+   "bio": "Un frate itinerante che ha passato la vita a chiudere cimiteri inquieti. Parla poco, prega molto, non dimentica un nome. Li ripete tutti ogni sera, mentre traccia intorno al campo un cerchio di sale."
   },
   {
    "id": "muta",
@@ -3878,7 +3878,7 @@
     "scoreDelta": 5
    },
    "specialName": "Indovinello fatato",
-   "bio": "Messaggera della Corte Verde, grande come un pugno quando vuole. Ama gli indovinelli, odia le promesse e le mantiene tutte."
+   "bio": "Messaggera della Corte Verde, grande come un pugno quando vuole. Ama gli indovinelli, odia le promesse e le mantiene tutte. Entra dal buco della serratura, consegna il messaggio e pretende una risposta in rima."
   },
   {
    "id": "linfa",
@@ -4397,7 +4397,7 @@
     "scoreDelta": 4
    },
    "specialName": "Acquisizione ostile",
-   "bio": "Amministratrice delegata del Cartello Cromo. Non ha mai sparato un colpo: ha sempre qualcuno da pagare per farlo."
+   "bio": "Amministratrice delegata del Cartello Cromo. Non ha mai sparato un colpo: ha sempre qualcuno da pagare per farlo. Di ogni mercenario sa quanto vale, quanto costa e cosa teme, e lo scrive nel contratto."
   },
   {
    "id": "martello",
@@ -4846,7 +4846,7 @@
     "scoreDelta": 5
    },
    "specialName": "Undicesimo volto",
-   "bio": "La spia preferita dell'Imperatore. Ha vissuto dieci vite sotto dieci volti diversi; quello vero lo ha dimenticato di proposito."
+   "bio": "La spia preferita dell'Imperatore. Ha vissuto dieci vite sotto dieci volti diversi; quello vero lo ha dimenticato di proposito. L'undicesimo è già pronto, e forse lo hai salutato stamattina."
   },
   {
    "id": "vesk",
@@ -5104,7 +5104,7 @@
     "scoreDelta": 5
    },
    "specialName": "Lampo riflesso",
-   "bio": "Un pellegrino che ha camminato troppo vicino a una stella e ne è tornato lucente. Restituisce la luce che riceve, moltiplicata."
+   "bio": "Un pellegrino che ha camminato troppo vicino a una stella e ne è tornato lucente. Restituisce la luce che riceve, moltiplicata. Vale anche per i raggi di chi gli spara addosso."
   },
   {
    "id": "nulla",
@@ -6469,7 +6469,7 @@
     "scoreDelta": 5
    },
    "specialName": "Sorriso convincente",
-   "bio": "La negoziatrice del Cartello Cromo. Non minaccia mai: sorride, e dopo un minuto sei convinto che l'idea di firmare fosse tua."
+   "bio": "La negoziatrice del Cartello Cromo. Non minaccia mai: sorride, e dopo un minuto sei convinto che l'idea di firmare fosse tua. Rileggi il contratto la mattina dopo, e ti sembra ancora un affare."
   },
   {
    "id": "lega",
@@ -17642,7 +17642,7 @@
     "scoreDelta": 5
    },
    "specialName": "Statua in picchiata",
-   "bio": "Statua sul tetto del Monte dei Pegni: di giorno è pietra e piccioni, di notte ali e artigli. Odia più i piccioni dei ladri."
+   "bio": "Statua sul tetto del Monte dei Pegni: di giorno è pietra e piccioni, di notte ali e artigli. Odia più i piccioni dei ladri. I ladri, almeno, arrivano quando è sveglia."
   },
   {
    "id": "cerino",
