@@ -1,5 +1,5 @@
 /**
- * Personaggi 3D dell'arena (D-091, D-092): lo scheletro e le animazioni sono comuni, l'aspetto è di ognuno.
+ * Personaggi 3D dell'arena (D-091, D-092, D-096): lo scheletro e le animazioni sono comuni, l'aspetto è di ognuno.
  *
  * Il file `assets/personaggi.glb` (generato da `npm run arena:assets`) contiene i due corpi base, in cui ogni punto sa
  * a che parte del corpo appartiene. Qui ogni personaggio diventa una superficie sola: il corpo colorato per parti più i
@@ -11,6 +11,8 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import modelUrl from './assets/personaggi.glb?url';
 import { Costume, HAND_COSTUMES, type Bodies } from './costume';
+import { FlightPose } from './flight';
+import type { Flight } from './kits';
 import { LOOKS } from './looks';
 import { dress, lookInfo } from './parts';
 
@@ -35,6 +37,8 @@ const HAND_LOOKS: Record<string, Look> = {
   'golem-di-fonte': { scale: 1.45, rim: 0x2fdc86, idle: 'Idle_Loop' },
   'lama-neon': { scale: 1.08, rim: 0xff3ea5, idle: 'Sword_Idle', cloak: true },
   sgherro: { scale: 1, rim: 0x6a4cff, idle: 'Sword_Idle' },
+  caposquadra: { scale: 1.32, rim: 0xffa52e, idle: 'Sword_Idle', bones: { clavicle_l: 1.1, clavicle_r: 1.1 } },
+  zik: { scale: 0.98, rim: 0x7dffb0, idle: 'Idle_Loop' },
   martello: { scale: 1.2, rim: 0xff7a1a, idle: 'Sword_Idle' },
   boss: { scale: 1.65, rim: 0xff3ea5, idle: 'Sword_Idle', bones: { spine_02: 1.14, Head: 0.86, clavicle_l: 1.08, clavicle_r: 1.12 } },
 };
@@ -139,13 +143,20 @@ export class Figure {
   private readonly rim: THREE.Color;
   private readonly alpha: number;
   private readonly extra: Record<string, Extra>;
+  private readonly flight?: FlightPose;
+  /** Battiti d'ali al secondo (in radianti) e quanto sono ampi, per chi vola: gli insetti le fanno vibrare. */
+  private readonly beat: [rate: number, wide: number];
   private lean = 0;
   private clock = Math.random() * 9;
   private current?: THREE.AnimationAction;
   private currentKey = '';
   private flash = 0;
+  private readonly flashColor = new THREE.Color(0xffffff);
+  /** Colore che copre un po' chi sta sullo sfondo, e quanto. */
+  private veil?: THREE.Color;
+  private veiled = 0;
 
-  constructor(readonly id: string, private readonly assets: Assets) {
+  constructor(readonly id: string, private readonly assets: Assets, flies?: Flight) {
     const look = lookOf(id);
     const key = known(id);
     const rig = clone(assets.rig);
@@ -184,6 +195,8 @@ export class Figure {
     }
     this.group.scale.setScalar(look.scale);
     this.group.add(rig);
+    if (flies) this.flight = new FlightPose(flies, rig, skeleton);
+    this.beat = /wings:insect/.test(LOOKS[key] ?? '') ? [44, 0.3] : [7.5, 0.5];
     this.mixer = new THREE.AnimationMixer(rig);
     this.setState({});
   }
@@ -214,20 +227,25 @@ export class Figure {
   }
 
   hitFlash(color = 0xffffff, amount = 0.85) {
-    this.uniforms.uFlash.value.set(color);
+    this.flashColor.set(color);
     this.flash = amount;
   }
 
-  /** Stati visibili: invisibilità, scudo, nemico segnato, boss infuriato. */
-  setState({ hidden = false, rim }: { hidden?: boolean; rim?: number }) {
+  /**
+   * Stati visibili: invisibilità, scudo, nemico segnato, boss infuriato. Chi è sullo sfondo ha un velo di colore e, se
+   * serve disegnare meno (`plain`), niente contorno.
+   */
+  setState({ hidden = false, rim, veil, amount = 0, plain = false }: { hidden?: boolean; rim?: number; veil?: THREE.Color; amount?: number; plain?: boolean }) {
+    this.veil = veil;
+    this.veiled = amount;
     const m = this.mesh.material as THREE.MeshToonMaterial;
     const opacity = hidden ? 0.28 : this.alpha;
     if (m.opacity !== opacity) {
       m.transparent = opacity < 1;
       m.opacity = opacity;
       m.needsUpdate = true;
-      this.outline.visible = opacity === 1;
     }
+    this.outline.visible = opacity === 1 && !plain;
     if (rim === undefined) this.uniforms.uRim.value.copy(this.rim);
     else this.uniforms.uRim.value.set(rim).multiplyScalar(2.2);
   }
@@ -241,18 +259,26 @@ export class Figure {
     this.setState({});
   }
 
-  update(dt: number, speed = 0) {
+  /** `air`: quanto è in volo, da 0 a 1; `busy`: sta attaccando, quindi il busto segue l'animazione. */
+  update(dt: number, speed = 0, air = 0, busy = false) {
+    this.flight?.restore();
     this.mixer.update(dt);
+    this.flight?.apply(dt, speed, air, busy, this.group.rotation.y);
     this.flash = Math.max(0, this.flash - dt * 7);
-    this.uniforms.uFlashAmount.value = this.flash;
+    const veiled = this.veil && this.veiled > this.flash;
+    this.uniforms.uFlash.value.copy(veiled ? this.veil! : this.flashColor);
+    this.uniforms.uFlashAmount.value = Math.max(this.flash, this.veiled);
     this.clock += dt;
     this.lean += (Math.min(1, speed / 7) - this.lean) * Math.min(1, dt * 6);
     const t = this.clock;
     const sway = Math.sin(t * (2 + this.lean * 6));
-    this.turn('hair', 0.05 + this.lean * 0.55 + sway * 0.05, 0, 0);
-    this.turn('cape', this.lean * 0.75 + sway * 0.05, 0, Math.sin(t * 1.7) * 0.03);
-    this.turn('tail', this.lean * 0.45 + sway * 0.06, Math.sin(t * 2.3) * 0.22, 0);
-    const flap = Math.sin(t * (3 + this.lean * 7)) * (0.12 + this.lean * 0.2);
+    // Chi vola è già disteso nel verso del vento: capelli, mantello e coda lo seguono invece di sollevarsi.
+    const wind = this.lean * (1 - air * 0.75);
+    this.turn('hair', 0.05 + wind * 0.55 + sway * 0.05, 0, 0);
+    this.turn('cape', wind * 0.75 + air * 0.08 + sway * 0.05, 0, Math.sin(t * 1.7) * 0.03);
+    this.turn('tail', wind * 0.45 + sway * 0.06, Math.sin(t * 2.3) * 0.22, 0);
+    const [rate, wide] = this.beat;
+    const flap = air > 0.5 ? Math.sin(t * rate) * wide : Math.sin(t * (3 + this.lean * 7)) * (0.12 + this.lean * 0.2);
     this.turn('wing_l', 0, 0.25 + flap, 0);
     this.turn('wing_r', 0, -0.25 - flap, 0);
     this.turn('orbit', 0, t * 0.9, 0);

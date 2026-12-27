@@ -1,6 +1,72 @@
-/* Arena 3D (D-091). Si carica insieme alla schermata, non con il resto del gioco. */
+/* Arena 3D (D-091, D-093…D-096). Si carica insieme alla schermata, non con il resto del gioco. */
 
-/* --- Scelta dell'eroe --- */
+/* --- Scelta della missione e dell'eroe --- */
+.arena-missions {
+  margin: 1rem 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.arena-missions legend,
+.arena-subtitle {
+  margin: 0 0 0.5rem;
+  padding: 0;
+  font: 700 1.15rem var(--font-display);
+  letter-spacing: normal;
+  text-transform: none;
+}
+.arena-subtitle {
+  margin-top: 1.5rem;
+}
+.arena-mission-list {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+}
+.arena-mission {
+  --tint: var(--accent);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  border: 2px solid var(--border);
+  cursor: pointer;
+}
+.arena-mission.is-rift {
+  --tint: #5ff2e0;
+}
+.arena-mission.is-astral {
+  --tint: #8fc7ff;
+}
+.arena-mission b {
+  font: 700 1.05rem var(--font-display);
+}
+.arena-mission-kind {
+  padding-right: 1.6rem;
+  font-weight: 700;
+  color: var(--tint);
+}
+/* Il cerchietto della scelta: vuoto, pieno quando la missione è quella. */
+.arena-mission::after {
+  content: '';
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 2px solid var(--tint);
+  border-radius: 50%;
+}
+.arena-mission:has(:checked) {
+  border-color: var(--tint);
+}
+.arena-mission:has(:checked)::after {
+  background: radial-gradient(var(--tint) 45%, transparent 50%);
+}
+.arena-mission:has(:focus-visible) {
+  outline: 3px solid var(--accent-2);
+  outline-offset: 2px;
+}
 .arena-cards {
   list-style: none;
   margin: 1rem 0;
@@ -22,7 +88,7 @@
   gap: 0.75rem;
   align-items: center;
 }
-.arena-card-head h2,
+.arena-card-head h3,
 .arena-card-head p {
   margin: 0;
 }
@@ -207,6 +273,14 @@ html:has(.arena) {
   font: 700 0.95rem var(--font-display);
   text-shadow: 0 1px 6px #000;
 }
+.arena-status:not(:empty) {
+  padding: 0.35rem 0.9rem 0.45rem;
+  background: rgb(11 6 32 / 0.6);
+  border-radius: var(--radius-sm);
+}
+.arena-status > :first-child {
+  display: block;
+}
 .arena-boss {
   width: min(44vw, 26rem);
   height: 10px;
@@ -215,6 +289,31 @@ html:has(.arena) {
 .arena-boss > span,
 .arena-boss.is-low > span {
   background: linear-gradient(90deg, var(--accent), var(--warn));
+}
+.arena-hint {
+  display: block;
+  margin-top: 0.15rem;
+  font: 600 0.85rem var(--font);
+}
+.arena-hint.is-alarm {
+  color: #ff9aa8;
+}
+.arena-gauges {
+  display: grid;
+  grid-template-columns: auto minmax(7rem, 14rem);
+  gap: 0.2rem 0.5rem;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.3rem;
+  font: 600 0.72rem var(--font);
+  text-align: left;
+}
+.arena-gauge {
+  height: 8px;
+}
+.arena-gauge.is-work > span,
+.arena-gauge.is-work.is-low > span {
+  background: var(--accent-2);
 }
 .arena-pause {
   justify-self: end;
@@ -287,6 +386,18 @@ html:has(.arena) {
   font: 600 0.7rem var(--font);
   text-align: center;
   text-shadow: 0 1px 4px #000;
+}
+/* Mossa migliorata da un potenziamento. */
+.arena-btn.is-plus::after {
+  content: '+';
+  position: absolute;
+  top: -0.2rem;
+  right: -0.2rem;
+  width: 1.3rem;
+  font: 900 1rem/1.3rem var(--font);
+  color: #221500;
+  background: var(--warn);
+  border-radius: 50%;
 }
 .arena-attack {
   order: -1;
@@ -453,4 +564,152 @@ html:has(.arena) {
 }
 .arena-panel h2.is-loss {
   color: var(--loss);
+}
+
+/* --- Potenziamenti --- */
+.arena-choice {
+  max-width: 54rem;
+}
+.arena-choice > p,
+.arena-choice > h2 {
+  margin: 0;
+}
+.arena-choice ul {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.arena-choice li {
+  display: grid;
+}
+.arena-boon {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 1rem 0.75rem 2rem;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: border-color 0.15s, transform 0.15s, opacity 0.2s;
+}
+.arena-boon:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.arena-boon:hover:enabled,
+.arena-boon:focus-visible {
+  border-color: var(--warn);
+  transform: translateY(-3px);
+}
+.reduce-motion .arena-boon:hover:enabled {
+  transform: none;
+}
+.arena-boon-icon {
+  display: grid;
+  place-items: center;
+  width: 3.4rem;
+  height: 3.4rem;
+  font-size: 1.7rem;
+  color: var(--warn);
+  border: 2px solid var(--warn);
+  border-radius: 50%;
+}
+.arena-boon-text {
+  display: grid;
+  gap: 0.25rem;
+}
+.arena-boon kbd {
+  position: absolute;
+  bottom: 0.4rem;
+}
+.arena-owned ul {
+  list-style: none;
+  margin: 0.75rem 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+}
+.arena-owned li {
+  padding: 0.2rem 0.6rem;
+  background: var(--surface-2);
+  border-radius: 99px;
+}
+.arena-owned li > span {
+  color: var(--warn);
+}
+@media (pointer: coarse) {
+  .arena-boon {
+    padding-bottom: 1rem;
+  }
+  .arena-boon kbd {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  .arena-choice ul {
+    grid-template-columns: 1fr;
+  }
+  .arena-boon {
+    flex-direction: row;
+    padding: 0.75rem;
+    text-align: left;
+  }
+  .arena-boon-icon,
+  .arena-boon .avatar {
+    flex: none;
+  }
+}
+/* Telefono in orizzontale: pausa, risultato e carte devono starci senza scorrere. */
+@media (max-height: 480px) and (min-width: 561px) {
+  .arena-panel {
+    max-width: 48rem;
+    padding: 0.6rem 1rem;
+  }
+  .arena-panel h2 {
+    margin: 0 0 0.25rem;
+  }
+  .arena-panel p {
+    margin: 0.25rem 0;
+    font-size: 0.85rem;
+  }
+  .arena-panel .arena-help {
+    padding: 0.4rem 0.75rem;
+  }
+  .arena-panel .actions {
+    margin-top: 0.5rem;
+  }
+  .arena-choice {
+    padding: 0.6rem 0.75rem;
+  }
+  .arena-choice > p {
+    display: none;
+  }
+  .arena-choice ul {
+    margin-top: 0.5rem;
+  }
+  .arena-boon {
+    gap: 0.35rem;
+    padding: 0.5rem 0.6rem 1.7rem;
+  }
+  .arena-boon-icon,
+  .arena-boon .avatar {
+    width: 2.4rem;
+    height: 2.4rem;
+    font-size: 1.2rem;
+  }
+}
+@media (max-height: 480px) and (pointer: coarse) {
+  .arena-boon {
+    padding-bottom: 0.6rem;
+  }
 }

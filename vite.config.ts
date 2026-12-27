@@ -15,7 +15,7 @@ export default defineConfig({
   // ogni aggiornamento il service worker riscarica solo quelli cambiati (di solito il codice, il più piccolo).
   build: {
     // Solo l'arena 3D supera i 500 kB, e si scarica a parte (D-091).
-    chunkSizeWarningLimit: 900,
+    chunkSizeWarningLimit: 1000,
     rolldownOptions: {
       output: {
         codeSplitting: {

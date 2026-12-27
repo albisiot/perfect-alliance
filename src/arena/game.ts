@@ -1,10 +1,13 @@
 /** Ciclo di gioco dell'arena (D-091): fa avanzare le regole a passi fissi, disegna e racconta lo stato alla schermata. */
 import type { Stats } from '../domain/types';
+import type { Card } from './boons';
 import { Controls } from './controls';
 import type { Assets } from './figures';
 import type { ArenaHero } from './kits';
+import { MISSIONS, type MissionId } from './missions';
 import { Stage } from './stage';
-import { activeHero, boss, createWorld, ended, step, STEP, type World } from './world';
+import { pathsOf, skyOf } from './terrain';
+import { activeHero, boss, carried, cooldownOf, createWorld, ended, step, STEP, threatened, type World } from './world';
 
 /** Ciò che serve ai riquadri sullo schermo; cambia una decina di volte al secondo. */
 export type Hud = {
@@ -15,14 +18,24 @@ export type Hud = {
   kos: number;
   active: number;
   heroes: { hp: number; max: number; dead: boolean }[];
-  cooldowns: number[];
+  /** Mosse di chi è in campo: secondi mancanti, ricarica intera, migliorata da un potenziamento. L'ultima è la finale. */
+  moves: { left: number; wait: number; plus: boolean }[];
   charge: number;
   boss: { hp: number; max: number } | null;
+  /** Cristalli consegnati e da consegnare, e se ce n'è uno in mano. */
+  crystals: { done: number; total: number; inHand: boolean } | null;
+  /** Vita di chi va protetto, parte del quadro già riparata (0–1) e se ha un nemico addosso. */
+  ward: { hp: number; max: number; work: number; alarm: boolean } | null;
+  /** Carte fra cui scegliere (vuoto se non è il momento) e potenziamenti già presi. */
+  cardsDue: boolean;
+  offer: Card[];
+  boons: Card[];
 };
 
 const hudOf = (w: World): Hud => {
   const hero = activeHero(w);
   const b = boss(w);
+  const { goal } = w;
   return {
     phase: w.phase,
     wave: w.wave,
@@ -31,9 +44,18 @@ const hudOf = (w: World): Hud => {
     kos: w.kos,
     active: w.active,
     heroes: w.heroes.map((h) => ({ hp: Math.ceil(h.hp), max: h.maxHp, dead: h.dead })),
-    cooldowns: [...hero.cooldowns],
+    moves: ([0, 1, 2, 3] as const).map((i) => ({
+      left: i === 3 ? 0 : hero.cooldowns[i],
+      wait: i === 3 ? 0 : cooldownOf(w, w.active, i),
+      plus: w.boons.some((b) => b.id === 'move' && b.slot === w.active && b.move === i),
+    })),
     charge: hero.charge,
     boss: b ? { hp: b.hp, max: b.maxHp } : null,
+    crystals: goal.kind === 'deliver' ? { done: goal.items.filter((i) => i.state === 'done').length, total: goal.items.length, inHand: !!carried(w) } : null,
+    ward: goal.kind === 'protect' ? { hp: goal.ward.hp, max: goal.ward.maxHp, work: Math.min(1, goal.work / MISSIONS[w.mission].waves[w.wave].work!), alarm: threatened(w) } : null,
+    cardsDue: w.cardsDue,
+    offer: w.offer,
+    boons: [...w.boons],
   };
 };
 
@@ -43,6 +65,7 @@ type Options = {
   assets: Assets;
   team: { kit: ArenaHero; stats: Stats }[];
   start: number;
+  mission: MissionId;
   seed: string;
   calm: boolean;
   onHud: (hud: Hud) => void;
@@ -62,9 +85,13 @@ export class ArenaGame {
 
   constructor(private readonly o: Options) {
     this.controls = new Controls(o.onPause);
-    this.world = createWorld(o.team, o.seed, o.start);
-    this.stage = new Stage(o.canvas, o.numbers, o.assets, o.calm);
+    this.world = createWorld(o.team, o.seed, o.start, o.mission);
+    this.stage = new Stage(o.canvas, o.numbers, o.assets, o.calm, this.world);
     this.stage.prepare(this.world);
+    // Le strade dell'arena si calcolano adesso, non quando arriva il primo nemico o il boss.
+    pathsOf(this.world.map);
+    if (MISSIONS[o.mission].waves.some((v) => v.boss)) pathsOf(this.world.map, 'big');
+    if (o.team.some((t) => t.kit.flies)) pathsOf(skyOf(this.world.map));
     this.observer = new ResizeObserver(() => this.stage.resize());
     this.observer.observe(o.canvas);
     o.onHud(hudOf(this.world));

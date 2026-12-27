@@ -1,8 +1,19 @@
-/** Giocatore simulato dell'arena (D-091, D-092): serve ai test e a misurare la difficoltà. */
+/** Giocatore simulato dell'arena (D-091…D-096): serve ai test e a misurare la difficoltà. */
 import { arenaHero } from '../src/arena/kits.ts';
-import { createWorld, ended, NO_INPUT, step, type Input, type World } from '../src/arena/world.ts';
+import type { MissionId } from '../src/arena/missions.ts';
+import { pathsOf } from '../src/arena/terrain.ts';
+import { carried, createWorld, ended, hunting, NO_INPUT, step, wardOf, type Input, type Vec, type World } from '../src/arena/world.ts';
 import { getHero, type GameData } from '../src/domain/catalog.ts';
 import type { Role } from '../src/domain/types.ts';
+
+/** La squadra fissa dei test: nessuno vola. */
+export const ON_FOOT: { heroId: string; role: Role }[] = [
+  { heroId: 'voltaria-overload', role: 'assault' },
+  { heroId: 'golem-di-fonte', role: 'tank' },
+  { heroId: 'lama-neon', role: 'specialist' },
+  { heroId: 'silenzio', role: 'strategist' },
+  { heroId: 'sorella-lumen', role: 'support' },
+];
 
 export const teamFor = (data: GameData, slots: { heroId: string; role: Role }[]) =>
   slots.map(({ heroId, role }) => {
@@ -10,34 +21,90 @@ export const teamFor = (data: GameData, slots: { heroId: string; role: Role }[])
     return { kit: arenaHero(data, hero, role), stats: hero.stats };
   });
 
-/** Insegue il nemico più vicino, usa le mosse appena pronte, si sposta dalle zone rosse, cambia eroe se sta male. */
-export function bot(w: World): Input {
+/** La carta migliore, secondo quanto fa vincere ognuna da sola. */
+export function goodCard(w: World): number {
+  const value = (c: World['offer'][number]) => {
+    if (c.id === 'revive') return 10;
+    if (c.id !== 'move') return ({ shelter: 8, bench: 8, spark: 8, vital: 7, leech: 7, giant: 7, burn: 7, power: 7 } as Partial<Record<typeof c.id, number>>)[c.id] ?? 4;
+    return w.team[c.slot].kit.fit * 8;
+  };
+  const values = w.offer.map(value);
+  return values.indexOf(Math.max(...values));
+}
+
+/** Metri di strada dall'eroe in campo. */
+const road = (w: World, to: Vec) => pathsOf(w.map).length(w.heroes[w.active].pos, to);
+
+/** Dove andare per la missione: il cristallo più vicino, il portale se ne ha uno in mano, chi va protetto se è lontano. */
+export function errand(w: World): Vec | null {
+  if (w.phase !== 'fight') return null;
+  const ward = wardOf(w);
+  if (ward) return road(w, ward.pos) > 4 ? ward.pos : null;
+  if (w.goal.kind !== 'deliver') return null;
+  if (carried(w)) return w.map.gate!;
+  return w.goal.items.filter((i) => i.state === 'ground').reduce<Vec | null>((a, i) => (!a || road(w, i.pos) < road(w, a) ? i.pos : a), null);
+}
+
+/** Verso dove spingere la leva per arrivare lì, passando da porte e ponti. */
+function way(w: World, to: Vec): Vec {
+  const { pos } = w.heroes[w.active];
+  const next = pathsOf(w.map).toward(pos, to);
+  const d = Math.hypot(next.x - pos.x, next.z - pos.z) || 1;
+  return { x: (next.x - pos.x) / d, z: (next.z - pos.z) / d };
+}
+
+/**
+ * Insegue il nemico più vicino, usa le mosse appena pronte, si sposta dalle zone rosse, cambia eroe se sta male. Porta i
+ * cristalli quando ha pochi nemici addosso e, se c'è qualcuno da proteggere, resta dalle sue parti. Se `careful` va
+ * prima da chi ha il segno rosso.
+ */
+export function bot(w: World, careful = true): Input {
+  if (w.phase === 'choice') return { ...NO_INPUT, pick: goodCard(w) };
   const hero = w.heroes[w.active];
   const foes = w.enemies.filter((e) => !e.dead);
-  if (!foes.length) return NO_INPUT;
+  const goal = errand(w);
+  const ward = wardOf(w);
+  // Lontano da chi va protetto non si insegue nessuno.
+  const close = ward ? foes.filter((e) => pathsOf(w.map).length(e.pos, ward.pos) < 11) : foes;
+  if (!close.length) return goal ? { ...NO_INPUT, move: way(w, goal) } : NO_INPUT;
   const kit = w.team[w.active].kit;
-  const gap = (e: { pos: { x: number; z: number } }) => Math.hypot(e.pos.x - hero.pos.x, e.pos.z - hero.pos.z);
-  const foe = foes.reduce((a, b) => (gap(b) < gap(a) ? b : a));
+  const gap = (e: { pos: Vec }) => Math.hypot(e.pos.x - hero.pos.x, e.pos.z - hero.pos.z);
+  const threats = ward && careful ? close.filter((e) => hunting(e) && Math.hypot(e.pos.x - ward.pos.x, e.pos.z - ward.pos.z) < 7) : [];
+  const foe = (threats.length ? threats : close).reduce((a, b) => (road(w, b.pos) < road(w, a.pos) ? b : a));
   const zone = w.zones.find((z) => z.total - z.time < 0.7 && (z.shape === 'line' || Math.hypot(z.pos.x - hero.pos.x, z.pos.z - hero.pos.z) < z.radius + 0.6));
   const dir = (dx: number, dz: number) => ({ x: dx / (Math.hypot(dx, dz) || 1), z: dz / (Math.hypot(dx, dz) || 1) });
   const life = (h: { hp: number; maxHp: number }) => h.hp / h.maxHp;
   const other = w.heroes.reduce((a, b) => (!b.dead && life(b) > life(a) ? b : a), hero);
   const swap = life(hero) < 0.35 && other !== hero && w.swapWait === 0 ? other.slot : null;
   if (zone) return { ...NO_INPUT, move: zone.shape === 'line' ? { x: Math.cos(zone.facing), z: -Math.sin(zone.facing) } : dir(hero.pos.x - zone.pos.x, hero.pos.z - zone.pos.z), swap };
+  if (goal && !ward && foes.filter((e) => gap(e) < 5.5).length < (carried(w) ? 3 : 2)) return { ...NO_INPUT, move: way(w, goal), swap };
   const near = kit.role === 'strategist' || kit.role === 'support' ? 5 : 1.6;
   const useful = (i: 0 | 1 | 2) => hero.cooldowns[i] === 0 && (kit.moves[i].effect.type !== 'regen' || life(hero) < 0.7);
   const cast = hero.charge >= 100 ? 3 : gap(foe) < 5.5 ? (([0, 1, 2] as const).find(useful) ?? null) : null;
-  return { move: gap(foe) > near ? dir(foe.pos.x - hero.pos.x, foe.pos.z - hero.pos.z) : { x: 0, z: 0 }, attack: gap(foe) < near + 1.4, cast, swap };
+  const direct = pathsOf(w.map).direct(hero.pos, foe.pos);
+  return { ...NO_INPUT, move: gap(foe) > near || !direct ? way(w, foe.pos) : { x: 0, z: 0 }, attack: gap(foe) < near + 1.4, cast, swap };
 }
 
-/** Giocatore normale: schiva una martellata su due, usa una mossa ogni due secondi e cambia eroe tardi. */
+/** Giocatore normale: schiva una martellata su due, usa una mossa ogni due secondi, cambia eroe tardi e prende carte a caso. */
 export function casual(w: World): Input {
+  if (w.phase === 'choice') return { ...NO_INPUT, pick: Math.floor(w.time * 60) % 3 };
   const { zones } = w;
   w.zones = zones.filter((z) => Math.floor((w.time - z.time) * 7) % 2 === 0);
-  const i = bot(w);
+  const i = bot(w, false);
   w.zones = zones;
   const hero = w.heroes[w.active];
   return { ...i, cast: Math.floor(w.time * 60) % 120 < 4 ? i.cast : null, swap: hero.hp / hero.maxHp < 0.2 ? i.swap : null };
+}
+
+/** Chi è alle prime partite: attacca a tratti, schiva una zona rossa su tre, usa una mossa ogni tre secondi. */
+export function novice(w: World): Input {
+  if (w.phase === 'choice') return { ...NO_INPUT, pick: Math.floor(w.time * 60) % 3 };
+  const { zones } = w;
+  w.zones = zones.filter((z) => Math.floor((w.time - z.time) * 7) % 3 === 0);
+  const i = bot(w, false);
+  w.zones = zones;
+  const hero = w.heroes[w.active];
+  return { ...i, attack: i.attack && Math.floor(w.time / 0.5) % 3 !== 0, cast: Math.floor(w.time * 60) % 180 < 4 ? i.cast : null, swap: hero.hp / hero.maxHp < 0.15 ? i.swap : null };
 }
 
 /** Va addosso al nemico più vicino tenendo premuto attacco: niente mosse, niente schivate, niente cambi. */
@@ -49,8 +116,8 @@ export function masher(w: World): Input {
   return { ...i, cast: null, swap: null };
 }
 
-export function play(team: World['team'], seed: string, start: number, player: (w: World) => Input, limit = 400): World {
-  const w = createWorld(team, seed, start);
+export function play(team: World['team'], seed: string, start: number, player: (w: World) => Input, limit = 400, mission: MissionId = 'boss'): World {
+  const w = createWorld(team, seed, start, mission);
   while (w.time < limit && !ended(w)) {
     step(w, player(w));
     w.events.length = 0;

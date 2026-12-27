@@ -1,39 +1,31 @@
 /**
- * Scena 3D dell'arena (D-091): disegna il mondo di `world.ts` senza cambiarlo. Pedana al neon sospesa sui tetti di
- * Eclipse, telecamera dall'alto che segue l'eroe da sola, effetti delle mosse e numeri dei danni.
+ * Scena 3D dell'arena (D-091, D-094…D-096): disegna il mondo di `world.ts` senza cambiarlo. Telecamera dall'alto che segue
+ * l'eroe da sola, effetti delle mosse e numeri dei danni. Il campo è in `scenery.ts`, gli obiettivi in `goals.ts`.
  */
 import * as THREE from 'three';
 import { Figure, lookOf, type Assets } from './figures';
+import { STYLES } from './flight';
+import { CRYSTAL, GoalView } from './goals';
+import { BASICS, type Flight } from './kits';
+import { MISSIONS } from './missions';
 import { ELECTRIC } from './moves';
-import { activeHero, ARENA_RADIUS, PILLARS, rage, type ArenaEvent, type Field, type Fighter, type Vec, type World } from './world';
+import { additive, bright, canvasTexture, uncover, type Cover } from './scene-kit';
+import { buildScenery } from './scenery';
+import { foesEach, Sideshow } from './sideshow';
+import { overVoid, under } from './terrain';
+import { activeHero, CROWD, everyone, heightOf, rage, threatened, wardOf, type ArenaEvent, type Field, type Fighter, type Vec, type World } from './world';
 
-/** Gli effetti sommano luce allo sfondo: un colore scuro non si vedrebbe, quindi si schiarisce. */
-function bright(color: number): number {
-  const c = new THREE.Color(color);
-  const { h, s, l } = c.getHSL({ h: 0, s: 0, l: 0 });
-  return c.setHSL(h, s, Math.max(l, 0.6)).getHex();
-}
-const figureId = (w: World, f: Fighter) => (f.kind === 'hero' ? w.team[f.slot].kit.heroId : f.kind === 'boss' ? 'boss' : 'sgherro');
+const FIGURES = { boss: 'boss', chief: 'caposquadra', grunt: 'sgherro', ward: 'zik' };
+const figureId = (w: World, f: Fighter) => (f.kind === 'hero' ? w.team[f.slot].kit.heroId : FIGURES[f.kind]);
+const flightOf = (w: World, f: Fighter) => (f.kind === 'hero' ? w.team[f.slot].kit.flies : undefined);
 
 type Fx = { object: THREE.Object3D; age: number; life: number; update: (k: number) => void };
 type Zone = { fill: THREE.Mesh; group: THREE.Group };
+type Shadow = THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
 type Cloud = { group: THREE.Group; disc: THREE.Mesh<THREE.CircleGeometry, THREE.MeshBasicMaterial>; edge: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial> };
 
-const additive = (color: number, opacity = 1) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
-
-function canvasTexture(size: number, draw: (g: CanvasRenderingContext2D, size: number) => void): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = size;
-  draw(canvas.getContext('2d')!, size);
-  const t = new THREE.CanvasTexture(canvas);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
-  return t;
-}
-
 const PARTICLES = 260;
-/** Sgherri insieme sulla pedana, contando chi è appena caduto e sta sparendo. */
-const MAX_GRUNTS = 14;
+const MAX_CHIEFS = 3;
 
 /** Molla smorzata senza rimbalzo su due assi: raggiunge il bersaglio in circa `time` secondi senza strappi. */
 class Spring {
@@ -65,10 +57,18 @@ const MAX_PULL = 5;
 
 export class Stage {
   private readonly renderer: THREE.WebGLRenderer;
+  /** Portale e cristalli, o quadri da riparare, e la freccia che indica dove andare. */
+  private readonly goals: GoalView;
+  /** I compagni che combattono sullo sfondo. */
+  private readonly sideshow: Sideshow;
+  /** Oggetti del campo che si fanno trasparenti quando coprono qualcuno. */
+  private readonly covers: Cover[];
   private readonly scene = new THREE.Scene();
   private readonly camera = new THREE.PerspectiveCamera(40, 1, 0.5, 120);
   private readonly figures = new Map<number, Figure>();
-  private readonly shadows = new Map<number, THREE.Mesh>();
+  private readonly shadows = new Map<number, Shadow>();
+  /** Quota di chi vola, che cambia con dolcezza. */
+  private readonly heights = new Map<number, number>();
   private readonly zones = new Map<number, Zone>();
   /** Zone lasciate a terra dalle mosse e aiutanti che girano intorno a chi è in campo. */
   private readonly clouds = new Map<number, Cloud>();
@@ -76,7 +76,7 @@ export class Stage {
   private readonly fx: Fx[] = [];
   private readonly shadowTexture: THREE.CanvasTexture;
   private readonly particles: THREE.InstancedMesh;
-  private readonly sparks = Array.from({ length: PARTICLES }, () => ({ pos: new THREE.Vector3(), vel: new THREE.Vector3(), age: 1, life: 1, size: 1 }));
+  private readonly sparks = Array.from({ length: PARTICLES }, () => ({ pos: new THREE.Vector3(), vel: new THREE.Vector3(), age: 1, life: 1, size: 1, floor: 0 }));
   private nextSpark = 0;
   /** Punto guardato dalla telecamera: posizione dell'eroe più uno spostamento verso i nemici, ognuno con la sua velocità. */
   private readonly follow = new Spring();
@@ -97,14 +97,10 @@ export class Stage {
   private late = 0;
 
   /** `numbers`: livello HTML sopra la scena in cui compaiono i danni. */
-  constructor(private readonly canvas: HTMLCanvasElement, private readonly numbers: HTMLElement, private readonly assets: Assets, private readonly calm: boolean) {
+  constructor(private readonly canvas: HTMLCanvasElement, private readonly numbers: HTMLElement, private readonly assets: Assets, private readonly calm: boolean, world: World) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    this.scene.background = new THREE.Color(0x0b0620);
-    this.scene.fog = new THREE.Fog(0x0b0620, 30, 75);
-    this.scene.add(new THREE.HemisphereLight(0xb3a6ff, 0x2c1544, 2.1));
-    const key = new THREE.DirectionalLight(0xfff0dd, 2.3);
-    key.position.set(5, 10, 6);
-    this.scene.add(key);
+    this.covers = buildScenery(this.scene, MISSIONS[world.mission]);
+    this.goals = new GoalView(this.scene, world);
     this.shadowTexture = canvasTexture(64, (g, n) => {
       const r = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2);
       r.addColorStop(0, 'rgba(0,0,0,.75)');
@@ -117,130 +113,15 @@ export class Stage {
     this.particles.frustumCulled = false;
     for (let i = 0; i < PARTICLES; i++) this.particles.setColorAt(i, new THREE.Color(1, 1, 1));
     this.scene.add(this.particles, ...this.helpers);
-    this.buildArena();
+    this.sideshow = new Sideshow(this.scene, MISSIONS[world.mission].map.asides, this.shadowTexture, {
+      hero: (slot) => this.figureFor(world, world.heroes[slot]),
+      take: () => this.take('sgherro'),
+      give: (f) => this.store(f),
+      ring: (p, radius, color, life, y) => this.ring(p, radius, color, life, y),
+      trail: (from, to, color, width, life, y, end) => this.trail(from, to, color, width, life, y, false, end),
+      burst: (p, y, color, count, speed, floor) => this.burst(p, y, color, count, speed, 1, floor),
+    });
     this.resize();
-  }
-
-  // --- Ambiente ---
-
-  private buildArena() {
-    const R = ARENA_RADIUS + 0.6;
-    const floor = canvasTexture(1024, (g, n) => {
-      const c = n / 2;
-      const m = n / (R * 2);
-      const bg = g.createRadialGradient(c, c, 0, c, c, c);
-      bg.addColorStop(0, '#34215f');
-      bg.addColorStop(0.7, '#231546');
-      bg.addColorStop(1, '#160d33');
-      g.fillStyle = bg;
-      g.fillRect(0, 0, n, n);
-      // Piastrelle da 2 metri, con qualche piastra più scura.
-      for (let x = -9; x < 9; x++) {
-        for (let y = -9; y < 9; y++) {
-          const v = Math.abs(Math.sin(x * 12.9 + y * 78.2) * 43758.5) % 1;
-          g.fillStyle = v < 0.16 ? 'rgba(8,4,20,.13)' : v > 0.93 ? 'rgba(46,230,255,.10)' : 'rgba(255,255,255,.015)';
-          g.fillRect(c + x * 2 * m + 2, c + y * 2 * m + 2, 2 * m - 4, 2 * m - 4);
-        }
-      }
-      g.strokeStyle = 'rgba(150,110,255,.28)';
-      g.lineWidth = 2;
-      for (let i = -9; i <= 9; i++) {
-        g.beginPath();
-        g.moveTo(c + i * 2 * m, 0);
-        g.lineTo(c + i * 2 * m, n);
-        g.moveTo(0, c + i * 2 * m);
-        g.lineTo(n, c + i * 2 * m);
-        g.stroke();
-      }
-      const ring = (r: number, w: number, color: string, dash: number[] = []) => {
-        g.beginPath();
-        g.setLineDash(dash);
-        g.lineWidth = w;
-        g.strokeStyle = color;
-        g.arc(c, c, r * m, 0, Math.PI * 2);
-        g.stroke();
-        g.setLineDash([]);
-      };
-      ring(4, 5, 'rgba(255,62,165,.75)');
-      ring(4.4, 2, 'rgba(255,62,165,.4)');
-      ring(10.6, 3, 'rgba(46,230,255,.35)', [26, 16]);
-      ring(ARENA_RADIUS - 0.2, 12, 'rgba(255,62,165,.55)', [30, 18]);
-      // Emblema al centro: l'eclisse.
-      g.beginPath();
-      g.arc(c, c, 1.7 * m, 0, Math.PI * 2);
-      g.fillStyle = 'rgba(255,176,59,.55)';
-      g.fill();
-      g.beginPath();
-      g.arc(c + 0.55 * m, c - 0.35 * m, 1.6 * m, 0, Math.PI * 2);
-      g.fillStyle = '#2a1a52';
-      g.fill();
-    });
-    const disc = new THREE.Mesh(new THREE.CircleGeometry(R, 64), new THREE.MeshBasicMaterial({ map: floor }));
-    disc.rotation.x = -Math.PI / 2;
-    this.scene.add(disc);
-    const side = new THREE.Mesh(new THREE.CylinderGeometry(R, R - 1.5, 3, 64, 1, true), new THREE.MeshBasicMaterial({ color: 0x120a2b }));
-    side.position.y = -1.5;
-    this.scene.add(side);
-    const edge = new THREE.Mesh(new THREE.TorusGeometry(R, 0.09, 8, 96), new THREE.MeshBasicMaterial({ color: 0xff3ea5 }));
-    edge.rotation.x = -Math.PI / 2;
-    edge.position.y = 0.05;
-    this.scene.add(edge);
-    const wall = new THREE.Mesh(
-      new THREE.CylinderGeometry(R, R, 1.6, 64, 1, true),
-      new THREE.MeshBasicMaterial({
-        transparent: true, opacity: 0.5, side: THREE.BackSide, blending: THREE.AdditiveBlending, depthWrite: false,
-        map: canvasTexture(64, (g, n) => {
-          const l = g.createLinearGradient(0, 0, 0, n);
-          l.addColorStop(0, '#000');
-          l.addColorStop(1, '#ff3ea5');
-          g.fillStyle = l;
-          g.fillRect(0, 0, n, n);
-        }),
-      }),
-    );
-    wall.position.y = 0.8;
-    this.scene.add(wall);
-
-    for (const [i, p] of PILLARS.entries()) {
-      const neon = i % 2 ? 0x2ee6ff : 0xffb03b;
-      const base = new THREE.Mesh(new THREE.CylinderGeometry(p.r * 0.85, p.r, 2.6, 8), new THREE.MeshToonMaterial({ color: 0x3a2a68 }));
-      base.position.set(p.x, 1.3, p.z);
-      this.scene.add(base);
-      for (const y of [0.25, 2.35]) {
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(p.r * (y < 1 ? 1 : 0.88), 0.06, 6, 24), new THREE.MeshBasicMaterial({ color: neon }));
-        ring.rotation.x = Math.PI / 2;
-        ring.position.set(p.x, y, p.z);
-        this.scene.add(ring);
-      }
-    }
-
-    // Città intorno: palazzi più bassi della pedana, con le finestre accese.
-    const windows = canvasTexture(128, (g, n) => {
-      g.fillStyle = '#150b30';
-      g.fillRect(0, 0, n, n);
-      for (let x = 0; x < 8; x++) {
-        for (let y = 0; y < 16; y++) {
-          const v = Math.abs(Math.sin(x * 41.3 + y * 17.7) * 9973) % 1;
-          if (v < 0.52) continue;
-          g.fillStyle = v > 0.9 ? '#ff3ea5' : v > 0.8 ? '#2ee6ff' : '#6d4fb8';
-          g.fillRect(x * 16 + 4, y * 8 + 2, 8, 4);
-        }
-      }
-    });
-    windows.magFilter = THREE.NearestFilter;
-    const count = 90;
-    const city = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ map: windows }), count);
-    const m = new THREE.Matrix4();
-    for (let i = 0; i < count; i++) {
-      const v = (k: number) => Math.abs(Math.sin(i * 12.9898 + k * 78.233) * 43758.5453) % 1;
-      const a = (i / count) * Math.PI * 2 * 3 + v(1) * 0.5;
-      const r = 24 + v(2) * 34;
-      const h = 14 + v(3) * 26;
-      const w = 3.5 + v(4) * 4;
-      m.compose(new THREE.Vector3(Math.sin(a) * r, h / 2 - 30 + v(5) * 6, Math.cos(a) * r), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), v(6) * 3), new THREE.Vector3(w, h, w));
-      city.setMatrixAt(i, m);
-    }
-    this.scene.add(city);
   }
 
   resize() {
@@ -254,11 +135,13 @@ export class Stage {
     this.camera.updateProjectionMatrix();
   }
 
-  /** Un fotogramma in ritardo può capitare; se lo sono quasi tutti si disegna un po' meno nitido, ma fluido. */
+  /** Un fotogramma in ritardo può capitare; se lo sono quasi tutti si alleggerisce lo sfondo, poi si disegna meno nitido. */
   private keepPace(dt: number) {
     this.late = Math.max(0, this.late + (dt > 0.021 ? 1 : -0.25));
-    if (this.late < 20 || this.sharpness <= 1) return;
+    if (this.late < 20) return;
     this.late = 0;
+    if (this.sideshow.lighten(false)) return;
+    if (this.sharpness <= 1) return void this.sideshow.lighten(true);
     this.sharpness = Math.max(1, this.sharpness * 0.85);
     this.resize();
   }
@@ -268,9 +151,7 @@ export class Stage {
   private figureFor(w: World, f: Fighter): Figure {
     let figure = this.figures.get(f.id);
     if (!figure) {
-      const id = figureId(w, f);
-      figure = this.spare.get(id)?.pop() ?? new Figure(id, this.assets);
-      figure.reset();
+      figure = this.take(figureId(w, f), flightOf(w, f));
       this.scene.add(figure.group);
       this.figures.set(f.id, figure);
       const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: this.shadowTexture, transparent: true, depthWrite: false }));
@@ -279,6 +160,13 @@ export class Stage {
       this.scene.add(shadow);
       this.shadows.set(f.id, shadow);
     }
+    return figure;
+  }
+
+  /** Una figura pronta, o nuova se non ce ne sono più. */
+  private take(id: string, flies?: Flight): Figure {
+    const figure = this.spare.get(id)?.pop() ?? new Figure(id, this.assets, flies);
+    figure.reset();
     return figure;
   }
 
@@ -294,7 +182,10 @@ export class Stage {
    * prepara qui superfici e materiali, non a metà di un'ondata.
    */
   prepare(w: World) {
-    const all = [...w.team.map((t) => t.kit.heroId), 'boss', ...Array<string>(MAX_GRUNTS).fill('sgherro')].map((id) => new Figure(id, this.assets));
+    const { waves } = MISSIONS[w.mission];
+    const squad = w.team.map(({ kit }) => new Figure(kit.heroId, this.assets, kit.flies));
+    const others = [...(waves.some((v) => v.boss) ? ['boss'] : []), ...(wardOf(w) ? ['zik'] : []), ...Array<string>(CROWD + (w.team.length - 1) * foesEach()).fill('sgherro'), ...Array<string>(MAX_CHIEFS).fill('caposquadra')].map((id) => new Figure(id, this.assets));
+    const all = [...squad, ...others];
     const p = activeHero(w).pos;
     all.forEach((f, i) => {
       f.setState({ hidden: i % 2 === 1 });
@@ -307,13 +198,22 @@ export class Stage {
     this.show(w, { type: 'boost', pos: p, radius: 2 });
     this.show(w, { type: 'line', look: 'rocks', pos: p, facing: 0, length: 4, width: 2 });
     this.show(w, { type: 'slash', from: p, to: { x: p.x + 2, z: p.z } });
+    this.show(w, { type: 'hurl', from: p, to: { x: p.x + 2, z: p.z }, time: 1, big: true });
     this.syncZones({ ...w, zones: [{ owner: -1, shape: 'circle', pos: { ...p }, facing: 0, radius: 2, length: 0, time: 0.5, total: 1 }] });
+    this.goals.showAll(p);
     this.snap(p);
     this.place();
+    // Anche ciò che da qui non si vede: le isole e le stanze lontane si preparano adesso, non quando ci si arriva.
+    const far: THREE.Object3D[] = [];
+    this.scene.traverse((o) => {
+      if (o.frustumCulled) far.push(o);
+    });
+    for (const o of far) o.frustumCulled = false;
     for (const hidden of [true, false]) {
       all.forEach((f, i) => f.setState({ hidden: (i % 2 === 1) === hidden }));
       this.renderer.render(this.scene, this.camera);
     }
+    for (const o of far) o.frustumCulled = true;
     for (const f of all) {
       f.setState({});
       this.store(f);
@@ -332,7 +232,7 @@ export class Stage {
 
   /** Da chiamare prima di ogni passo delle regole. */
   remember(w: World) {
-    for (const f of [...w.heroes, ...w.enemies]) this.past.set(f.id, { x: f.pos.x, z: f.pos.z, facing: f.facing });
+    for (const f of everyone(w)) this.past.set(f.id, { x: f.pos.x, z: f.pos.z, facing: f.facing });
   }
 
   /** Posizione da disegnare fra il passo precedente (`k` = 0) e l'ultimo (1). I teletrasporti non si interpolano. */
@@ -352,15 +252,36 @@ export class Stage {
     if (shadow) {
       shadow.removeFromParent();
       shadow.geometry.dispose();
-      (shadow.material as THREE.Material).dispose();
+      shadow.material.dispose();
       this.shadows.delete(id);
     }
   }
 
-  private pose(w: World, f: Fighter, figure: Figure) {
+  /**
+   * Quota di chi vola: si alza per passare sopra gli ostacoli e scende quando colpisce da vicino. Chi cade a terra
+   * precipita, chi cade sul vuoto sparisce di sotto.
+   */
+  private lift(w: World, f: Fighter, at: Vec, dt: number): number {
+    const style = flightOf(w, f);
+    if (!style) return 0;
+    const void_ = overVoid(w.map, at);
+    let y = this.heights.get(f.id) ?? 2.4;
+    if (f.dead) y = void_ ? y - (2 + f.deadFor * 14) * dt : Math.max(0, y - (2 + f.deadFor * 14) * dt);
+    else {
+      const { height } = STYLES[style];
+      const close = !!f.action?.basic && !BASICS[w.team[f.slot].kit.role][0].ranged;
+      const over = under(w.map, at, 0.3);
+      const goal = w.phase === 'won' && !void_ ? over : Math.max(height * (close ? 0.45 : 1), over ? over + 0.45 : 0);
+      y += (goal - y) * Math.min(1, dt * (goal > y ? 9 : 6));
+    }
+    this.heights.set(f.id, y);
+    return y;
+  }
+
+  private pose(w: World, f: Fighter, figure: Figure, flying: boolean) {
     const look = lookOf(figure.id);
     if (f.dead) return figure.play('Death01', { loop: false, rate: 1.6, key: 'morto' });
-    if (w.phase === 'won' && f.kind === 'hero') return figure.play('Dance_Loop', { fade: 0.25 });
+    if (w.phase === 'won' && (f.kind === 'hero' || f.kind === 'ward')) return figure.play('Dance_Loop', { fade: 0.25 });
     // A terra: cade, resta giù e si rialza negli ultimi istanti.
     if (f.down > 0.75) return figure.play('Hit_Knockback', { loop: false, rate: 1.5 });
     if (f.down > 0) return figure.play('LayToIdle', { loop: false, rate: 2 });
@@ -369,7 +290,9 @@ export class Stage {
     const slow = f.slow?.factor ?? 1;
     if (f.action) return figure.play(f.action.clip, { loop: f.action.clip === 'Sprint_Loop', rate: f.action.rate * slow, key: `azione-${f.action.key}`, fade: 0.07 });
     // Il passo va veloce quanto lo spostamento vero, altrimenti i piedi scivolano.
-    if (f.moving) return figure.play('Jog_Fwd_Loop', { rate: ((f.speed / 4.6) * slow) / look.scale });
+    if (f.moving && !flying) return figure.play('Jog_Fwd_Loop', { rate: ((f.speed / 4.6) * slow) / look.scale });
+    // Al quadro, con le mani avanti.
+    if (f.kind === 'ward' && w.phase === 'fight' && !threatened(w)) return figure.play('Spell_Simple_Shoot', { rate: 0.6, fade: 0.2, key: 'ripara' });
     figure.play(look.idle, { rate: slow, fade: 0.18 });
   }
 
@@ -377,39 +300,63 @@ export class Stage {
   render(w: World, dt: number, paused: boolean, k = 1) {
     this.keepPace(dt);
     const hero = activeHero(w);
-    const seen = new Set<number>();
-    for (const f of [...w.heroes, ...w.enemies]) {
+    // Prima chi se ne va, così chi arriva ne riusa la figura invece di crearne una nuova a metà partita.
+    const present = new Set(everyone(w).map((f) => f.id));
+    for (const id of [...this.figures.keys()]) if (!present.has(id)) this.remove(id);
+    for (const f of everyone(w)) {
       if (f.kind === 'hero' && f !== hero) {
         const benched = this.figures.get(f.id);
         if (benched) benched.group.visible = this.shadows.get(f.id)!.visible = false;
-        seen.add(f.id);
+        // Tornerà in campo scendendo dall'alto.
+        this.heights.delete(f.id);
         continue;
       }
-      seen.add(f.id);
       const figure = this.figureFor(w, f);
       figure.group.visible = this.shadows.get(f.id)!.visible = true;
-      this.pose(w, f, figure);
-      // I caduti sprofondano prima di sparire.
-      const sink = f.dead && f.kind !== 'hero' ? Math.max(0, f.deadFor - 1.8) * 1.2 : 0;
       const at = this.between(f, k);
-      figure.group.position.set(at.x, -sink, at.z);
+      const height = paused ? (this.heights.get(f.id) ?? 0) : this.lift(w, f, at, dt);
+      const air = Math.min(1, Math.max(0, height) / 0.6);
+      const dash = !!f.action?.dash && air > 0;
+      if (dash) figure.play(lookOf(figure.id).idle);
+      else this.pose(w, f, figure, air > 0);
+      // I caduti sprofondano prima di sparire.
+      const sink = f.dead && f.kind !== 'hero' && f.kind !== 'ward' ? Math.max(0, f.deadFor - 1.8) * 1.2 : 0;
+      const bob = air && !f.dead ? Math.sin(this.clock * 2.3) * 0.07 * air : 0;
+      figure.group.position.set(at.x, heightOf(f) + height + bob - sink, at.z);
       figure.group.rotation.y = at.facing;
-      this.shadows.get(f.id)!.position.set(at.x, 0.03, at.z);
-      const rim = f.charm ? 0xff6ae0 : f.shield ? 0x7dffc4 : f.boost ? 0xffe14a : f.mark ? 0xff7a1a : f.kind === 'boss' && rage(f) > 0.5 ? 0xff5a1a : f.stun > 0 ? 0xffe08a : f.slow ? 0x5aa8ff : undefined;
+      const shadow = this.shadows.get(f.id)!;
+      shadow.position.set(at.x, 0.03, at.z);
+      // Chi affonda nel pavimento porta via anche la sua ombra.
+      if (sink) shadow.scale.setScalar(Math.max(0.01, f.radius * 3.4 * (1 - sink)));
+      if (flightOf(w, f)) {
+        // Più si è in alto, più l'ombra è piccola e chiara; sul vuoto non c'è.
+        const top = under(w.map, at, 0.1);
+        const far = Math.max(0, height - top);
+        shadow.visible = !overVoid(w.map, at);
+        shadow.position.y = top + 0.03;
+        shadow.scale.setScalar(f.radius * 3.4 * Math.max(0.5, 1 - far * 0.16));
+        shadow.material.opacity = Math.max(0.35, 1 - far * 0.3);
+        if (!paused && flightOf(w, f) === 'jet' && air > 0.4 && !f.dead) this.exhaust(at, height, f.moving || dash ? 1 : 0, lookOf(figure.id).rim, dt);
+      }
+      const rim = f.charm ? 0xff6ae0 : f.shield ? 0x7dffc4 : f.boost ? 0xffe14a : f.mark ? 0xff7a1a : f.kind === 'boss' && rage(f) > 0.5 ? 0xff5a1a : f.stun > 0 ? 0xffe08a : f.burn ? 0xff5a1a : f.slow ? 0x5aa8ff : undefined;
       figure.setState({ hidden: !!f.vanish, rim });
-      if (!paused) figure.update(dt, f.moving ? f.speed : f.action ? 3 : 0);
+      if (!paused) figure.update(dt, dash ? 14 : f.moving ? f.speed : f.action ? 3 : 0, air, !dash && (!!f.action || f.hurt > 0 || f.dead));
     }
-    for (const id of [...this.figures.keys()]) if (!seen.has(id)) this.remove(id);
 
     this.syncZones(w);
     this.syncClouds(w.fields);
     this.syncHelpers(w, k);
+    this.goals.sync(w, this.between(hero, k), 1.9 * lookOf(figureId(w, hero)).scale + this.up(w), this.clock);
+    this.goals.markHunters(w, (f) => this.between(f, k), this.clock);
     if (!paused) {
       this.stepFx(dt);
       this.stepSparks(dt);
     }
 
+    this.sideshow.update(w, this.camera, this.between(hero, k), paused ? 0 : dt);
+
     this.moveCamera(w, dt, k);
+    uncover(this.covers, [activeHero(w), ...w.enemies.filter((f) => !f.dead), ...(wardOf(w) ? [wardOf(w)!] : [])].map((f) => f.pos), this.camera.position, dt);
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -421,11 +368,11 @@ export class Stage {
     const hero = activeHero(w);
     const at = this.between(hero, k);
     let [x, z, sum] = [0, 0, 1];
-    for (const f of w.enemies) {
+    for (const f of wardOf(w) ? [...w.enemies, wardOf(w)!] : w.enemies) {
       const [dx, dz] = [f.pos.x - at.x, f.pos.z - at.z];
       const near = Math.max(0, 1 - Math.hypot(dx, dz) / 20);
       // Il boss conta più di tutti: deve restare inquadrato anche quando prende la rincorsa.
-      const weight = near * (f.kind === 'boss' ? 6 : 1) * (f.dead ? Math.max(0, 1 - f.deadFor / 1.2) : 1);
+      const weight = near * (f.kind === 'boss' ? 6 : f.kind === 'chief' ? 2 : 1) * (f.dead ? Math.max(0, 1 - f.deadFor / 1.2) : 1);
       x += dx * weight;
       z += dz * weight;
       sum += weight;
@@ -472,7 +419,7 @@ export class Stage {
     for (const z of w.zones) {
       let shown = this.zones.get(z.owner);
       if (!shown) {
-        const shape = () => (z.shape === 'circle' ? new THREE.CircleGeometry(z.radius, 40) : new THREE.PlaneGeometry(z.radius * 2, z.length).translate(0, -z.length / 2, 0));
+        const shape = () => (z.shape !== 'line' ? new THREE.CircleGeometry(z.radius, 40, Math.PI, z.shape === 'arc' ? Math.PI : Math.PI * 2) : new THREE.PlaneGeometry(z.radius * 2, z.length).translate(0, -z.length / 2, 0));
         const flat = (opacity: number, y: number) => {
           const mesh = new THREE.Mesh(shape(), new THREE.MeshBasicMaterial({ color: 0xff2f4a, transparent: true, opacity, depthWrite: false }));
           mesh.rotation.x = -Math.PI / 2;
@@ -489,7 +436,7 @@ export class Stage {
       }
       // Si riempie: quando è piena arriva il colpo.
       const k = Math.max(0.01, Math.min(1, z.time / z.total));
-      shown.fill.scale.set(z.shape === 'circle' ? k : 1, k, 1);
+      shown.fill.scale.set(z.shape === 'line' ? 1 : k, k, 1);
     }
   }
 
@@ -527,6 +474,11 @@ export class Stage {
     }
   }
 
+  /** Quota di chi è in campo. */
+  private up(w: World): number {
+    return Math.max(0, this.heights.get(activeHero(w).id) ?? 0);
+  }
+
   private syncHelpers(w: World, k: number) {
     const hero = activeHero(w);
     const at = this.between(hero, k);
@@ -534,7 +486,7 @@ export class Stage {
       h.visible = !!w.helpers;
       if (!w.helpers) return;
       const a = this.clock * 3 + (i * Math.PI * 2) / 3;
-      h.position.set(at.x + Math.sin(a) * 1.15, 1.7 + Math.sin(this.clock * 4 + i) * 0.18, at.z + Math.cos(a) * 1.15);
+      h.position.set(at.x + Math.sin(a) * 1.15, 1.7 + this.up(w) + Math.sin(this.clock * 4 + i) * 0.18, at.z + Math.cos(a) * 1.15);
       h.rotation.set(a, a * 1.3, 0);
       h.material.color.setHex(bright(w.helpers.color ?? lookOf(figureId(w, hero)).rim));
       h.scale.setScalar(Math.min(1, w.helpers.left * 2));
@@ -568,7 +520,7 @@ export class Stage {
     }
   }
 
-  private burst(p: Vec, y: number, color: number, count: number, speed: number, up = 1) {
+  private burst(p: Vec, y: number, color: number, count: number, speed: number, up = 1, floor = 0) {
     const c = new THREE.Color(bright(color));
     for (let i = 0; i < count; i++) {
       const s = this.sparks[this.nextSpark];
@@ -581,8 +533,18 @@ export class Stage {
       s.age = 0;
       s.life = 0.3 + Math.random() * 0.35;
       s.size = 0.6 + Math.random() * 1.1;
+      s.floor = floor + 0.05;
     }
     this.particles.instanceColor!.needsUpdate = true;
+  }
+
+  /** Fiammata dei propulsori: verso il basso da fermo, all'indietro in corsa. */
+  private exhaust(at: Vec & { facing: number }, y: number, fast: number, color: number, dt: number) {
+    if (Math.random() > dt * 45) return;
+    const back = { x: -Math.sin(at.facing), z: -Math.cos(at.facing) };
+    this.burst({ x: at.x + back.x * (0.15 + fast * 0.75), z: at.z + back.z * (0.15 + fast * 0.75) }, y + 0.25 + fast * 0.55, color, 1, 0.6, 0);
+    const s = this.sparks[(this.nextSpark + PARTICLES - 1) % PARTICLES];
+    s.vel.add(new THREE.Vector3(back.x * 5 * fast, -2.6 * (1 - fast), back.z * 5 * fast));
   }
 
   private stepSparks(dt: number) {
@@ -593,7 +555,7 @@ export class Stage {
       if (k > 0) {
         s.vel.y -= 14 * dt;
         s.pos.addScaledVector(s.vel, dt);
-        if (s.pos.y < 0.05) s.pos.y = 0.05;
+        if (s.pos.y < s.floor) s.pos.y = s.floor;
       }
       m.makeScale(k * s.size, k * s.size, k * s.size).setPosition(s.pos);
       this.particles.setMatrixAt(i, m);
@@ -679,7 +641,7 @@ export class Stage {
   }
 
   /** Striscia di luce fra due punti, appuntita alle estremità; il raggio (`full`) è largo uguale per tutta la lunghezza. */
-  private trail(from: Vec, to: Vec, color: number, width: number, life: number, y = 1.05, full = false) {
+  private trail(from: Vec, to: Vec, color: number, width: number, life: number, y = 1.05, full = false, end = y) {
     const length = Math.hypot(to.x - from.x, to.z - from.z) || 0.1;
     const geometry = new THREE.PlaneGeometry(width, length, 1, 4);
     const P = geometry.getAttribute('position');
@@ -688,8 +650,8 @@ export class Stage {
     const group = new THREE.Group();
     mesh.rotation.x = -Math.PI / 2;
     group.add(mesh);
-    group.position.set((from.x + to.x) / 2, y, (from.z + to.z) / 2);
-    group.rotation.y = Math.atan2(to.x - from.x, to.z - from.z);
+    group.position.set((from.x + to.x) / 2, (y + end) / 2, (from.z + to.z) / 2);
+    group.rotation.set(Math.atan2(y - end, length), Math.atan2(to.x - from.x, to.z - from.z), 0, 'YXZ');
     this.add(group, life, (k) => {
       mesh.scale.x = 1 - k;
       mesh.material.opacity = 0.9 * (1 - k);
@@ -716,27 +678,32 @@ export class Stage {
     const tint = bright(color ?? lookOf(kit.heroId).rim);
     const electric = color === ELECTRIC;
     const at = (p: Vec, y: number) => new THREE.Vector3(p.x, y, p.z);
+    // Le mosse partono da dove sta l'eroe: chi vola le lancia dall'alto, e sul vuoto le onde gli girano intorno.
+    const up = this.up(w);
+    const low = 'pos' in e && up && overVoid(w.map, e.pos) ? up : 0;
     switch (e.type) {
       case 'hit': {
-        const f = [...w.heroes, ...w.enemies].find((x) => x.id === e.target);
+        const f = everyone(w).find((x) => x.id === e.target);
         const figure = this.figures.get(e.target);
-        const height = figure ? 1.9 * lookOf(figure.id).scale : 2;
+        const tall = figure ? 1.9 * lookOf(figure.id).scale : 2;
+        const lifted = f && flightOf(w, f) ? up : 0;
         figure?.hitFlash(e.onHero ? (e.blocked ? 0x7dffc4 : 0xff3048) : 0xffffff, e.heavy ? 0.95 : 0.7);
-        this.burst(e.pos, height * 0.6, e.onHero ? 0xff5470 : tint, e.heavy ? 14 : 7, e.heavy ? 6 : 4);
-        this.number(f?.pos ?? e.pos, height, String(e.amount), e.onHero ? 'is-hero' : e.heavy ? 'is-heavy' : '');
+        this.burst(e.pos, tall * 0.6 + lifted, e.onHero ? 0xff5470 : tint, e.heavy ? 14 : 7, e.heavy ? 6 : 4);
+        this.number(f?.pos ?? e.pos, tall + lifted, String(e.amount), e.onHero ? 'is-hero' : e.heavy ? 'is-heavy' : '');
         break;
       }
       case 'chain':
         for (let i = 1; i < e.points.length; i++) {
-          if (electric) this.lightning(at(e.points[i - 1], i === 1 ? 1.5 : 1.1), at(e.points[i], 1.1), tint, 0.035);
+          const from = i === 1 ? 1.1 + up : 1.1;
+          if (electric) this.lightning(at(e.points[i - 1], i === 1 ? from + 0.4 : from), at(e.points[i], 1.1), tint, 0.035);
           else {
-            this.trail(e.points[i - 1], e.points[i], tint, 0.34, 0.3);
+            this.trail(e.points[i - 1], e.points[i], tint, 0.34, 0.3, from, false, 1.1);
             this.ring(e.points[i], 1.1, tint, 0.3, 1);
           }
         }
         break;
       case 'shot':
-        this.trail(e.from, e.to, tint, 0.2, 0.22);
+        this.trail(e.from, e.to, tint, 0.2, 0.22, 1.05 + up, false, 1.05);
         this.burst(e.to, 1.1, tint, 5, 3);
         break;
       case 'bolt':
@@ -745,10 +712,10 @@ export class Stage {
         this.ring(e.pos, 1.8, tint, 0.3);
         break;
       case 'nova':
-        this.ring(e.pos, e.radius, tint, e.big ? 0.8 : 0.45);
-        this.burst(e.pos, 0.4, tint, e.big ? 60 : 30, e.radius * 1.6, 0.6);
+        this.ring(e.pos, e.radius, tint, e.big ? 0.8 : 0.45, 0.1 + low);
+        this.burst(e.pos, 0.4 + low, tint, e.big ? 60 : 30, e.radius * 1.6, 0.6);
         if (e.big) {
-          this.ring(e.pos, e.radius * 0.6, 0xffffff, 0.5, 0.14);
+          this.ring(e.pos, e.radius * 0.6, 0xffffff, 0.5, 0.14 + low);
           // Solo la finale di chi difende spacca il terreno; le altre sono una colonna di luce.
           if (kit.role !== 'tank') this.pillar(e.pos, 1.3, tint, 0.8);
           else {
@@ -763,8 +730,8 @@ export class Stage {
           for (let i = 0; i < 7; i++) {
             const a = (i / 7) * Math.PI * 2;
             const end = { x: e.pos.x + Math.sin(a) * e.radius, z: e.pos.z + Math.cos(a) * e.radius };
-            if (electric) this.lightning(at(e.pos, 1), at(end, 0.2), tint, 0.03);
-            else this.trail(e.pos, end, tint, 0.5, 0.35, 0.4);
+            if (electric) this.lightning(at(e.pos, 1 + up), at(end, 0.2 + low), tint, 0.03);
+            else this.trail(e.pos, end, tint, 0.5, 0.35, 0.4 + up, false, 0.4 + low);
           }
         }
         break;
@@ -772,8 +739,8 @@ export class Stage {
         const [sx, cz] = [Math.sin(e.facing), Math.cos(e.facing)];
         if (e.look === 'beam') {
           const end = { x: e.pos.x + sx * e.length, z: e.pos.z + cz * e.length };
-          this.trail(e.pos, end, tint, e.width, 0.4, 1.05, true);
-          this.trail(e.pos, end, 0xffffff, e.width * 0.35, 0.3, 1.1, true);
+          this.trail(e.pos, end, tint, e.width, 0.4, 1.05 + up, true, 0.8);
+          this.trail(e.pos, end, 0xffffff, e.width * 0.35, 0.3, 1.1 + up, true, 0.85);
           break;
         }
         const spots = Array.from({ length: 13 }, (_, i) => {
@@ -788,15 +755,58 @@ export class Stage {
       case 'smash':
         this.ring(e.pos, e.radius, 0xff7a1a, 0.45);
         this.burst(e.pos, 0.2, 0xff7a1a, 34, 8, 0.9);
-        this.shake = 0.8;
+        this.shake = e.radius > 3 ? 0.8 : 0.5;
+        break;
+      case 'hurl': {
+        // Un masso scuro con un alone, che arriva quando la zona rossa è piena.
+        const size = e.big ? 0.45 : 0.24;
+        const group = new THREE.Group();
+        group.add(new THREE.Mesh(new THREE.IcosahedronGeometry(size, 0), new THREE.MeshToonMaterial({ color: 0x5a4a78 })), new THREE.Mesh(new THREE.OctahedronGeometry(size * 1.7, 1), additive(0xff5a3a, 0.35)));
+        this.add(group, e.time, (k) => {
+          group.position.set(e.from.x + (e.to.x - e.from.x) * k, 1.9 + (1 + up - 1.9) * k + Math.sin(k * Math.PI) * 1.3, e.from.z + (e.to.z - e.from.z) * k);
+          group.rotation.set(k * 7, k * 5, 0);
+        });
+        break;
+      }
+      case 'splash':
+        this.ring(e.pos, e.radius, 0xff7a1a, 0.35, 0.9);
+        this.burst(e.pos, 1.2, 0xff7a1a, e.radius > 2 ? 20 : 9, 5);
+        break;
+      case 'pickup':
+        this.ring(e.pos, 1.8, CRYSTAL, 0.45);
+        this.burst(e.pos, 0.8, CRYSTAL, 24, 4.5, 1.6);
+        break;
+      case 'drop':
+        this.ring(e.pos, 1.4, 0xff5470, 0.4);
+        this.burst(e.pos, 1.6, CRYSTAL, 16, 4);
+        break;
+      case 'deliver':
+        this.pillar(e.pos, 1.6, CRYSTAL, 0.9);
+        this.ring(e.pos, 5, CRYSTAL, 0.7);
+        this.burst(e.pos, 0.5, CRYSTAL, 50, 6, 1.8);
+        break;
+      case 'clear':
+        for (const [size, life] of [[24, 1.1], [15, 0.8]]) this.ring(e.pos, size, CRYSTAL, life);
+        this.pillar(e.pos, 2, CRYSTAL, 1);
+        this.shake = 0.7;
+        break;
+      case 'zap':
+        this.ring(e.pos, e.radius, ELECTRIC, 0.45);
+        this.ring(e.pos, e.radius * 0.6, 0xffffff, 0.35, 0.12);
+        this.burst(e.pos, 1, ELECTRIC, 40, 6, 0.8);
+        break;
+      case 'boon':
+        this.pillar(e.pos, 1, 0xffd24a, 0.9);
+        this.ring(e.pos, 5, 0xffd24a, 0.8);
+        this.burst(e.pos, 0.3, 0xffd24a, 40, 5, 2.2);
         break;
       case 'slash':
         this.trail(e.from, e.to, tint, 0.5, 0.28);
         this.burst(e.to, 1.2, 0xffffff, 8, 6);
         break;
       case 'dash':
-        this.trail(e.from, e.to, tint, 0.9, 0.35);
-        if (electric) this.lightning(at(e.from, 0.9), at(e.to, 0.9), tint, 0.05);
+        this.trail(e.from, e.to, tint, 0.9, 0.35, 1.05 + up);
+        if (electric) this.lightning(at(e.from, 0.9 + up), at(e.to, 0.9 + up), tint, 0.05);
         break;
       case 'warp':
         this.burst(e.from, 1, tint, 20, 4);
@@ -865,7 +875,7 @@ export class Stage {
     for (const id of [...this.figures.keys()]) this.remove(id);
     for (const list of this.spare.values()) for (const f of list) f.dispose();
     this.scene.traverse((o) => {
-      if (!(o instanceof THREE.Mesh)) return;
+      if (!(o instanceof THREE.Mesh || o instanceof THREE.Points)) return;
       o.geometry.dispose();
       const m = o.material as THREE.MeshBasicMaterial;
       m.map?.dispose();

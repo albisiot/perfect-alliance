@@ -1,6 +1,6 @@
 /**
- * Schermata dell'arena (D-091, D-092): la squadra dell'ultima partita finita, o una di prova; scelta dell'eroe con cui
- * iniziare, combattimento, pausa e risultato.
+ * Schermata dell'arena (D-091…D-096): la squadra dell'ultima partita finita, o una di prova; scelta della missione e
+ * dell'eroe con cui iniziare, combattimento, potenziamenti fra una tappa e l'altra, pausa e risultato.
  * Si carica solo quando la si apre (vedi `src/ui/screens/ArenaHost.tsx`), con Three.js e i modelli.
  */
 import type { TargetedPointerEvent } from 'preact';
@@ -11,11 +11,13 @@ import { HeroAvatar } from '../ui/components/HeroAvatar';
 import { useGame } from '../ui/context';
 import { roleName } from '../ui/format';
 import './arena.css';
+import { describeCard, type Card } from './boons';
 import type { CastSlot } from './controls';
 import { disposeFigures, loadAssets, type Assets } from './figures';
 import { ArenaGame, type Hud } from './game';
 import { arenaHero, BOSS_ID, DEMO_TEAM, type ArenaHero } from './kits';
-import { WAVES } from './world';
+import { countedWaves, MISSIONS, MISSION_IDS, WARD_NAME, type Mission, type MissionId } from './missions';
+import { CARD_DELAY } from './world';
 
 const KEYS = ['Q', 'E', 'R', 'F'];
 type Member = { hero: HeroVariant; kit: ArenaHero };
@@ -39,6 +41,7 @@ export default function ArenaScreen() {
   const [error, setError] = useState<string | null>(null);
   /** Eroe con cui iniziare e numero della partita; null finché si sceglie. */
   const [match, setMatch] = useState<{ start: number; n: number } | null>(null);
+  const [mission, setMission] = useState<MissionId>('deliver');
   const home = useCallback(() => dispatch({ type: 'NAVIGATE', screen: 'home' }), [dispatch]);
   const exit = useCallback(() => (state.result ? dispatch({ type: 'SHOW_RESULTS' }) : home()), [dispatch, home, state.result]);
 
@@ -60,6 +63,7 @@ export default function ArenaScreen() {
         key={match.n}
         assets={assets}
         team={team}
+        mission={MISSIONS[mission]}
         bossName={bossName}
         start={match.start}
         calm={reducedMotion}
@@ -90,21 +94,45 @@ export default function ArenaScreen() {
         </div>
       </header>
       <p className="help">
-        {drafted ? 'La squadra della tua ultima partita' : 'Una squadra di prova'} contro {WAVES.length} ondate di sgherri del Cartello Cromato, poi {bossName}. Scegli con chi iniziare: gli
-        altri restano pronti e puoi cambiare quando vuoi.{!drafted && ' Finisci un draft per portare i tuoi eroi.'}
+        Scegli una missione e l'eroe con cui iniziare: gli altri restano pronti e puoi cambiare quando vuoi. Fra una tappa e l'altra prendi un potenziamento.
       </p>
       {error && (
         <p className="notice notice-error" role="alert">
           {error}
         </p>
       )}
+      <fieldset className="arena-missions">
+        <legend>Missione</legend>
+        <div className="arena-mission-list">
+          {MISSION_IDS.map((id) => {
+            const m = MISSIONS[id];
+            return (
+              <label key={id} className={`card arena-mission is-${m.universe}`}>
+                <input type="radio" name="arena-mission" className="sr-only" checked={mission === id} onChange={() => setMission(id)} aria-describedby={`arena-mission-${id}`} />
+                <span className="small arena-mission-kind">
+                  {m.kind}
+                  {id === 'boss' && `: ${bossName}`}
+                </span>
+                <b>{m.title}</b>
+                <span id={`arena-mission-${id}`} className="small">
+                  {m.brief}
+                </span>
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
+      <h2 className="arena-subtitle">Con chi inizi?</h2>
+      <p className="help">
+        {drafted ? 'È la squadra della tua ultima partita.' : 'È una squadra di prova: finisci un draft per portare i tuoi eroi.'}
+      </p>
       <ul className="arena-cards">
         {team.map(({ hero, kit }, i) => (
           <li className="card arena-card" key={hero.id}>
             <div className="arena-card-head">
               <HeroAvatar hero={hero} size="lg" />
               <div>
-                <h2>{hero.name}</h2>
+                <h3>{hero.name}</h3>
                 <p className="small muted">{roleName(data, kit.role)}</p>
                 {kit.tagline && <p className="small">{kit.tagline}</p>}
               </div>
@@ -144,7 +172,10 @@ function Help() {
         in alto per cambiare eroe.
       </p>
       <p className="small">
-        Quando a terra compare una zona rossa, spostati prima che si riempia.
+        Quando a terra compare una zona rossa, spostati prima che si riempia: basta muoversi, anche a metà di un attacco. I capisquadra, quelli con la visiera ambra, colpiscono solo così.
+      </p>
+      <p className="small">
+        Chi sa volare passa sopra il vuoto e gli ostacoli bassi, ma lassù i nemici gli tirano addosso. I compagni che vedi combattere più in basso fanno solo atmosfera: gli eroi li comandi tu, uno alla volta.
       </p>
     </section>
   );
@@ -153,6 +184,7 @@ function Help() {
 type FightProps = {
   assets: Assets;
   team: Member[];
+  mission: Mission;
   bossName: string;
   start: number;
   calm: boolean;
@@ -162,7 +194,7 @@ type FightProps = {
   onExit: () => void;
 };
 
-function Fight({ assets, team, bossName, start, calm, onError, onAgain, onChoose, onExit }: FightProps) {
+function Fight({ assets, team, mission, bossName, start, calm, onError, onAgain, onChoose, onExit }: FightProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const numbers = useRef<HTMLDivElement>(null);
   const game = useRef<ArenaGame | null>(null);
@@ -186,6 +218,7 @@ function Fight({ assets, team, bossName, start, calm, onError, onAgain, onChoose
         assets,
         team: team.map(({ hero, kit }) => ({ kit, stats: hero.stats })),
         start,
+        mission: mission.id,
         seed: String(Date.now()),
         calm,
         onHud: setHud,
@@ -214,6 +247,7 @@ function Fight({ assets, team, bossName, start, calm, onError, onAgain, onChoose
 
   const controls = () => game.current?.controls;
   const { kit } = team[hud?.active ?? start];
+  const choosing = hud?.phase === 'choice';
   const full = (hud?.charge ?? 0) >= 100;
 
   return (
@@ -266,22 +300,7 @@ function Fight({ assets, team, bossName, start, calm, onError, onAgain, onChoose
                 );
               })}
             </ul>
-            <div className="arena-status" role="status">
-              {hud.boss ? (
-                <>
-                  <b>{bossName}</b>
-                  <Bar className="arena-boss" value={hud.boss.hp / hud.boss.max} />
-                </>
-              ) : hud.phase === 'pause' ? (
-                <b>{hud.wave === WAVES.length ? `Arriva ${bossName}` : `Ondata ${hud.wave + 1}`}</b>
-              ) : (
-                hud.phase === 'fight' && (
-                  <span>
-                    Ondata {hud.wave + 1}/{WAVES.length} · {hud.enemies} {hud.enemies === 1 ? 'nemico' : 'nemici'}
-                  </span>
-                )
-              )}
-            </div>
+            <Status hud={hud} mission={mission} bossName={bossName} />
             <button type="button" className="arena-pause" onClick={() => setPaused(true)} aria-label="Pausa">
               II
             </button>
@@ -289,22 +308,22 @@ function Fight({ assets, team, bossName, start, calm, onError, onAgain, onChoose
 
           <div className="arena-buttons">
             {full && (
-              <button type="button" className="arena-btn arena-finisher" onPointerDown={() => controls()?.pressCast(3)}>
+              <button type="button" className={`arena-btn arena-finisher${hud.moves[3].plus ? ' is-plus' : ''}`} onPointerDown={() => controls()?.pressCast(3)}>
                 <span aria-hidden="true">{kit.finisher.icon}</span>
                 <span className="arena-btn-name">{kit.finisher.name}</span>
                 <kbd>{KEYS[3]}</kbd>
               </button>
             )}
             {kit.moves.map((m, i) => {
-              const left = hud.cooldowns[i];
+              const { left, wait, plus } = hud.moves[i];
               return (
                 <button
                   type="button"
                   key={m.name}
-                  className={`arena-btn arena-move arena-move-${i}${left > 0 ? ' is-waiting' : ''}`}
-                  style={{ '--left': left / m.cooldown }}
+                  className={`arena-btn arena-move arena-move-${i}${left > 0 ? ' is-waiting' : ''}${plus ? ' is-plus' : ''}`}
+                  style={{ '--left': left / wait }}
                   onPointerDown={() => controls()?.pressCast(i as CastSlot)}
-                  aria-label={`${m.name}${left > 0 ? `, pronta fra ${Math.ceil(left)} secondi` : ''}`}
+                  aria-label={`${m.name}${plus ? ' migliorata' : ''}${left > 0 ? `, pronta fra ${Math.ceil(left)} secondi` : ''}`}
                 >
                   <span aria-hidden="true">{left > 0 ? Math.ceil(left) : m.icon}</span>
                   <span className="arena-btn-name">{m.name}</span>
@@ -329,20 +348,42 @@ function Fight({ assets, team, bossName, start, calm, onError, onAgain, onChoose
             </button>
           </div>
 
+          {choosing && !paused && <Choice key={hud.boons.length} step={`${mission.step} ${hud.wave} di ${countedWaves(mission)} superata`} cards={hud.offer} team={team} onPick={(i) => controls()?.pressCard(i)} />}
+
           {(over ? result : paused) && (
             <div className="arena-veil">
               {/* Il focus va al riquadro e non a un pulsante, che Spazio (l'attacco) premerebbe per sbaglio. */}
               <section ref={focusPanel} tabIndex={-1} className="card arena-panel" role="dialog" aria-modal="true" aria-labelledby="arena-panel-title">
                 <h2 id="arena-panel-title" className={hud.phase === 'won' ? 'is-win' : hud.phase === 'lost' ? 'is-loss' : undefined}>
-                  {hud.phase === 'won' ? 'Arena ripulita!' : hud.phase === 'lost' ? 'Squadra a terra' : 'Pausa'}
+                  {hud.phase === 'won' ? mission.won : hud.phase === 'lost' ? (hud.ward?.hp === 0 ? `${WARD_NAME} è caduto` : 'Squadra a terra') : 'Pausa'}
                 </h2>
                 {over ? (
                   <p>
                     {hud.kos} nemici sconfitti in {clock(hud.time)}
-                    {hud.phase === 'won' ? ` · ${hud.heroes.filter((h) => !h.dead).length} eroi ancora in piedi` : hud.boss ? ` · a ${bossName} restava il ${Math.ceil((hud.boss.hp / hud.boss.max) * 100)}% della vita` : ''}
+                    {hud.phase === 'won' ? ` · ${hud.heroes.filter((h) => !h.dead).length} eroi ancora in piedi` : hud.boss ? ` · a ${bossName} restava il ${Math.ceil((hud.boss.hp / hud.boss.max) * 100)}% della vita` : ` · ${mission.step} ${hud.wave + 1} di ${countedWaves(mission)}`}
                   </p>
                 ) : (
-                  <Help />
+                  <>
+                    <p>
+                      <b>{mission.goal}.</b> {mission.brief}
+                    </p>
+                    <Help />
+                  </>
+                )}
+                {hud.boons.length > 0 && (
+                  <section className="arena-owned" aria-label="Potenziamenti presi">
+                    <ul>
+                      {hud.boons.map((card, i) => {
+                        const { icon, name } = describeCard(card, team.map((m) => m.kit));
+                        return (
+                          <li key={i} className="small">
+                            <span aria-hidden="true">{icon}</span> {name}
+                            {card.id === 'move' && ` (${team[card.slot].hero.name})`}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </section>
                 )}
                 <div className="actions">
                   {!over && (
@@ -354,7 +395,7 @@ function Fight({ assets, team, bossName, start, calm, onError, onAgain, onChoose
                     Ricomincia
                   </button>
                   <button type="button" className="btn" onClick={onChoose}>
-                    Cambia eroe iniziale
+                    Cambia missione o eroe
                   </button>
                   <button type="button" className="btn" onClick={onExit}>
                     Esci
@@ -366,6 +407,102 @@ function Fight({ assets, team, bossName, start, calm, onError, onAgain, onChoose
         </>
       )}
     </main>
+  );
+}
+
+/** In alto al centro: a che punto è la missione e che cosa fare adesso. */
+function Status({ hud, mission, bossName }: { hud: Hud; mission: Mission; bossName: string }) {
+  const { crystals, ward } = hud;
+  const total = countedWaves(mission);
+  if (hud.phase === 'pause') {
+    return (
+      <div className="arena-status" role="status">
+        <b>{hud.cardsDue ? `${mission.step} ${hud.wave} superata` : hud.wave === total ? `Arriva ${bossName}` : `${mission.step} ${hud.wave + 1}`}</b>
+        {hud.wave === 0 && <span className="arena-hint">{mission.goal}</span>}
+      </div>
+    );
+  }
+  if (hud.phase !== 'fight') return <div className="arena-status" role="status" />;
+  if (hud.boss) {
+    return (
+      <div className="arena-status" role="status">
+        <b>{bossName}</b>
+        <Bar className="arena-boss" value={hud.boss.hp / hud.boss.max} />
+      </div>
+    );
+  }
+  const now = `${mission.step} ${hud.wave + 1}/${total}`;
+  return (
+    <div className="arena-status" role="status">
+      {crystals ? (
+        <>
+          <span>
+            {now} · Cristalli {crystals.done}/{crystals.total}
+          </span>
+          <span className="arena-hint">{crystals.inHand ? 'Portalo al portale' : 'Raccogli un cristallo'}</span>
+        </>
+      ) : ward ? (
+        <>
+          <span>{now}</span>
+          <span className={`arena-hint${ward.alarm ? ' is-alarm' : ''}`}>{ward.alarm ? `Allontana i nemici da ${WARD_NAME}!` : `${WARD_NAME} ripara il quadro`}</span>
+          <span className="arena-gauges" aria-hidden="true">
+            <span>Vita</span>
+            <Bar className="arena-gauge" value={ward.hp / ward.max} />
+            <span>Quadro</span>
+            <Bar className="arena-gauge is-work" value={ward.work} />
+          </span>
+        </>
+      ) : (
+        <span>
+          {now} · {hud.enemies} {hud.enemies === 1 ? 'nemico' : 'nemici'}
+        </span>
+      )}
+    </div>
+  );
+}
+
+/** Scelta fra tre potenziamenti: tutto aspetta. I tasti 1–3 li legge `Controls`. */
+function Choice({ step, cards, team, onPick }: { step: string; cards: Card[]; team: Member[]; onPick: (index: number) => void }) {
+  // Chi sta ancora premendo i tasti non deve prenderne una per sbaglio.
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setReady(true), CARD_DELAY * 1000 + 100);
+    return () => clearTimeout(timer);
+  }, []);
+  const kits = team.map((m) => m.kit);
+  return (
+    <div className="arena-veil">
+      <section ref={focusPanel} tabIndex={-1} className="card arena-panel arena-choice" role="dialog" aria-modal="true" aria-labelledby="arena-choice-title">
+        <p className="small muted">{step}</p>
+        <h2 id="arena-choice-title">Scegli un potenziamento</h2>
+        <ul>
+          {cards.map((card, i) => {
+            const { name, icon, help, base } = describeCard(card, kits);
+            const owner = card.id === 'move' ? team[card.slot].hero : null;
+            return (
+              <li key={i}>
+                <button type="button" className={`arena-boon${owner ? ' is-move' : ''}`} disabled={!ready} onClick={() => onPick(i)}>
+                  {owner ? (
+                    <HeroAvatar hero={owner} size="md" />
+                  ) : (
+                    <span className="arena-boon-icon" aria-hidden="true">
+                      {icon}
+                    </span>
+                  )}
+                  <span className="arena-boon-text">
+                    <span className="small muted">{owner ? owner.name : 'Tutta la squadra'}</span>
+                    <b>{name}</b>
+                    {base && <span className="small muted">{base}</span>}
+                    <span className="small">{help}</span>
+                  </span>
+                  <kbd aria-hidden="true">{i + 1}</kbd>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    </div>
   );
 }
 

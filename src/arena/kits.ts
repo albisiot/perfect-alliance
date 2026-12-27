@@ -1,5 +1,5 @@
 /**
- * Chi combatte nell'arena (D-091, D-092): qualsiasi eroe del catalogo, gli sgherri e il boss.
+ * Chi combatte nell'arena (D-091, D-092, D-096): qualsiasi eroe del catalogo, gli sgherri e il boss.
  *
  * Tutto parte dal catalogo: l'attacco base viene dal ruolo avuto nel draft, le tre mosse dai poteri dell'eroe
  * (`moves.ts`), la mossa finale dalla sua abilità speciale; vita, velocità e danni dalle statistiche. Le mosse sono
@@ -73,8 +73,8 @@ export type Strike = { clip: string; rate: number; duration: number; at: number;
 /** Attacco base per ruolo: è il ruolo a dire come si combatte, i poteri aggiungono le mosse. */
 export const BASICS: Record<Role, Strike[]> = {
   tank: [
-    { clip: 'Melee_Hook', rate: 0.75, duration: 0.72, at: 0.4, damage: 17, reach: 2.7, arc: 130, knock: 5, stagger: 0.45 },
-    { clip: 'OverhandThrow', rate: 1, duration: 0.85, at: 0.44, damage: 25, reach: 3, arc: 150, knock: 8, stagger: 0.6 },
+    { clip: 'Melee_Hook', rate: 1, duration: 0.58, at: 0.3, damage: 15, reach: 2.7, arc: 130, knock: 5, stagger: 0.45 },
+    { clip: 'OverhandThrow', rate: 1.35, duration: 0.68, at: 0.33, damage: 22, reach: 3, arc: 150, knock: 8, stagger: 0.6 },
   ],
   assault: [
     { clip: 'Punch_Jab', rate: 1.6, duration: 0.3, at: 0.12, damage: 9, reach: 2.1, arc: 100, knock: 2, stagger: 0.3 },
@@ -106,9 +106,18 @@ export const MEND = 0.45;
 /** Lo specialista colpisce più forte alle spalle. */
 export const BACKSTAB = 1.5;
 
+/** Come vola chi ha il volo fra i poteri: con le ali, spinto da un motore, da solo a braccio teso, sospeso a mezz'aria. */
+export type Flight = 'wings' | 'jet' | 'soar' | 'float';
+const FLIGHTS: Record<string, Flight> = {
+  volo_alato: 'wings', ali_biologiche: 'wings', trasformazione_in_sciame: 'wings', volo_per_propulsione: 'jet', volo: 'soar', levitazione: 'float',
+};
+export const flightOf = (hero: Pick<HeroVariant, 'powers'>): Flight | undefined => hero.powers.map((p) => FLIGHTS[p.powerId]).find(Boolean);
+
 export type ArenaHero = {
   heroId: string;
   role: Role;
+  /** Vola: passa sopra il vuoto e gli ostacoli bassi. */
+  flies?: Flight;
   /** Danno dell'attacco base: con la forza o con il potere (Voltaria picchia con le scariche). */
   basicKind: DamageKind;
   radius: number;
@@ -157,7 +166,7 @@ const HAND_MADE: Omit<ArenaHero, 'fit' | 'role'>[] = [
     moves: [
       {
         powerId: 'controllo_della_roccia', name: 'Cresta di roccia', icon: '⛰', help: 'Fa spuntare una fila di rocce che butta a terra.',
-        cooldown: 5.5, clip: 'OverhandThrow', rate: 1.1, duration: 0.8, at: 0.4, kind: 'physical',
+        cooldown: 5.5, clip: 'OverhandThrow', rate: 1.65, duration: 0.52, at: 0.27, kind: 'physical',
         effect: { type: 'line', look: 'rocks', length: 9.5, width: 2.4, damage: 26, down: 1.6 },
       },
       {
@@ -167,13 +176,13 @@ const HAND_MADE: Omit<ArenaHero, 'fit' | 'role'>[] = [
       },
       {
         powerId: 'autosostentamento', name: 'Acqua di fonte', icon: '✚', help: 'Recupera un terzo della vita, un po’ alla volta.',
-        cooldown: 16, clip: 'Chest_Open', rate: 1.6, duration: 0.6, at: 0.3, kind: 'physical',
+        cooldown: 16, clip: 'Chest_Open', rate: 2.4, duration: 0.4, at: 0.2, kind: 'physical',
         effect: { type: 'regen', share: 0.33, time: 4 },
       },
     ],
     finisher: {
       powerId: null, name: 'Mille anni di roccia', icon: '✸', help: 'Terremoto: colpisce e stordisce tutti in un’area enorme.',
-      cooldown: 0, clip: 'OverhandThrow', rate: 0.6, duration: 1.3, at: 0.73, kind: 'physical',
+      cooldown: 0, clip: 'OverhandThrow', rate: 0.88, duration: 0.9, at: 0.5, kind: 'physical',
       effect: { type: 'nova', radius: 10, damage: 75, stun: 2.6, knock: 7 },
     },
   },
@@ -239,24 +248,25 @@ const THIRD: Record<Role, { name: string; form: keyof typeof FORMS }> = {
 };
 
 const FINISHERS: Record<'nova' | 'bolts' | 'blades' | 'storm' | 'rescue', Pick<Move, 'help' | 'clip' | 'rate' | 'duration' | 'at' | 'effect'>> = {
-  nova: { help: 'Colpisce e stordisce tutti in un’area enorme.', clip: 'OverhandThrow', rate: 0.6, duration: 1.3, at: 0.73, effect: { type: 'nova', radius: 10, damage: 75, stun: 2.6, knock: 7 } },
+  nova: { help: 'Colpisce e stordisce tutti in un’area enorme.', clip: 'OverhandThrow', rate: 0.88, duration: 0.9, at: 0.5, effect: { type: 'nova', radius: 10, damage: 75, stun: 2.6, knock: 7 } },
   bolts: { help: 'Dodici colpi dal cielo sui nemici intorno.', clip: 'Spell_Simple_Enter', rate: 0.6, duration: 2.1, at: 0.4, effect: { type: 'flurry', style: 'bolts', strikes: 12, every: 0.14, radius: 13, damage: 22 } },
   blades: { help: 'Compare accanto ai nemici, uno dopo l’altro, e li colpisce.', clip: 'Sword_Regular_A', rate: 1.6, duration: 1.75, at: 0.2, effect: { type: 'flurry', style: 'blades', strikes: 9, every: 0.16, radius: 14, damage: 30 } },
-  storm: { help: 'Ferma a lungo tutti i nemici dell’arena.', clip: 'Spell_Simple_Enter', rate: 0.8, duration: 1.2, at: 0.6, effect: { type: 'nova', radius: 15, damage: 55, stun: 4.2, knock: 0 } },
-  rescue: { help: 'Respinge i nemici, cura tutta la squadra e rialza chi è a terra.', clip: 'Spell_Simple_Enter', rate: 0.8, duration: 1.2, at: 0.6, effect: { type: 'rescue', radius: 9, damage: 45, stun: 2, share: 0.45 } },
+  storm: { help: 'Ferma a lungo tutti i nemici dell’arena.', clip: 'Spell_Simple_Enter', rate: 1.2, duration: 0.8, at: 0.4, effect: { type: 'nova', radius: 15, damage: 55, stun: 4.2, knock: 0 } },
+  rescue: { help: 'Respinge i nemici, cura tutta la squadra e rialza chi è a terra.', clip: 'Spell_Simple_Enter', rate: 1.2, duration: 0.8, at: 0.4, effect: { type: 'rescue', radius: 9, damage: 45, stun: 2, share: 0.45 } },
 };
 
-const words = (b: Body, strength: number) =>
-  [b.speed > 6.3 ? 'veloce' : b.speed < 5.1 ? 'lento' : null, strength > 1.25 ? 'potentissimo' : strength < 0.95 ? 'colpisce piano' : null, b.maxHp > 180 ? 'resistentissimo' : b.maxHp < 125 ? 'fragile' : null]
+const words = (b: Body, strength: number, flies?: Flight) =>
+  [flies && 'vola', b.speed > 6.3 ? 'veloce' : b.speed < 5.1 ? 'lento' : null, strength > 1.25 ? 'potentissimo' : strength < 0.95 ? 'colpisce piano' : null, b.maxHp > 180 ? 'resistentissimo' : b.maxHp < 125 ? 'fragile' : null]
     .filter(Boolean)
     .join(', ');
 
 /** Come combatte un eroe del catalogo nel ruolo avuto in squadra. */
 export function arenaHero(data: GameData, hero: HeroVariant, role: Role): ArenaHero {
-  const fit = 0.35 + (0.7 * hero.roleAffinity[role]) / 100;
+  const fit = 0.1 + (0.97 * hero.roleAffinity[role]) / 100;
   const body = bodyFromStats(hero.stats);
   const own = HAND_MADE.find((k) => k.heroId === hero.id);
-  if (own) return { ...own, role, fit };
+  const flies = flightOf(hero);
+  if (own) return { ...own, role, fit, flies };
 
   const powers = hero.powers.map((p) => ({ ...data.powersById.get(p.powerId)!, mastery: p.mastery }));
   const forms = chooseForms(powers);
@@ -273,16 +283,16 @@ export function arenaHero(data: GameData, hero: HeroVariant, role: Role): ArenaH
   const distant = basicKind === 'power' || forms.some((f) => f === 'bolt' || f === 'beam');
   const finisher = FINISHERS[role === 'tank' ? 'nova' : role === 'strategist' ? 'storm' : role === 'support' ? 'rescue' : distant ? 'bolts' : 'blades'];
   return {
-    heroId: hero.id, role, basicKind, fit, radius: 0.45, tagline: words(body, Math.max(body.physical, body.power)), moves: moves.slice(0, 3) as [Move, Move, Move],
+    heroId: hero.id, role, flies, basicKind, fit, radius: 0.45, tagline: words(body, Math.max(body.physical, body.power), flies), moves: moves.slice(0, 3) as [Move, Move, Move],
     finisher: { ...finisher, powerId: null, name: hero.specialName, icon: '✸', cooldown: 0, kind: basicKind, color: moves.find((m) => m.color)?.color },
   };
 }
 
-/** Squadra di prova per chi entra dalla home senza aver finito un draft. */
+/** Squadra di prova per chi entra dalla home senza aver finito un draft: due volano. */
 export const DEMO_TEAM: { heroId: string; role: Role }[] = [
   { heroId: 'voltaria-overload', role: 'assault' },
   { heroId: 'golem-di-fonte', role: 'tank' },
   { heroId: 'lama-neon', role: 'specialist' },
-  { heroId: 'silenzio', role: 'strategist' },
-  { heroId: 'sorella-lumen', role: 'support' },
+  { heroId: 'barbagianni', role: 'strategist' },
+  { heroId: 'lucerna', role: 'support' },
 ];

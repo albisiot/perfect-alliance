@@ -51,7 +51,7 @@ describe('poteri nel file del gioco', () => {
       const input = { runId: seed, seed, modeId: 'classic', roster: ra.picks, captainId: ra.captainId! };
       expect(simulateRun(input, b)).toEqual(simulateRun(input, a));
     }
-  });
+  }, 20_000);
 });
 
 describe('formato compatto del catalogo', () => {

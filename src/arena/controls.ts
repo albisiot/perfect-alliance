@@ -26,6 +26,8 @@ export class Controls {
   private readonly held = new Set<string>();
   private cast: CastSlot | null = null;
   private swap: number | null = null;
+  /** Carta scelta fra un'ondata e l'altra: i tasti 1–3 valgono per il cambio o per la carta, secondo il momento. */
+  private pick: number | null = null;
 
   constructor(private readonly onPause: () => void) {
     window.addEventListener('keydown', this.down);
@@ -46,6 +48,9 @@ export class Controls {
   pressSwap(slot: number) {
     this.swap = slot;
   }
+  pressCard(index: number) {
+    this.pick = index;
+  }
 
   private readonly down = (e: KeyboardEvent) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -61,7 +66,7 @@ export class Controls {
       if (e.code === 'Space' && !e.repeat) this.tap = TAP_STEPS;
       e.preventDefault();
     } else if (!e.repeat && e.code in CAST_KEYS) this.cast = CAST_KEYS[e.code];
-    else if (!e.repeat && e.code in SWAP_KEYS) this.swap = SWAP_KEYS[e.code];
+    else if (!e.repeat && e.code in SWAP_KEYS) this.swap = this.pick = SWAP_KEYS[e.code];
   };
   private readonly up = (e: KeyboardEvent) => void this.held.delete(e.code);
   /** Lascia tutto: cambiando finestra il rilascio dei tasti non arriva. */
@@ -70,7 +75,7 @@ export class Controls {
     this.stick = { x: 0, z: 0 };
     this.attackHeld = false;
     this.tap = 0;
-    this.cast = this.swap = null;
+    this.cast = this.swap = this.pick = null;
   };
 
   read(): Input {
@@ -80,8 +85,8 @@ export class Controls {
       z += MOVE_KEYS[code]?.z ?? 0;
     }
     const n = Math.hypot(x, z);
-    const input: Input = { move: n > 1 ? { x: x / n, z: z / n } : { x, z }, attack: this.attackHeld || this.held.has('Space') || this.tap > 0, cast: this.cast, swap: this.swap };
-    this.cast = this.swap = null;
+    const input: Input = { move: n > 1 ? { x: x / n, z: z / n } : { x, z }, attack: this.attackHeld || this.held.has('Space') || this.tap > 0, cast: this.cast, swap: this.swap, pick: this.pick };
+    this.cast = this.swap = this.pick = null;
     this.tap = Math.max(0, this.tap - 1);
     return input;
   }

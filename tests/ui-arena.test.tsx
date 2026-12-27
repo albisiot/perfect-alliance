@@ -1,13 +1,14 @@
 // @vitest-environment happy-dom
 // @vitest-environment-options {"url": "http://localhost/?dev"}
 /**
- * Arena 3D (D-091, D-092): ingresso dalla home e dai risultati in modalità sviluppo, scelta dell'eroe e comandi. La grafica 3D non c'è nel
- * browser simulato: i modelli sono finti e la scena si prova a mano. Che i giocatori non la vedano è in ui-player.
+ * Arena 3D (D-091, D-092, D-094): ingresso dalla home e dai risultati in modalità sviluppo, scelta della missione e dell'eroe, comandi. La grafica 3D
+ * non c'è nel browser simulato: i modelli sono finti e la scena si prova a mano. Che i giocatori non la vedano è in ui-player.
  */
 import { cleanup, fireEvent, screen } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Controls } from '../src/arena/controls.ts';
 import { DEMO_TEAM } from '../src/arena/kits.ts';
+import { MISSIONS, MISSION_IDS } from '../src/arena/missions.ts';
 import { getHero } from '../src/domain/catalog.ts';
 import { realData } from './helpers.ts';
 import { heading, openGame, playButton, playToResults, resetBrowser, WHOLE_GAME_TIMEOUT } from './ui-helpers.tsx';
@@ -50,6 +51,21 @@ describe('arena 3D', () => {
     expect(heading()).toBe(results);
   });
 
+  it('si sceglie una missione su tre, e chi legge lo schermo a voce ne sente titolo e spiegazione', async () => {
+    const user = openGame();
+    await user.click(screen.getByRole('button', { name: "Entra nell'arena" }));
+    await screen.findByRole('button', { name: 'Inizia con Voltaria' }, { timeout: 5000 });
+    expect(screen.getByRole('group', { name: 'Missione' })).toBeTruthy();
+    const options = screen.getAllByRole<HTMLInputElement>('radio');
+    expect(options.map((o) => o.checked)).toEqual([true, false, false]);
+    MISSION_IDS.forEach((id, i) => {
+      expect(options[i].closest('label')!.textContent).toContain(MISSIONS[id].title);
+      expect(document.getElementById(options[i].getAttribute('aria-describedby')!)!.textContent).toBe(MISSIONS[id].brief);
+    });
+    await user.click(screen.getByText(MISSIONS.protect.title));
+    expect(options.map((o) => o.checked)).toEqual([false, true, false]);
+  });
+
   it('se il dispositivo non ha la grafica 3D lo dice e resta sulla scelta', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const user = openGame();
@@ -85,7 +101,11 @@ describe('comandi dell’arena', () => {
     key('KeyE');
     key('Digit5');
     expect(c.read()).toMatchObject({ cast: 1, swap: 4 });
-    expect(c.read()).toMatchObject({ cast: null, swap: null });
+    // Fra un'ondata e l'altra gli stessi numeri scelgono il potenziamento.
+    key('Digit2');
+    expect(c.read()).toMatchObject({ pick: 1 });
+    expect(c.read().pick).toBeNull();
+    expect(c.read()).toMatchObject({ cast: null, swap: null, pick: null });
     key('KeyE', { repeat: true });
     expect(c.read().cast).toBeNull();
     key('Escape');
@@ -108,6 +128,6 @@ describe('comandi dell’arena', () => {
     key('Space');
     c.stick = { x: 0, z: 1 };
     window.dispatchEvent(new Event('blur'));
-    expect(c.read()).toEqual({ move: { x: 0, z: 0 }, attack: false, cast: null, swap: null });
+    expect(c.read()).toEqual({ move: { x: 0, z: 0 }, attack: false, cast: null, swap: null, pick: null });
   });
 });

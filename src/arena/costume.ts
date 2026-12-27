@@ -168,6 +168,17 @@ export function face(c: Costume, body: 'm' | 'f', brow: number, iris: number, gl
 const SKIN_LIGHT = 0xe8b698;
 const SKIN_DARK = 0x6b4030;
 
+/** Sgherro del Cartello Cromo: tuta scura, maschera con la visiera accesa, sfollagente. */
+function trooper(c: Costume, bodies: Bodies, visor: number) {
+  c.body(bodies.m, {
+    head: 0x9aa0b4, neck: 0x2b2440, chest: 0x3d3358, hips: 0x2b2440, upperArm: 0x3d3358, forearm: 0x9aa0b4, hand: 0x201a30,
+    thigh: 0x2b2440, shin: 0x9aa0b4, foot: 0x201a30, joints: 0x5b4a86, jointGlow: 0,
+  });
+  c.piece(new THREE.CylinderGeometry(0.108, 0.108, 0.032, 16, 1, true, -1.15, 2.3), 'Head', visor, { at: [0, 1.71, 0.014], glow: 1.2 });
+  c.piece(new THREE.CylinderGeometry(0.022, 0.022, 0.78, 8), 'hand_r', 0x9aa0b4, { at: [-0.8, 1.415, 0.22], turn: [Math.PI / 2, 0, 0] });
+  c.piece(new THREE.CylinderGeometry(0.045, 0.045, 0.14, 8), 'hand_r', visor, { at: [-0.8, 1.415, 0.58], turn: [Math.PI / 2, 0, 0], glow: 0.5 });
+}
+
 /** Costumi scritti a mano: gli eroi del prototipo, gli sgherri e il boss. */
 export const HAND_COSTUMES: Record<string, (c: Costume, bodies: Bodies) => void> = {
   // Tuta verde petrolio e bianca, bordi arancio, ricci rossi: come nel ritratto.
@@ -251,15 +262,51 @@ export const HAND_COSTUMES: Record<string, (c: Costume, bodies: Bodies) => void>
     moss('lowerarm_l', [0.6, 1.59, -0.06], [0.1, 0.04, 0.1]);
   },
 
-  // Bassa manovalanza del Cartello Cromato: tuta scura, casco cromato con visiera rossa e un tubo in mano.
-  sgherro: (c, bodies) => {
+  // Bassa manovalanza del Cartello Cromo: tuta scura, casco cromato con visiera rossa e un tubo in mano.
+  sgherro: (c, bodies) => trooper(c, bodies, 0xff3b4f),
+
+  // Caposquadra: visiera ambra, spallacci, piastra sul petto e una mazza vera.
+  caposquadra: (c, bodies) => {
+    trooper(c, bodies, 0xffa52e);
+    for (const side of [-1, 1]) {
+      const bone = side < 0 ? 'upperarm_r' : 'upperarm_l';
+      c.piece(ball(1, 1), bone, 0x9aa0b4, { at: [side * 0.2, 1.47, -0.03], size: [0.12, 0.095, 0.12] });
+      c.piece(box(0.17, 0.025, 0.19), bone, 0xffa52e, { at: [side * 0.21, 1.42, -0.03], glow: 0.7 });
+    }
+    c.piece(box(0.27, 0.2, 0.05), 'spine_03', 0x9aa0b4, { at: [0, 1.36, 0.125], turn: [-0.12, 0, 0] });
+    c.piece(box(0.16, 0.03, 0.055), 'spine_03', 0xffa52e, { at: [0, 1.37, 0.13], turn: [-0.12, 0, 0], glow: 0.8 });
+    c.piece(new THREE.CylinderGeometry(0.1, 0.1, 0.24, 6), 'hand_r', 0x6b7188, { at: [-0.8, 1.415, 0.6], turn: [Math.PI / 2, 0, 0] });
+    c.piece(new THREE.CylinderGeometry(0.108, 0.108, 0.05, 6), 'hand_r', 0xffa52e, { at: [-0.8, 1.415, 0.6], turn: [Math.PI / 2, 0, 0], glow: 0.8 });
+  },
+
+  // Zik, il tecnico della stazione: alieno con la testa a bulbo, tre occhi, antenne e un secondo paio di braccia per gli attrezzi.
+  zik: (c, bodies) => {
+    const skin = 0x63d9a8, suit = 0xf08a24;
     c.body(bodies.m, {
-      head: 0x9aa0b4, neck: 0x2b2440, chest: 0x3d3358, hips: 0x2b2440, upperArm: 0x3d3358, forearm: 0x9aa0b4, hand: 0x201a30,
-      thigh: 0x2b2440, shin: 0x9aa0b4, foot: 0x201a30, joints: 0x5b4a86, jointGlow: 0,
-    });
-    c.piece(new THREE.CylinderGeometry(0.108, 0.108, 0.032, 16, 1, true, -1.15, 2.3), 'Head', 0xff3b4f, { at: [0, 1.71, 0.014], glow: 1.2 });
-    c.piece(new THREE.CylinderGeometry(0.022, 0.022, 0.78, 8), 'hand_r', 0x9aa0b4, { at: [-0.8, 1.415, 0.22], turn: [Math.PI / 2, 0, 0] });
-    c.piece(new THREE.CylinderGeometry(0.045, 0.045, 0.14, 8), 'hand_r', 0xff3b4f, { at: [-0.8, 1.415, 0.58], turn: [Math.PI / 2, 0, 0], glow: 0.5 });
+      head: skin, neck: skin, chest: suit, hips: 0x3a4152, upperArm: suit, forearm: 0xf4efe2, hand: skin,
+      thigh: suit, shin: 0x3a4152, foot: 0x232838, joints: 0xf4efe2, jointGlow: 0,
+    }, { skip: new Set([PART.head]) });
+    c.piece(ball(1, 3), 'Head', skin, { at: [0, 1.8, -0.02], size: [0.2, 0.185, 0.2] });
+    c.piece(ball(1, 2), 'Head', skin, { at: [0, 1.65, 0.03], size: [0.11, 0.09, 0.11] });
+    for (const [x, y, r] of [[-0.09, 1.78, 0.05], [0.09, 1.78, 0.05], [0, 1.875, 0.042]]) {
+      c.piece(ball(1, 2), 'Head', 0x10131f, { at: [x, y, 0.155], size: [r, r * 1.15, 0.03] });
+      c.piece(ball(1, 1), 'Head', 0xffffff, { at: [x + 0.016, y + 0.02, 0.183], size: [0.013, 0.013, 0.008], glow: 1 });
+    }
+    for (const s of [-1, 1]) {
+      c.piece(new THREE.CylinderGeometry(0.008, 0.013, 0.2, 6), 'Head', skin, { at: [s * 0.1, 2.03, -0.03], turn: [0, 0, -s * 0.4] });
+      c.piece(ball(1, 1), 'Head', 0xffe14a, { at: [s * 0.14, 2.12, -0.03], size: [0.03, 0.03, 0.03], glow: 1.4 });
+      // Braccia in più, con chiave inglese e torcia.
+      c.piece(new THREE.CylinderGeometry(0.028, 0.034, 0.24, 7), 'spine_02', skin, { at: [s * 0.21, 1.18, 0.06], turn: [0.5, 0, s * 1.05] });
+      c.piece(new THREE.CylinderGeometry(0.024, 0.028, 0.24, 7), 'spine_02', skin, { at: [s * 0.3, 1.15, 0.2], turn: [1.35, 0, 0] });
+    }
+    c.piece(box(0.035, 0.03, 0.24), 'spine_02', 0xb9c4d2, { at: [0.3, 1.18, 0.38] });
+    c.piece(new THREE.TorusGeometry(0.05, 0.018, 6, 10, Math.PI * 1.5), 'spine_02', 0xb9c4d2, { at: [0.3, 1.18, 0.53], turn: [Math.PI / 2, 0, 0] });
+    c.piece(new THREE.CylinderGeometry(0.035, 0.022, 0.15, 8), 'spine_02', 0x3a4152, { at: [-0.3, 1.18, 0.36], turn: [Math.PI / 2, 0, 0] });
+    c.piece(ball(1, 1), 'spine_02', 0x9fe8ff, { at: [-0.3, 1.18, 0.45], size: [0.035, 0.035, 0.02], glow: 1.6 });
+    // Bande chiare e zaino degli attrezzi.
+    c.piece(box(0.3, 0.035, 0.27), 'spine_03', 0xf4efe2, { at: [0, 1.3, 0], glow: 0.35 });
+    c.piece(box(0.24, 0.32, 0.13), 'spine_03', 0x3a4152, { at: [0, 1.34, -0.17] });
+    c.piece(box(0.16, 0.03, 0.02), 'spine_03', 0x7dffb0, { at: [0, 1.42, -0.24], glow: 1.2 });
   },
 
   // Martello: rasato, salopette da fonderia, spalla e braccio destro di ferro con la fornace accesa nelle fessure.

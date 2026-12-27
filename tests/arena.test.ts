@@ -1,21 +1,25 @@
-/** Arena 3D (D-091, D-092): eroi, mosse e regole del combattimento, senza grafica. */
+/** Arena 3D (D-091, D-092, D-093): eroi, mosse, potenziamenti e regole del combattimento, senza grafica. Le missioni sono in arena-missions. */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { BOONS, describeCard, drawCards, improve, TRAINED, type BoonId, type Card } from '../src/arena/boons.ts';
 import { arenaHero, bodyFromStats, BOSS_ID, DEMO_TEAM } from '../src/arena/kits.ts';
+import { countedWaves, MISSIONS } from '../src/arena/missions.ts';
 import { chooseForms, FORMS } from '../src/arena/moves.ts';
-import { activeHero, ARENA_RADIUS, boss, createWorld, NO_INPUT, rage, step, WAVES, type ArenaEvent, type Input, type World } from '../src/arena/world.ts';
+import { free } from '../src/arena/terrain.ts';
+import { activeHero, boss, CARD_DELAY, cooldownOf, createWorld, inZone, NO_INPUT, rage, step, type ArenaEvent, type Input, type World } from '../src/arena/world.ts';
 import { getHero } from '../src/domain/catalog.ts';
+import { streamFor } from '../src/domain/rng.ts';
 import { ROLES } from '../src/domain/types.ts';
 import { draftWith } from '../scripts/balance.ts';
-import { bot, casual, masher, play, teamFor } from './arena-bot.ts';
+import { bot, goodCard, masher, novice, ON_FOOT, play, teamFor } from './arena-bot.ts';
 import { realData } from './helpers.ts';
 
 const data = realData();
-const team = teamFor(data, DEMO_TEAM);
+const team = teamFor(data, ON_FOOT);
 const VOLTARIA = 0, GOLEM = 1, LAMA = 2, SILENZIO = 3, LUMEN = 4;
 
-/** Per i test che giocano molte partite intere: da soli durano 2–3 secondi, con tutti gli altri in parallelo anche 9. */
-const MANY_GAMES = 30_000;
+/** Per i test che giocano molte partite intere: da soli durano pochi secondi, con tutti gli altri in parallelo anche trenta. */
+const MANY_GAMES = 60_000;
 
 const input = (i: Partial<Input>): Input => ({ ...NO_INPUT, ...i });
 const run = (w: World, seconds: number, i: Input = NO_INPUT) => {
@@ -122,7 +126,7 @@ describe('movimento e attacco', () => {
     run(w, 1.5, input({ move: { x: -0.6, z: 0.8 } }));
     w.pauseLeft = 99;
     run(w, 5, input({ move: { x: -0.6, z: 0.8 } }));
-    expect(Math.hypot(activeHero(w).pos.x, activeHero(w).pos.z)).toBeLessThan(ARENA_RADIUS);
+    expect(free(MISSIONS.boss.map, activeHero(w).pos, activeHero(w).radius - 0.01)).toBe(true);
   });
 
   it('tenendo premuto attacco parte la serie di colpi e il terzo è quello pesante', () => {
@@ -135,6 +139,64 @@ describe('movimento e attacco', () => {
   it('colpendo a vuoto non succede niente', () => {
     const w = duel(GOLEM, 9);
     expect(run(w, 1, input({ attack: true })).filter((e) => e.type === 'hit')).toEqual([]);
+  });
+});
+
+describe('reattività', () => {
+  const away = input({ move: { x: 0, z: -1 } });
+
+  it('una mossa premuta mentre se ne fa un’altra parte appena si può', () => {
+    const w = duel(SILENZIO, 3);
+    const hero = activeHero(w);
+    step(w, input({ cast: 0 }));
+    const first = hero.action;
+    expect(first?.basic).toBeFalsy();
+    step(w, input({ cast: 1 }));
+    expect(hero.action).toBe(first);
+    run(w, 0.8);
+    expect(hero.cooldowns[1]).toBeGreaterThan(0);
+  });
+
+  it('partito il colpo basta muoversi per tornare liberi, ma non si picchia più in fretta', () => {
+    const w = duel(GOLEM, 9);
+    const hero = activeHero(w);
+    step(w, input({ cast: 0 }));
+    const { duration, hits } = hero.action!;
+    run(w, hits[0] + 0.12, away);
+    expect(hero.action).toBeNull();
+    expect(hits[0] + 0.12).toBeLessThan(duration);
+
+    const swings = (i: Input) => {
+      const d = duel(LAMA, 1.8);
+      let n = 0;
+      let last: unknown = null;
+      for (let t = 0; t < 180; t++) {
+        // Chi si muove alterna: un attimo attacca, un attimo cammina.
+        step(d, i === away ? (t % 12 < 6 ? input({ attack: true }) : away) : i);
+        const a = activeHero(d).action;
+        if (a && a !== last) n++;
+        last = a;
+      }
+      return n;
+    };
+    expect(swings(away)).toBeLessThanOrEqual(swings(input({ attack: true })));
+  });
+
+  it('dentro una zona rossa muoversi conta più dell’attacco tenuto premuto; andando verso il nemico si attacca', () => {
+    const inDanger = (move: { x: number; z: number }) => {
+      const w = duel(GOLEM, 2.4);
+      step(w, input({ attack: true }));
+      expect(activeHero(w).action).not.toBeNull();
+      w.zones.push({ owner: w.enemies[0].id, shape: 'circle', pos: { x: 0, z: 0 }, facing: 0, radius: 3, length: 0, time: 0, total: 5 });
+      run(w, 0.2, input({ attack: true, move }));
+      return activeHero(w).action;
+    };
+    expect(inDanger({ x: 0, z: -1 })).toBeNull();
+    expect(inDanger({ x: 0, z: 1 })).not.toBeNull();
+  });
+
+  it('nessuna mossa fa aspettare più di un terzo di secondo prima dell’effetto', () => {
+    for (const [name, f] of Object.entries(FORMS)) expect(f.at, name).toBeLessThanOrEqual(0.3);
   });
 });
 
@@ -325,6 +387,191 @@ describe('mosse ricavate dai poteri', () => {
   });
 });
 
+describe('potenziamenti', () => {
+  const kits = team.map((t) => t.kit);
+  /** Fa scegliere subito questa carta. */
+  const take = (w: World, card: Card) => {
+    const { phase } = w;
+    Object.assign(w, { phase: 'choice', offer: [card], offeredFor: 9 });
+    step(w, input({ pick: 0 }));
+    w.phase = phase;
+    return w;
+  };
+  const dealt = (w: World, i: Input, seconds: number) => {
+    step(w, i);
+    return [...w.events.splice(0), ...run(w, seconds)].reduce((n, e) => n + (e.type === 'hit' && !e.onHero ? e.amount : 0), 0);
+  };
+
+  it('dopo un’ondata tutto aspetta finché non si sceglie, e chi sta ancora premendo i tasti non sceglie per sbaglio', () => {
+    const w = fight();
+    w.enemies = [];
+    run(w, 1.2);
+    expect(w.phase).toBe('choice');
+    const time = w.time;
+    w.offeredFor = 0;
+    run(w, CARD_DELAY - 0.1, input({ pick: 1, attack: true, move: { x: 1, z: 0 } }));
+    expect(w.phase).toBe('choice');
+    run(w, 5);
+    expect([w.phase, w.time, w.boons]).toEqual(['choice', time, []]);
+    const card = w.offer[1];
+    step(w, input({ pick: 1 }));
+    expect([w.phase, w.boons]).toEqual(['pause', [card]]);
+    run(w, 2);
+    expect([w.phase, w.wave]).toEqual(['fight', 1]);
+  });
+
+  it('le tre carte sono una d’attacco, una di difesa e la mossa di un eroe in piedi; niente doppioni oltre il massimo', () => {
+    for (let i = 0; i < 60; i++) {
+      const rng = streamFor(`carte${i}`, 'arena');
+      const owned: Card[] = [];
+      for (let n = 0; n < 8; n++) {
+        const standing = kits.map((_, k) => k !== i % 5 || n % 2 === 0);
+        const cards = drawCards({ kits, standing, owned }, rng);
+        const [a, b, c] = cards;
+        expect(a.id !== 'move' && BOONS[a.id].side).toBe('attack');
+        expect(b.id !== 'move' && BOONS[b.id].side).toBe('guard');
+        // Con qualcuno a terra si può sempre rialzarlo, altrimenti la carta non serve.
+        expect(b.id === 'revive').toBe(standing.includes(false));
+        expect(c.id === 'move' && standing[c.slot]).toBe(true);
+        expect(owned).not.toContainEqual(c);
+        owned.push(cards[n % 3]);
+      }
+      for (const id of Object.keys(BOONS) as BoonId[]) expect(owned.filter((c) => c.id === id).length).toBeLessThanOrEqual(BOONS[id].max);
+    }
+  });
+
+  it('ogni mossa di ogni eroe si può migliorare: i numeri crescono, la ricarica cala e la carta lo dice', () => {
+    for (const hero of data.heroes) {
+      const kit = arenaHero(data, hero, 'support');
+      [...kit.moves, kit.finisher].forEach((m, i) => {
+        const plus = improve(m);
+        const at = `${hero.id} ${m.name}`;
+        expect(plus.effect, at).not.toEqual(m.effect);
+        if (i < 3) expect(plus.cooldown, at).toBeLessThan(m.cooldown);
+        const { name, help, base } = describeCard({ id: 'move', slot: 0, move: i as 0 }, [kit]);
+        expect([name, base], at).toEqual([`${m.name} +`, m.help]);
+        expect(help, at).toMatch(/^[A-Z].+\.$/);
+      });
+    }
+  });
+
+  it('la mossa migliorata vale solo per questo combattimento', () => {
+    const before = JSON.stringify(team.map((t) => t.kit));
+    const plain = dealt(duel(VOLTARIA, 4), input({ cast: 0 }), 0.3);
+    const w = take(duel(VOLTARIA, 4), { id: 'move', slot: VOLTARIA, move: 0 });
+    expect(dealt(w, input({ cast: 0 }), 0.3) / plain).toBeCloseTo(1.6 * TRAINED.damage, 1);
+    expect(JSON.stringify(team.map((t) => t.kit))).toBe(before);
+  });
+
+  it('con la mossa cresce anche il suo eroe, e solo lui', () => {
+    const w = fight(VOLTARIA);
+    const [mine, other] = [w.heroes[GOLEM].maxHp, w.heroes[LAMA].maxHp];
+    w.heroes[GOLEM].hp = 10;
+    take(w, { id: 'move', slot: GOLEM, move: 1 });
+    expect(w.heroes[GOLEM].maxHp / mine).toBeCloseTo(1 + TRAINED.hp, 1);
+    expect(w.heroes[GOLEM].hp).toBeGreaterThan(w.heroes[GOLEM].maxHp / 2);
+    expect(w.heroes[LAMA].maxHp).toBe(other);
+  });
+
+  it('nessuno dei tre tipi di carta è sempre quello sbagliato, e scegliere bene non rende meno', { timeout: MANY_GAMES }, () => {
+    const wins = (choose: (w: World) => number) => {
+      let n = 0;
+      for (let i = 0; i < 10; i++) if (play(teamFor(data, draftWith('random', `ARENA-${i}`).picks), `c${i}`, i % 5, (w) => (w.phase === 'choice' ? input({ pick: choose(w) }) : novice(w))).phase === 'won') n++;
+      return n;
+    };
+    const kinds = [0, 1, 2].map((i) => wins(() => i));
+    expect(Math.min(...kinds)).toBeGreaterThanOrEqual(3);
+    // Su 144 partite nelle tre missioni: 77, 89 e 88 prendendo sempre lo stesso tipo, 93 scegliendo.
+    expect(wins(goodCard)).toBeGreaterThanOrEqual(Math.min(...kinds));
+  });
+
+  it('danni, ricariche, vita, velocità e finale cambiano come dice la carta', () => {
+    const attack = input({ attack: true });
+    const plain = dealt(duel(GOLEM, 2), attack, 0.4);
+    expect(dealt(take(duel(GOLEM, 2), { id: 'power' }), attack, 0.4) / plain).toBeCloseTo(1.2, 1);
+    const chief = duel(GOLEM, 2);
+    chief.enemies[0].kind = 'chief';
+    expect(dealt(take(chief, { id: 'giant' }), attack, 0.4) / plain).toBeCloseTo(1.4, 1);
+
+    const w = fight();
+    const [hp, speed] = [w.heroes[GOLEM].maxHp, w.heroes[GOLEM].speed];
+    take(take(take(w, { id: 'haste' }), { id: 'vital' }), { id: 'swift' });
+    expect(cooldownOf(w, GOLEM, 1) / team[GOLEM].kit.moves[1].cooldown).toBeCloseTo(0.7);
+    expect(w.heroes[GOLEM].hp / hp).toBeCloseTo(1.25, 1);
+    expect(w.heroes[GOLEM].speed / speed).toBeCloseTo(1.2);
+
+    const [slow, fast] = [duel(GOLEM, 2), take(duel(GOLEM, 2), { id: 'charge' })];
+    for (const d of [slow, fast]) dealt(d, attack, 0.4);
+    expect(activeHero(fast).charge / activeHero(slow).charge).toBeCloseTo(1.6);
+  });
+
+  it('le mosse incendiano, gli attacchi curano e ogni terzo colpo lancia una scarica', () => {
+    const burning = take(duel(VOLTARIA, 4), { id: 'burn' });
+    const hit = dealt(burning, input({ cast: 0 }), 0.3);
+    const later = run(burning, 3.2).reduce((n, e) => n + (e.type === 'hit' ? e.amount : 0), 0);
+    expect(later / hit).toBeGreaterThan(0.35);
+    expect(later / hit).toBeLessThan(0.7);
+    expect(burning.enemies[0].burn).toBeNull();
+
+    const leech = take(duel(GOLEM, 2), { id: 'leech' });
+    activeHero(leech).hp = 50;
+    dealt(leech, input({ attack: true }), 0.4);
+    expect(activeHero(leech).hp).toBeGreaterThan(51);
+
+    const spark = take(duel(LAMA, 1.8), { id: 'spark' });
+    expect(run(spark, 1.3, input({ attack: true })).filter((e) => e.type === 'chain').length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('chi entra travolge i vicini ed è riparato, ma non a ogni cambio', () => {
+    const w = take(take(duel(VOLTARIA, 2), { id: 'entrance' }), { id: 'shelter' });
+    const swap = (slot: number) => {
+      step(w, input({ swap: slot }));
+      return [...w.events.splice(0), ...run(w, 1.2)].filter((e) => e.type === 'nova').length;
+    };
+    w.events = [];
+    expect(swap(GOLEM)).toBe(1);
+    expect(activeHero(w).shield).not.toBeNull();
+    expect(w.enemies[0].hp).toBeLessThan(1000);
+    const hp = w.enemies[0].hp;
+    expect(swap(LAMA)).toBe(0);
+    expect(activeHero(w).shield).toBeNull();
+    expect(w.enemies[0].hp).toBe(hp);
+  });
+
+  it('chi aspetta recupera di più, l’ultimo respiro salva una volta sola, i rinforzi rialzano i caduti, ogni KO accorcia le ricariche', () => {
+    const [plain, bench] = [fight(), take(fight(), { id: 'bench' })];
+    for (const w of [plain, bench]) {
+      w.enemies.forEach((e) => (e.wait = 99));
+      w.heroes[GOLEM].hp = 50;
+      run(w, 2);
+    }
+    expect((bench.heroes[GOLEM].hp - 50) / (plain.heroes[GOLEM].hp - 50)).toBeCloseTo(5);
+
+    const w = take(fight(), { id: 'breath' });
+    const die = () => {
+      const hero = activeHero(w);
+      hero.hp = 1;
+      hero.safe = 0;
+      w.enemies = [Object.assign(w.enemies[0], { pos: { x: hero.pos.x, z: hero.pos.z + 1.2 }, facing: Math.PI, wait: 0, action: null, hurt: 0, stun: 0, hp: 999 })];
+      run(w, 0.9);
+      return hero.dead;
+    };
+    expect(die()).toBe(false);
+    expect(activeHero(w).hp).toBeGreaterThan(activeHero(w).maxHp * 0.4);
+    expect(die()).toBe(true);
+    take(w, { id: 'revive' });
+    expect(w.heroes.every((h) => !h.dead)).toBe(true);
+
+    const m = take(duel(VOLTARIA, 2), { id: 'momentum' });
+    m.enemies.push({ ...m.enemies[0], id: 999, pos: { x: 9, z: 9 } });
+    m.enemies[0].hp = 1;
+    m.heroes[GOLEM].cooldowns = [5, 5, 5];
+    dealt(m, input({ attack: true }), 0.3);
+    expect(m.kos).toBe(1);
+    expect(m.heroes[GOLEM].cooldowns[0]).toBeLessThan(3.6);
+  });
+});
+
 describe('squadra, boss e partita', () => {
   it('si cambia eroe al volo; se uno cade entra il prossimo, senza più nessuno si perde', () => {
     const w = fight(VOLTARIA);
@@ -366,9 +613,12 @@ describe('squadra, boss e partita', () => {
 
   it('il boss arriva dopo le ondate, picchia di più con meno vita e resiste ai poteri di energia', () => {
     const w = fight(VOLTARIA);
-    for (let i = 0; i < WAVES.length; i++) {
+    for (let i = 0; i < countedWaves(MISSIONS.boss); i++) {
       w.enemies = [];
-      run(w, 3);
+      run(w, 1.5);
+      expect(w.phase).toBe('choice');
+      // Carta di difesa: quelle d'attacco cambierebbero i danni confrontati qui sotto.
+      run(w, 2.5, input({ pick: 1 }));
     }
     const b = boss(w)!;
     expect(b).toBeTruthy();
@@ -384,6 +634,42 @@ describe('squadra, boss e partita', () => {
       return [...only.events.splice(0), ...run(only, 0.3)].find((e) => e.type === 'hit')!.amount;
     };
     expect(boltOn('boss')).toBeLessThan(boltOn('grunt') * 0.8);
+  });
+
+  it('ogni colpo pesante di boss e capisquadra è annunciato a terra, e chi esce dalla zona non viene colpito', () => {
+    for (const kind of ['boss', 'chief'] as const) {
+      const shapes = new Set<string>();
+      for (const flee of [false, true]) {
+        const w = fight(GOLEM, `avviso${flee}`);
+        w.enemies = [Object.assign(w.enemies[0], { kind, radius: kind === 'boss' ? 0.95 : 0.6, hp: 1e6, maxHp: 1e6, pos: { x: 0, z: 2.4 }, wait: 0 })];
+        w.bossCalls = 9;
+        const hero = activeHero(w);
+        let heavy = 0;
+        for (let t = 0; t < 60 * 20; t++) {
+          Object.assign(hero, { hp: hero.maxHp, hurt: 0, safe: 0 });
+          const zone = w.zones[0];
+          if (zone) shapes.add(zone.shape);
+          const out = !!zone && !inZone(zone, hero.pos, hero.radius);
+          if (zone && flee && !out) hero.pos = { x: -hero.pos.x - 6 * Math.sign(hero.pos.x || 1), z: -9 * Math.sign(w.enemies[0].pos.z || 1) };
+          step(w, NO_INPUT);
+          for (const e of w.events.splice(0)) if (e.type === 'hit' && e.onHero && e.heavy) heavy++;
+        }
+        if (flee) expect(heavy, kind).toBe(0);
+        else expect(heavy, kind).toBeGreaterThan(3);
+      }
+      expect(shapes.has('circle'), kind).toBe(true);
+      if (kind === 'boss') expect(shapes.has('arc')).toBe(true);
+    }
+  });
+
+  it('i capisquadra arrivano dalla seconda ondata, prima del boss', () => {
+    const w = fight();
+    expect(w.enemies.filter((e) => e.kind === 'chief')).toEqual([]);
+    w.enemies = [];
+    run(w, 1.5);
+    run(w, 2.2, input({ pick: 0 }));
+    expect(w.enemies.filter((e) => e.kind === 'chief').length).toBe(MISSIONS.boss.waves[1].chiefs);
+    expect(w.enemies.length).toBe(MISSIONS.boss.waves[1].chiefs + MISSIONS.boss.waves[1].grunts);
   });
 
   it('stesso seed e stessi comandi, stesso combattimento', () => {
@@ -402,8 +688,8 @@ describe('squadra, boss e partita', () => {
     expect(play(team, 'fermo', 0, () => NO_INPUT).phase).toBe('lost');
   });
 
-  it('la squadra scelta bene nel draft rende molto più di quella scelta male, a parità di giocatore', { timeout: MANY_GAMES }, () => {
-    const games = (strategy: 'balanced' | 'worst') => Array.from({ length: 12 }, (_, i) => play(teamFor(data, draftWith(strategy, `ARENA-${i}`).picks), `s${i}`, i % 5, casual));
+  it('la squadra scelta bene nel draft rende molto più di quella scelta male, a parità di giocatore alle prime armi', { timeout: MANY_GAMES }, () => {
+    const games = (strategy: 'balanced' | 'worst') => Array.from({ length: 12 }, (_, i) => play(teamFor(data, draftWith(strategy, `ARENA-${i}`).picks), `s${i}`, i % 5, novice));
     expect(wins(games('balanced')) - wins(games('worst'))).toBeGreaterThanOrEqual(0.3);
   });
 });
