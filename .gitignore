@@ -16,5 +16,9 @@ Hero_Draft_Specifiche_Sviluppo_*.md
 # Nel gioco si usano le versioni ridotte in src/ui/portraits e src/ui/portraits-grandi.
 ritratti/
 
+# Modelli e animazioni originali dell'arena 3D (Quaternius, CC0, circa 16 MB): restano locali.
+# Nel gioco si usa src/arena/assets/personaggi.glb, generato con `npm run arena:assets`.
+modelli-3d/
+
 # Configurazione locale dell'editor/agente
 .claude/

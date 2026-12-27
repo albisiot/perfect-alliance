@@ -1,0 +1,456 @@
+/* Arena 3D (D-091). Si carica insieme alla schermata, non con il resto del gioco. */
+
+/* --- Scelta dell'eroe --- */
+.arena-cards {
+  list-style: none;
+  margin: 1rem 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+}
+.arena-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.arena-card .btn {
+  margin-top: auto;
+}
+.arena-card-head {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+.arena-card-head h2,
+.arena-card-head p {
+  margin: 0;
+}
+.arena-moves {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+.arena-moves li {
+  display: flex;
+  gap: 0.6rem;
+}
+.arena-move-icon {
+  flex: none;
+  width: 1.6rem;
+  text-align: center;
+  color: var(--accent-2);
+}
+.arena-moves .is-finisher .arena-move-icon {
+  color: var(--accent);
+}
+.arena-help p {
+  margin: 0.25rem 0;
+}
+.arena kbd,
+.arena-choose kbd {
+  font: 600 0.75em var(--font);
+  padding: 0.05em 0.4em;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface-2);
+}
+@media (pointer: coarse) {
+  .arena-only-keys {
+    display: none;
+  }
+}
+@media (pointer: fine) {
+  .arena-only-touch {
+    display: none;
+  }
+}
+
+/* --- Combattimento --- */
+html:has(.arena) {
+  overflow: hidden;
+  overscroll-behavior: none;
+  scrollbar-gutter: auto;
+}
+.arena {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: var(--bg);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+.arena-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.arena-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  font: 700 1.1rem var(--font-display);
+}
+.arena-numbers {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.arena-number {
+  position: absolute;
+  font: 900 1.05rem var(--font-display);
+  color: #fff;
+  text-shadow: 0 0 4px #000, 0 2px 0 #000;
+  transform: translate(-50%, -50%);
+  animation: arena-number 0.75s ease-out forwards;
+}
+.arena-number.is-heavy {
+  font-size: 1.55rem;
+  color: var(--warn);
+}
+.arena-number.is-hero {
+  color: var(--loss);
+}
+@keyframes arena-number {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.35);
+  }
+  25% {
+    transform: translate(-50%, -110%) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -230%) scale(0.9);
+  }
+}
+
+.arena-top {
+  position: absolute;
+  inset: 0 0 auto;
+  padding: calc(0.6rem + env(safe-area-inset-top)) calc(0.75rem + env(safe-area-inset-right)) 0 calc(0.75rem + env(safe-area-inset-left));
+  display: grid;
+  grid-template-columns: 1fr minmax(0, auto) 1fr;
+  gap: 0.75rem;
+  align-items: start;
+  pointer-events: none;
+}
+.arena-top button {
+  pointer-events: auto;
+}
+.arena-team {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 0.5rem;
+}
+.arena-hero {
+  position: relative;
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.25rem;
+  background: rgb(11 6 32 / 0.6);
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  opacity: 0.75;
+  cursor: pointer;
+}
+.arena-hero.is-active {
+  border-color: var(--accent-2);
+  opacity: 1;
+}
+.arena-hero.is-dead {
+  filter: grayscale(1);
+  opacity: 0.4;
+}
+.arena-key {
+  position: absolute;
+  top: -0.35rem;
+  left: -0.35rem;
+  width: 1.15rem;
+  font: 700 0.7rem/1.15rem var(--font);
+  text-align: center;
+  color: var(--text);
+  background: var(--surface-2);
+  border-radius: 4px;
+}
+.arena-bar {
+  display: block;
+  height: 6px;
+  background: rgb(0 0 0 / 0.6);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.arena-bar > span {
+  display: block;
+  height: 100%;
+  background: #4df0a0;
+  transform-origin: left;
+  transition: transform 0.15s;
+}
+.arena-bar.is-low > span {
+  background: var(--loss);
+}
+.arena-status {
+  justify-self: center;
+  text-align: center;
+  font: 700 0.95rem var(--font-display);
+  text-shadow: 0 1px 6px #000;
+}
+.arena-boss {
+  width: min(44vw, 26rem);
+  height: 10px;
+  margin-top: 0.35rem;
+}
+.arena-boss > span,
+.arena-boss.is-low > span {
+  background: linear-gradient(90deg, var(--accent), var(--warn));
+}
+.arena-pause {
+  justify-self: end;
+  width: 44px;
+  height: 44px;
+  font: 900 0.9rem var(--font-display);
+  color: var(--text);
+  background: rgb(11 6 32 / 0.6);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+/* Pulsanti: in fila sul computer, ad arco intorno all'attacco sul telefono. */
+.arena-buttons {
+  position: absolute;
+  right: 0;
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  left: 0;
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  gap: 1.1rem;
+  pointer-events: none;
+}
+.arena-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 4.6rem;
+  height: 4.6rem;
+  padding: 0;
+  font-size: 1.5rem;
+  color: var(--text);
+  background: rgb(22 13 51 / 0.82);
+  border: 2px solid var(--accent-2);
+  border-radius: 50%;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: pointer;
+}
+.arena-btn:active {
+  transform: scale(0.94);
+}
+.arena-btn.is-waiting {
+  color: var(--muted);
+  border-color: var(--border);
+}
+/* Ricarica: lo spicchio scuro si chiude quando la mossa torna pronta. */
+.arena-btn.is-waiting::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(rgb(0 0 0 / 0.65) calc(var(--left) * 360deg), transparent 0);
+  z-index: -1;
+}
+.arena-btn kbd {
+  font-size: 0.7rem;
+  position: absolute;
+  bottom: -0.55rem;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.arena-btn-name {
+  position: absolute;
+  bottom: calc(100% + 0.25rem);
+  width: 5.6rem;
+  font: 600 0.7rem var(--font);
+  text-align: center;
+  text-shadow: 0 1px 4px #000;
+}
+.arena-attack {
+  order: -1;
+  border-color: transparent;
+  background:
+    linear-gradient(#1f1445, #1f1445) padding-box,
+    conic-gradient(var(--accent) calc(var(--charge) * 360deg), var(--border) 0) border-box;
+  border-width: 5px;
+}
+.arena-finisher {
+  order: 1;
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  background: var(--accent);
+  box-shadow: 0 0 22px var(--accent-glow);
+  animation: arena-ready 0.9s ease-in-out infinite alternate;
+}
+.arena-finisher .arena-btn-name {
+  color: var(--text);
+}
+.arena-finisher kbd {
+  color: var(--text);
+}
+@keyframes arena-ready {
+  to {
+    box-shadow: 0 0 34px 6px var(--accent-glow);
+  }
+}
+.reduce-motion .arena-finisher {
+  animation: none;
+}
+
+.arena-stick {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .arena-btn kbd,
+  .arena-key,
+  .arena-btn-name {
+    display: none;
+  }
+  .arena-stick {
+    display: block;
+    position: absolute;
+    inset: 5.5rem 50% 0 0;
+    touch-action: none;
+  }
+  .arena-stick-base {
+    position: fixed;
+    width: 112px;
+    height: 112px;
+    margin: -56px 0 0 -56px;
+    display: grid;
+    place-items: center;
+    border: 2px solid rgb(46 230 255 / 0.5);
+    border-radius: 50%;
+    background: rgb(11 6 32 / 0.35);
+    pointer-events: none;
+  }
+  .arena-stick-base.is-idle {
+    position: absolute;
+    margin: 0;
+    left: calc(1.5rem + env(safe-area-inset-left));
+    bottom: calc(1.75rem + env(safe-area-inset-bottom));
+    opacity: 0.55;
+  }
+  .arena-stick-knob {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: rgb(46 230 255 / 0.55);
+  }
+  /* L'attacco sta sotto il pollice, le mosse in arco intorno, la finale sopra. */
+  .arena-buttons {
+    left: auto;
+    right: calc(1.1rem + env(safe-area-inset-right));
+    bottom: calc(1.4rem + env(safe-area-inset-bottom));
+    width: 11.6rem;
+    height: 11.6rem;
+    display: block;
+  }
+  .arena-btn {
+    position: absolute;
+    width: 3.7rem;
+    height: 3.7rem;
+  }
+  .arena-attack {
+    right: 0;
+    bottom: 0;
+    width: 5.6rem;
+    height: 5.6rem;
+    font-size: 2rem;
+  }
+  .arena-move-0 {
+    right: 6.4rem;
+    bottom: 0.1rem;
+  }
+  .arena-move-1 {
+    right: 5.3rem;
+    bottom: 4.5rem;
+  }
+  .arena-move-2 {
+    right: 0.6rem;
+    bottom: 6.4rem;
+  }
+  .arena-finisher {
+    right: 5rem;
+    bottom: 9.1rem;
+    width: 4rem;
+    height: 4rem;
+  }
+}
+
+/* In verticale i cinque ritratti si stringono e lo stato dell'ondata va sotto. */
+@media (max-width: 560px) {
+  .arena-team {
+    gap: 0.25rem;
+  }
+  .arena-hero {
+    padding: 0.15rem;
+  }
+  .arena-hero .avatar {
+    width: 2.6rem;
+    height: 2.6rem;
+  }
+  .arena-top {
+    grid-template-columns: 1fr auto;
+  }
+  .arena-status {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+  .arena-boss {
+    width: 70vw;
+  }
+}
+
+.arena-veil {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  overflow: auto;
+  background: rgb(11 6 32 / 0.6);
+  touch-action: auto;
+}
+.arena-panel:focus {
+  outline: none;
+}
+.arena-panel {
+  max-width: 34rem;
+  text-align: center;
+}
+.arena-panel .actions {
+  justify-content: center;
+}
+.arena-panel .arena-help {
+  text-align: left;
+}
+.arena-panel h2.is-win {
+  color: var(--win);
+}
+.arena-panel h2.is-loss {
+  color: var(--loss);
+}

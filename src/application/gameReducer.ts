@@ -8,7 +8,7 @@ import { DomainError, type GameData } from '../domain/catalog';
 import { canReroll, commitPick, createRun, getValidRoles, markSimulated, rerollOffer, setCaptain, setSpecial, type RunState } from '../domain/draft';
 import type { MissionType, Role } from '../domain/types';
 
-export type Screen = 'home' | 'draft' | 'confirmation' | 'simulating' | 'results' | 'catalog' | 'rules' | 'progress';
+export type Screen = 'home' | 'draft' | 'confirmation' | 'simulating' | 'results' | 'catalog' | 'rules' | 'progress' | 'arena';
 
 export type AppState = {
   screen: Screen;
@@ -34,7 +34,7 @@ export type Action =
   | { type: 'RESUME_RUN'; run: RunState }
   | { type: 'ABANDON_RUN' }
   | { type: 'REPLAY_SEED'; runId: string }
-  | { type: 'NAVIGATE'; screen: 'home' | 'catalog' | 'rules' | 'progress' }
+  | { type: 'NAVIGATE'; screen: 'home' | 'catalog' | 'rules' | 'progress' | 'arena' }
   | { type: 'DISMISS_ERROR' };
 
 export const initialAppState: AppState = { screen: 'home', run: null, selectedHeroId: null, selectedRole: null, result: null, error: null };

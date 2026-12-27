@@ -9,6 +9,7 @@ import { dailyMode, dailySeedFor, getMode, utcDay } from '../domain/modes';
 import { makeSeedString } from '../domain/rng';
 import { loadGameData } from '../domain/validation';
 import { GameContext, type GameContextValue } from './context';
+import { ArenaHost } from './screens/ArenaHost';
 import { CatalogScreen } from './screens/CatalogScreen';
 import { ConfirmationScreen } from './screens/ConfirmationScreen';
 import { DraftScreen } from './screens/DraftScreen';
@@ -181,6 +182,9 @@ function Game({ data }: { data: GameData }) {
       break;
     case 'progress':
       screen = <ProgressScreen />;
+      break;
+    case 'arena':
+      screen = <ArenaHost />;
       break;
     default:
       screen = <HomeScreen />;

@@ -180,4 +180,10 @@ describe('home e draft (versione dei giocatori)', () => {
     await user.click(screen.getByRole('button', { name: 'Home' }));
     expect(playButton()).toBeTruthy();
   });
+
+  it('l’arena 3D è un prototipo: ai giocatori non compare (D-091)', () => {
+    openGame();
+    expect(playButton()).toBeTruthy();
+    expect(screen.queryByText(/arena/i)).toBeNull();
+  });
 });

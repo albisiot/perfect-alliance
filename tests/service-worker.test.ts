@@ -121,6 +121,9 @@ describe('generazione di sw.js', () => {
     expect(['sw.js', 'assets/a.js.map', 'assets/f.woff', 'assets/grandi/abissa-2.webp'].some(shouldPrecache)).toBe(false);
     expect(isOnDemand('assets/grandi/abissa-2.webp')).toBe(true);
     expect(isOnDemand('assets/abissa-1.webp')).toBe(false);
+    // Arena 3D (D-091): codice e modelli non si scaricano con il resto del gioco.
+    expect(shouldPrecache('assets/arena/ArenaScreen-1.js')).toBe(false);
+    expect(shouldPrecache('assets/arena/personaggi-1.glb')).toBe(false);
   });
 
   it('inserisce versione ed elenchi; index.html diventa la cartella del gioco', () => {

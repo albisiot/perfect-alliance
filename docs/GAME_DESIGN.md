@@ -40,6 +40,18 @@ Ogni variante ha un'abilità con un nome proprio (`specialName` in `src/data/her
 
 La conferma mostra per ogni categoria la potenza dell'eroe in tacche (media dei punti: meno di 1 nessuna, meno di 4 una, meno di 8 due, da 8 in su tre) e come andrebbero quelle missioni senza abilità: «quasi perse» sotto il 25% di probabilità media, «in bilico» fino all'80%, poi «quasi vinte» (`specialBoard`). Scegliere una categoria già presa scambia i due eroi (`setSpecial`). Finché ne manca una non si può simulare. Nel draft la carta mostra il nome dell'abilità e le due categorie in cui è più forte. Dopo la simulazione, i risultati dicono quante missioni sono state vinte solo grazie a ognuna: stesso tiro, senza i suoi punti (`specialReports`). In Hero IQ potenza, categorie forti e situazione restano nascoste.
 
+## Arena 3D, prototipo (D-091, D-092)
+
+Visibile solo con `?dev`. Si entra dalla home o dai risultati: combatte la squadra dell'ultima partita finita, ognuno nel ruolo avuto nel draft; senza una partita finita c'è `DEMO_TEAM`. Quattro ondate di sgherri e poi il boss; si gioca un eroe alla volta e gli altri quattro aspettano fuori, dove recuperano piano. Non tocca partite, record né salvataggi.
+
+- **Da dove vengono i valori** (`src/arena/kits.ts`): `arenaHero` prende un eroe qualsiasi e il suo ruolo. Attacco base dal ruolo, tre mosse dai poteri, finale dall'abilità speciale; `bodyFromStats` ricava vita, velocità e danni dalle statistiche 0–99, e l'affinità con il ruolo moltiplica vita e danni da 0,35 a 1,05. La finale si carica dando e subendo colpi.
+- **Dai poteri alle mosse** (`moves.ts`): ogni potere ha un colore (`ELEMENTS`) e una lista di forme adatte (`RULES`) fra le 23 di `FORMS`; un eroe non ha mai due mosse della stessa forma e ha sempre almeno un attacco. Per cambiare la mossa di un potere si sposta il suo id in un'altra regola. Voltaria, Golem di Fonte e Lama Neon hanno le mosse scritte a mano (`HAND_MADE`).
+- **Regole** (`world.ts`): `step(mondo, comandi)` avanza di 1/60 di secondo e lascia in `events` ciò che è successo (colpi, onde, cambi…). Nessuna grafica: stesso seed e stessi comandi danno lo stesso combattimento. Il boss annuncia ogni attacco pesante con una zona rossa a terra (`zones`), picchia fino al 60% in più quando ha poca vita e resiste ai poteri di energia.
+- **Scena** (`stage.ts`, `figures.ts`): disegna il mondo e trasforma gli eventi in effetti. La telecamera segue due molle smorzate (`Spring`): non assegnarle mai una posizione di colpo. Figure ed effetti si creano tutti in `prepare`, prima di cominciare, perché crearli durante il combattimento ferma l'immagine. Se la scheda grafica non tiene il passo la nitidezza scende da sola. Con le animazioni ridotte la telecamera non vibra.
+- **Aspetto di un eroe** (`looks.ts`): una riga per eroe, `id m|f[:altezza] s:pelle parola:colori…`, con le parole di `parts.ts` (vestiti, teste, capelli, ali, oggetti…); i colori sono di tre cifre. Ogni eroe nuovo del catalogo vuole la sua riga, altrimenti un test lo segnala. I personaggi non umani devono sembrare tali: testa, pelle o corpo diversi (`head:`, `golem`, `robot`, `blob`, `trunk`, `swarm`), non solo il colore. Costumi scritti a mano in `costume.ts`.
+- **Modelli:** `npm run arena:assets` rigenera `src/arena/assets/personaggi.glb` dagli originali in `modelli-3d/`, che restano sul computer dell'autore.
+- **Provare dalla console** (solo con `npm run dev`): durante un combattimento `window.arena` è la partita in corso, per esempio `arena.world` o `arena.stage.stats()`.
+
 ## Struttura del codice
 
 ```
@@ -62,6 +74,9 @@ src/
                  progress.ts: serie della Daily, album, obiettivi (elenco `ACHIEVEMENTS`)
   data/          catalogo JSON (poteri generati dal master, eroi, missioni, sinergie, tassonomia);
                  compact.ts: formato per colonne del catalogo nel file del gioco (D-044)
+  arena/         arena 3D (D-091, D-092), caricata solo quando si apre: moves.ts, kits.ts e world.ts sono le regole,
+                 senza grafica; looks.ts, parts.ts, costume.ts e figures.ts l'aspetto dei personaggi; stage.ts,
+                 controls.ts, game.ts e ArenaScreen.tsx scena, comandi e schermata
   service-worker.js  uso senza connessione (modello di dist/sw.js, D-040)
   ui/            Preact: schermate, componenti, stili, testi
     features.ts    cosa vedono i giocatori (modalità, seed, statistiche avanzate) e sezione «In arrivo»
@@ -84,6 +99,6 @@ tests/           test Vitest (D01–D08, S01–S12, V01–V06, P01–P03, reduce
 | **Modo di proporre gli eroi** | Implementare un `OfferStrategy` in `offers.ts` e registrarlo con `registerOfferStrategy`. |
 | **Obiettivi** | Aggiungere una voce a `ACHIEVEMENTS` in `src/application/progress.ts`: `run` per una condizione su una partita (riepilogo e, appena conclusa, risultato completo), `goal` per un traguardo con avanzamento (partite, serie, album). Non cambiare gli ID esistenti, che sono nei salvataggi. All'apertura il gioco sblocca da solo quelli già raggiunti dalle partite dello storico. |
 | **Modalità** | Aggiungere una voce a `GAME_MODES` (strategia di offerta, set di missioni, opzioni di presentazione). Per mostrarla ai giocatori aggiungerne l'ID a `PLAYER_FEATURES.modes` in `src/ui/features.ts`; finché non c'è compare in «In arrivo». |
-| **Far uscire una funzione nascosta** | In `src/ui/features.ts`, `PLAYER_FEATURES`: aggiungere una modalità a `modes`, oppure passare a `true` `seeds`, `advancedStats`, `versionInfo`, `catalog` (pagina Catalogo) o `draftCardDetails` (pulsante «Dettagli» sulle carte del draft). La voce sparisce da sola da «In arrivo». Con `?dev` nell'indirizzo si vede già tutto. |
+| **Far uscire una funzione nascosta** | In `src/ui/features.ts`, `PLAYER_FEATURES`: aggiungere una modalità a `modes`, oppure passare a `true` `seeds`, `advancedStats`, `versionInfo`, `catalog` (pagina Catalogo) o `draftCardDetails` (pulsante «Dettagli» sulle carte del draft) o `arena` (prototipo 3D, che non compare in «In arrivo»). La voce sparisce da sola da «In arrivo». Con `?dev` nell'indirizzo si vede già tutto. |
 | **Idee per il futuro** | Aggiungere o togliere voci da `ROADMAP_IDEAS` in `src/ui/features.ts` (finestra «In arrivo» della home). |
 | **Parametri di bilanciamento** | Modificare `DEFAULT_RULESET` e aumentarne la `version`; rieseguire `npm run balance`. I record salvati sono separati per versione del ruleset. |

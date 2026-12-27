@@ -1,0 +1,39 @@
+import type { ComponentType } from 'preact';
+import { useEffect, useState } from 'preact/hooks';
+import { useGame } from '../context';
+
+/**
+ * Porta d'ingresso dell'arena 3D (D-091). Grafica 3D e modelli pesano più di tutto il resto del gioco, quindi si
+ * scaricano solo quando si entra qui e chi non ci entra non scarica niente in più.
+ */
+export function ArenaHost() {
+  const { dispatch } = useGame();
+  const [Screen, setScreen] = useState<ComponentType | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let gone = false;
+    import('../../arena/ArenaScreen').then(
+      (m) => gone || setScreen(() => m.default),
+      () => gone || setFailed(true),
+    );
+    return () => {
+      gone = true;
+    };
+  }, []);
+  if (Screen) return <Screen />;
+  return (
+    <main className="screen" id="main">
+      <h1>Arena</h1>
+      {failed ? (
+        <p className="notice notice-error" role="alert">
+          Non riesco a caricare l'arena: controlla la connessione e riprova.
+        </p>
+      ) : (
+        <p role="status">Carico l'arena…</p>
+      )}
+      <button type="button" className="btn" onClick={() => dispatch({ type: 'NAVIGATE', screen: 'home' })}>
+        Torna alla home
+      </button>
+    </main>
+  );
+}

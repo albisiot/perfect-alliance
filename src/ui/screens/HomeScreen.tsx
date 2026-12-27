@@ -134,6 +134,18 @@ export function HomeScreen() {
               </div>
             )}
             {daily && <DailyCard mode={daily} onPlay={() => requestStart(daily.id)} />}
+            {FEATURES.arena && (
+              <section className="card daily-card" aria-labelledby="arena-title">
+                <div className="daily-head">
+                  <h3 id="arena-title">Arena 3D</h3>
+                  <span className="badge">{T.experimental}</span>
+                </div>
+                <p className="small daily-status">Prototipo: muovi {finished ? 'la squadra della tua ultima partita' : 'cinque eroi'} contro ondate di nemici e un boss.</p>
+                <button type="button" className="btn" onClick={() => dispatch({ type: 'NAVIGATE', screen: 'arena' })}>
+                  Entra nell'arena
+                </button>
+              </section>
+            )}
           </section>
         </div>
       </div>

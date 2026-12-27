@@ -324,6 +324,11 @@ export function ResultsScreen() {
             {T.newDraft}
           </button>
         )}
+        {FEATURES.arena && (
+          <button type="button" className="btn" onClick={() => dispatch({ type: 'NAVIGATE', screen: 'arena' })}>
+            Porta la squadra nell'arena
+          </button>
+        )}
         {/* La Daily non si rigioca con lo stesso seed: ogni partita è uno dei tentativi del giorno. */}
         {FEATURES.seeds && !daily && (
           <button type="button" className="btn" onClick={replaySeed}>

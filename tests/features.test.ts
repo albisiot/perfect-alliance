@@ -41,7 +41,7 @@ describe('funzioni visibili ai giocatori (D-031)', () => {
   });
 
   it('una funzione attivata sparisce da «In arrivo»', () => {
-    const all: FeatureSettings = { modes: GAME_MODES.filter((m) => m.available).map((m) => m.id), seeds: true, advancedStats: true, versionInfo: true, catalog: true, draftCardDetails: true };
+    const all: FeatureSettings = { modes: GAME_MODES.filter((m) => m.available).map((m) => m.id), seeds: true, advancedStats: true, versionInfo: true, catalog: true, draftCardDetails: true, arena: true };
     expect(roadmap(all).ready).toEqual([]);
     expect(roadmap({ ...PLAYER_FEATURES, modes: [...PLAYER_FEATURES.modes, 'daily'] }).ready.map((e) => e.id)).not.toContain('daily');
   });

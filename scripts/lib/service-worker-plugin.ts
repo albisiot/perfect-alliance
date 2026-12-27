@@ -16,9 +16,12 @@ export type BuiltFile = { name: string; content: string | Uint8Array };
  */
 export const ON_DEMAND_DIR = 'assets/grandi/';
 
+/** Codice 3D e modelli dell'arena (D-091): si scaricano solo entrando nell'arena. Il nome lo decide vite.config.ts. */
+export const ARENA_DIR = 'assets/arena/';
+
 /** File che il gioco scarica solo quando servono; il service worker li conserva tra una versione e l'altra. */
 export function isOnDemand(name: string): boolean {
-  return name.startsWith(ON_DEMAND_DIR);
+  return name.startsWith(ON_DEMAND_DIR) || name.startsWith(ARENA_DIR);
 }
 
 /**

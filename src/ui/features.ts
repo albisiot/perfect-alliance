@@ -23,6 +23,8 @@ export type FeatureSettings = {
   catalog: boolean;
   /** Pulsante «Dettagli» sulle carte da scegliere nel draft (la scheda resta apribile dalla squadra in alto). */
   draftCardDetails: boolean;
+  /** Arena 3D (D-091): prototipo, visibile solo con `?dev` e non annunciato in «In arrivo» finché non è deciso. */
+  arena: boolean;
 };
 
 /** Versione dei giocatori: modificare qui per far uscire una funzione. */
@@ -33,6 +35,7 @@ export const PLAYER_FEATURES: FeatureSettings = {
   versionInfo: false,
   catalog: false,
   draftCardDetails: false,
+  arena: false,
 };
 
 /** Versione di sviluppo (`?dev`): tutto visibile. */
@@ -43,6 +46,7 @@ const DEV_FEATURES: FeatureSettings = {
   versionInfo: true,
   catalog: true,
   draftCardDetails: true,
+  arena: true,
 };
 
 /** `?dev`, `?dev=1` attivano la modalità sviluppo; `?dev=0` e `?dev=false` no. */
