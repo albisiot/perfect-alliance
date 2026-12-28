@@ -3,9 +3,11 @@ import { getDerived, getHero } from '../../domain/catalog';
 import { runMissions } from '../../domain/missions';
 import { ROLES } from '../../domain/types';
 import { useGame } from '../context';
+import { FEATURES } from '../features';
 import { name, roleName, shownVariant, tagLabel } from '../format';
 import { T, MISSION_TYPE_ICONS } from '../strings';
 import { HeroAvatar } from './HeroAvatar';
+import { HeroModel } from './HeroModel';
 import { Modal } from './Modal';
 import { SpecialPips } from './SpecialBoard';
 import { StatBars } from './StatBars';
@@ -34,52 +36,56 @@ export function HeroDetail({ heroId, onClose, hideStats }: { heroId: string; onC
         </span>
       }
     >
-      <p className="hero-meta">
-        {name(data, 'universes', hero.universeId)} · {name(data, 'powerTiers', hero.powerTier)} · {name(data, 'alignments', hero.alignment)}
-      </p>
-      <div className="chips">
-        {hero.factionIds.map((f) => (
-          <span className="chip chip-faction" key={f}>
-            {name(data, 'factions', f)}
-          </span>
-        ))}
-        {hero.originIds.map((o) => (
-          <span className="chip chip-origin" key={o}>
-            {name(data, 'origins', o)}
-          </span>
-        ))}
-      </div>
-      <p className="bio">{hero.bio}</p>
-
-      <div className="detail-grid">
-        <section>
-          <h3>
-            {T.stats}
-            {!hideStats && (
-              <span className="muted">
-                {' '}
-                · {T.overall} {Math.round(d.overall)} · {T.captainFit} {Math.round(d.captainFit)}
+      <div className="hero-top">
+        {FEATURES.heroModel && <HeroModel hero={hero} />}
+        <div>
+          <p className="hero-meta">
+            {name(data, 'universes', hero.universeId)} · {name(data, 'powerTiers', hero.powerTier)} · {name(data, 'alignments', hero.alignment)}
+          </p>
+          <div className="chips">
+            {hero.factionIds.map((f) => (
+              <span className="chip chip-faction" key={f}>
+                {name(data, 'factions', f)}
               </span>
-            )}
-          </h3>
-          <StatBars stats={hero.stats} max={data.ruleset.stats.max} hidden={hideStats} />
-        </section>
-        <section>
-          <h3>{T.affinity}</h3>
-          <ul className="affinity-list">
-            {ROLES.map((r) => {
-              const v = hero.roleAffinity[r];
-              const ok = v >= data.ruleset.roles.minAffinity;
-              return (
-                <li key={r} className={ok ? '' : 'is-off'}>
-                  <span>{roleName(data, r)}</span>
-                  <span>{hideStats ? (ok ? '✓' : '—') : v}</span>
-                </li>
-              );
-            })}
-          </ul>
-          <p className="muted small">Affinità minima per occupare un ruolo: {data.ruleset.roles.minAffinity}.</p>
-        </section>
+            ))}
+            {hero.originIds.map((o) => (
+              <span className="chip chip-origin" key={o}>
+                {name(data, 'origins', o)}
+              </span>
+            ))}
+          </div>
+          <p className="bio">{hero.bio}</p>
+        </div>
+        <div className="detail-grid">
+          <section>
+            <h3>
+              {T.stats}
+              {!hideStats && (
+                <span className="muted">
+                  {' '}
+                  · {T.overall} {Math.round(d.overall)} · {T.captainFit} {Math.round(d.captainFit)}
+                </span>
+              )}
+            </h3>
+            <StatBars stats={hero.stats} max={data.ruleset.stats.max} hidden={hideStats} />
+          </section>
+          <section>
+            <h3>{T.affinity}</h3>
+            <ul className="affinity-list">
+              {ROLES.map((r) => {
+                const v = hero.roleAffinity[r];
+                const ok = v >= data.ruleset.roles.minAffinity;
+                return (
+                  <li key={r} className={ok ? '' : 'is-off'}>
+                    <span>{roleName(data, r)}</span>
+                    <span>{hideStats ? (ok ? '✓' : '—') : v}</span>
+                  </li>
+                );
+              })}
+            </ul>
+            <p className="muted small">Affinità minima per occupare un ruolo: {data.ruleset.roles.minAffinity}.</p>
+          </section>
+        </div>
       </div>
 
       <section>

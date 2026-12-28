@@ -1,5 +1,5 @@
 /**
- * Personaggi 3D dell'arena (D-091, D-092, D-096): lo scheletro e le animazioni sono comuni, l'aspetto è di ognuno.
+ * Personaggi 3D dell'arena e delle schede (D-091, D-092, D-096, D-098): lo scheletro e le animazioni sono comuni, l'aspetto è di ognuno.
  *
  * Il file `assets/personaggi.glb` (generato da `npm run arena:assets`) contiene i due corpi base, in cui ogni punto sa
  * a che parte del corpo appartiene. Qui ogni personaggio diventa una superficie sola: il corpo colorato per parti più i
@@ -291,6 +291,21 @@ export class Figure {
       }
       p.needsUpdate = true;
     }
+  }
+
+  /** Ingombro nella posa di adesso: punto più alto, più basso e più lontano dall'asse. */
+  size(): { top: number; bottom: number; reach: number } {
+    this.group.updateMatrixWorld(true);
+    const p = new THREE.Vector3();
+    let [top, bottom, reach] = [-Infinity, Infinity, 0];
+    // Un punto su tre basta per inquadrarla.
+    for (let i = 0; i < this.mesh.geometry.getAttribute('position').count; i += 3) {
+      this.mesh.localToWorld(this.mesh.getVertexPosition(i, p));
+      top = Math.max(top, p.y);
+      bottom = Math.min(bottom, p.y);
+      reach = Math.max(reach, Math.hypot(p.x - this.group.position.x, p.z - this.group.position.z));
+    }
+    return { top, bottom, reach };
   }
 
   private turn(name: string, x: number, y: number, z: number) {

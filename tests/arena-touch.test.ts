@@ -221,7 +221,7 @@ describe('niente zoom', () => {
     expect(viewport).toContain('user-scalable=no');
     const css = ['src/ui/styles/app.css', 'src/arena/arena.css'].map((f) => readFileSync(f, 'utf8')).join('\n');
     const allowed = new Set([...css.matchAll(/touch-action:\s*([^;]+);/g)].map((m) => m[1]));
-    expect([...allowed].sort()).toEqual(['none', 'pan-x pan-y']);
+    expect([...allowed].sort()).toEqual(['none', 'pan-x pan-y', 'pan-y']);
     expect(css).toMatch(/^\* \{[^}]*touch-action: pan-x pan-y;/m);
   });
 });

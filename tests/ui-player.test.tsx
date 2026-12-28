@@ -121,6 +121,8 @@ describe('home e draft (versione dei giocatori)', () => {
     await user.click(opener);
     const dialog = screen.getByRole('dialog');
     expect(within(dialog).getByRole('heading', { level: 2 }).textContent).toContain(heroName);
+    // Il modellino 3D per ora è solo per lo sviluppo (D-098).
+    expect(dialog.querySelector('.hero-model')).toBeNull();
     await user.click(within(dialog).getByRole('button', { name: 'Chiudi' }));
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(document.activeElement).toBe(opener);

@@ -2601,6 +2601,8 @@ div.hero-card-main {
 }
 
 .modal-body {
+  /* Trattiene i testi per i lettori di schermo, che altrimenti danno alla finestra una seconda barra di scorrimento. */
+  position: relative;
   padding: 0.75rem 0.9rem 1rem;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -2621,7 +2623,39 @@ div.hero-card-main {
   font-style: italic;
 }
 
+/* Modellino 3D (D-098): il testo gli gira intorno, così le statistiche non scendono. */
+.hero-model {
+  position: relative;
+  float: right;
+  width: 44%;
+  aspect-ratio: 3 / 4;
+  margin: 0 0 0.5rem 0.75rem;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  background: radial-gradient(circle at 50% 45%, var(--surface-2), transparent 70%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.hero-model > div {
+  position: absolute;
+  inset: 0;
+}
+.hero-model canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  mask-image: linear-gradient(to right, transparent, #000 7% 93%, transparent);
+  /* Di lato si ruota, in su e in giù scorre la scheda. */
+  touch-action: pan-y;
+}
+.hero-model canvas:active {
+  cursor: grabbing;
+}
+
 .detail-grid {
+  clear: both;
   display: grid;
   gap: 0.5rem 1.5rem;
   grid-template-columns: 1fr;
@@ -2814,6 +2848,33 @@ div.hero-card-main {
 
   .detail-grid {
     grid-template-columns: 1.3fr 1fr;
+  }
+
+  /* Con il modellino: a destra lui e sotto le affinità, a sinistra la storia e sotto le statistiche. */
+  .hero-top:has(> .hero-model) {
+    display: grid;
+    grid-template:
+      'intro model' auto
+      'stats model' auto
+      'stats roles' 1fr / 1fr 15rem;
+    gap: 0.5rem 1.5rem;
+  }
+  .hero-top:has(> .hero-model) .detail-grid {
+    display: contents;
+  }
+  .hero-top > .hero-model {
+    grid-area: model;
+    width: auto;
+    margin: 0;
+  }
+  .hero-model + div {
+    grid-area: intro;
+  }
+  .hero-model ~ .detail-grid > :first-child {
+    grid-area: stats;
+  }
+  .hero-model ~ .detail-grid > :last-child {
+    grid-area: roles;
   }
 
   .roster-name {

@@ -25,6 +25,8 @@ export type FeatureSettings = {
   draftCardDetails: boolean;
   /** Arena 3D (D-091): prototipo, visibile solo con `?dev` e non annunciato in «In arrivo» finché non è deciso. */
   arena: boolean;
+  /** Modellino 3D nella scheda dell'eroe (D-098): scarica grafica 3D e modelli (circa 1,3 MB) alla prima scheda aperta. */
+  heroModel: boolean;
 };
 
 /** Versione dei giocatori: modificare qui per far uscire una funzione. */
@@ -36,6 +38,7 @@ export const PLAYER_FEATURES: FeatureSettings = {
   catalog: false,
   draftCardDetails: false,
   arena: false,
+  heroModel: false,
 };
 
 /** Versione di sviluppo (`?dev`): tutto visibile. */
@@ -47,6 +50,7 @@ const DEV_FEATURES: FeatureSettings = {
   catalog: true,
   draftCardDetails: true,
   arena: true,
+  heroModel: true,
 };
 
 /** `?dev`, `?dev=1` attivano la modalità sviluppo; `?dev=0` e `?dev=false` no. */
