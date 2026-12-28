@@ -40,7 +40,7 @@ Ogni variante ha un'abilità con un nome proprio (`specialName` in `src/data/her
 
 La conferma mostra per ogni categoria la potenza dell'eroe in tacche (media dei punti: meno di 1 nessuna, meno di 4 una, meno di 8 due, da 8 in su tre) e come andrebbero quelle missioni senza abilità: «quasi perse» sotto il 25% di probabilità media, «in bilico» fino all'80%, poi «quasi vinte» (`specialBoard`). Scegliere una categoria già presa scambia i due eroi (`setSpecial`). Finché ne manca una non si può simulare. Nel draft la carta mostra il nome dell'abilità e le due categorie in cui è più forte. Dopo la simulazione, i risultati dicono quante missioni sono state vinte solo grazie a ognuna: stesso tiro, senza i suoi punti (`specialReports`). In Hero IQ potenza, categorie forti e situazione restano nascoste.
 
-## Arena 3D, prototipo (D-091…D-098)
+## Arena 3D, prototipo (D-091…D-099)
 
 Visibile solo con `?dev`. Si entra dalla home o dai risultati: combatte la squadra dell'ultima partita finita, ognuno nel ruolo avuto nel draft; senza una partita finita c'è `DEMO_TEAM`. Si sceglie una di tre missioni (portare cristalli a un portale, proteggere un tecnico, battere il boss), ognuna nel suo scenario; si gioca un eroe alla volta e gli altri quattro aspettano fuori, dove recuperano piano. Non tocca partite, record né salvataggi.
 
@@ -58,7 +58,7 @@ Visibile solo con `?dev`. Si entra dalla home o dai risultati: combatte la squad
 - **Difficoltà:** `waves` e `more` di ogni missione, `HARDER` (quanto crescono i nemici a ogni tappa), `CHIEF` e `BOSS`. Ogni colpo pesante deve avere la sua zona rossa (`zones`). Per misurarla ci sono i giocatori simulati di `tests/arena-bot.ts`: `novice` è chi è alle prime partite, `casual` un giocatore medio, `bot` uno bravo.
 - **Scena** (`stage.ts`, `figures.ts`): disegna il mondo e trasforma gli eventi in effetti. La telecamera segue due molle smorzate (`Spring`): non assegnarle mai una posizione di colpo. Figure ed effetti si creano tutti in `prepare`, prima di cominciare, perché crearli durante il combattimento ferma l'immagine; lì si disegna una volta anche ciò che dalla partenza non si vede. Se la scheda grafica non tiene il passo si alleggeriscono i compagni sullo sfondo e poi scende la nitidezza. Con le animazioni ridotte la telecamera non vibra.
 - **Modellino nella scheda** (`viewer.ts`, `HeroModel.tsx` in `src/ui/components/`): la figura dell'arena accanto alla storia dell'eroe, visibile dove `heroModel` di `features.ts` è acceso. C'è una sola tela per tutto il gioco, che passa da una scheda all'altra; `size` di `figures.ts` misura la figura per inquadrarla. Se la grafica 3D manca il riquadro sparisce.
-- **Aspetto di un eroe** (`looks.ts`): una riga per eroe, `id m|f[:altezza] s:pelle parola:colori…`, con le parole di `parts.ts` (vestiti, teste, capelli, ali, oggetti…); i colori sono di tre cifre. Ogni eroe nuovo del catalogo vuole la sua riga, altrimenti un test lo segnala. I personaggi non umani devono sembrare tali: testa, pelle o corpo diversi (`head:`, `golem`, `robot`, `blob`, `trunk`, `swarm`), non solo il colore. Costumi scritti a mano in `costume.ts`.
+- **Aspetto di un eroe** (`looks.ts`): una riga per eroe, `id m|f[:altezza] s:pelle parola:colori…`, con le parole di `parts.ts` (vestiti, teste, capelli, ali, oggetti…); i colori sono di tre cifre. `smile` e `grim` danno l'espressione del ritratto. Ogni eroe nuovo del catalogo vuole la sua riga, altrimenti un test lo segnala: si scrive guardando il ritratto (capelli, barba, vestito, colori, oggetti, espressione), non solo la sua descrizione, e poi si confrontano le due immagini. Un altro test controlla che capelli, cappucci e cappelli non coprano il viso. I personaggi non umani devono sembrare tali: testa, pelle o corpo diversi (`head:`, `golem`, `robot`, `blob`, `trunk`, `swarm`), non solo il colore. Costumi scritti a mano in `costume.ts`.
 - **Modelli:** `npm run arena:assets` rigenera `src/arena/assets/personaggi.glb` dagli originali in `modelli-3d/`, che restano sul computer dell'autore.
 - **Provare dalla console** (solo con `npm run dev`): durante un combattimento `window.arena` è la partita in corso, per esempio `arena.world` o `arena.stage.stats()`.
 
@@ -84,7 +84,7 @@ src/
                  progress.ts: serie della Daily, album, obiettivi (elenco `ACHIEVEMENTS`)
   data/          catalogo JSON (poteri generati dal master, eroi, missioni, sinergie, tassonomia);
                  compact.ts: formato per colonne del catalogo nel file del gioco (D-044)
-  arena/         arena 3D (D-091…D-098), caricata solo quando si apre: moves.ts, kits.ts, boons.ts, missions.ts, maps.ts,
+  arena/         arena 3D (D-091…D-099), caricata solo quando si apre: moves.ts, kits.ts, boons.ts, missions.ts, maps.ts,
                  terrain.ts e world.ts sono le regole, senza grafica; looks.ts, parts.ts, costume.ts, figures.ts e flight.ts l'aspetto dei personaggi;
                  scene-kit.ts, scenery.ts, goals.ts e sideshow.ts campi, obiettivi e compagni sullo sfondo; stage.ts, controls.ts, touch.ts, game.ts e ArenaScreen.tsx scena,
                  comandi e schermata; viewer.ts il modellino nella scheda dell'eroe

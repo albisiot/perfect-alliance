@@ -152,17 +152,23 @@ export const box = (x: number, y: number, z: number) => new THREE.BoxGeometry(x,
 export const ball = (r = 1, detail = 2) => new THREE.IcosahedronGeometry(r, detail);
 
 /** Quanto sporge il volto liscio dei due corpi, all'altezza degli occhi. */
-const FRONT = { m: 0.108, f: 0.123 };
+export const FRONT = { m: 0.108, f: 0.123 };
+
+/** Espressione: tranquilla, sorridente o accigliata, come nel ritratto. */
+export type Mood = 'calm' | 'smile' | 'grim';
 
 /** Occhi, sopracciglia e bocca sul volto liscio del corpo base. */
-export function face(c: Costume, body: 'm' | 'f', brow: number, iris: number, glow = 0) {
+export function face(c: Costume, body: 'm' | 'f', brow: number, iris: number, glow = 0, mood: Mood = 'calm') {
   const z = FRONT[body];
+  const tilt = { calm: 0, smile: -0.12, grim: 0.22 }[mood];
   for (const s of [-1, 1]) {
     c.piece(ball(), 'Head', 0xf7f3ff, { at: [s * 0.036, 1.705, z - 0.002], turn: [0, s * 0.25, 0], size: [0.019, 0.012, 0.008] });
     c.piece(ball(), 'Head', iris, { at: [s * 0.034, 1.705, z + 0.005], size: [0.009, 0.011, 0.005], glow });
-    c.piece(box(0.04, 0.009, 0.014), 'Head', brow, { at: [s * 0.036, 1.728, z], turn: [0, s * 0.25, s * 0.18] });
+    c.piece(box(0.038, 0.007, 0.014), 'Head', brow, { at: [s * 0.036, mood === 'grim' ? 1.727 : 1.737, z], turn: [0, s * 0.25, s * tilt] });
   }
-  return c.piece(box(0.036, 0.007, 0.012), 'Head', 0x7a3a36, { at: [0, 1.642, z - 0.002] });
+  if (mood !== 'smile') return c.piece(box(0.036, 0.007, 0.012), 'Head', 0x7a3a36, { at: [0, 1.642, z - 0.002] });
+  // Arco con le punte in su.
+  return c.piece(new THREE.TorusGeometry(0.03, 0.006, 5, 10, 1.9), 'Head', 0x7a3a36, { at: [0, 1.672, z + 0.001], turn: [0.12, 0, -Math.PI / 2 - 0.95] });
 }
 
 const SKIN_LIGHT = 0xe8b698;
@@ -187,7 +193,7 @@ export const HAND_COSTUMES: Record<string, (c: Costume, bodies: Bodies) => void>
       head: SKIN_LIGHT, neck: 0x0f6170, chest: 0x0f6170, hips: 0x0c4d5a, upperArm: 0xf0f3f7, forearm: 0x0f6170, hand: 0xf0f3f7,
       thigh: 0x0c4d5a, shin: 0xf0f3f7, foot: 0xf0f3f7, joints: 0xff9a3c, jointGlow: 0.55,
     });
-    face(c, 'f', 0x8c2f10, 0x2f8f5a);
+    face(c, 'f', 0x8c2f10, 0x2f8f5a, 0, 'smile');
     // Ricci: una nuvola di palline intorno alla testa, più lunghi in alto e dietro.
     for (let i = 0; i < 46; i++) {
       const a1 = noise(i) * Math.PI * 2;
@@ -315,7 +321,7 @@ export const HAND_COSTUMES: Record<string, (c: Costume, bodies: Bodies) => void>
       head: 0xc98d70, neck: 0xc98d70, chest: 0xc98d70, hips: 0x4a3324, upperArm: 0xc98d70, forearm: 0xb87b60, hand: 0x3a3440,
       thigh: 0x4a3324, shin: 0x3b2a20, foot: 0x1c1820, joints: 0x8a5a45, jointGlow: 0,
     });
-    face(c, 'm', 0x33241f, 0xff8a2a, 0.8);
+    face(c, 'm', 0x33241f, 0xff8a2a, 0.8, 'grim');
     c.piece(ball(1, 2), 'Head', 0x2e2522, { at: [0, 1.755, -0.012], size: [0.099, 0.09, 0.112] });
     c.piece(box(0.07, 0.07, 0.07), 'Head', 0x3a3440, { at: [-0.055, 1.635, 0.065], vary: 0.1 });
     c.piece(box(0.012, 0.05, 0.075), 'Head', 0xff7a1a, { at: [-0.093, 1.64, 0.06], glow: 1.6 });
