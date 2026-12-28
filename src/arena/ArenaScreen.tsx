@@ -1,9 +1,8 @@
 /**
- * Schermata dell'arena (D-091…D-096): la squadra dell'ultima partita finita, o una di prova; scelta della missione e
+ * Schermata dell'arena (D-091…D-097): la squadra dell'ultima partita finita, o una di prova; scelta della missione e
  * dell'eroe con cui iniziare, combattimento, potenziamenti fra una tappa e l'altra, pausa e risultato.
  * Si carica solo quando la si apre (vedi `src/ui/screens/ArenaHost.tsx`), con Three.js e i modelli.
  */
-import type { TargetedPointerEvent } from 'preact';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { getHero } from '../domain/catalog';
 import type { HeroVariant } from '../domain/types';
@@ -12,10 +11,11 @@ import { useGame } from '../ui/context';
 import { roleName } from '../ui/format';
 import './arena.css';
 import { describeCard, type Card } from './boons';
-import type { CastSlot } from './controls';
+import type { CastSlot, Controls } from './controls';
 import { disposeFigures, loadAssets, type Assets } from './figures';
 import { ArenaGame, type Hud } from './game';
 import { arenaHero, BOSS_ID, DEMO_TEAM, type ArenaHero } from './kits';
+import { bindTouches, STICK, touchFirst } from './touch';
 import { countedWaves, MISSIONS, MISSION_IDS, WARD_NAME, type Mission, type MissionId } from './missions';
 import { CARD_DELAY } from './world';
 
@@ -42,6 +42,7 @@ export default function ArenaScreen() {
   /** Eroe con cui iniziare e numero della partita; null finché si sceglie. */
   const [match, setMatch] = useState<{ start: number; n: number } | null>(null);
   const [mission, setMission] = useState<MissionId>('deliver');
+  const touch = useTouch();
   const home = useCallback(() => dispatch({ type: 'NAVIGATE', screen: 'home' }), [dispatch]);
   const exit = useCallback(() => (state.result ? dispatch({ type: 'SHOW_RESULTS' }) : home()), [dispatch, home, state.result]);
 
@@ -67,6 +68,7 @@ export default function ArenaScreen() {
         bossName={bossName}
         start={match.start}
         calm={reducedMotion}
+        touch={touch}
         onError={(m) => {
           setMatch(null);
           setError(m);
@@ -79,7 +81,7 @@ export default function ArenaScreen() {
   }
 
   return (
-    <main className="screen arena-choose" id="main">
+    <main className={`screen arena-choose${touch ? ' is-touch' : ''}`} id="main">
       <header className="screen-header">
         <h1>Arena</h1>
         <div className="actions">
@@ -160,6 +162,18 @@ export default function ArenaScreen() {
   );
 }
 
+/** Comandi a tocco: subito su telefoni e tablet, altrove dal primo tocco. Una volta comparsi non spariscono più. */
+function useTouch() {
+  const [touch, setTouch] = useState(touchFirst);
+  useEffect(() => {
+    if (touch) return;
+    const on = () => setTouch(true);
+    window.addEventListener('touchstart', on, { passive: true });
+    return () => window.removeEventListener('touchstart', on);
+  }, [touch]);
+  return touch;
+}
+
 function Help() {
   return (
     <section className="card arena-help" aria-label="Comandi">
@@ -188,13 +202,14 @@ type FightProps = {
   bossName: string;
   start: number;
   calm: boolean;
+  touch: boolean;
   onError: (message: string) => void;
   onAgain: () => void;
   onChoose: () => void;
   onExit: () => void;
 };
 
-function Fight({ assets, team, mission, bossName, start, calm, onError, onAgain, onChoose, onExit }: FightProps) {
+function Fight({ assets, team, mission, bossName, start, calm, touch, onError, onAgain, onChoose, onExit }: FightProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const numbers = useRef<HTMLDivElement>(null);
   const game = useRef<ArenaGame | null>(null);
@@ -210,6 +225,8 @@ function Fight({ assets, team, mission, bossName, start, calm, onError, onAgain,
   }, [over]);
 
   useEffect(() => {
+    // La scelta può essere stata scorsa: da qui la pagina sta ferma in cima.
+    window.scrollTo(0, 0);
     let g: ArenaGame;
     try {
       g = new ArenaGame({
@@ -251,7 +268,7 @@ function Fight({ assets, team, mission, bossName, start, calm, onError, onAgain,
   const full = (hud?.charge ?? 0) >= 100;
 
   return (
-    <main className="arena" id="main">
+    <main className={`arena${touch ? ' is-touch' : ''}`} id="main" onContextMenu={(e) => e.preventDefault()}>
       <h1 className="sr-only">Arena</h1>
       <canvas
         ref={canvas}
@@ -265,10 +282,9 @@ function Fight({ assets, team, mission, bossName, start, calm, onError, onAgain,
         onPointerLeave={(e) => {
           if (e.pointerType === 'mouse') controls()?.releaseAttack();
         }}
-        onContextMenu={(e) => e.preventDefault()}
       />
       <div ref={numbers} className="arena-numbers" aria-hidden="true" />
-      <Stick onMove={(x, z) => game.current && (game.current.controls.stick = { x, z })} />
+      {hud && game.current && <Stick controls={game.current.controls} />}
 
       {!hud && (
         <p className="arena-loading" role="status">
@@ -301,7 +317,7 @@ function Fight({ assets, team, mission, bossName, start, calm, onError, onAgain,
               })}
             </ul>
             <Status hud={hud} mission={mission} bossName={bossName} />
-            <button type="button" className="arena-pause" onClick={() => setPaused(true)} aria-label="Pausa">
+            <button type="button" className="arena-pause" onPointerDown={() => setPaused(true)} onClick={() => setPaused(true)} aria-label="Pausa">
               II
             </button>
           </div>
@@ -337,8 +353,9 @@ function Fight({ assets, team, mission, bossName, start, calm, onError, onAgain,
               aria-label="Attacca"
               style={{ '--charge': hud.charge / 100 }}
               onPointerDown={(e) => {
-                e.currentTarget.setPointerCapture(e.pointerId);
                 controls()?.pressAttack();
+                // Le dita restano già legate al pulsante; il mouse no.
+                if (e.pointerType === 'mouse') e.currentTarget.setPointerCapture(e.pointerId);
               }}
               onPointerUp={() => controls()?.releaseAttack()}
               onPointerCancel={() => controls()?.releaseAttack()}
@@ -516,50 +533,33 @@ function Bar({ className, value }: { className: string; value: number }) {
   );
 }
 
-/** Raggio della levetta in pixel. */
-const STICK = 52;
-
-/** Levetta per il telefono: nasce dove si appoggia il pollice, nella metà sinistra dello schermo. */
-function Stick({ onMove }: { onMove: (x: number, z: number) => void }) {
-  const [origin, setOrigin] = useState<{ x: number; y: number; dx: number; dy: number } | null>(null);
-  const pointer = useRef<number | null>(null);
-  const move = (e: TargetedPointerEvent<HTMLDivElement>) => {
-    if (e.pointerId !== pointer.current || !origin) return;
-    const dx = e.clientX - origin.x;
-    const dy = e.clientY - origin.y;
-    const n = Math.max(1, Math.hypot(dx, dy) / STICK);
-    setOrigin({ ...origin, dx: dx / n, dy: dy / n });
-    onMove(dx / n / STICK, dy / n / STICK);
-  };
-  const end = (e: TargetedPointerEvent<HTMLDivElement>) => {
-    if (e.pointerId !== pointer.current) return;
-    pointer.current = null;
-    setOrigin(null);
-    onMove(0, 0);
-  };
+/** Levetta per il telefono: nasce dove si appoggia il pollice, nella metà sinistra dello schermo, e lo segue. */
+function Stick({ controls }: { controls: Controls }) {
+  const zone = useRef<HTMLDivElement>(null);
+  const base = useRef<HTMLSpanElement>(null);
+  const knob = useRef<HTMLSpanElement>(null);
+  // Si disegna senza passare da Preact: il dito può muoversi 120 volte al secondo.
+  useEffect(() => {
+    const { thumb } = controls;
+    const area = zone.current!;
+    thumb.draw = () => {
+      const held = thumb.base;
+      const { left, top } = area.getBoundingClientRect();
+      base.current!.classList.toggle('is-held', !!held);
+      base.current!.style.translate = held ? `${held.x - left}px ${held.y - top}px` : '';
+      knob.current!.style.translate = `${thumb.move.x * STICK}px ${thumb.move.z * STICK}px`;
+    };
+    const unbind = bindTouches(area.parentElement!, area, controls);
+    return () => {
+      unbind();
+      thumb.draw = () => {};
+    };
+  }, [controls]);
   return (
-    <div
-      className="arena-stick"
-      aria-hidden="true"
-      onPointerDown={(e) => {
-        if (pointer.current !== null) return;
-        pointer.current = e.pointerId;
-        e.currentTarget.setPointerCapture(e.pointerId);
-        setOrigin({ x: e.clientX, y: e.clientY, dx: 0, dy: 0 });
-      }}
-      onPointerMove={move}
-      onPointerUp={end}
-      onPointerCancel={end}
-    >
-      {origin ? (
-        <span className="arena-stick-base" style={{ left: origin.x, top: origin.y }}>
-          <span className="arena-stick-knob" style={{ transform: `translate(${origin.dx}px, ${origin.dy}px)` }} />
-        </span>
-      ) : (
-        <span className="arena-stick-base is-idle">
-          <span className="arena-stick-knob" />
-        </span>
-      )}
+    <div ref={zone} className="arena-stick" aria-hidden="true">
+      <span ref={base} className="arena-stick-base">
+        <span ref={knob} className="arena-stick-knob" />
+      </span>
     </div>
   );
 }

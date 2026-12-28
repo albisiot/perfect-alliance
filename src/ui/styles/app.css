@@ -34,12 +34,13 @@
 
 * {
   box-sizing: border-box;
+  /* Si scorre ma non si ingrandisce, né con due dita né con il doppio tocco (D-097). Su ogni elemento, perché in Safari
+     quelli che scorrono non lo ereditano dalla pagina. */
+  touch-action: pan-x pan-y;
 }
 
 html {
   -webkit-text-size-adjust: 100%;
-  /* Niente zoom da doppio tocco sui pulsanti (il pinch-zoom resta disponibile). */
-  touch-action: manipulation;
   /* Spazio della barra di scorrimento sempre riservato: la pagina non «salta» tra schermate corte e lunghe. */
   scrollbar-gutter: stable;
 }

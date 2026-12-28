@@ -126,7 +126,7 @@ describe('comandi dell’arena', () => {
   it('cambiando finestra si lasciano tutti i comandi', () => {
     key('KeyD');
     key('Space');
-    c.stick = { x: 0, z: 1 };
+    c.thumb.move = { x: 0, z: 1 };
     window.dispatchEvent(new Event('blur'));
     expect(c.read()).toEqual({ move: { x: 0, z: 0 }, attack: false, cast: null, swap: null, pick: null });
   });

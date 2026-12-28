@@ -1,4 +1,4 @@
-/* Arena 3D (D-091, D-093…D-096). Si carica insieme alla schermata, non con il resto del gioco. */
+/* Arena 3D (D-091, D-093…D-097). Si carica insieme alla schermata, non con il resto del gioco. */
 
 /* --- Scelta della missione e dell'eroe --- */
 .arena-missions {
@@ -123,15 +123,11 @@
   border-radius: 4px;
   background: var(--surface-2);
 }
-@media (pointer: coarse) {
-  .arena-only-keys {
-    display: none;
-  }
-}
-@media (pointer: fine) {
-  .arena-only-touch {
-    display: none;
-  }
+/* `is-touch`: si gioca con le dita (vedi `touch.ts`). Non è una media query perché un iPad con la tastiera risulta avere
+   un puntatore preciso, e i comandi non devono sparire a metà partita. */
+.is-touch .arena-only-keys,
+main:not(.is-touch) .arena-only-touch {
+  display: none;
 }
 
 /* --- Combattimento --- */
@@ -139,6 +135,9 @@ html:has(.arena) {
   overflow: hidden;
   overscroll-behavior: none;
   scrollbar-gutter: auto;
+}
+html:has(.arena) body {
+  min-height: 0;
 }
 .arena {
   position: fixed;
@@ -148,6 +147,10 @@ html:has(.arena) {
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.arena,
+.arena * {
   touch-action: none;
 }
 .arena-canvas {
@@ -352,7 +355,6 @@ html:has(.arena) {
   border: 2px solid var(--accent-2);
   border-radius: 50%;
   pointer-events: auto;
-  touch-action: none;
   cursor: pointer;
 }
 .arena-btn:active {
@@ -434,82 +436,79 @@ html:has(.arena) {
   display: none;
 }
 
-@media (pointer: coarse) {
-  .arena-btn kbd,
-  .arena-key,
-  .arena-btn-name {
-    display: none;
-  }
-  .arena-stick {
-    display: block;
-    position: absolute;
-    inset: 5.5rem 50% 0 0;
-    touch-action: none;
-  }
-  .arena-stick-base {
-    position: fixed;
-    width: 112px;
-    height: 112px;
-    margin: -56px 0 0 -56px;
-    display: grid;
-    place-items: center;
-    border: 2px solid rgb(46 230 255 / 0.5);
-    border-radius: 50%;
-    background: rgb(11 6 32 / 0.35);
-    pointer-events: none;
-  }
-  .arena-stick-base.is-idle {
-    position: absolute;
-    margin: 0;
-    left: calc(1.5rem + env(safe-area-inset-left));
-    bottom: calc(1.75rem + env(safe-area-inset-bottom));
-    opacity: 0.55;
-  }
-  .arena-stick-knob {
-    width: 50px;
-    height: 50px;
-    border-radius: 50%;
-    background: rgb(46 230 255 / 0.55);
-  }
-  /* L'attacco sta sotto il pollice, le mosse in arco intorno, la finale sopra. */
-  .arena-buttons {
-    left: auto;
-    right: calc(1.1rem + env(safe-area-inset-right));
-    bottom: calc(1.4rem + env(safe-area-inset-bottom));
-    width: 11.6rem;
-    height: 11.6rem;
-    display: block;
-  }
-  .arena-btn {
-    position: absolute;
-    width: 3.7rem;
-    height: 3.7rem;
-  }
-  .arena-attack {
-    right: 0;
-    bottom: 0;
-    width: 5.6rem;
-    height: 5.6rem;
-    font-size: 2rem;
-  }
-  .arena-move-0 {
-    right: 6.4rem;
-    bottom: 0.1rem;
-  }
-  .arena-move-1 {
-    right: 5.3rem;
-    bottom: 4.5rem;
-  }
-  .arena-move-2 {
-    right: 0.6rem;
-    bottom: 6.4rem;
-  }
-  .arena-finisher {
-    right: 5rem;
-    bottom: 9.1rem;
-    width: 4rem;
-    height: 4rem;
-  }
+:where(.is-touch) .arena-btn kbd,
+:where(.is-touch) .arena-key,
+:where(.is-touch) .arena-btn-name {
+  display: none;
+}
+:where(.is-touch) .arena-stick {
+  display: block;
+  position: absolute;
+  inset: 5.5rem 50% 0 0;
+}
+/* A riposo sta in basso a sinistra; tenuta, `translate` ne porta il centro sotto il pollice. */
+.arena-stick-base {
+  position: absolute;
+  left: calc(1.5rem + env(safe-area-inset-left));
+  bottom: calc(1.75rem + env(safe-area-inset-bottom));
+  width: 112px;
+  height: 112px;
+  display: grid;
+  place-items: center;
+  border: 2px solid rgb(46 230 255 / 0.5);
+  border-radius: 50%;
+  background: rgb(11 6 32 / 0.35);
+  opacity: 0.55;
+  pointer-events: none;
+}
+.arena-stick-base.is-held {
+  inset: -56px auto auto -56px;
+  opacity: 1;
+}
+.arena-stick-knob {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: rgb(46 230 255 / 0.55);
+}
+/* L'attacco sta sotto il pollice, le mosse in arco intorno, la finale sopra. */
+:where(.is-touch) .arena-buttons {
+  left: auto;
+  right: calc(1.1rem + env(safe-area-inset-right));
+  bottom: calc(1.4rem + env(safe-area-inset-bottom));
+  width: 11.6rem;
+  height: 11.6rem;
+  display: block;
+}
+:where(.is-touch) .arena-btn {
+  position: absolute;
+  width: 3.7rem;
+  height: 3.7rem;
+}
+:where(.is-touch) .arena-attack {
+  right: 0;
+  bottom: 0;
+  width: 5.6rem;
+  height: 5.6rem;
+  font-size: 2rem;
+}
+:where(.is-touch) .arena-move-0 {
+  right: 6.4rem;
+  bottom: 0.1rem;
+}
+:where(.is-touch) .arena-move-1 {
+  right: 5.3rem;
+  bottom: 4.5rem;
+}
+:where(.is-touch) .arena-move-2 {
+  right: 0.6rem;
+  bottom: 6.4rem;
+}
+:where(.is-touch) .arena-finisher {
+  right: 5rem;
+  bottom: 9.1rem;
+  width: 4rem;
+  height: 4rem;
 }
 
 /* In verticale i cinque ritratti si stringono e lo stato dell'ondata va sotto. */
@@ -544,7 +543,10 @@ html:has(.arena) {
   padding: 1rem;
   overflow: auto;
   background: rgb(11 6 32 / 0.6);
-  touch-action: auto;
+}
+.arena-veil,
+.arena-veil * {
+  touch-action: pan-x pan-y;
 }
 .arena-panel:focus {
   outline: none;
@@ -647,13 +649,11 @@ html:has(.arena) {
 .arena-owned li > span {
   color: var(--warn);
 }
-@media (pointer: coarse) {
-  .arena-boon {
-    padding-bottom: 1rem;
-  }
-  .arena-boon kbd {
-    display: none;
-  }
+:where(.is-touch) .arena-boon {
+  padding-bottom: 1rem;
+}
+.is-touch .arena-boon kbd {
+  display: none;
 }
 @media (max-width: 560px) {
   .arena-choice ul {
@@ -708,8 +708,8 @@ html:has(.arena) {
     font-size: 1.2rem;
   }
 }
-@media (max-height: 480px) and (pointer: coarse) {
-  .arena-boon {
+@media (max-height: 480px) {
+  :where(.is-touch) .arena-boon {
     padding-bottom: 0.6rem;
   }
 }

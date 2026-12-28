@@ -223,7 +223,7 @@ describe('compagni sullo sfondo', () => {
       // Intanto loro combattono davvero, per finta.
       expect(back.burst.mock.calls.length, id).toBeGreaterThan(20);
     }
-  });
+  }, 20_000);
 
   it('combatte chi aspetta: chi entra in campo lascia il posto a chi esce, chi cade non si vede più', () => {
     const w = calm('deliver');

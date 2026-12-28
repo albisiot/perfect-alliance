@@ -1,7 +1,8 @@
 /**
- * Comandi dell'arena (D-091): tastiera e mouse sul computer, levetta e pulsanti sul telefono. Tutti scrivono nello
- * stesso posto e il ciclo di gioco legge con `read()` una volta per passo.
+ * Comandi dell'arena (D-091): tastiera e mouse sul computer, levetta e pulsanti sul telefono (`touch.ts`). Tutti
+ * scrivono nello stesso posto e il ciclo di gioco legge con `read()` una volta per passo.
  */
+import { ThumbStick } from './touch';
 import type { Input, Vec } from './world';
 
 export type CastSlot = 0 | 1 | 2 | 3;
@@ -17,8 +18,7 @@ const SWAP_KEYS: Record<string, number> = { Digit1: 0, Digit2: 1, Digit3: 2, Dig
 const TAP_STEPS = 12;
 
 export class Controls {
-  /** Levetta: direzione da -1 a 1. */
-  stick: Vec = { x: 0, z: 0 };
+  readonly thumb = new ThumbStick();
   /** Pulsante di attacco sullo schermo o tasto del mouse. */
   private attackHeld = false;
   /** Passi per cui vale ancora un tocco breve: può iniziare e finire fra due fotogrammi, o cadere durante un colpo. */
@@ -72,14 +72,14 @@ export class Controls {
   /** Lascia tutto: cambiando finestra il rilascio dei tasti non arriva. */
   readonly release = () => {
     this.held.clear();
-    this.stick = { x: 0, z: 0 };
+    this.thumb.release();
     this.attackHeld = false;
     this.tap = 0;
     this.cast = this.swap = this.pick = null;
   };
 
   read(): Input {
-    let { x, z } = this.stick;
+    let { x, z } = this.thumb.move;
     for (const code of this.held) {
       x += MOVE_KEYS[code]?.x ?? 0;
       z += MOVE_KEYS[code]?.z ?? 0;
