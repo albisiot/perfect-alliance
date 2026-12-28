@@ -3,6 +3,7 @@
  * I nomi delle voci di tassonomia (universi, fazioni, ruoli…) vengono dai dati.
  */
 import type { SpecialOutlook } from '../application/selectors';
+import type { StopKind } from '../application/story';
 import type { DraftDimension, MissionType, Role, StatKey, UtilityKey } from '../domain/types';
 
 export const APP_TITLE = 'Perfect Alliance';
@@ -69,6 +70,23 @@ export const MISSION_TYPE_ICONS: Record<MissionType, string> = {
   mental: '◎',
   catastrophe: '☄',
   superboss: '♛',
+};
+
+/** Fasce di difficoltà delle missioni normali (id del ruleset). */
+export const MISSION_BANDS: Record<string, string> = {
+  easy: 'Missioni facili',
+  medium: 'Missioni medie',
+  hard: 'Missioni difficili',
+};
+
+/** Perché la simulazione si è fermata su una missione (D-100). */
+export const STOP_LABELS: Record<StopKind, string> = {
+  boss: 'Superboss',
+  special: 'Abilità decisiva',
+  duo: 'Mossa combinata',
+  hero: 'Fa la differenza',
+  upset: 'Colpaccio',
+  miss: 'Beffa',
 };
 
 export const ROLE_STATUS_TEXT = {
@@ -151,9 +169,13 @@ export const T = {
   skip: 'Salta animazione',
   seeResults: 'Vedi risultati',
   mission: 'Missione',
-  toPlay: 'Da giocare',
-  missionWon: 'superata',
-  missionLost: 'fallita',
+  missionWon: 'Superata',
+  missionLost: 'Fallita',
+  bossWon: 'Vittoria',
+  bossLost: 'Sconfitta',
+  tapNext: 'Tocca per andare avanti',
+  next: 'Avanti',
+  worthLabel: 'Missioni in più grazie a ogni eroe',
   results: 'Risultati',
   expectedWins: 'Successi attesi',
   perfectRun: 'Probabilità teorica di 100-0',

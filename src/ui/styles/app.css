@@ -1939,14 +1939,23 @@ div.hero-card-main {
   line-height: 1.35;
 }
 
-/* --- Simulazione -------------------------------------------------- */
-/* Contatore da cabinato (tocco arcade). */
+/* --- Simulazione (D-100) ------------------------------------------- */
+.simulation {
+  max-width: 560px;
+  margin-inline: auto;
+}
+
+.simulation.is-playing {
+  cursor: pointer;
+}
+
+/* Contatore da cabinato (tocco arcade), su una riga sola per lasciare spazio alla scena. */
 .sim-counter {
   font-family: var(--font-pixel);
-  font-size: clamp(1.5rem, 8vw, 2.2rem);
+  font-size: clamp(1.3rem, 6.5vw, 1.9rem);
   line-height: 1.3;
   text-align: center;
-  margin: 0.25rem 0 0.9rem;
+  margin: -0.2rem 0 0.5rem;
 }
 
 .sim-counter .is-win {
@@ -1958,55 +1967,505 @@ div.hero-card-main {
 }
 
 .sim-counter .small {
-  display: block;
-  margin-top: 0.4rem;
   font-family: var(--font);
   font-size: 0.85rem;
 }
 
+/* La squadra: chi decide la missione si accende, gli altri si abbassano. Le barre sono una gara verso l'MVP. */
+.sim-team {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.sim-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  transition:
+    opacity 0.25s,
+    transform 0.25s;
+}
+
+.sim-hero .avatar {
+  transition:
+    border-color 0.25s,
+    box-shadow 0.25s;
+}
+
+.sim-hero.is-dim {
+  opacity: 0.38;
+}
+
+.sim-hero.is-lit {
+  transform: translateY(-3px);
+}
+
+.sim-hero.is-lit .avatar {
+  border-color: var(--accent);
+  box-shadow: 0 0 16px var(--accent-glow);
+}
+
+/* Nomi interi su due righe, sillabati come nei risultati; chi ne usa una resta centrato e le barre restano allineate. */
+.sim-hero-name {
+  width: 100%;
+  min-height: 2.3em;
+  margin: 0.2rem 0 0.15rem;
+  display: grid;
+  align-content: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.15;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+.sim-hero .bar {
+  --seg: 4px;
+  flex: none;
+  width: 100%;
+  min-width: 0;
+  height: 7px;
+}
+
+.sim-hero-worth {
+  margin-top: 0.15rem;
+  font-size: 0.85rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.sim-team-caption {
+  margin: 0 0 0.45rem;
+  text-align: center;
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+/* Il palco: altezza fissa, così quello che sta sotto non salta fra una scena e l'altra. */
+.sim-scene {
+  display: grid;
+  min-height: 199px;
+}
+
+.scene {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  overflow: hidden;
+  transition:
+    border-color 0.25s,
+    box-shadow 0.25s;
+}
+
+.scene.is-moment,
+.scene.is-boss,
+.scene.is-final {
+  animation: scene-in 0.28s ease-out;
+}
+
+.scene.is-boss {
+  background:
+    radial-gradient(120% 130% at 0% 0%, rgb(255 84 112 / 0.26), transparent 62%),
+    var(--surface);
+  border-color: rgb(255 84 112 / 0.55);
+}
+
+.scene.is-win,
+.scene.is-loss {
+  color: var(--text);
+}
+
+.scene.is-win {
+  border-color: var(--win);
+  box-shadow: 0 0 22px rgb(46 230 255 / 0.22);
+}
+
+.scene.is-loss {
+  border-color: var(--loss);
+}
+
+.scene.is-final {
+  border-color: var(--accent);
+  box-shadow: 0 0 22px var(--accent-glow);
+}
+
+@keyframes scene-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.scene-top {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.scene-figure {
+  flex: none;
+  display: flex;
+  align-items: center;
+}
+
+.scene-figure .avatar-xl {
+  width: 76px;
+  height: 76px;
+}
+
+.scene-figure.is-pair .avatar-xl {
+  width: 62px;
+  height: 62px;
+}
+
+.scene-figure.is-pair .avatar + .avatar {
+  margin-left: -20px;
+}
+
+.scene.is-moment.is-loss .avatar {
+  filter: grayscale(0.85) brightness(0.8);
+}
+
+.scene-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.scene-kicker {
+  font-family: var(--font-pixel);
+  font-size: 0.58rem;
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.scene.is-win .scene-kicker,
+.scene.is-final .scene-kicker {
+  color: var(--accent);
+}
+
+.scene.is-boss .scene-kicker,
+.scene.is-moment.is-loss .scene-kicker {
+  color: var(--loss);
+}
+
+.scene-title {
+  font-size: 1.1rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.scene.is-boss .scene-title,
+.scene.is-final .scene-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.2rem;
+}
+
+/* Emblemi dei superboss: tratti al neon, riempiti appena. */
+.boss-sigil {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+span.boss-sigil {
+  display: grid;
+  place-items: center;
+}
+
+.boss-sigil .fill {
+  fill: color-mix(in srgb, currentColor 20%, transparent);
+}
+
+.boss-sigil .solid {
+  fill: currentColor;
+  stroke: none;
+}
+
+.scene .boss-sigil {
+  width: 84px;
+  font-size: 3rem;
+  color: #ff8fa3;
+  filter: drop-shadow(0 0 9px rgb(255 84 112 / 0.75));
+}
+
+.scene.is-boss.is-tense .boss-sigil {
+  animation: boss-breathe 1.2s ease-in-out infinite alternate;
+}
+
+.scene.is-boss.is-loss .boss-sigil {
+  animation: boss-lunge 0.45s ease-out;
+}
+
+.scene.is-boss.is-win .boss-sigil {
+  color: var(--muted);
+  filter: none;
+  opacity: 0.45;
+  transform: translateY(5px) rotate(-9deg);
+  transition:
+    transform 0.4s ease-in,
+    opacity 0.4s;
+}
+
+@keyframes boss-breathe {
+  from {
+    transform: scale(0.95);
+  }
+  to {
+    transform: scale(1.04);
+  }
+}
+
+@keyframes boss-lunge {
+  30% {
+    transform: scale(1.22) translateX(6px);
+  }
+}
+
+/* Il tiro: zona accesa = probabilità, lancetta = tiro uscito. */
+.roll-bar {
+  position: relative;
+  height: 16px;
+  border-radius: 4px;
+  background: #2a0a22;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.roll-zone,
+.roll-extra {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  border-radius: 4px 0 0 4px;
+  background: rgb(46 230 255 / 0.42);
+  border-right: 2px solid var(--win);
+}
+
+.roll-extra {
+  border-radius: 0;
+  background: var(--accent);
+  border-right-color: #ffc2e2;
+  animation: hint-in 0.3s ease-out;
+}
+
+.roll-needle {
+  position: absolute;
+  left: clamp(2px, var(--roll), calc(100% - 2px));
+  top: -5px;
+  bottom: -5px;
+  width: 4px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: #fff;
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 10px rgb(255 255 255 / 0.8);
+}
+
+.roll-bar.is-rolling .roll-needle {
+  animation: roll-swing var(--tease) cubic-bezier(0.3, 0.1, 0.3, 1) both;
+}
+
+@keyframes roll-swing {
+  0% {
+    left: 2px;
+  }
+  38% {
+    left: calc(100% - 2px);
+  }
+  70% {
+    left: 12%;
+  }
+  100% {
+    left: clamp(2px, var(--roll), calc(100% - 2px));
+  }
+}
+
+.roll-legend {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  height: 1.3rem;
+  margin: 0.55rem 0 0;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.roll-without b {
+  color: #ff8ac8;
+}
+
+.scene-outcome {
+  min-height: 1.45em;
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.scene-stamp {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  line-height: 1.2;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  animation: pop 0.25s ease-out;
+}
+
+.scene.is-win .scene-stamp {
+  color: var(--win);
+}
+
+.scene.is-loss .scene-stamp {
+  color: var(--loss);
+}
+
+/* Riassunto dei momenti nella scena finale. */
+.scene-recap {
+  list-style: none;
+  margin: 0;
+  padding: 0.55rem 0 0;
+  border-top: 1px solid var(--border);
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.8rem;
+}
+
+.scene-recap li {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.scene-recap span {
+  margin-right: 0.3rem;
+  font-weight: 700;
+}
+
+/* Mentre scorrono le missioni normali: vittorie su giocate, per categoria. */
+.scene-types {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.3rem 1rem;
+  font-size: 0.8rem;
+}
+
+.scene-types li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+
+.scene-types b {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.scene-type-icon {
+  width: 1.1em;
+  text-align: center;
+  color: var(--accent-2);
+}
+
+.scene-type-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Griglia a pixel: 19 per riga, poi una riga di superboss. */
 .mission-grid {
   list-style: none;
   padding: 0;
-  margin: 0 auto;
+  margin: 0.75rem 0 0;
   display: grid;
-  grid-template-columns: repeat(10, minmax(0, 1fr));
-  gap: 4px;
-  max-width: 520px;
+  grid-template-columns: repeat(95, minmax(0, 1fr));
+  gap: 3px 0;
 }
 
-/* Griglia a pixel: angoli quasi vivi, vittorie accese in ciano, sconfitte scure col bordo acceso. */
+/* Vittorie accese in ciano, sconfitte scure col bordo acceso. */
 .mission-cell {
-  aspect-ratio: 1;
-  border-radius: 3px;
+  grid-column: span 5;
+  height: 12px;
+  margin-inline: 1.5px;
+  border-radius: 2px;
   background: var(--bg-2);
   border: 1px solid var(--border);
-  display: grid;
-  place-items: center;
-  font-size: clamp(0.6rem, 2.6vw, 1rem);
-  transition:
-    background 0.2s,
-    transform 0.2s;
+  transition: background 0.2s;
 }
 
 .mission-cell.is-win {
-  background: rgb(46 230 255 / 0.3);
+  background: rgb(46 230 255 / 0.55);
   border-color: var(--win);
-  color: #dffbff;
-  box-shadow: 0 0 6px rgb(46 230 255 / 0.35);
-  animation: pop 0.25s ease-out;
 }
 
 .mission-cell.is-loss {
   background: #2a0a22;
   border: 2px solid var(--loss);
-  color: #ffd6de;
-  animation: pop 0.25s ease-out;
+}
+
+.mission-cell.is-current {
+  outline: 2px solid #fff;
+  outline-offset: 1px;
 }
 
 /* Missione in cui si usa un'abilità speciale: riga rosa in basso, visibile anche prima dell'esito. */
 .mission-cell.has-special,
 .sim-key.has-special {
   border-bottom: 3px solid var(--accent);
+}
+
+.mission-cell.is-boss {
+  grid-column: span 19;
+  height: 42px;
+  margin-top: 4px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+
+.mission-cell.is-boss .boss-sigil {
+  width: 28px;
+}
+
+.mission-cell.is-boss.is-win {
+  background: rgb(46 230 255 / 0.28);
+  color: #dffbff;
+}
+
+.mission-cell.is-boss.is-loss {
+  color: #ff8fa3;
 }
 
 @keyframes pop {
@@ -2018,17 +2477,9 @@ div.hero-card-main {
   }
 }
 
-/* Barra di avanzamento a blocchi, larga quanto la griglia. */
-.bar.sim-progress {
-  --seg: 9px;
-  display: block;
-  max-width: 520px;
-  margin: 0 auto 0.9rem;
-}
-
 .sim-legend {
   list-style: none;
-  margin: 0.75rem auto 0;
+  margin: 0.5rem auto 0;
   padding: 0;
   display: flex;
   flex-wrap: wrap;
@@ -2053,7 +2504,7 @@ div.hero-card-main {
 }
 
 .sim-key.is-win {
-  background: rgb(46 230 255 / 0.3);
+  background: rgb(46 230 255 / 0.55);
   border-color: var(--win);
 }
 
@@ -2062,44 +2513,163 @@ div.hero-card-main {
   border: 2px solid var(--loss);
 }
 
-/* Ultima missione rivelata. */
-.sim-last {
-  max-width: 520px;
-  margin: 0.9rem auto 0;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--win);
-  border-radius: var(--radius-sm);
-  padding: 0.55rem 0.75rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
+.sim-actions {
+  flex-wrap: nowrap;
+  margin-top: 0.3rem;
+  align-items: center;
+  justify-content: space-between;
 }
 
-.sim-last.is-loss {
-  border-left-color: var(--loss);
-}
-
-.sim-last-label {
-  font-family: var(--font-pixel);
-  font-size: 0.5rem;
-  line-height: 1.6;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.sim-last-title {
-  overflow: hidden;
-  text-overflow: ellipsis;
+.sim-actions .btn {
   white-space: nowrap;
 }
 
-.sim-last.is-win .sim-last-outcome {
-  color: var(--win);
+.sim-actions .btn-large {
+  padding-block: 0.65rem;
 }
 
-.sim-last.is-loss .sim-last-outcome {
-  color: var(--loss);
+.sim-hint {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+@media (min-width: 640px) {
+  .sim-team {
+    gap: 0.8rem;
+  }
+
+  .sim-hero-name {
+    font-size: 0.85rem;
+  }
+
+  .scene {
+    padding: 1.1rem 1.25rem;
+  }
+
+  .sim-scene {
+    min-height: 230px;
+  }
+
+  .scene .boss-sigil {
+    width: 104px;
+  }
+
+  .scene-figure .avatar-xl {
+    width: 96px;
+    height: 96px;
+  }
+
+  .scene-title {
+    font-size: 1.3rem;
+  }
+
+  .scene.is-boss .scene-title,
+  .scene.is-final .scene-title {
+    font-size: 1.5rem;
+  }
+
+  .mission-cell {
+    height: 16px;
+  }
+
+  .mission-cell.is-boss {
+    height: 52px;
+  }
+}
+
+/* Telefono in orizzontale: squadra e missioni a sinistra, la scena accanto, tutto senza scorrere. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .simulation {
+    max-width: 860px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    column-gap: 1rem;
+    align-items: start;
+  }
+
+  .simulation .screen-header {
+    margin-bottom: 0.2rem;
+  }
+
+  .simulation h1 {
+    font-size: 1.1rem;
+  }
+
+  .sim-counter {
+    margin: 0;
+    font-size: 1.1rem;
+  }
+
+  .sim-team {
+    grid-area: 2 / 1;
+    gap: 0.45rem;
+  }
+
+  .sim-hero .avatar {
+    width: 52px;
+  }
+
+  .sim-hero-name {
+    font-size: 0.65rem;
+  }
+
+  .sim-team-caption {
+    grid-area: 3 / 1;
+    margin-bottom: 0;
+  }
+
+  .mission-grid {
+    grid-area: 4 / 1;
+    margin-top: 0.3rem;
+  }
+
+  .mission-cell {
+    height: 10px;
+  }
+
+  .mission-cell.is-boss {
+    height: 34px;
+  }
+
+  .mission-cell.is-boss .boss-sigil {
+    width: 24px;
+  }
+
+  .sim-scene {
+    grid-area: 2 / 2 / span 3;
+    align-self: stretch;
+  }
+
+  .sim-legend {
+    display: none;
+  }
+
+  .sim-actions {
+    grid-column: 1 / -1;
+    margin-top: 0;
+    padding-block: 0.35rem calc(0.35rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* Telefoni molto stretti: il suggerimento lascia il posto al pulsante. */
+@media (max-width: 359px) {
+  .sim-hint {
+    display: none;
+  }
+
+  .sim-actions .btn {
+    flex: 1;
+  }
+
+  .scene-figure .avatar-xl {
+    width: 60px;
+    height: 60px;
+  }
+
+  .scene-figure.is-pair .avatar-xl {
+    width: 48px;
+    height: 48px;
+  }
 }
 
 /* --- Risultati ---------------------------------------------------------- */

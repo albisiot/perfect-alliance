@@ -46,23 +46,27 @@ export function ratingFor(expectedWins: number, bands: RatingBand[]): RatingBand
 }
 
 /**
- * Contributo marginale di ogni eroe sulle missioni della partita: slot vuoto a contributo zero,
- * sinergie/tag/passive ricalcolati.
+ * Quanto vale ogni eroe in ciascuna missione: probabilità con lui meno probabilità con il suo posto vuoto a contributo
+ * zero, con sinergie, tag e passive ricalcolati.
  */
-export function marginalContributions(roster: RosterSlot[], captainId: string, data: GameData, missions: readonly Mission[], baseline?: number[]): Record<string, number> {
+export function missionMarginals(roster: RosterSlot[], captainId: string, data: GameData, missions: readonly Mission[], baseline?: number[]): Record<string, number[]> {
   const team = buildTeam(roster, data);
   const full = baseline ?? missionProbabilities(team, captainId, data, missions);
-  const out: Record<string, number> = {};
+  const out: Record<string, number[]> = {};
   roster.forEach((slot, idx) => {
     const reduced: TeamSlot[] = team.map((s, i) => (i === idx ? { role: s.role, member: null } : s));
     // Se l'eroe rimosso era il capitano, il capitanato passa al CaptainFit più alto fra i rimasti.
     const cap = slot.heroId === captainId ? '__auto__' : captainId;
     const without = missionProbabilities(reduced, cap, data, missions);
-    let diff = 0;
-    for (let i = 0; i < full.length; i++) diff += full[i] - without[i];
-    out[slot.heroId] = diff / full.length;
+    out[slot.heroId] = full.map((p, i) => p - without[i]);
   });
   return out;
+}
+
+/** Contributo marginale medio di ogni eroe sulle missioni della partita. */
+export function marginalContributions(roster: RosterSlot[], captainId: string, data: GameData, missions: readonly Mission[], baseline?: number[]): Record<string, number> {
+  const byMission = missionMarginals(roster, captainId, data, missions, baseline);
+  return Object.fromEntries(Object.entries(byMission).map(([id, values]) => [id, values.reduce((s, v) => s + v, 0) / values.length]));
 }
 
 export function analyzeMissions(results: MissionResult[], roster: RosterSlot[], captainId: string, data: GameData): RunAnalysis {

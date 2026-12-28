@@ -40,6 +40,14 @@ Ogni variante ha un'abilità con un nome proprio (`specialName` in `src/data/her
 
 La conferma mostra per ogni categoria la potenza dell'eroe in tacche (media dei punti: meno di 1 nessuna, meno di 4 una, meno di 8 due, da 8 in su tre) e come andrebbero quelle missioni senza abilità: «quasi perse» sotto il 25% di probabilità media, «in bilico» fino all'80%, poi «quasi vinte» (`specialBoard`). Scegliere una categoria già presa scambia i due eroi (`setSpecial`). Finché ne manca una non si può simulare. Nel draft la carta mostra il nome dell'abilità e le due categorie in cui è più forte. Dopo la simulazione, i risultati dicono quante missioni sono state vinte solo grazie a ognuna: stesso tiro, senza i suoi punti (`specialReports`). In Hero IQ potenza, categorie forti e situazione restano nascoste.
 
+## Racconto della simulazione (D-100)
+
+Il risultato è già calcolato quando la schermata si apre: qui si rivela soltanto.
+
+- **Quali momenti:** `runStory` (`src/application/story.ts`) sceglie al massimo `MAX_MOMENTS` missioni normali, più tutti i superboss. Ogni «senza X era persa» rifà il conto della missione senza quell'abilità, mossa o eroe e la confronta con lo stesso tiro: un test lo verifica con il motore. Per un nuovo tipo di momento: `StopKind`, la sua ricerca in `runStory` e l'etichetta in `STOP_LABELS`.
+- **Ritmo:** tutte le durate sono in `PLAYBACK` (`src/ui/playback.ts`). `frameAt` dice che cosa si vede a un certo istante, `nextBreak` dove porta un tocco.
+- **Superboss:** ognuno ha un emblema in `BossSigil.tsx`, per id della missione. Un superboss nuovo nell'archivio vuole il suo, altrimenti un test lo segnala.
+
 ## Arena 3D, prototipo (D-091…D-099)
 
 Visibile solo con `?dev`. Si entra dalla home o dai risultati: combatte la squadra dell'ultima partita finita, ognuno nel ruolo avuto nel draft; senza una partita finita c'è `DEMO_TEAM`. Si sceglie una di tre missioni (portare cristalli a un portale, proteggere un tecnico, battere il boss), ognuna nel suo scenario; si gioca un eroe alla volta e gli altri quattro aspettano fuori, dove recuperano piano. Non tocca partite, record né salvataggi.
@@ -81,7 +89,7 @@ src/
     simulation.ts  formule della sezione 7
     analytics.ts   record, successi attesi, MVP, rating
   application/   reducer della macchina a stati, salvataggi, selettori per la UI;
-                 progress.ts: serie della Daily, album, obiettivi (elenco `ACHIEVEMENTS`)
+                 progress.ts: serie della Daily, album, obiettivi (elenco `ACHIEVEMENTS`); story.ts: i momenti della simulazione (D-100)
   data/          catalogo JSON (poteri generati dal master, eroi, missioni, sinergie, tassonomia);
                  compact.ts: formato per colonne del catalogo nel file del gioco (D-044)
   arena/         arena 3D (D-091…D-099), caricata solo quando si apre: moves.ts, kits.ts, boons.ts, missions.ts, maps.ts,
@@ -93,6 +101,7 @@ src/
     features.ts    cosa vedono i giocatori (modalità, seed, statistiche avanzate) e sezione «In arrivo»
     portraits/, portraits-grandi/  ritratti degli eroi a 128 e 256 px (D-049, D-076)
     share-image.ts immagine da condividere dei risultati, disegnata su canvas (D-076)
+    playback.ts    ritmo della simulazione (D-100)
 scripts/         import del master Excel, validazione dati, benchmark di bilanciamento, generazione di sw.js,
                  catalogo alleggerito nella build (D-042, D-044)
 tests/           test Vitest (D01–D08, S01–S12, V01–V06, P01–P03, reducer, RNG); ui-*.test.tsx: le schermate nel

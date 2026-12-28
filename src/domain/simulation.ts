@@ -210,6 +210,11 @@ export function successProbability(teamScore: number, difficulty: number, rulese
   return clamp(1 / (1 + Math.exp(-margin / temperature)), min, max);
 }
 
+/** Probabilità di una missione a partire dalla somma di nucleo e modificatori: per chiedersi «e senza questo?». */
+export function chanceFor(rawTotal: number, difficulty: number, ruleset: Ruleset): number {
+  return successProbability(finalScore(rawTotal, ruleset), difficulty, ruleset);
+}
+
 /** Roll deterministico: dipende solo da seed, missione e versione del motore (non dalla squadra). */
 export function missionRoll(runSeed: string, missionId: string, engineVersion = ENGINE_VERSION): number {
   return hashToUnit('mission-roll', runSeed, missionId, engineVersion);

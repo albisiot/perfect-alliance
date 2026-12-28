@@ -4,7 +4,7 @@
  */
 import { duoPartner, getDerived, getHero, type GameData } from '../domain/catalog';
 import type { RunResult } from '../domain/analytics';
-import { baseScore, buildTeam, calculateMissionScore, coverageScore, finalScore, resolveOutcome, roleFit, slotContribution, specialDelta, specialMissions, successProbability } from '../domain/simulation';
+import { baseScore, buildTeam, calculateMissionScore, chanceFor, coverageScore, resolveOutcome, roleFit, slotContribution, specialDelta, specialMissions, successProbability } from '../domain/simulation';
 import { duoDelta, evaluateTeamSynergies, presentDuos, type TeamMember } from '../domain/synergies';
 import { MISSION_TYPES, STAT_KEYS, type HeroVariant, type Mission, type MissionType, type Modifier, type Role, type RosterSlot, type StatKey } from '../domain/types';
 import { dailyDayOfSeed, dailyMode } from '../domain/modes';
@@ -131,7 +131,7 @@ export function specialReports(result: Pick<RunResult, 'roster' | 'missions'>, d
     if (!special) return [];
     const used = result.missions.filter((m) => m.breakdown.special.heroId === heroId);
     const won = used.filter((m) => m.success);
-    const alone = (m: (typeof used)[number]) => successProbability(finalScore(m.breakdown.rawTotal - m.breakdown.special.value, data.ruleset), m.difficulty, data.ruleset);
+    const alone = (m: (typeof used)[number]) => chanceFor(m.breakdown.rawTotal - m.breakdown.special.value, m.difficulty, data.ruleset);
     return [{ heroId, type: special, used: used.length, wins: won.length, saved: won.filter((m) => !resolveOutcome(m.roll, alone(m))).length }];
   });
 }
