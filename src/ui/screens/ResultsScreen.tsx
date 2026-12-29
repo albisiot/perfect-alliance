@@ -8,6 +8,7 @@ import type { MissionResult } from '../../domain/types';
 import { HeroAvatar } from '../components/HeroAvatar';
 import { HeroDetail } from '../components/HeroDetail';
 import { MissionDetail } from '../components/MissionDetail';
+import { Rematches } from '../components/Rematches';
 import { RunInfo } from '../components/RunInfo';
 import { ShareImage } from '../components/ShareImage';
 import { TeamShowcase } from '../components/TeamShowcase';
@@ -251,6 +252,8 @@ export function ResultsScreen() {
           {categoryTable}
         </section>
       )}
+
+      {FEATURES.arena && <Rematches />}
 
       <section aria-labelledby="missions-title">
         <div className="section-head">

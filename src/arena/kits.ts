@@ -288,6 +288,12 @@ export function arenaHero(data: GameData, hero: HeroVariant, role: Role): ArenaH
   };
 }
 
+/** I poteri di questo eroe che la missione richiede: sono quelli che il superboss teme (D-101). */
+export const fearedOf = (data: GameData, missionId: string, heroId: string): string[] => {
+  const wanted = data.missionsById.get(missionId)?.requiredPowerTags ?? [];
+  return data.derived.get(heroId)!.powerTags.filter((t) => wanted.includes(t));
+};
+
 /** Squadra di prova per chi entra dalla home senza aver finito un draft: due volano. */
 export const DEMO_TEAM: { heroId: string; role: Role }[] = [
   { heroId: 'voltaria-overload', role: 'assault' },

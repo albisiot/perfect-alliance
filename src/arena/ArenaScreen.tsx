@@ -1,39 +1,45 @@
 /**
- * Schermata dell'arena (D-091…D-097): la squadra dell'ultima partita finita, o una di prova; scelta della missione e
+ * Schermata dell'arena (D-091…D-101): la squadra dell'ultima partita finita, o una di prova; scelta della missione e
  * dell'eroe con cui iniziare, combattimento, potenziamenti fra una tappa e l'altra, pausa e risultato.
+ * Dai risultati ci si arriva per affrontare di persona un superboss della partita: allora al posto delle missioni ci sono
+ * i superboss di quella partita, e chi vince lo ritrova scritto nei risultati.
  * Si carica solo quando la si apre (vedi `src/ui/screens/ArenaHost.tsx`), con Three.js e i modelli.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { inSentence, rematches, type Rematch } from '../application/selectors';
 import { getHero } from '../domain/catalog';
 import type { HeroVariant } from '../domain/types';
+import { BossSigil } from '../ui/components/BossSigil';
 import { HeroAvatar } from '../ui/components/HeroAvatar';
 import { useGame } from '../ui/context';
-import { roleName } from '../ui/format';
+import { clock, roleName, tagLabel } from '../ui/format';
 import './arena.css';
 import { describeCard, type Card } from './boons';
 import type { CastSlot, Controls } from './controls';
 import { disposeFigures, loadAssets, type Assets } from './figures';
 import { ArenaGame, type Hud } from './game';
-import { arenaHero, BOSS_ID, DEMO_TEAM, type ArenaHero } from './kits';
+import { arenaHero, BOSS_ID, DEMO_TEAM, fearedOf, type ArenaHero } from './kits';
 import { bindTouches, STICK, touchFirst } from './touch';
-import { countedWaves, MISSIONS, MISSION_IDS, WARD_NAME, type Mission, type MissionId } from './missions';
-import { CARD_DELAY } from './world';
+import { countedWaves, isDuel, MISSIONS, MISSION_IDS, WARD_NAME, type Mission, type MissionId } from './missions';
+import { CARD_DELAY, EDGE } from './world';
 
 const KEYS = ['Q', 'E', 'R', 'F'];
-type Member = { hero: HeroVariant; kit: ArenaHero };
-
-const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+/** `feared`: poteri dell'eroe che il superboss scelto teme. */
+type Member = { hero: HeroVariant; kit: ArenaHero; feared: string[] };
 
 export default function ArenaScreen() {
-  const { data, state, dispatch, reducedMotion } = useGame();
+  const { data, state, dispatch, save, reducedMotion, winDuel } = useGame();
   const drafted = state.run?.phase === 'simulated' ? state.run.picks : null;
+  /** Rivincita: i superboss della partita appena finita, al posto delle missioni dell'arena. */
+  const foes = useMemo(() => (state.duel && state.result ? rematches(state.result, save, data) : null), [data, save, state.duel, state.result]);
+  const [mission, setMission] = useState<MissionId>(foes && isDuel(state.duel) ? state.duel : 'deliver');
   const team = useMemo<Member[]>(
     () =>
       (drafted ?? DEMO_TEAM).map(({ heroId, role }) => {
         const hero = getHero(data, heroId);
-        return { hero, kit: arenaHero(data, hero, role) };
+        return { hero, kit: arenaHero(data, hero, role), feared: foes ? fearedOf(data, mission, heroId) : [] };
       }),
-    [data, drafted],
+    [data, drafted, foes, mission],
   );
   // Se il boss è in squadra, quello da battere è un impostore.
   const bossName = `${team.some((m) => m.hero.id === BOSS_ID) ? 'Falso ' : ''}${getHero(data, BOSS_ID).name}`;
@@ -41,7 +47,6 @@ export default function ArenaScreen() {
   const [error, setError] = useState<string | null>(null);
   /** Eroe con cui iniziare e numero della partita; null finché si sceglie. */
   const [match, setMatch] = useState<{ start: number; n: number } | null>(null);
-  const [mission, setMission] = useState<MissionId>('deliver');
   const touch = useTouch();
   const home = useCallback(() => dispatch({ type: 'NAVIGATE', screen: 'home' }), [dispatch]);
   const exit = useCallback(() => (state.result ? dispatch({ type: 'SHOW_RESULTS' }) : home()), [dispatch, home, state.result]);
@@ -65,7 +70,7 @@ export default function ArenaScreen() {
         assets={assets}
         team={team}
         mission={MISSIONS[mission]}
-        bossName={bossName}
+        bossName={foes ? MISSIONS[mission].title : bossName}
         start={match.start}
         calm={reducedMotion}
         touch={touch}
@@ -73,6 +78,7 @@ export default function ArenaScreen() {
           setMatch(null);
           setError(m);
         }}
+        onWon={(seconds) => foes && winDuel(mission, seconds)}
         onAgain={() => setMatch({ start: match.start, n: match.n + 1 })}
         onChoose={() => setMatch(null)}
         onExit={exit}
@@ -83,7 +89,7 @@ export default function ArenaScreen() {
   return (
     <main className={`screen arena-choose${touch ? ' is-touch' : ''}`} id="main">
       <header className="screen-header">
-        <h1>Arena</h1>
+        <h1>{foes ? 'La rivincita' : 'Arena'}</h1>
         <div className="actions">
           {state.result && (
             <button type="button" className="btn btn-small" onClick={exit}>
@@ -96,40 +102,45 @@ export default function ArenaScreen() {
         </div>
       </header>
       <p className="help">
-        Scegli una missione e l'eroe con cui iniziare: gli altri restano pronti e puoi cambiare quando vuoi. Fra una tappa e l'altra prendi un potenziamento.
+        {foes
+          ? "Affronta di persona i superboss della tua partita, con la tua squadra. Il risultato della partita, i record e la Daily non cambiano: qui conta solo la soddisfazione."
+          : "Scegli una missione e l'eroe con cui iniziare: gli altri restano pronti e puoi cambiare quando vuoi. Fra una tappa e l'altra prendi un potenziamento."}
       </p>
       {error && (
         <p className="notice notice-error" role="alert">
           {error}
         </p>
       )}
-      <fieldset className="arena-missions">
-        <legend>Missione</legend>
-        <div className="arena-mission-list">
-          {MISSION_IDS.map((id) => {
-            const m = MISSIONS[id];
-            return (
-              <label key={id} className={`card arena-mission is-${m.universe}`}>
-                <input type="radio" name="arena-mission" className="sr-only" checked={mission === id} onChange={() => setMission(id)} aria-describedby={`arena-mission-${id}`} />
-                <span className="small arena-mission-kind">
-                  {m.kind}
-                  {id === 'boss' && `: ${bossName}`}
-                </span>
-                <b>{m.title}</b>
-                <span id={`arena-mission-${id}`} className="small">
-                  {m.brief}
-                </span>
-              </label>
-            );
-          })}
-        </div>
-      </fieldset>
+      {foes && <Foes foes={foes} chosen={mission} onChoose={(id) => setMission(id as MissionId)} team={team} />}
+      {!foes && (
+        <fieldset className="arena-missions">
+          <legend>Missione</legend>
+          <div className="arena-mission-list">
+            {MISSION_IDS.map((id) => {
+              const m = MISSIONS[id];
+              return (
+                <label key={id} className={`card arena-mission is-${m.universe}`}>
+                  <input type="radio" name="arena-mission" className="sr-only" checked={mission === id} onChange={() => setMission(id)} aria-describedby={`arena-mission-${id}`} />
+                  <span className="small arena-mission-kind">
+                    {m.kind}
+                    {id === 'boss' && `: ${bossName}`}
+                  </span>
+                  <b>{m.title}</b>
+                  <span id={`arena-mission-${id}`} className="small">
+                    {m.brief}
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+      )}
       <h2 className="arena-subtitle">Con chi inizi?</h2>
       <p className="help">
-        {drafted ? 'È la squadra della tua ultima partita.' : 'È una squadra di prova: finisci un draft per portare i tuoi eroi.'}
+        {foes ? "Gli altri restano pronti e puoi cambiare quando vuoi. Fra un'ondata e l'altra prendi un potenziamento." : drafted ? 'È la squadra della tua ultima partita.' : 'È una squadra di prova: finisci un draft per portare i tuoi eroi.'}
       </p>
       <ul className="arena-cards">
-        {team.map(({ hero, kit }, i) => (
+        {team.map(({ hero, kit, feared }, i) => (
           <li className="card arena-card" key={hero.id}>
             <div className="arena-card-head">
               <HeroAvatar hero={hero} size="lg" />
@@ -137,6 +148,11 @@ export default function ArenaScreen() {
                 <h3>{hero.name}</h3>
                 <p className="small muted">{roleName(data, kit.role)}</p>
                 {kit.tagline && <p className="small">{kit.tagline}</p>}
+                {feared.length > 0 && (
+                  <p className="small arena-edge">
+                    <span aria-hidden="true">◎</span> Colpisce il punto debole
+                  </p>
+                )}
               </div>
             </div>
             <ul className="arena-moves">
@@ -159,6 +175,45 @@ export default function ArenaScreen() {
       </ul>
       <Help />
     </main>
+  );
+}
+
+/** I superboss della partita: quale affrontare, il suo attacco speciale e chi in squadra ha un potere che teme. */
+function Foes({ foes, chosen, onChoose, team }: { foes: Rematch[]; chosen: MissionId; onChoose: (id: string) => void; team: Member[] }) {
+  const { data } = useGame();
+  const { brief, foe } = MISSIONS[chosen];
+  const weak = data.missionsById.get(chosen)!.requiredPowerTags;
+  const strong = team.filter((m) => m.feared.length > 0);
+  return (
+    <fieldset className="arena-missions">
+      <legend>Chi affronti?</legend>
+      <div className="arena-foes">
+        {foes.map((f) => (
+          <label key={f.missionId} className={`card arena-foe${f.seconds !== null ? ' is-beaten' : f.lost ? ' is-lost' : ''}`}>
+            <input type="radio" name="arena-foe" className="sr-only" checked={chosen === f.missionId} onChange={() => onChoose(f.missionId)} aria-describedby={chosen === f.missionId ? 'arena-foe-info' : undefined} />
+            <BossSigil missionId={f.missionId} />
+            <span className="arena-foe-text">
+              <b>{f.title}</b>
+              <span className="small">{f.seconds !== null ? `✓ Rivincita in ${clock(f.seconds)}` : f.lost ? 'Missione persa' : 'Missione vinta'}</span>
+            </span>
+          </label>
+        ))}
+      </div>
+      <div className="card arena-foe-info" id="arena-foe-info">
+        <p>{brief}</p>
+        {foe.special && (
+          <p>
+            <b>Attacco speciale, {foe.special.name}:</b> {inSentence(foe.special.tip)}.
+          </p>
+        )}
+        <p>
+          <b>Punto debole:</b> {weak.map((t) => tagLabel(data, t)).join(', ')}.{' '}
+          {strong.length > 0
+            ? `${strong.map((m) => m.hero.name).join(', ')}: ${Math.round((EDGE - 1) * 100)}% di danni in più al superboss.`
+            : 'In squadra nessuno ha questi poteri: si può vincere lo stesso, ma ci vorrà di più.'}
+        </p>
+      </div>
+    </fieldset>
   );
 }
 
@@ -186,7 +241,7 @@ function Help() {
         in alto per cambiare eroe.
       </p>
       <p className="small">
-        Quando a terra compare una zona rossa, spostati prima che si riempia: basta muoversi, anche a metà di un attacco. I capisquadra, quelli con la visiera ambra, colpiscono solo così.
+        Quando a terra compare una zona rossa, spostati prima che si riempia: basta muoversi, anche a metà di un attacco. I capisquadra, più grandi degli altri e bordati d'ambra, colpiscono solo così.
       </p>
       <p className="small">
         Chi sa volare passa sopra il vuoto e gli ostacoli bassi, ma lassù i nemici gli tirano addosso. I compagni che vedi combattere più in basso fanno solo atmosfera: gli eroi li comandi tu, uno alla volta.
@@ -204,18 +259,22 @@ type FightProps = {
   calm: boolean;
   touch: boolean;
   onError: (message: string) => void;
+  onWon: (seconds: number) => void;
   onAgain: () => void;
   onChoose: () => void;
   onExit: () => void;
 };
 
-function Fight({ assets, team, mission, bossName, start, calm, touch, onError, onAgain, onChoose, onExit }: FightProps) {
+function Fight({ assets, team, mission, bossName, start, calm, touch, onError, onWon, onAgain, onChoose, onExit }: FightProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const numbers = useRef<HTMLDivElement>(null);
   const game = useRef<ArenaGame | null>(null);
   const [hud, setHud] = useState<Hud | null>(null);
   const [paused, setPaused] = useState(false);
   const over = hud?.phase === 'won' || hud?.phase === 'lost';
+  useEffect(() => {
+    if (hud?.phase === 'won') onWon(hud.time);
+  }, [hud?.phase]);
   // Il risultato arriva dopo un attimo: si vede l'esultanza e chi sta ancora premendo i tasti non tocca i pulsanti.
   const [result, setResult] = useState(false);
   useEffect(() => {
@@ -233,7 +292,7 @@ function Fight({ assets, team, mission, bossName, start, calm, touch, onError, o
         canvas: canvas.current!,
         numbers: numbers.current!,
         assets,
-        team: team.map(({ hero, kit }) => ({ kit, stats: hero.stats })),
+        team: team.map(({ hero, kit, feared }) => ({ kit, stats: hero.stats, edge: feared.length > 0 })),
         start,
         mission: mission.id,
         seed: String(Date.now()),
@@ -295,7 +354,7 @@ function Fight({ assets, team, mission, bossName, start, calm, touch, onError, o
         <>
           <div className="arena-top">
             <ul className="arena-team" aria-label="Squadra">
-              {team.map(({ hero: h }, i) => {
+              {team.map(({ hero: h, feared }, i) => {
                 const s = hud.heroes[i];
                 return (
                   <li key={h.id}>
@@ -304,12 +363,17 @@ function Fight({ assets, team, mission, bossName, start, calm, touch, onError, o
                       className={`arena-hero${i === hud.active ? ' is-active' : ''}${s.dead ? ' is-dead' : ''}`}
                       disabled={s.dead}
                       onPointerDown={() => controls()?.pressSwap(i)}
-                      aria-label={`${h.name}, vita ${s.hp} su ${s.max}${i === hud.active ? ', in campo' : ''}`}
+                      aria-label={`${h.name}, vita ${s.hp} su ${s.max}${i === hud.active ? ', in campo' : ''}${feared.length ? ', colpisce il punto debole' : ''}`}
                     >
                       <HeroAvatar hero={h} size="md" />
                       <span className="arena-key" aria-hidden="true">
                         {i + 1}
                       </span>
+                      {feared.length > 0 && (
+                        <span className="arena-edge-mark" aria-hidden="true">
+                          ◎
+                        </span>
+                      )}
                       <Bar className="arena-hp" value={s.hp / s.max} />
                     </button>
                   </li>
@@ -376,8 +440,8 @@ function Fight({ assets, team, mission, bossName, start, calm, touch, onError, o
                 </h2>
                 {over ? (
                   <p>
-                    {hud.kos} nemici sconfitti in {clock(hud.time)}
-                    {hud.phase === 'won' ? ` · ${hud.heroes.filter((h) => !h.dead).length} eroi ancora in piedi` : hud.boss ? ` · a ${bossName} restava il ${Math.ceil((hud.boss.hp / hud.boss.max) * 100)}% della vita` : ` · ${mission.step} ${hud.wave + 1} di ${countedWaves(mission)}`}
+                    {hud.kos} {hud.kos === 1 ? 'nemico sconfitto' : 'nemici sconfitti'} in {clock(hud.time)}
+                    {hud.phase === 'won' ? ` · ${hud.heroes.filter((h) => !h.dead).length} eroi ancora in piedi` : hud.boss ? ` · ${mission.duel ? inSentence(bossName) : bossName}: ancora ${Math.ceil((hud.boss.hp / hud.boss.max) * 100)}% di vita` : ` · ${mission.step} ${hud.wave + 1} di ${countedWaves(mission)}`}
                   </p>
                 ) : (
                   <>
@@ -386,6 +450,11 @@ function Fight({ assets, team, mission, bossName, start, calm, touch, onError, o
                     </p>
                     <Help />
                   </>
+                )}
+                {over && mission.duel && (
+                  <p className="small muted">
+                    {hud.phase === 'won' ? 'La rivincita è segnata nei risultati della partita, che per il resto non cambiano.' : 'Il risultato della partita non cambia: puoi riprovare quante volte vuoi.'}
+                  </p>
                 )}
                 {hud.boons.length > 0 && (
                   <section className="arena-owned" aria-label="Potenziamenti presi">
@@ -412,10 +481,10 @@ function Fight({ assets, team, mission, bossName, start, calm, touch, onError, o
                     Ricomincia
                   </button>
                   <button type="button" className="btn" onClick={onChoose}>
-                    Cambia missione o eroe
+                    {mission.duel ? 'Cambia superboss o eroe' : 'Cambia missione o eroe'}
                   </button>
                   <button type="button" className="btn" onClick={onExit}>
-                    Esci
+                    {mission.duel ? 'Torna ai risultati' : 'Esci'}
                   </button>
                 </div>
               </section>
@@ -434,7 +503,7 @@ function Status({ hud, mission, bossName }: { hud: Hud; mission: Mission; bossNa
   if (hud.phase === 'pause') {
     return (
       <div className="arena-status" role="status">
-        <b>{hud.cardsDue ? `${mission.step} ${hud.wave} superata` : hud.wave === total ? `Arriva ${bossName}` : `${mission.step} ${hud.wave + 1}`}</b>
+        <b>{hud.cardsDue ? `${mission.step} ${hud.wave} superata` : hud.wave === total ? `Arriva ${mission.duel ? inSentence(bossName) : bossName}` : `${mission.step} ${hud.wave + 1}`}</b>
         {hud.wave === 0 && <span className="arena-hint">{mission.goal}</span>}
       </div>
     );
@@ -445,6 +514,11 @@ function Status({ hud, mission, bossName }: { hud: Hud; mission: Mission; bossNa
       <div className="arena-status" role="status">
         <b>{bossName}</b>
         <Bar className="arena-boss" value={hud.boss.hp / hud.boss.max} />
+        {hud.special && (
+          <span className="arena-hint is-special">
+            <b>{hud.special.name}</b> {hud.special.tip}
+          </span>
+        )}
       </div>
     );
   }

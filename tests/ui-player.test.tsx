@@ -5,8 +5,10 @@
  */
 import { fireEvent, screen, within } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { candidateCards, heading, openGame, pickRoleInPanel, playButton, reloadGame, resetBrowser, rolePanel, skipRoll, team, type User } from './ui-helpers.tsx';
-import { realData } from './helpers.ts';
+import { candidateCards, heading, openGame, pickRoleInPanel, playButton, reloadGame, resetBrowser, rolePanel, shownRecord, skipRoll, team, type User } from './ui-helpers.tsx';
+import { assignSpecials, autoDraft, realData } from './helpers.ts';
+import { createGameReducer, initialAppState } from '../src/application/gameReducer.ts';
+import { emptySave, recordResult, withCurrentRun, writeSave } from '../src/application/persistence.ts';
 import { roleName } from '../src/ui/format.ts';
 import { getValidRoles, type RunState } from '../src/domain/draft.ts';
 
@@ -187,5 +189,17 @@ describe('home e draft (versione dei giocatori)', () => {
     openGame();
     expect(playButton()).toBeTruthy();
     expect(screen.queryByText(/arena/i)).toBeNull();
+  });
+
+  it('nemmeno nei risultati: niente arena e niente rivincita contro i superboss (D-101)', async () => {
+    const run = autoDraft(data, 'RISULTATI');
+    const done = createGameReducer(data)({ ...initialAppState, run: assignSpecials(run), screen: 'confirmation' }, { type: 'START_SIMULATION' });
+    writeSave(localStorage, withCurrentRun(recordResult(emptySave(), done.result!, '2026-12-28T10:00:00.000Z', data), done.run));
+    const user = openGame();
+    await user.click(screen.getByRole('button', { name: 'Rivedi i risultati' }));
+    expect(shownRecord()).toBe(`${done.result!.analysis.wins}-${100 - done.result!.analysis.wins}`);
+    // «Arena» compare anche nei titoli di qualche missione: si cercano la sezione e i pulsanti per nome.
+    expect(screen.queryByRole('region', { name: 'La rivincita' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^(Affronta |Porta la squadra nell'arena)/ })).toBeNull();
   });
 });

@@ -1,10 +1,10 @@
 /**
- * Personaggi 3D dell'arena e delle schede (D-091, D-092, D-096, D-098): lo scheletro e le animazioni sono comuni, l'aspetto è di ognuno.
+ * Personaggi 3D dell'arena e delle schede (D-091, D-092, D-096, D-098, D-101): lo scheletro e le animazioni sono comuni, l'aspetto è di ognuno.
  *
  * Il file `assets/personaggi.glb` (generato da `npm run arena:assets`) contiene i due corpi base, in cui ogni punto sa
  * a che parte del corpo appartiene. Qui ogni personaggio diventa una superficie sola: il corpo colorato per parti più i
  * pezzi del costume, ciascuno attaccato a un osso. L'aspetto di quasi tutti gli eroi è una riga di `looks.ts`; quello
- * degli eroi del prototipo, degli sgherri e del boss è scritto a mano in `costume.ts`.
+ * degli eroi del prototipo, degli sgherri e del boss è scritto a mano in `costume.ts`, i superboss sono in `foe-looks.ts`.
  */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -12,6 +12,7 @@ import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import modelUrl from './assets/personaggi.glb?url';
 import { Costume, HAND_COSTUMES, type Bodies } from './costume';
 import { FlightPose } from './flight';
+import { FOE_LOOKS } from './foe-looks';
 import type { Flight } from './kits';
 import { LOOKS } from './looks';
 import { dress, lookInfo } from './parts';
@@ -31,7 +32,7 @@ export async function loadAssets(): Promise<Assets> {
   };
 }
 
-type Look = { scale: number; rim: number; idle: string; alpha?: number; bones?: Record<string, number>; cloak?: boolean };
+type Look = { scale: number; rim: number; idle: string; alpha?: number; bones?: Record<string, number>; cloak?: boolean; hover?: number };
 const HAND_LOOKS: Record<string, Look> = {
   'voltaria-overload': { scale: 1.06, rim: 0xffb454, idle: 'Idle_Loop' },
   'golem-di-fonte': { scale: 1.45, rim: 0x2fdc86, idle: 'Idle_Loop' },
@@ -45,11 +46,19 @@ const HAND_LOOKS: Record<string, Look> = {
 
 /** Versioni dello stesso personaggio con lo stesso costume. */
 const SAME: Record<string, string> = { 'voltaria-base': 'voltaria-overload', 'ingegno-armor': 'ingegno-base', 'nox-redenta': 'regina-nox', boss: 'martello' };
-const known = (id: string) => (id in HAND_COSTUMES || id in LOOKS ? id : (SAME[id] ?? id));
+/** I capi dei servitori di un superboss: stessa figura, più grande e con il bordo ambra dei capisquadra. */
+const CHIEF = { mark: '+', scale: 1.34, rim: 0xffa52e };
+const plain = (id: string) => (id.endsWith(CHIEF.mark) ? id.slice(0, -1) : id);
+const known = (id: string) => (id in HAND_COSTUMES || id in LOOKS ? id : (SAME[id] ?? plain(id)));
+const lineOf = (key: string) => FOE_LOOKS[key]?.line ?? LOOKS[key];
 
 export function lookOf(id: string): Look {
   const key = known(id);
   if (id in HAND_LOOKS || key in HAND_LOOKS) return HAND_LOOKS[id] ?? HAND_LOOKS[key];
+  if (key in FOE_LOOKS) {
+    const { scale, rim, hover, idle = 'Idle_Loop' } = FOE_LOOKS[key];
+    return id === key ? { scale, rim, hover, idle } : { scale: scale * CHIEF.scale, rim: CHIEF.rim, hover, idle };
+  }
   if (!(key in LOOKS)) throw new Error(`Aspetto sconosciuto: ${id}`);
   const { scale, rim, alpha, blade } = lookInfo(LOOKS[key]);
   return { scale, rim, alpha, idle: blade ? 'Sword_Idle' : 'Idle_Loop' };
@@ -173,7 +182,10 @@ export class Figure {
     if (!geometry) {
       const costume = new Costume(skeleton.bones.map((b) => b.name));
       if (key in HAND_COSTUMES) HAND_COSTUMES[key](costume, assets.bodies);
-      else dress(costume, assets.bodies, LOOKS[key]);
+      else {
+        dress(costume, assets.bodies, lineOf(key));
+        FOE_LOOKS[key]?.more?.(costume);
+      }
       geometries.set(key, (geometry = costume.geometry()));
     }
     this.rim = new THREE.Color(look.rim);
@@ -196,7 +208,7 @@ export class Figure {
     this.group.scale.setScalar(look.scale);
     this.group.add(rig);
     if (flies) this.flight = new FlightPose(flies, rig, skeleton);
-    this.beat = /wings:insect/.test(LOOKS[key] ?? '') ? [44, 0.3] : [7.5, 0.5];
+    this.beat = /wings:insect/.test(lineOf(key) ?? '') ? [44, 0.3] : [7.5, 0.5];
     this.mixer = new THREE.AnimationMixer(rig);
     this.setState({});
   }

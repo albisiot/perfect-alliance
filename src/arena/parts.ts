@@ -11,15 +11,15 @@ import { ball, box, Costume, face, noise, PART, rock, type Bodies, type Colors, 
 
 type V3 = [number, number, number];
 type Sides = readonly (readonly ['l' | 'r', 1 | -1])[];
-const SIDES: Sides = [['l', 1], ['r', -1]];
+export const SIDES: Sides = [['l', 1], ['r', -1]];
 const PI = Math.PI;
 
-const cyl = (top: number, bottom: number, h: number, n = 8) => new THREE.CylinderGeometry(top, bottom, h, n);
-const cone = (r: number, h: number, n = 6) => new THREE.ConeGeometry(r, h, n);
-const ring = (r: number, t: number, n = 20) => new THREE.TorusGeometry(r, t, 5, n);
-const octa = () => new THREE.OctahedronGeometry(1, 0);
+export const cyl = (top: number, bottom: number, h: number, n = 8) => new THREE.CylinderGeometry(top, bottom, h, n);
+export const cone = (r: number, h: number, n = 6) => new THREE.ConeGeometry(r, h, n);
+export const ring = (r: number, t: number, n = 20) => new THREE.TorusGeometry(r, t, 5, n);
+export const octa = () => new THREE.OctahedronGeometry(1, 0);
 /** Lastra sottile con il contorno dato, nel piano x–y. */
-const plate = (points: [number, number][], depth = 0.014) => new THREE.ExtrudeGeometry(new THREE.Shape(points.map(([x, y]) => new THREE.Vector2(x, y))), { depth, bevelEnabled: false });
+export const plate = (points: [number, number][], depth = 0.014) => new THREE.ExtrudeGeometry(new THREE.Shape(points.map(([x, y]) => new THREE.Vector2(x, y))), { depth, bevelEnabled: false });
 
 export const colorOf = (hex: string): number => {
   if (!/^[0-9a-f]{3}$/.test(hex)) throw new Error(`Colore non valido: ${hex}`);

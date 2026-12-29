@@ -201,6 +201,7 @@ export const T = {
   history: 'Ultime partite',
   historyShort: 'Storico',
   progress: 'Progressi',
+  rematches: 'La rivincita',
   achievements: 'Obiettivi',
   album: 'Album',
   streak: 'Serie della Daily',

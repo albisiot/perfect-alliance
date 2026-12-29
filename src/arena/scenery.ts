@@ -654,8 +654,9 @@ const LIGHTS: Record<Mission['universe'], Light> = {
 };
 
 /** Costruisce il campo della missione con le sue luci. Restituisce gli oggetti che possono coprire qualcuno. */
-export function buildScenery(scene: THREE.Scene, { universe, map }: Mission): Cover[] {
-  const { sky, hemisphere, key: color } = LIGHTS[universe];
+export function buildScenery(scene: THREE.Scene, { universe, map, sky: mood }: Mission): Cover[] {
+  const { hemisphere, key: color, ...light } = LIGHTS[universe];
+  const sky = mood ?? light.sky;
   const covers: Cover[] = [];
   scene.background = new THREE.Color(sky);
   scene.fog = new THREE.Fog(sky, 30, 75);

@@ -71,6 +71,9 @@ export const pct = (p: number, digits = 0) => `${(p * 100).toFixed(digits)}%`;
 
 export const signed = (v: number, digits = 1) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(digits)}`;
 
+/** Durata in minuti e secondi: «1:07». */
+export const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
 /** Probabilità molto piccole in forma leggibile ("1 su 3,2 milioni" o notazione scientifica). */
 export function tinyProbability(p: number): string {
   if (p >= 0.001) return pct(p, 2);

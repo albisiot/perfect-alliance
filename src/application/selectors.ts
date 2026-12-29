@@ -8,6 +8,7 @@ import { baseScore, buildTeam, calculateMissionScore, chanceFor, coverageScore, 
 import { duoDelta, evaluateTeamSynergies, presentDuos, type TeamMember } from '../domain/synergies';
 import { MISSION_TYPES, STAT_KEYS, type HeroVariant, type Mission, type MissionType, type Modifier, type Role, type RosterSlot, type StatKey } from '../domain/types';
 import { dailyDayOfSeed, dailyMode } from '../domain/modes';
+import type { SaveData } from './persistence';
 
 export type CategoryPreview = {
   type: MissionType;
@@ -135,6 +136,25 @@ export function specialReports(result: Pick<RunResult, 'roster' | 'missions'>, d
     return [{ heroId, type: special, used: used.length, wins: won.length, saved: won.filter((m) => !resolveOutcome(m.roll, alone(m))).length }];
   });
 }
+
+/** Un superboss della partita, da affrontare di persona nell'arena (D-101). `seconds`: tempo migliore, se è già stato battuto. */
+export type Rematch = { missionId: string; title: string; lost: boolean; seconds: number | null };
+
+/** I superboss di una partita: prima quelli persi, poi gli altri, ognuno nell'ordine in cui sono arrivati. */
+export function rematches(result: Pick<RunResult, 'runId' | 'missions'>, save: Pick<SaveData, 'duels'>, data: GameData): Rematch[] {
+  return result.missions
+    .filter((m) => m.type === 'superboss')
+    .map((m) => ({
+      missionId: m.missionId,
+      title: data.missionsById.get(m.missionId)!.title,
+      lost: !m.success,
+      seconds: save.duels.find((d) => d.runId === result.runId && d.missionId === m.missionId)?.seconds ?? null,
+    }))
+    .sort((a, b) => Number(b.lost) - Number(a.lost));
+}
+
+/** Un titolo del catalogo in mezzo a una frase: «il Tiranno di Ferro». */
+export const inSentence = (title: string) => title[0].toLowerCase() + title.slice(1);
 
 export type HeroBonds = {
   /** `partnerSuited`: il compagno è in uno dei suoi ruoli migliori (con la squadra) o non è ancora in squadra. */

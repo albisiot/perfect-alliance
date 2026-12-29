@@ -1,5 +1,5 @@
 /**
- * Scena 3D dell'arena (D-091, D-094…D-096): disegna il mondo di `world.ts` senza cambiarlo. Telecamera dall'alto che segue
+ * Scena 3D dell'arena (D-091, D-094…D-096, D-101): disegna il mondo di `world.ts` senza cambiarlo. Telecamera dall'alto che segue
  * l'eroe da sola, effetti delle mosse e numeri dei danni. Il campo è in `scenery.ts`, gli obiettivi in `goals.ts`.
  */
 import * as THREE from 'three';
@@ -15,8 +15,7 @@ import { foesEach, Sideshow } from './sideshow';
 import { overVoid, under } from './terrain';
 import { activeHero, CROWD, everyone, heightOf, rage, threatened, wardOf, type ArenaEvent, type Field, type Fighter, type Vec, type World } from './world';
 
-const FIGURES = { boss: 'boss', chief: 'caposquadra', grunt: 'sgherro', ward: 'zik' };
-const figureId = (w: World, f: Fighter) => (f.kind === 'hero' ? w.team[f.slot].kit.heroId : FIGURES[f.kind]);
+const figureId = (w: World, f: Fighter) => (f.kind === 'hero' ? w.team[f.slot].kit.heroId : f.kind === 'ward' ? 'zik' : { boss: w.foe.figure, chief: w.foe.chief, grunt: w.foe.minion }[f.kind]);
 const flightOf = (w: World, f: Fighter) => (f.kind === 'hero' ? w.team[f.slot].kit.flies : undefined);
 
 type Fx = { object: THREE.Object3D; age: number; life: number; update: (k: number) => void };
@@ -92,6 +91,8 @@ export class Stage {
   /** Un esemplare di ogni effetto, invisibile: finché esiste la scheda grafica non deve ripreparare quel tipo di materiale. */
   private readonly keep = new THREE.Group();
   private zoom = 1;
+  /** Contro un superboss la telecamera si allontana piano: è più alto e i suoi attacchi coprono mezza arena. */
+  private far = 1;
   /** Pixel disegnati per ogni pixel della pagina: scende se la scheda grafica non tiene il passo. */
   private sharpness = Math.min(devicePixelRatio, matchMedia('(pointer: coarse)').matches ? 1.75 : 2);
   private late = 0;
@@ -115,7 +116,7 @@ export class Stage {
     this.scene.add(this.particles, ...this.helpers);
     this.sideshow = new Sideshow(this.scene, MISSIONS[world.mission].map.asides, this.shadowTexture, {
       hero: (slot) => this.figureFor(world, world.heroes[slot]),
-      take: () => this.take('sgherro'),
+      take: () => this.take(world.foe.minion),
       give: (f) => this.store(f),
       ring: (p, radius, color, life, y) => this.ring(p, radius, color, life, y),
       trail: (from, to, color, width, life, y, end) => this.trail(from, to, color, width, life, y, false, end),
@@ -184,7 +185,7 @@ export class Stage {
   prepare(w: World) {
     const { waves } = MISSIONS[w.mission];
     const squad = w.team.map(({ kit }) => new Figure(kit.heroId, this.assets, kit.flies));
-    const others = [...(waves.some((v) => v.boss) ? ['boss'] : []), ...(wardOf(w) ? ['zik'] : []), ...Array<string>(CROWD + (w.team.length - 1) * foesEach()).fill('sgherro'), ...Array<string>(MAX_CHIEFS).fill('caposquadra')].map((id) => new Figure(id, this.assets));
+    const others = [...(waves.some((v) => v.boss) ? [w.foe.figure] : []), ...(wardOf(w) ? ['zik'] : []), ...Array<string>(CROWD + (w.team.length - 1) * foesEach()).fill(w.foe.minion), ...Array<string>(MAX_CHIEFS).fill(w.foe.chief)].map((id) => new Figure(id, this.assets));
     const all = [...squad, ...others];
     const p = activeHero(w).pos;
     all.forEach((f, i) => {
@@ -199,7 +200,9 @@ export class Stage {
     this.show(w, { type: 'line', look: 'rocks', pos: p, facing: 0, length: 4, width: 2 });
     this.show(w, { type: 'slash', from: p, to: { x: p.x + 2, z: p.z } });
     this.show(w, { type: 'hurl', from: p, to: { x: p.x + 2, z: p.z }, time: 1, big: true });
-    this.syncZones({ ...w, zones: [{ owner: -1, shape: 'circle', pos: { ...p }, facing: 0, radius: 2, length: 0, time: 0.5, total: 1 }] });
+    this.show(w, { type: 'blast', shape: 'line', pos: p, facing: 0, radius: 1, length: 4, color: w.foe.color });
+    this.show(w, { type: 'fall', to: p, time: 1, color: w.foe.color });
+    this.syncZones({ ...w, zones: [{ id: -1, owner: -1, shape: 'circle', pos: { ...p }, facing: 0, radius: 2, length: 0, time: 0.5, total: 1 }] });
     this.goals.showAll(p);
     this.snap(p);
     this.place();
@@ -318,11 +321,13 @@ export class Stage {
       const air = Math.min(1, Math.max(0, height) / 0.6);
       const dash = !!f.action?.dash && air > 0;
       if (dash) figure.play(lookOf(figure.id).idle);
-      else this.pose(w, f, figure, air > 0);
+      else this.pose(w, f, figure, air > 0 || !!lookOf(figure.id).hover);
       // I caduti sprofondano prima di sparire.
       const sink = f.dead && f.kind !== 'hero' && f.kind !== 'ward' ? Math.max(0, f.deadFor - 1.8) * 1.2 : 0;
-      const bob = air && !f.dead ? Math.sin(this.clock * 2.3) * 0.07 * air : 0;
-      figure.group.position.set(at.x, heightOf(f) + height + bob - sink, at.z);
+      // Certi superboss stanno sospesi da terra; caduti, si posano.
+      const hover = (lookOf(figure.id).hover ?? 0) * (f.dead ? Math.max(0, 1 - f.deadFor * 2) : 1);
+      const bob = (air || hover) && !f.dead ? Math.sin(this.clock * 2.3) * 0.07 * (hover ? 1.6 : air) : 0;
+      figure.group.position.set(at.x, heightOf(f) + height + hover + bob - sink, at.z);
       figure.group.rotation.y = at.facing;
       const shadow = this.shadows.get(f.id)!;
       shadow.position.set(at.x, 0.03, at.z);
@@ -383,6 +388,8 @@ export class Stage {
     // Durante una finale l'eroe può comparire da un capo all'altro dell'arena: la telecamera va con calma.
     this.follow.to(at.x, at.z, hero.action?.finisher ? 0.6 : 0.16, dt);
     this.focus.set(this.follow.x + this.lead.x, 0.8, this.follow.z + this.lead.z);
+    const giant = !!w.foe.special && w.enemies.some((f) => f.kind === 'boss');
+    this.far += ((giant ? 1.17 : 1) - this.far) * Math.min(1, dt * 1.4);
     this.clock += dt;
     this.shake = Math.max(0, this.shake - dt * 1.6);
     this.place();
@@ -390,7 +397,8 @@ export class Stage {
 
   private place() {
     const dip = this.calm ? 0 : this.shake ** 2 * 0.07 * Math.sin(this.clock * 28);
-    this.camera.position.set(this.focus.x, 11.5 * this.zoom + dip, this.focus.z + 9.5 * this.zoom);
+    const away = this.zoom * this.far;
+    this.camera.position.set(this.focus.x, 11.5 * away + dip, this.focus.z + 9.5 * away);
     this.camera.lookAt(this.focus.x, this.focus.y + dip, this.focus.z);
   }
 
@@ -404,9 +412,9 @@ export class Stage {
   // --- Avvisi a terra ---
 
   private syncZones(w: World) {
-    const owners = new Set(w.zones.map((z) => z.owner));
+    const ids = new Set(w.zones.map((z) => z.id));
     for (const [id, z] of this.zones) {
-      if (owners.has(id)) continue;
+      if (ids.has(id)) continue;
       z.group.traverse((o) => {
         if (o instanceof THREE.Mesh) {
           o.geometry.dispose();
@@ -417,9 +425,13 @@ export class Stage {
       this.zones.delete(id);
     }
     for (const z of w.zones) {
-      let shown = this.zones.get(z.owner);
+      // Le zone di un attacco speciale possono comparire più tardi.
+      if (z.time < 0) continue;
+      let shown = this.zones.get(z.id);
+      const ring = z.shape === 'ring';
       if (!shown) {
-        const shape = () => (z.shape !== 'line' ? new THREE.CircleGeometry(z.radius, 40, Math.PI, z.shape === 'arc' ? Math.PI : Math.PI * 2) : new THREE.PlaneGeometry(z.radius * 2, z.length).translate(0, -z.length / 2, 0));
+        const shape = () =>
+          ring ? new THREE.RingGeometry(z.blast?.hole ?? 0, z.radius, 56) : z.shape === 'line' ? new THREE.PlaneGeometry(z.radius * 2, z.length).translate(0, -z.length / 2, 0) : new THREE.CircleGeometry(z.radius, 40, Math.PI, z.shape === 'arc' ? Math.PI : Math.PI * 2);
         const flat = (opacity: number, y: number) => {
           const mesh = new THREE.Mesh(shape(), new THREE.MeshBasicMaterial({ color: 0xff2f4a, transparent: true, opacity, depthWrite: false }));
           mesh.rotation.x = -Math.PI / 2;
@@ -432,11 +444,13 @@ export class Stage {
         group.position.set(z.pos.x, 0, z.pos.z);
         group.rotation.y = z.facing;
         this.scene.add(group);
-        this.zones.set(z.owner, (shown = { fill, group }));
+        this.zones.set(z.id, (shown = { fill, group }));
       }
       // Si riempie: quando è piena arriva il colpo.
       const k = Math.max(0.01, Math.min(1, z.time / z.total));
-      shown.fill.scale.set(z.shape === 'line' ? 1 : k, k, 1);
+      // L'anello non si può gonfiare senza spostarne il buco: si accende.
+      if (ring) (shown.fill.material as THREE.MeshBasicMaterial).opacity = 0.55 * k;
+      else shown.fill.scale.set(z.shape === 'line' ? 1 : k, k, 1);
     }
   }
 
@@ -458,7 +472,8 @@ export class Stage {
       if (!c) {
         c = {
           group: new THREE.Group(),
-          disc: new THREE.Mesh(new THREE.CircleGeometry(f.radius, 48), additive(bright(color), 0.3)),
+          // Le pozze di un boss sono rosse come ogni pericolo; quelle delle mosse sommano il loro colore al suolo.
+          disc: new THREE.Mesh(new THREE.CircleGeometry(f.radius, 48), f.foe ? new THREE.MeshBasicMaterial({ color: 0xd8203c, transparent: true, depthWrite: false }) : additive(bright(color), 0.3)),
           edge: new THREE.Mesh(new THREE.RingGeometry(f.radius * 0.93, f.radius, 56), additive(bright(color), 0.8)),
         };
         c.group.add(c.disc, c.edge);
@@ -468,7 +483,7 @@ export class Stage {
         this.clouds.set(f.id, c);
       }
       const k = Math.min(1, f.left * 2, (f.total - f.left) * 5);
-      c.disc.material.opacity = (0.26 + Math.sin(this.clock * 5) * 0.06) * k;
+      c.disc.material.opacity = ((f.foe ? 0.5 : 0.26) + Math.sin(this.clock * 5) * 0.06) * k;
       c.edge.material.opacity = 0.8 * k;
       if (Math.random() < 0.12) this.burst({ x: f.pos.x + (Math.random() - 0.5) * f.radius * 1.5, z: f.pos.z + (Math.random() - 0.5) * f.radius * 1.5 }, 0.2, color, 1, 2, 2);
     }
@@ -756,6 +771,37 @@ export class Stage {
         this.ring(e.pos, e.radius, 0xff7a1a, 0.45);
         this.burst(e.pos, 0.2, 0xff7a1a, 34, 8, 0.9);
         this.shake = e.radius > 3 ? 0.8 : 0.5;
+        break;
+      case 'blast': {
+        const [sx, cz] = [Math.sin(e.facing), Math.cos(e.facing)];
+        if (e.shape === 'line') {
+          const end = { x: e.pos.x + sx * e.length, z: e.pos.z + cz * e.length };
+          this.trail(e.pos, end, e.color, e.radius * 2, 0.4, 0.9, true, 0.7);
+          this.trail(e.pos, end, 0xffffff, e.radius * 0.7, 0.28, 0.95, true, 0.75);
+          this.shake = Math.max(this.shake, 0.3);
+          break;
+        }
+        const wide = e.radius > 4;
+        this.ring(e.pos, e.radius, e.color, wide ? 0.6 : 0.4);
+        this.burst(e.pos, 0.3, e.color, wide ? 40 : 14, wide ? e.radius : 5, 1);
+        if (!wide) this.pillar(e.pos, e.radius * 0.5, e.color, 0.35);
+        this.shake = Math.max(this.shake, wide ? 0.9 : 0.3);
+        break;
+      }
+      case 'fall': {
+        // Una stella cadente che arriva quando la zona rossa è piena.
+        const group = new THREE.Group();
+        group.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.4, 0), new THREE.MeshToonMaterial({ color: 0x3a2a20 })), new THREE.Mesh(new THREE.OctahedronGeometry(0.75, 1), additive(e.color, 0.55)));
+        this.add(group, e.time, (k) => {
+          // Sta in alto quasi fino all'ultimo, poi precipita.
+          const left = 1 - k ** 3;
+          group.position.set(e.to.x + left * 4, 0.3 + left * 15, e.to.z - left * 3);
+          group.rotation.set(k * 6, k * 4, 0);
+        });
+        break;
+      }
+      case 'curse':
+        this.number(e.pos, 2.7, e.text, 'is-curse');
         break;
       case 'hurl': {
         // Un masso scuro con un alone, che arriva quando la zona rossa è piena.

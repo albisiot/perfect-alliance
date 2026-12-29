@@ -15,6 +15,8 @@ export type GameContextValue = {
   replaySeed: () => void;
   resetAll: () => void;
   setReducedMotion: (v: 'system' | 'on' | 'off') => void;
+  /** Superboss di questa partita battuto di persona nell'arena (D-101). */
+  winDuel: (missionId: string, seconds: number) => void;
 };
 
 export const GameContext = createContext<GameContextValue | null>(null);

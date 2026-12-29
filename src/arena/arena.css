@@ -1,4 +1,4 @@
-/* Arena 3D (D-091, D-093…D-097). Si carica insieme alla schermata, non con il resto del gioco. */
+/* Arena 3D (D-091, D-093…D-101). Si carica insieme alla schermata, non con il resto del gioco. */
 
 /* --- Scelta della missione e dell'eroe --- */
 .arena-missions {
@@ -66,6 +66,57 @@
 .arena-mission:has(:focus-visible) {
   outline: 3px solid var(--accent-2);
   outline-offset: 2px;
+}
+/* Rivincita (D-101): i superboss della partita, uno accanto all'altro. */
+.arena-foes {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+}
+.arena-foe {
+  --tint: var(--muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.75rem 0.5rem;
+  text-align: center;
+  border: 2px solid var(--border);
+  cursor: pointer;
+}
+.arena-foe.is-lost {
+  --tint: #ff8fa3;
+}
+.arena-foe.is-beaten {
+  --tint: var(--win);
+}
+.arena-foe .boss-sigil {
+  width: 3.2rem;
+  color: var(--tint);
+}
+.arena-foe b {
+  display: block;
+  font: 700 0.95rem/1.2 var(--font-display);
+}
+.arena-foe .small {
+  color: var(--tint);
+}
+.arena-foe:has(:checked) {
+  border-color: var(--accent-2);
+  background: var(--surface-2);
+}
+.arena-foe:has(:focus-visible) {
+  outline: 3px solid var(--accent-2);
+  outline-offset: 2px;
+}
+.arena-foe-info {
+  margin-top: 0.5rem;
+}
+.arena-foe-info p {
+  margin: 0.3rem 0;
+}
+.arena-edge {
+  color: var(--warn);
 }
 .arena-cards {
   list-style: none;
@@ -186,6 +237,11 @@ html:has(.arena) body {
   font-size: 1.55rem;
   color: var(--warn);
 }
+.arena-number.is-curse {
+  font-size: 1.15rem;
+  color: #d9a6ff;
+  animation-duration: 1.3s;
+}
 .arena-number.is-hero {
   color: var(--loss);
 }
@@ -253,6 +309,17 @@ html:has(.arena) body {
   background: var(--surface-2);
   border-radius: 4px;
 }
+.arena-edge-mark {
+  position: absolute;
+  top: -0.35rem;
+  right: -0.35rem;
+  width: 1.15rem;
+  font: 700 0.8rem/1.15rem var(--font);
+  text-align: center;
+  color: #1a1030;
+  background: var(--warn);
+  border-radius: 50%;
+}
 .arena-bar {
   display: block;
   height: 6px;
@@ -297,6 +364,15 @@ html:has(.arena) body {
   display: block;
   margin-top: 0.15rem;
   font: 600 0.85rem var(--font);
+}
+.arena-hint.is-special {
+  max-width: min(44vw, 26rem);
+  margin-inline: auto;
+  text-wrap: balance;
+}
+.arena-hint.is-special b {
+  display: block;
+  color: var(--warn);
 }
 .arena-hint.is-alarm {
   color: #ff9aa8;
@@ -513,6 +589,19 @@ html:has(.arena) body {
 
 /* In verticale i cinque ritratti si stringono e lo stato dell'ondata va sotto. */
 @media (max-width: 560px) {
+  .arena-foe {
+    flex-direction: row;
+    gap: 0.75rem;
+    padding: 0.4rem 0.75rem;
+    text-align: left;
+  }
+  .arena-foe .boss-sigil {
+    width: 2.2rem;
+  }
+  .arena-foes {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
   .arena-team {
     gap: 0.25rem;
   }
@@ -532,6 +621,20 @@ html:has(.arena) body {
   }
   .arena-boss {
     width: 70vw;
+  }
+  .arena-hint.is-special {
+    max-width: 80vw;
+  }
+}
+
+/* Sui telefoni più stretti ritratti e pausa devono stare sulla stessa riga. */
+@media (max-width: 350px) {
+  .arena-hero .avatar {
+    width: 2.1rem;
+    height: 2.1rem;
+  }
+  .arena-top {
+    gap: 0.5rem;
   }
 }
 

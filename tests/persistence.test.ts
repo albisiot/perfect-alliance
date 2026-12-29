@@ -2,12 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { createGameReducer, initialAppState } from '../src/application/gameReducer.ts';
 import {
   CORRUPT_BACKUP_KEY,
+  DUELS_LIMIT,
   HISTORY_LIMIT,
   SAVE_KEY,
   bestKey,
   emptySave,
   loadSave,
   memoryStorage,
+  recordDuel,
   recordResult,
   resetSave,
   withCurrentRun,
@@ -164,5 +166,40 @@ describe('P03 storage danneggiato o inaccessibile', () => {
     expect(writeSave(broken, emptySave())).toBe(false);
     expect(writeSave(null, emptySave())).toBe(false);
     expect(resetSave(broken)).toEqual(emptySave());
+  });
+});
+
+describe('Rivincite nell’arena (D-101)', () => {
+  const win = (missionId: string, seconds: number, runId = 'id-A') => ({ runId, missionId, seconds, dateIso: '2026-12-28T10:00:00.000Z' });
+
+  it('cambiano solo il loro elenco: record, storico, Daily e progressi restano gli stessi oggetti', () => {
+    const before = recordResult(emptySave(), resultOf('A'), '2026-12-28T09:00:00.000Z', data);
+    const { duels, ...rest } = recordDuel(before, win('superboss-01', 80));
+    expect(duels).toEqual([win('superboss-01', 80)]);
+    for (const [key, value] of Object.entries(rest)) expect(value, key).toBe(before[key as keyof typeof rest]);
+  });
+
+  it('una per superboss e per partita, con il tempo migliore; le più vecchie si perdono', () => {
+    let save = recordDuel(emptySave(), win('superboss-01', 80));
+    expect(recordDuel(save, win('superboss-01', 95))).toBe(save);
+    save = recordDuel(save, win('superboss-01', 61));
+    save = recordDuel(save, win('superboss-01', 70, 'id-B'));
+    expect(save.duels.map((d) => [d.runId, d.seconds])).toEqual([['id-B', 70], ['id-A', 61]]);
+    for (let i = 0; i < DUELS_LIMIT + 5; i++) save = recordDuel(save, win('superboss-02', 50, `r${i}`));
+    expect(save.duels).toHaveLength(DUELS_LIMIT);
+    expect(save.duels[0].runId).toBe(`r${DUELS_LIMIT + 4}`);
+  });
+
+  it('si rileggono; un salvataggio di prima non ne ha e le voci rovinate si scartano', () => {
+    const storage = memoryStorage();
+    writeSave(storage, recordDuel(emptySave(), win('superboss-03', 72.5)));
+    expect(loadSave(storage, versions).save.duels).toEqual([win('superboss-03', 72.5)]);
+    const { duels: _, ...old } = emptySave();
+    storage.setItem(SAVE_KEY, JSON.stringify(old));
+    expect(loadSave(storage, versions).save).toEqual(emptySave());
+    storage.setItem(SAVE_KEY, JSON.stringify({ ...old, duels: [win('superboss-04', 60), { runId: 5 }, null, win('superboss-05', -1)] }));
+    expect(loadSave(storage, versions).save.duels).toEqual([win('superboss-04', 60)]);
+    storage.setItem(SAVE_KEY, JSON.stringify({ ...old, duels: 'x' }));
+    expect(loadSave(storage, versions).save.duels).toEqual([]);
   });
 });

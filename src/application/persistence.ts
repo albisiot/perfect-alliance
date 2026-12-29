@@ -5,6 +5,7 @@
  * - Record per modalità e ruleset, totali, preferenze.
  * - Daily Challenge: per ogni giorno, i tentativi iniziati e il miglior risultato (D-047).
  * - Progressi (D-078): serie di giorni nella Daily, album degli eroi schierati, obiettivi sbloccati (`progress.ts`).
+ * - Rivincite nell'arena (D-101): superboss battuti di persona. Stanno a parte: non toccano record, Daily e progressi.
  * Storage non disponibile o danneggiato: recupero controllato, mai blocco dell'avvio.
  */
 import type { RunResult } from '../domain/analytics';
@@ -21,6 +22,8 @@ export const SAVE_SCHEMA_VERSION = 1;
 export const HISTORY_LIMIT = 50;
 /** Giorni della Daily Challenge conservati (i più recenti). */
 export const DAILY_DAYS_LIMIT = 30;
+/** Rivincite nell'arena conservate (le più recenti). */
+export const DUELS_LIMIT = 100;
 
 export interface StorageLike {
   getItem(key: string): string | null;
@@ -52,6 +55,9 @@ export type BestRecord = { wins: number; expectedWins: number; runId: string; da
 /** Un giorno della Daily Challenge: partite iniziate in ordine (ogni partita è un tentativo) e risultato migliore. */
 export type DailyDay = { runIds: string[]; best?: { wins: number; losses: number; expectedWins: number; runId: string } };
 
+/** Un superboss di una partita battuto di persona nell'arena, con il tempo migliore. */
+export type DuelWin = { runId: string; missionId: string; seconds: number; dateIso: string };
+
 export type SaveData = {
   schemaVersion: number;
   currentRun: RunState | null;
@@ -67,6 +73,8 @@ export type SaveData = {
   album: Record<string, AlbumEntry>;
   /** Obiettivi sbloccati per ID (D-078). */
   achievements: Record<string, AchievementUnlock>;
+  /** Superboss battuti di persona nell'arena, dal più recente (D-101). */
+  duels: DuelWin[];
   /** Dati di versioni incompatibili conservati senza perdita silenziosa. */
   legacy: unknown[];
 };
@@ -86,6 +94,7 @@ export function emptySave(): SaveData {
     streak: emptyStreak(),
     album: {},
     achievements: {},
+    duels: [],
     legacy: [],
   };
 }
@@ -174,6 +183,14 @@ function readAchievements(v: unknown): Record<string, AchievementUnlock> {
   return out;
 }
 
+function readDuels(v: unknown): DuelWin[] {
+  if (!Array.isArray(v)) return [];
+  return v
+    .filter((d) => isObj(d) && typeof d.runId === 'string' && typeof d.missionId === 'string' && typeof d.seconds === 'number' && d.seconds > 0 && typeof d.dateIso === 'string')
+    .map(({ runId, missionId, seconds, dateIso }) => ({ runId, missionId, seconds, dateIso }))
+    .slice(0, DUELS_LIMIT);
+}
+
 function looksLikeRun(v: unknown): v is RunState {
   return isObj(v) && typeof v.runId === 'string' && typeof v.seed === 'string' && Array.isArray(v.picks) && typeof v.phase === 'string';
 }
@@ -216,6 +233,7 @@ export function loadSave(storage: StorageLike | null, versions: Versions): LoadR
   save.streak = readStreak(parsed.streak, save.daily);
   save.album = readAlbum(parsed.album, save.history);
   save.achievements = readAchievements(parsed.achievements);
+  save.duels = readDuels(parsed.duels);
   if (isObj(parsed.prefs)) save.prefs = { ...save.prefs, ...(parsed.prefs as Partial<Preferences>) };
   if (parsed.currentRun) {
     if (looksLikeRun(parsed.currentRun) && isRunCompatible(parsed.currentRun, versions)) save.currentRun = parsed.currentRun;
@@ -283,6 +301,14 @@ export function recordResult(save: SaveData, result: RunResult, dateIso: string,
     album: addToAlbum(save.album, summary.roster, summary.wins, summary.runId, dateIso),
   };
   return data ? unlockAchievements(next, data, dateIso, { summary, result }) : next;
+}
+
+/** Segna un superboss battuto di persona nell'arena. Vale una volta per partita e tiene il tempo migliore; tutto il resto non cambia. */
+export function recordDuel(save: SaveData, win: DuelWin): SaveData {
+  const same = (d: DuelWin) => d.runId === win.runId && d.missionId === win.missionId;
+  const old = save.duels.find(same);
+  if (old && old.seconds <= win.seconds) return save;
+  return { ...save, duels: [win, ...save.duels.filter((d) => !same(d))].slice(0, DUELS_LIMIT) };
 }
 
 /** Daily Challenge: aggiorna il miglior risultato del giorno del seed (non del giorno in cui la partita finisce). */

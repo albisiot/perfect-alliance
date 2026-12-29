@@ -187,7 +187,7 @@ describe('reattività', () => {
       const w = duel(GOLEM, 2.4);
       step(w, input({ attack: true }));
       expect(activeHero(w).action).not.toBeNull();
-      w.zones.push({ owner: w.enemies[0].id, shape: 'circle', pos: { x: 0, z: 0 }, facing: 0, radius: 3, length: 0, time: 0, total: 5 });
+      w.zones.push({ id: -1, owner: w.enemies[0].id, shape: 'circle', pos: { x: 0, z: 0 }, facing: 0, radius: 3, length: 0, time: 0, total: 5 });
       run(w, 0.2, input({ attack: true, move }));
       return activeHero(w).action;
     };

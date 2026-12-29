@@ -16,6 +16,8 @@ export type AppState = {
   selectedHeroId: string | null;
   selectedRole: Role | null;
   result: RunResult | null;
+  /** Superboss di questa partita da affrontare di persona nell'arena (D-101); null se ci si va per giocare le altre missioni. */
+  duel: string | null;
   error: string | null;
 };
 
@@ -35,9 +37,11 @@ export type Action =
   | { type: 'ABANDON_RUN' }
   | { type: 'REPLAY_SEED'; runId: string }
   | { type: 'NAVIGATE'; screen: 'home' | 'catalog' | 'rules' | 'progress' | 'arena' }
+  /** Va nell'arena contro un superboss della partita appena finita. */
+  | { type: 'START_DUEL'; missionId: string }
   | { type: 'DISMISS_ERROR' };
 
-export const initialAppState: AppState = { screen: 'home', run: null, selectedHeroId: null, selectedRole: null, result: null, error: null };
+export const initialAppState: AppState = { screen: 'home', run: null, selectedHeroId: null, selectedRole: null, result: null, duel: null, error: null };
 
 function runResultFor(run: RunState, data: GameData): RunResult {
   return simulateRun({ runId: run.runId, seed: run.seed, modeId: run.modeId, roster: run.picks, captainId: run.captainId! }, data);
@@ -107,7 +111,12 @@ export function createGameReducer(data: GameData) {
       case 'ABANDON_RUN':
         return { ...initialAppState };
       case 'NAVIGATE':
-        return { ...state, screen: action.screen, error: null };
+        return { ...state, screen: action.screen, duel: null, error: null };
+      case 'START_DUEL': {
+        // Solo i superboss di quella partita: il risultato resta com'è, si va soltanto a combattere.
+        if (!state.result?.missions.some((m) => m.missionId === action.missionId && m.type === 'superboss')) return state;
+        return { ...state, screen: 'arena', duel: action.missionId, error: null };
+      }
       case 'DISMISS_ERROR':
         return { ...state, error: null };
     }

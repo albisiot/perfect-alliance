@@ -109,6 +109,19 @@ describe('Macchina a stati home → draft → conferma → simulazione → risul
     expect(apply(s, { type: 'NAVIGATE', screen: 'catalog' }).screen).toBe('catalog');
     expect(apply(s, { type: 'ABANDON_RUN' })).toEqual(initialAppState);
   });
+
+  it('la rivincita (D-101) porta nell’arena solo contro un superboss della partita finita, e il risultato resta lo stesso', () => {
+    const s = apply(readyToSimulate('DUELLO'), { type: 'START_SIMULATION' }, { type: 'SHOW_RESULTS' });
+    const boss = s.result!.missions.find((m) => m.type === 'superboss')!.missionId;
+    const other = s.result!.missions.find((m) => m.type !== 'superboss')!.missionId;
+    const duel = apply(s, { type: 'START_DUEL', missionId: boss });
+    expect(duel).toEqual({ ...s, screen: 'arena', duel: boss });
+    expect(apply(s, { type: 'START_DUEL', missionId: other })).toBe(s);
+    expect(apply(initialAppState, { type: 'START_DUEL', missionId: boss })).toBe(initialAppState);
+    expect(apply(duel, { type: 'SHOW_RESULTS' }).result).toBe(s.result);
+    // Andando nell'arena da un'altra parte si trovano le missioni di sempre.
+    expect(apply(duel, { type: 'NAVIGATE', screen: 'arena' }).duel).toBeNull();
+  });
 });
 
 describe('Modalità', () => {

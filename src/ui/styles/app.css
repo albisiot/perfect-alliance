@@ -3650,6 +3650,63 @@ span.boss-sigil {
   background: var(--accent-2);
 }
 
+/* La rivincita (D-101): superboss da affrontare nell'arena. */
+.rematches {
+  margin: 1rem 0;
+}
+
+.rematches h2,
+.rematches p {
+  margin: 0 0 0.4rem;
+}
+
+.rematches ul {
+  list-style: none;
+  margin: 0 0 0.6rem;
+  padding: 0;
+}
+
+.rematches li {
+  --tint: var(--muted);
+  display: grid;
+  grid-template-columns: 2.4rem 1fr auto;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.rematches li.is-lost {
+  --tint: #ff8fa3;
+}
+
+.rematches li.is-beaten {
+  --tint: var(--win);
+}
+
+.rematch-sigil,
+.rematch-text .small {
+  color: var(--tint);
+}
+
+.rematch-text b {
+  display: block;
+  line-height: 1.2;
+}
+
+/* Sui telefoni più stretti il nome del superboss ha bisogno di spazio. */
+@media (max-width: 350px) {
+  .rematches li {
+    grid-template-columns: 1.8rem 1fr auto;
+    gap: 0.5rem;
+  }
+
+  .rematches .btn {
+    padding: 0.3rem 0.5rem;
+    font-size: 0.75rem;
+  }
+}
+
 .run-progress {
   margin: 1rem 0;
   border-color: var(--warn);
