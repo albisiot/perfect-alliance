@@ -64,8 +64,8 @@ function loadWorker(source: string, network: Network, stores = new Map<string, M
     skipWaiting: vi.fn(async () => {}),
     clients: { claim: vi.fn(async () => {}) },
   };
-  const fetchFn = (r: Request | FakeRequest | string) => {
-    const cache = typeof r === 'string' ? undefined : (r as Request).cache;
+  const fetchFn = (r: Request | FakeRequest | string, init?: { cache?: string }) => {
+    const cache = init?.cache ?? (typeof r === 'string' ? undefined : (r as Request).cache);
     requests.push(cache ? { url: keyOf(r), cache } : { url: keyOf(r) });
     return network(keyOf(r), cache);
   };
@@ -178,6 +178,21 @@ describe('service worker', () => {
     const w = await installed((url) => online(url));
     online = siteNetwork({ [SCOPE]: '<html>v2</html>' });
     expect(await (await w.request(SCOPE, { mode: 'navigate' }))!.text()).toBe('<html>v2</html>');
+  });
+
+  it('dopo una pubblicazione non apre la pagina vecchia rimasta nella cache HTTP del browser (D-102)', async () => {
+    // GitHub Pages dice al browser di tenere la pagina 10 minuti: `?dev`, aperto poco prima della pubblicazione,
+    // darebbe ancora la pagina v1, che chiede uno script cancellato insieme alla versione vecchia: schermo bianco.
+    let published = ONLINE_V1;
+    const w = await installed((url, cache) => {
+      if (url !== `${SCOPE}?dev`) return published(url);
+      const asksServer = cache === 'no-cache' || cache === 'reload' || cache === 'no-store';
+      return Promise.resolve(page(asksServer ? '<html>v2</html>' : '<html>v1</html>'));
+    });
+    published = siteNetwork({ [SCOPE]: '<html>v2</html>' });
+    expect(await (await w.request(`${SCOPE}?dev`, { mode: 'navigate' }))!.text()).toBe('<html>v2</html>');
+    // 'no-cache' chiede al server se la pagina è cambiata; se è uguale non la riscarica (a differenza di 'reload').
+    expect(w.requests).toEqual([{ url: `${SCOPE}?dev`, cache: 'no-cache' }]);
   });
 
   it('senza rete apre la copia salvata, anche con ?dev o index.html nell’indirizzo', async () => {

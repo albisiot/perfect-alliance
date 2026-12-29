@@ -8,7 +8,8 @@
  * - Prima apertura con la rete: salva tutti i file del gioco in una cache con il nome della versione. Quelli
  *   in assets/ appena caricati dalla pagina li prende dalla cache HTTP del browser, senza riscaricarli (D-045).
  * - Pagina del gioco: dalla rete se risponde entro NETWORK_TIMEOUT_MS (così online si vede subito l'ultima
- *   versione), altrimenti la copia salvata.
+ *   versione), altrimenti la copia salvata. Si chiede sempre al server se è cambiata: la copia che il browser
+ *   tiene per 10 minuti può essere di una versione già sostituita, con script che non ci sono più (D-102).
  * - Altri file (script, stili, caratteri, icone): dalla copia salvata, che corrisponde sempre alla versione
  *   installata; se mancano, dalla rete.
  * - Nuova pubblicazione: cambia la versione, quindi questo file; il browser installa la nuova versione in
@@ -97,9 +98,12 @@ async function keepSaved(cache, url, previous) {
   }
 }
 
-/** Pagina del gioco: dalla rete se risponde in tempo, altrimenti la copia salvata. */
+/**
+ * Pagina del gioco: dalla rete se risponde in tempo, altrimenti la copia salvata. Con 'no-cache' il browser chiede
+ * al server se la pagina è cambiata e la riscarica solo in quel caso (D-102).
+ */
 async function openGame(request) {
-  const network = fetch(request);
+  const network = fetch(request, { cache: 'no-cache' });
   network.catch(() => {}); // se vince la copia salvata, un errore di rete più tardi non va segnalato
   try {
     const response = await withTimeout(network, NETWORK_TIMEOUT_MS);
