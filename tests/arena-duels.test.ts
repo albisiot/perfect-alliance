@@ -92,12 +92,12 @@ describe('i superboss nell’arena', () => {
     expect(isDuel('boss') || isDuel(null)).toBe(false);
   });
 
-  it('ogni duello finisce con il superboss, su un campo senza cristalli né quadri, con i varchi raggiungibili', () => {
+  it('ogni duello finisce con il superboss, su un campo in cui c’è solo da combattere, con i varchi raggiungibili', () => {
     for (const id of DUEL_IDS) {
       const { map, waves, duel } = MISSIONS[id];
       expect(duel, id).toBe(true);
       expect(waves.map((v) => !!v.boss), id).toEqual([false, false, true]);
-      expect([map.gate, map.spots, map.ward, map.posts], id).toEqual([undefined, undefined, undefined, undefined]);
+      for (const extra of ['gate', 'spots', 'ward', 'posts', 'zones', 'machines', 'hideouts', 'route', 'shelters', 'slides'] as const) expect(map[extra], `${id} ${extra}`).toBeUndefined();
       for (const p of map.entries) expect(pathsOf(map, 'big').length(map.start, p), id).toBeLessThan(45);
       expect(createWorld(team, 'a', 0, id).goal.kind, id).toBe('boss');
     }

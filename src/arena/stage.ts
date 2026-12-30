@@ -1,5 +1,5 @@
 /**
- * Scena 3D dell'arena (D-091, D-094…D-096, D-101, D-105): disegna il mondo di `world.ts` senza cambiarlo. Telecamera dall'alto che segue
+ * Scena 3D dell'arena (D-091, D-094…D-096, D-101, D-105, D-106): disegna il mondo di `world.ts` senza cambiarlo. Telecamera dall'alto che segue
  * l'eroe da sola, effetti delle mosse e numeri dei danni. Il campo è in `scenery.ts`, gli obiettivi in `goals.ts`.
  */
 import * as THREE from 'three';
@@ -10,14 +10,17 @@ import { CRYSTAL, GoalView } from './goals';
 import { BASICS, type Flight } from './kits';
 import { MISSIONS } from './missions';
 import { ELECTRIC } from './moves';
+import { threatened } from './objectives';
 import { additive, bright, canvasTexture, uncover, type Cover } from './scene-kit';
 import { buildScenery } from './scenery';
 import { foesEach, Sideshow } from './sideshow';
 import { overVoid, under } from './terrain';
 import { SPECIALISTS } from './troops';
-import { activeHero, CROWD, everyone, heightOf, rage, threatened, wardOf, type ArenaEvent, type Field, type Fighter, type Vec, type World } from './world';
+import { activeHero, CROWD, everyone, heightOf, rage, wardOf, type ArenaEvent, type Field, type Fighter, type Vec, type World } from './world';
 
-const figureId = (w: World, f: Fighter) => (f.kind === 'hero' ? w.team[f.slot].kit.heroId : f.kind === 'ward' ? 'zik' : { boss: w.foe.figure, chief: w.foe.chief, grunt: w.foe.minion }[f.kind]);
+/** Frane, macchine e scuolabus non sono figure: li disegna `goal-views.ts`. */
+const figures = (w: World) => everyone(w).filter((f) => f.kind !== 'object' && !(f.kind === 'ward' && w.goal.kind === 'escort'));
+const figureId = (w: World, f: Fighter) => (f.kind === 'hero' ? w.team[f.slot].kit.heroId : { boss: w.foe.figure, chief: w.foe.chief, grunt: w.foe.minion, ward: 'zik', object: '' }[f.kind]);
 const flightOf = (w: World, f: Fighter) => (f.kind === 'hero' ? w.team[f.slot].kit.flies : undefined);
 
 type Fx = { object: THREE.Object3D; age: number; life: number; update: (k: number) => void };
@@ -26,7 +29,7 @@ type Shadow = THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
 type Cloud = { group: THREE.Group; disc: THREE.Mesh<THREE.CircleGeometry, THREE.MeshBasicMaterial>; edge: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial> };
 
 const PARTICLES = 260;
-const maxChiefs = (w: World) => (w.twist === 'chiefs' ? 4 : 3);
+const maxChiefs = (w: World) => Math.max(...MISSIONS[w.mission].waves.map((v) => v.chiefs + (w.goal.kind === 'hunt' ? v.count! : 0))) + (w.twist === 'chiefs' ? 1 : 0);
 /** Più mestieri uguali di così insieme non ce ne sono. */
 const MAX_SPECIALISTS = 3;
 /** Con la luce spenta: metri intorno all'eroe in cui si vede bene, e da cui è buio. */
@@ -197,7 +200,7 @@ export class Stage {
   prepare(w: World) {
     const { waves } = MISSIONS[w.mission];
     const squad = w.team.map(({ kit }) => new Figure(kit.heroId, this.assets, kit.flies));
-    const others = [...(waves.some((v) => v.boss) ? [w.foe.figure] : []), ...(wardOf(w) ? ['zik'] : []), ...Array<string>(CROWD + (w.team.length - 1) * foesEach()).fill(w.foe.minion), ...Array<string>(maxChiefs(w)).fill(w.foe.chief)].map((id) => new Figure(id, this.assets));
+    const others = [...(waves.some((v) => v.boss) ? [w.foe.figure] : []), ...(w.goal.kind === 'protect' ? ['zik'] : []), ...Array<string>(CROWD + (w.team.length - 1) * foesEach()).fill(w.foe.minion), ...Array<string>(maxChiefs(w)).fill(w.foe.chief)].map((id) => new Figure(id, this.assets));
     const all = [...squad, ...others];
     const p = activeHero(w).pos;
     all.forEach((f, i) => {
@@ -298,6 +301,14 @@ export class Stage {
     return y;
   }
 
+  /** I nemici scavalcano la frana che ferma la squadra: di quanto si alzano. */
+  private climb(w: World, f: Fighter, at: Vec): number {
+    const slide = w.goal.kind === 'escape' ? w.goal.slide : null;
+    if (!slide || slide.dead || f.kind === 'hero') return 0;
+    const far = Math.hypot(at.x - slide.pos.x, at.z - slide.pos.z) / slide.radius;
+    return far < 1 ? 1.5 * Math.sqrt(1 - far * far) * (0.45 + 0.55 * (slide.hp / slide.maxHp)) : 0;
+  }
+
   private pose(w: World, f: Fighter, figure: Figure, flying: boolean) {
     const look = lookOf(figure.id);
     if (f.dead) return figure.play('Death01', { loop: false, rate: 1.6, key: 'morto' });
@@ -321,9 +332,10 @@ export class Stage {
     this.keepPace(dt);
     const hero = activeHero(w);
     // Prima chi se ne va, così chi arriva ne riusa la figura invece di crearne una nuova a metà partita.
-    const present = new Set(everyone(w).map((f) => f.id));
+    const drawn = figures(w);
+    const present = new Set(drawn.map((f) => f.id));
     for (const id of [...this.figures.keys()]) if (!present.has(id)) this.remove(id);
-    for (const f of everyone(w)) {
+    for (const f of drawn) {
       if (f.kind === 'hero' && f !== hero) {
         const benched = this.figures.get(f.id);
         if (benched) benched.group.visible = this.shadows.get(f.id)!.visible = false;
@@ -344,7 +356,7 @@ export class Stage {
       // Certi superboss stanno sospesi da terra; caduti, si posano.
       const hover = (lookOf(figure.id).hover ?? 0) * (f.dead ? Math.max(0, 1 - f.deadFor * 2) : 1);
       const bob = (air || hover) && !f.dead ? Math.sin(this.clock * 2.3) * 0.07 * (hover ? 1.6 : air) : 0;
-      figure.group.position.set(at.x, heightOf(f) + height + hover + bob - sink, at.z);
+      figure.group.position.set(at.x, heightOf(f) + height + hover + bob - sink + this.climb(w, f, at), at.z);
       figure.group.rotation.y = at.facing;
       const shadow = this.shadows.get(f.id)!;
       shadow.position.set(at.x, 0.03, at.z);
@@ -369,7 +381,7 @@ export class Stage {
     this.syncZones(w);
     this.syncClouds(w.fields);
     this.syncHelpers(w, k);
-    this.goals.sync(w, this.between(hero, k), 1.9 * lookOf(figureId(w, hero)).scale + this.up(w), this.clock);
+    this.goals.sync(w, this.between(hero, k), 1.9 * lookOf(figureId(w, hero)).scale + this.up(w), this.clock, (f) => this.between(f, k));
     this.goals.markHunters(w, (f) => this.between(f, k), this.clock);
     if (!paused) {
       this.stepFx(dt);
@@ -874,6 +886,30 @@ export class Stage {
         this.pillar(e.pos, 2, CRYSTAL, 1);
         this.shake = 0.7;
         break;
+      case 'overload':
+        this.ring(e.pos, e.radius, 0xff3048, 0.6);
+        this.burst(e.pos, 1.2, 0x7dff5a, 30, 5, 1.6);
+        break;
+      case 'shatter': {
+        const blown = w.goal.kind === 'sabotage';
+        const spots = Array.from({ length: blown ? 14 : 20 }, (_, i) => {
+          const a = i * 2.4;
+          const r = 0.4 + (i / 20) * e.radius * (blown ? 0.6 : 1);
+          return { x: e.pos.x + Math.sin(a) * r, z: e.pos.z + Math.cos(a) * r, size: 0.35 + Math.random() * 0.5, delay: (i / 20) * 0.12 };
+        });
+        if (blown) {
+          this.rocks(spots, 0x3a2f58, 0x7dff5a);
+          this.pillar(e.pos, 1.8, 0x7dff5a, 0.8);
+          for (const [size, life] of [[1, 0.6], [0.6, 0.45]]) this.ring(e.pos, e.radius * size, 0xffa040, life);
+          this.burst(e.pos, 1, 0xffa040, 60, 8, 1.2);
+        } else {
+          this.rocks(spots, 0x7a665c, 0x5c4b46);
+          this.ring(e.pos, e.radius * 1.8, 0xffd0a0, 0.6);
+          this.burst(e.pos, 0.8, 0xc8a890, 40, 6, 1.4);
+        }
+        this.shake = 0.9;
+        break;
+      }
       case 'zap':
         this.ring(e.pos, e.radius, ELECTRIC, 0.45);
         this.ring(e.pos, e.radius * 0.6, 0xffffff, 0.35, 0.12);

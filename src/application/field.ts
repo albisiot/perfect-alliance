@@ -15,6 +15,11 @@ export const FREE_MISSIONS = {
   deliver: { title: 'Il convoglio dei cristalli', kind: 'Recupera e consegna' },
   protect: { title: 'Soccorso sulla stazione orbitale', kind: 'Proteggi qualcuno' },
   boss: { title: "Duello nell'arena di Eclipse", kind: 'Batti il boss' },
+  escape: { title: 'Eruzione a Monte Cenere', kind: 'Scappa dalla lava' },
+  capture: { title: 'Teppisti corazzati al luna park', kind: 'Conquista le zone' },
+  sabotage: { title: 'La nave madre aliena', kind: 'Sabota le macchine' },
+  escort: { title: 'Scuolabus sul ponte ghiacciato', kind: 'Scorta il mezzo' },
+  hunt: { title: "Cavalieri dell'ombra a Rift", kind: 'Trova i bersagli' },
 } as const;
 
 /**
@@ -39,7 +44,7 @@ export const isTwist = (id: unknown): id is TwistId => typeof id === 'string' &&
 
 export type FieldKind = keyof typeof FREE_MISSIONS | 'superboss';
 /** Quanto spesso esce ogni tipo: i superboss sono dieci, tutti diversi. */
-const KINDS: Record<FieldKind, number> = { deliver: 1, protect: 1, boss: 1, superboss: 2 };
+const KINDS: Record<FieldKind, number> = { deliver: 1, protect: 1, boss: 1, escape: 1, capture: 1, sabotage: 1, escort: 1, hunt: 1, superboss: 3 };
 
 export const fieldKind = (missionId: string): FieldKind => (missionId in FREE_MISSIONS ? (missionId as FieldKind) : 'superboss');
 

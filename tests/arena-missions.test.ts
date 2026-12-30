@@ -1,11 +1,14 @@
-/** Missioni e campi dell'arena 3D (D-094, D-095): muri, ponti e percorsi, consegna dei cristalli, protezione del tecnico e difficoltà, senza grafica. */
+/**
+ * Missioni e campi dell'arena 3D (D-094, D-095, D-106): muri, ponti e percorsi, consegna dei cristalli, protezione del
+ * tecnico, senza grafica. Gli altri obiettivi sono in `arena-objectives.test.ts`, la difficoltà in `arena-balance.test.ts`.
+ */
 import { describe, expect, it } from 'vitest';
-import type { ArenaMap } from '../src/arena/maps.ts';
+import type { ArenaMap, Box } from '../src/arena/maps.ts';
 import { GATE_RADIUS, MISSIONS, MISSION_IDS, POST_RADIUS, type MissionId } from '../src/arena/missions.ts';
 import { free, pathsOf, settle, sight } from '../src/arena/terrain.ts';
-import { activeHero, boss, carried, createWorld, CROWD, heightOf, hunting, NO_INPUT, step, threatened, wardOf, type ArenaEvent, type Input, type Vec, type World } from '../src/arena/world.ts';
-import { draftWith } from '../scripts/balance.ts';
-import { bot, masher, novice, ON_FOOT, play, teamFor } from './arena-bot.ts';
+import { hunting, threatened } from '../src/arena/objectives.ts';
+import { activeHero, boss, carried, createWorld, CROWD, heightOf, NO_INPUT, step, wardOf, type ArenaEvent, type Input, type Vec, type World } from '../src/arena/world.ts';
+import { bot, ON_FOOT, play, teamFor } from './arena-bot.ts';
 import { realData } from './helpers.ts';
 
 const data = realData();
@@ -49,9 +52,12 @@ describe('campi delle missioni', () => {
     for (const id of MISSION_IDS) {
       const { title, map, waves, more } = MISSIONS[id];
       expect(data.missions.map((m) => m.title), id).toContain(title);
-      for (const p of [map.start, map.gate, map.ward, ...map.entries, ...(map.spots ?? []), ...(map.posts ?? [])].filter((p) => !!p)) {
+      const lists = [map.entries, map.spots, map.posts, map.zones, map.machines, map.hideouts, map.route, map.shelters, map.slides];
+      // Sul vulcano e sul ponte si va da una parte all'altra; negli altri campi si gira intorno alla partenza.
+      const far = map.shelters || map.route ? 130 : 45;
+      for (const p of [map.start, map.gate, map.ward, ...lists.flatMap((l) => l ?? [])].filter((p) => !!p)) {
         expect(free(map, p, 0.7), `${id} ${p.x} ${p.z}`).toBe(true);
-        expect(pathsOf(map).length(map.start, p), `${id} ${p.x} ${p.z}`).toBeLessThan(45);
+        expect(pathsOf(map).length(map.start, p), `${id} ${p.x} ${p.z}`).toBeLessThan(far);
       }
       // Un varco lontano c'è sempre, ovunque sia l'eroe: nessuno compare addosso.
       for (const p of pathsOf(map).cells) expect(map.entries.filter((e) => dist(e, p) > 7).length, `${id} ${p.x} ${p.z}`).toBeGreaterThanOrEqual(3);
@@ -60,15 +66,17 @@ describe('campi delle missioni', () => {
         expect(v.grunts + v.chiefs, id).toBeLessThanOrEqual(CROWD);
         expect(!!v.items, id).toBe(!!map.gate);
         expect(!!v.work, id).toBe(!!map.posts);
-        // Tutti i cristalli devono avere un posto diverso.
-        if (v.items) expect(v.items).toBeLessThanOrEqual(map.spots!.length);
+        expect(!!v.hold, id).toBe(!!map.zones);
+        // Tutti i cristalli devono avere un posto diverso, e così zone, macchine e bersagli.
+        const places = map.spots ?? map.zones ?? map.machines ?? map.hideouts;
+        expect(v.items ?? v.count ?? 0, id).toBeLessThanOrEqual(places?.length ?? 0);
       }
       // Una tappa che non finisce quando cadono tutti ha bisogno dei rinforzi, altrimenti si vince senza combattere.
       expect(!!more, id).toBe(!waves.at(-1)!.boss);
     }
   });
 
-  it('i rinforzi arrivano finché la tappa non è finita, mai oltre il massimo in scena; contro il boss non ce ne sono', () => {
+  it('i rinforzi arrivano finché la tappa non è finita, mai oltre il massimo in scena; contro il boss non ce ne sono', { timeout: MANY_GAMES }, () => {
     for (const id of MISSION_IDS) {
       const w = calm(id);
       grunt(w, w.map.entries[0]);
@@ -77,9 +85,11 @@ describe('campi delle missioni', () => {
       for (let t = 0; t < 60 * 40; t++) {
         for (const h of w.heroes) h.hp = h.maxHp;
         if (wardOf(w)) wardOf(w)!.hp = wardOf(w)!.maxHp;
+        // La lava farebbe fuori anche loro.
+        if (w.goal.kind === 'escape') w.goal.front = -99;
         step(w, NO_INPUT);
         w.events = [];
-        most = Math.max(most, w.enemies.length);
+        most = Math.max(most, w.enemies.filter((e) => e.kind !== 'object').length);
       }
       if (id === 'boss') expect(most).toBe(1);
       else {
@@ -91,13 +101,14 @@ describe('campi delle missioni', () => {
 });
 
 describe('muri, ponti e percorsi', () => {
-  const [rift, astral, eclipse] = (['deliver', 'protect', 'boss'] as const).map((id) => MISSIONS[id].map);
+  const [rift, astral, eclipse, volcano, bridge, park] = (['deliver', 'protect', 'boss', 'escape', 'escort', 'capture'] as const).map((id) => MISSIONS[id].map);
+  const FAR = 150;
 
-  /** Metri fatti seguendo la strada da `from` a `to`: 90 se non ci arriva. */
+  /** Metri fatti seguendo la strada da `from` a `to`: `FAR` se non ci arriva. */
   const walk = (map: ArenaMap, size: 'small' | 'big', r: number, from: Vec, to: Vec) => {
     const p = { ...from };
     let walked = 0;
-    for (; dist(p, to) > 0.5 && walked < 90; walked += 0.1) {
+    for (; dist(p, to) > 0.5 && walked < FAR; walked += 0.1) {
       const next = pathsOf(map, size).toward(p, to);
       const d = dist(p, next) || 1;
       p.x += ((next.x - p.x) / d) * 0.1;
@@ -109,18 +120,20 @@ describe('muri, ponti e percorsi', () => {
 
   it('ovunque uno finisca, resta sul pavimento e fuori dagli ostacoli, e da lì torna alla partenza', { timeout: MANY_GAMES }, () => {
     const wrong: string[] = [];
-    for (const map of [rift, astral, eclipse]) {
+    for (const map of [rift, astral, eclipse, volcano, bridge, park]) {
+      const edge = (axis: 'x' | 'z', side: 1 | -1) => side * Math.max(...map.floors.map((f) => side * f[axis] + ('r' in f ? f.r : Math.hypot((f as Box).w, (f as Box).d) / 2))) + side * 3;
+      const [x0, x1, z0, z1] = [edge('x', -1), edge('x', 1), edge('z', -1), edge('z', 1)];
       for (const [size, r] of map === eclipse ? ([['small', 0.45], ['big', 0.95]] as const) : ([['small', 0.45], ['small', 0.6]] as const)) {
         const seen = new Set<string>();
-        for (let x = -26; x < 37; x += 0.7) {
-          for (let z = -27; z < 24; z += 0.7) {
+        for (let x = x0; x < x1; x += 0.7) {
+          for (let z = z0; z < z1; z += 0.7) {
             const p = { x, z };
             settle(map, p, r);
             // Interessano i bordi e gli angoli: chi era già in un posto buono non si è mosso. Ogni posto una volta sola.
             const at = `${p.x.toFixed(0)}, ${p.z.toFixed(0)} raggio ${r}`;
             if ((p.x === x && p.z === z) || seen.has(at)) continue;
             seen.add(at);
-            if (!free(map, p, r - 0.1) || walk(map, size, r, p, map.start) >= 90) wrong.push(at);
+            if (!free(map, p, r - 0.1) || walk(map, size, r, p, map.start) >= FAR) wrong.push(at);
           }
         }
       }
@@ -128,8 +141,8 @@ describe('muri, ponti e percorsi', () => {
     expect(wrong).toEqual([]);
   });
 
-  it('seguendo la strada si arriva da ogni varco a ogni altro, senza uscire dai pavimenti', () => {
-    for (const [map, size, r] of [[rift, 'small', 0.6], [astral, 'small', 0.6], [eclipse, 'big', 0.95]] as const) {
+  it('seguendo la strada si arriva da ogni varco a ogni altro, senza uscire dai pavimenti', { timeout: MANY_GAMES }, () => {
+    for (const [map, size, r] of [[rift, 'small', 0.6], [astral, 'small', 0.6], [eclipse, 'big', 0.95], [volcano, 'small', 0.6], [bridge, 'small', 0.6], [park, 'small', 0.6]] as const) {
       for (const from of map.entries) {
         for (const to of map.entries) expect(walk(map, size, r, from, to), `da ${from.x}, ${from.z} a ${to.x}, ${to.z}`).toBeLessThan(pathsOf(map, size).length(from, to) * 1.15 + 2);
       }
@@ -361,24 +374,8 @@ describe('proteggi qualcuno', () => {
   });
 });
 
-describe('difficoltà delle missioni', () => {
-  const wins = (list: World[]) => list.filter((w) => w.phase === 'won').length / list.length;
-
-  it.each(MISSION_IDS)('%s: chi gioca bene vince in pochi minuti, chi sta fermo o tiene premuto attacco perde', { timeout: MANY_GAMES }, (id) => {
-    const good = team.map((_, start) => play(team, `bravo${start}`, start, bot, 400, id));
-    expect(wins(good)).toBeGreaterThanOrEqual(0.8);
-    for (const w of good) if (w.phase === 'won') expect(w.time).toBeLessThan(300);
-    expect(wins(team.map((_, start) => play(team, `a caso${start}`, start, masher, 400, id)))).toBeLessThanOrEqual(0.2);
-    expect(play(team, 'fermo', 0, () => NO_INPUT, 400, id).phase).toBe('lost');
-  });
-
-  it('la squadra scelta bene rende molto più di quella scelta male', { timeout: MANY_GAMES }, () => {
-    const games = (strategy: 'balanced' | 'worst') =>
-      MISSION_IDS.flatMap((id) => Array.from({ length: 5 }, (_, i) => play(teamFor(data, draftWith(strategy, `ARENA-${i}`).picks), `s${i}`, i % 5, novice, 400, id)));
-    expect(wins(games('balanced')) - wins(games('worst'))).toBeGreaterThanOrEqual(0.3);
-  });
-
-  it('stesso seed e stessi comandi, stessa missione', () => {
+describe('partite ripetibili', () => {
+  it('stesso seed e stessi comandi, stessa missione', { timeout: MANY_GAMES }, () => {
     const sum = (w: World) => [w.phase, w.time, w.kos, JSON.stringify(w.goal), ...w.heroes.map((h) => h.hp)];
     for (const id of MISSION_IDS) expect(sum(play(team, 'uguale', 0, bot, 45, id))).toEqual(sum(play(team, 'uguale', 0, bot, 45, id)));
   });

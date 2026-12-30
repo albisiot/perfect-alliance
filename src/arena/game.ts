@@ -7,8 +7,9 @@ import type { Keys } from './keys';
 import { MISSIONS, type MissionId } from './missions';
 import { Stage } from './stage';
 import { pathsOf, skyOf } from './terrain';
+import { taskOf, type Task } from './task';
 import { SPECIALISTS } from './troops';
-import { activeHero, boss, carried, cooldownOf, createWorld, ended, step, STEP, threatened, type Teammate, type World } from './world';
+import { activeHero, alive, boss, cooldownOf, createWorld, ended, step, STEP, type Teammate, type World } from './world';
 
 /** Ciò che serve ai riquadri sullo schermo; cambia una decina di volte al secondo. */
 export type Hud = {
@@ -32,10 +33,8 @@ export type Hud = {
   late: boolean;
   /** Posto di chi non può scendere in campo. */
   locked: number | null;
-  /** Cristalli consegnati e da consegnare, e se ce n'è uno in mano. */
-  crystals: { done: number; total: number; inHand: boolean } | null;
-  /** Vita di chi va protetto, parte del quadro già riparata (0–1) e se ha un nemico addosso. */
-  ward: { hp: number; max: number; work: number; alarm: boolean } | null;
+  /** Che cosa manca per superare la tappa, dove non basta battere tutti. */
+  task: Task | null;
   /** Carte fra cui scegliere (vuoto se non è il momento) e potenziamenti già presi. */
   cardsDue: boolean;
   offer: Card[];
@@ -45,11 +44,10 @@ export type Hud = {
 const hudOf = (w: World): Hud => {
   const hero = activeHero(w);
   const b = boss(w);
-  const { goal } = w;
   return {
     phase: w.phase,
     wave: w.wave,
-    enemies: w.enemies.filter((e) => !e.dead).length,
+    enemies: alive(w).length,
     time: w.time,
     kos: w.kos,
     active: w.active,
@@ -66,8 +64,7 @@ const hudOf = (w: World): Hud => {
     left: w.left,
     late: w.late,
     locked: w.locked,
-    crystals: goal.kind === 'deliver' ? { done: goal.items.filter((i) => i.state === 'done').length, total: goal.items.length, inHand: !!carried(w) } : null,
-    ward: goal.kind === 'protect' ? { hp: goal.ward.hp, max: goal.ward.maxHp, work: Math.min(1, goal.work / MISSIONS[w.mission].waves[w.wave].work!), alarm: threatened(w) } : null,
+    task: taskOf(w),
     cardsDue: w.cardsDue,
     offer: w.offer,
     boons: [...w.boons],

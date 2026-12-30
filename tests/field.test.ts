@@ -15,7 +15,7 @@ const SEEDS = Array.from({ length: 600 }, (_, i) => `CAMPO-${i}`);
 describe('quale missione esce', () => {
   it('sono tutte missioni che l’arena sa far giocare, con lo stesso titolo', () => {
     const ids = fieldMissionIds(data);
-    expect(ids).toHaveLength(13);
+    expect(ids).toHaveLength(18);
     expect([...ids].sort()).toEqual(Object.keys(MISSIONS).sort());
     for (const missionId of ids) {
       const { title } = fieldReport(run('X', 'a'), { fieldMissions: [played('a', missionId)] }, data);
@@ -25,15 +25,17 @@ describe('quale missione esce', () => {
 
   it('escono tutte, ogni tipo spesso, e con lo stesso seed sempre la stessa', () => {
     const seen = SEEDS.map((s) => fieldMissionFor(run(s), emptySave(), data));
-    expect(new Set(seen).size).toBe(13);
-    for (const kind of Object.keys(FREE_MISSIONS)) expect(seen.filter((id) => id === kind).length / seen.length).toBeCloseTo(0.2, 1);
+    expect(new Set(seen).size).toBe(18);
+    // Otto tipi di missione, ognuno una volta su undici; un superboss tre volte su undici.
+    for (const kind of Object.keys(FREE_MISSIONS)) expect(seen.filter((id) => id === kind).length / seen.length, kind).toBeCloseTo(1 / 11, 1);
+    expect(seen.filter((id) => fieldKind(id) === 'superboss').length / seen.length).toBeCloseTo(3 / 11, 1);
     expect(SEEDS.map((s) => fieldMissionFor(run(s, 'altra'), emptySave(), data))).toEqual(seen);
   });
 
   it('mai due volte di fila lo stesso tipo, nemmeno rigiocando lo stesso seed', () => {
-    for (const last of ['deliver', 'protect', 'boss', 'superboss-04']) {
+    for (const last of [...Object.keys(FREE_MISSIONS), 'superboss-04']) {
       const kinds = new Set(SEEDS.map((s) => fieldKind(fieldMissionFor(run(s), after(last), data))));
-      const all: FieldKind[] = ['deliver', 'protect', 'boss', 'superboss'];
+      const all = [...Object.keys(FREE_MISSIONS), 'superboss'] as FieldKind[];
       expect([...kinds].sort()).toEqual(all.filter((k) => k !== fieldKind(last)).sort());
     }
   });

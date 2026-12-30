@@ -140,7 +140,7 @@ export function HomeScreen() {
                   <h3 id="arena-title">Arena 3D</h3>
                   <span className="badge">{T.experimental}</span>
                 </div>
-                <p className="small daily-status">Prototipo: guida {finished ? 'la squadra della tua ultima partita' : 'cinque eroi'} in tre missioni: porta dei cristalli al sicuro, proteggi qualcuno o batti il boss.</p>
+                <p className="small daily-status">Prototipo: guida {finished ? 'la squadra della tua ultima partita' : 'cinque eroi'} in otto missioni: scappa dalla lava, scorta uno scuolabus, conquista il luna park e altre cinque.</p>
                 <button type="button" className="btn" onClick={() => dispatch({ type: 'NAVIGATE', screen: 'arena' })}>
                   Entra nell'arena
                 </button>

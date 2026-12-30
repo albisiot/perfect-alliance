@@ -19,7 +19,7 @@ vi.mock('../src/arena/game.ts', () => ({
     controls: { thumb: unknown; releaseAttack: () => void; keys?: Keys; muted?: boolean } = { thumb: { move: { x: 0, z: 0 }, base: null, draw: () => {} }, releaseAttack() {} };
     constructor(options: Options) {
       fights.push({ options, controls: this.controls });
-      const hud: Hud = { phase: 'fight', wave: 1, enemies: 3, time: 5, kos: 0, active: 0, heroes: options.team.map(() => ({ hp: 100, max: 100, dead: false })), moves: [0, 1, 2, 3].map(() => ({ left: 0, wait: 5, plus: false })), charge: 0, boss: null, special: null, notice: null, left: null, late: false, locked: null, crystals: null, ward: null, cardsDue: false, offer: [], boons: [] };
+      const hud: Hud = { phase: 'fight', wave: 1, enemies: 3, time: 5, kos: 0, active: 0, heroes: options.team.map(() => ({ hp: 100, max: 100, dead: false })), moves: [0, 1, 2, 3].map(() => ({ left: 0, wait: 5, plus: false })), charge: 0, boss: null, special: null, notice: null, left: null, late: false, locked: null, task: null, cardsDue: false, offer: [], boons: [] };
       options.onHud(hud);
     }
     setPaused() {}

@@ -1,27 +1,17 @@
 /**
  * Obiettivi delle missioni nella scena 3D (D-094): portale e cristalli, oppure quadri da riparare e segno su chi va
- * protetto, più la freccia ai piedi dell'eroe. Tutto nasce prima di cominciare; durante il combattimento si sposta e basta.
+ * protetto, più la freccia ai piedi dell'eroe, che serve a tutti. Gli altri obiettivi (D-106) sono in `goal-views.ts`. Tutto
+ * nasce prima di cominciare; durante il combattimento si sposta e basta.
  */
 import * as THREE from 'three';
+import { ARROW, beam, DANGER, Dial, flat, GOAL_PARTS, SAFE, type Flat, type Frame, type GoalPart } from './goal-views';
 import { GATE_RADIUS, MISSIONS } from './missions';
-import { additive, canvasTexture } from './scene-kit';
+import { goalTarget, hunting, threatened } from './objectives';
+import { canvasTexture } from './scene-kit';
 import { pathsOf } from './terrain';
-import { carried, CROWD, hunting, threatened, type Vec, type World } from './world';
+import { carried, CROWD, wardOf, type Vec, type World } from './world';
 
 export const CRYSTAL = 0x5ff2e0;
-const ARROW = 0xffd24a;
-const SAFE = 0x5dff9b;
-const DANGER = 0xff3048;
-/** Raggio della corona che si riempie intorno al quadro in riparazione. */
-const DIAL = 64;
-
-type Flat = THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
-const flat = (geometry: THREE.BufferGeometry, color: number, opacity: number, y: number): Flat => {
-  const mesh = new THREE.Mesh(geometry, additive(color, opacity));
-  mesh.rotation.x = -Math.PI / 2;
-  mesh.position.y = y;
-  return mesh;
-};
 
 type Crystal = { group: THREE.Group; gem: THREE.Mesh; signal: THREE.Group };
 
@@ -30,11 +20,12 @@ export class GoalView {
   private readonly crystals: Crystal[] = [];
   private readonly gate?: { swirl: Flat; ring: Flat };
   private readonly posts: { screen: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>; at: Vec }[] = [];
-  private readonly dial?: { back: Flat; fill: Flat };
+  private readonly dial?: Dial;
   private readonly mark?: { ring: Flat; gem: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial> };
   private readonly arrow = new THREE.Group();
   /** Segno sopra chi sta andando da chi va protetto. */
   private readonly hunters: THREE.Sprite[] = [];
+  private readonly part?: GoalPart;
 
   constructor(scene: THREE.Scene, w: World) {
     scene.add(this.root);
@@ -46,12 +37,15 @@ export class GoalView {
     }
     if (map.posts) {
       for (const p of map.posts) this.posts.push({ at: p, screen: this.buildPost(p) });
-      const ring = () => new THREE.RingGeometry(1.35, 1.65, DIAL, 1, Math.PI / 2, -Math.PI * 2);
-      this.dial = { back: flat(ring(), 0xffffff, 0.16, 0.06), fill: flat(ring(), SAFE, 0.9, 0.07) };
+      this.dial = new Dial(1.35, 1.65);
       this.mark = {
         ring: flat(new THREE.RingGeometry(0.72, 0.86, 40), SAFE, 0.8, 0.06),
         gem: new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.34, 4).rotateX(Math.PI), new THREE.MeshBasicMaterial({ color: SAFE })),
       };
+      this.root.add(this.dial.group, this.mark.ring, this.mark.gem);
+    }
+    this.part = GOAL_PARTS[w.goal.kind]?.(this.root, w);
+    if (wardOf(w)) {
       const alarm = new THREE.SpriteMaterial({
         depthTest: false,
         map: canvasTexture(64, (g) => {
@@ -72,9 +66,8 @@ export class GoalView {
       });
       for (let i = 0; i < CROWD; i++) this.hunters.push(new THREE.Sprite(alarm));
       this.root.add(...this.hunters);
-      this.root.add(this.dial.back, this.dial.fill, this.mark.ring, this.mark.gem);
     }
-    if (map.gate || map.posts) {
+    if (w.goal.kind !== 'boss') {
       const chevron = new THREE.Shape([[0, 0.55], [0.5, -0.2], [0.28, -0.32], [0, 0.1], [-0.28, -0.32], [-0.5, -0.2]].map(([x, y]) => new THREE.Vector2(x, y)));
       for (const d of [1.55, 2.05]) {
         const part = flat(new THREE.ShapeGeometry(chevron), ARROW, d < 2 ? 0.55 : 0.9, 0.09);
@@ -137,14 +130,8 @@ export class GoalView {
   /** Cristallo con la colonna di luce che lo fa trovare da lontano. */
   private buildCrystal(): Crystal {
     const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.5, 0).scale(0.75, 1.35, 0.75), new THREE.MeshToonMaterial({ color: CRYSTAL, emissive: 0x1f9c90 }));
-    const beam = new THREE.CylinderGeometry(0.28, 0.42, 7, 12, 1, true);
-    const P = beam.getAttribute('position');
-    beam.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: P.count * 3 }, (_, i) => (P.getY(Math.floor(i / 3)) > 0 ? 0 : 1)), 3));
-    const light = new THREE.Mesh(beam, additive(CRYSTAL, 0.32));
-    light.material.vertexColors = true;
-    light.position.y = 3.5;
     const signal = new THREE.Group();
-    signal.add(light, flat(new THREE.RingGeometry(1.1, 1.25, 40), CRYSTAL, 0.8, 0.06));
+    signal.add(beam(CRYSTAL, 0.42, 7), flat(new THREE.RingGeometry(1.1, 1.25, 40), CRYSTAL, 0.8, 0.06));
     const group = new THREE.Group();
     group.add(gem, signal);
     this.root.add(group);
@@ -171,6 +158,7 @@ export class GoalView {
 
   /** Mostra tutto accanto a `p`: la scheda grafica prepara qui i materiali, non a metà del combattimento. */
   showAll(p: Vec) {
+    this.part?.showAll(p);
     for (const c of this.crystals) {
       c.group.visible = c.signal.visible = true;
       c.group.position.set(p.x, 0, p.z);
@@ -192,11 +180,11 @@ export class GoalView {
     });
   }
 
-  /** `at` e `height`: dove si disegna l'eroe in campo e quanto è alto. */
-  sync(w: World, at: Vec, height: number, clock: number) {
-    let target: Vec | null = null;
+  /** `at` e `height`: dove si disegna l'eroe in campo e quanto è alto; `look`: dove si disegnano gli altri. */
+  sync(w: World, at: Vec, height: number, clock: number, look: Frame['look']) {
     const { goal } = w;
     const pulse = 0.5 + 0.5 * Math.sin(clock * 5);
+    this.part?.sync(w, { clock, pulse, look });
     if (goal.kind === 'deliver') {
       const hand = carried(w);
       const gate = w.map.gate!;
@@ -216,29 +204,22 @@ export class GoalView {
       });
       this.gate!.swirl.rotation.z = -clock * (hand ? 2.6 : 0.8);
       this.gate!.ring.material.opacity = hand ? 0.45 + pulse * 0.55 : 0.35;
-      const near = goal.items.filter((i) => i.state === 'ground').sort((a, b) => Math.hypot(a.pos.x - at.x, a.pos.z - at.z) - Math.hypot(b.pos.x - at.x, b.pos.z - at.z))[0];
-      target = hand ? gate : (near?.pos ?? null);
     } else if (goal.kind === 'protect') {
       const { ward } = goal;
       const now = Math.min(w.wave, this.posts.length - 1);
       const share = w.phase === 'won' ? 1 : goal.work / MISSIONS[w.mission].waves[w.wave].work!;
       const alarm = ward.dead || (threatened(w) && w.phase === 'fight');
       this.posts.forEach(({ screen }, i) => screen.material.color.setHex(i < now || w.phase === 'won' ? SAFE : i > now ? 0x3a6a8c : alarm ? DANGER : pulse > 0.4 ? ARROW : 0x8a6a1c));
-      for (const d of [this.dial!.back, this.dial!.fill]) {
-        d.position.x = this.posts[now].at.x;
-        d.position.z = this.posts[now].at.z;
-      }
-      // Sei indici per ogni spicchio della corona.
-      this.dial!.fill.geometry.setDrawRange(0, Math.round(Math.min(1, share) * DIAL) * 6);
-      this.dial!.fill.material.color.setHex(alarm ? DANGER : SAFE);
+      this.dial!.group.position.set(this.posts[now].at.x, 0, this.posts[now].at.z);
+      this.dial!.set(share, alarm ? DANGER : SAFE);
       const { ring, gem } = this.mark!;
       ring.position.x = gem.position.x = ward.pos.x;
       ring.position.z = gem.position.z = ward.pos.z;
       gem.position.y = 2.75 + Math.sin(clock * 3) * 0.1;
       gem.rotation.y = clock * 2;
       for (const m of [ring.material, gem.material]) m.color.setHex(alarm ? DANGER : SAFE);
-      target = ward.pos;
     }
+    const target = goalTarget(w, at);
     const paths = pathsOf(w.map);
     this.arrow.visible = !!target && paths.length(at, target) > 5 && w.phase === 'fight';
     if (!target) return;

@@ -1,11 +1,12 @@
 /**
- * Schermata dell'arena (D-091…D-105): la squadra dell'ultima partita finita, o una di prova; scelta della missione e
+ * Schermata dell'arena (D-091…D-106): la squadra dell'ultima partita finita, o una di prova; scelta della missione e
  * dell'eroe con cui iniziare, combattimento, potenziamenti fra una tappa e l'altra, pausa e risultato.
  * Dai risultati ci si arriva per affrontare di persona un superboss della partita: allora al posto delle missioni ci sono
  * i superboss di quella partita, e chi vince lo ritrova scritto nei risultati. Appena finito il draft invece la missione
  * è una sola, a sorpresa, e dopo si passa alle 100 missioni.
  * Si carica solo quando la si apre (vedi `src/ui/screens/ArenaHost.tsx`), con Three.js e i modelli.
  */
+import { Fragment } from 'preact';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { TWISTS, type TwistId } from '../application/field';
 import { browserStorage } from '../application/persistence';
@@ -25,7 +26,7 @@ import { arenaHero, BOSS_ID, DEMO_TEAM, fearedOf, type ArenaHero } from './kits'
 import { labelOf, loadKeys, saveKeys, signalsOf, type Action, type Keys } from './keys';
 import { PadSetup } from './PadSetup';
 import { bindTouches, STICK, touchFirst } from './touch';
-import { countedWaves, isDuel, MISSIONS, MISSION_IDS, WARD_NAME, type Mission, type MissionId } from './missions';
+import { countedWaves, isDuel, MISSIONS, MISSION_IDS, type Mission, type MissionId } from './missions';
 import { crewOf, SPECIALISTS } from './troops';
 import { CARD_DELAY, EDGE, lockedSlot } from './world';
 
@@ -168,7 +169,7 @@ export default function ArenaScreen() {
             {MISSION_IDS.map((id) => {
               const m = MISSIONS[id];
               return (
-                <label key={id} className={`card arena-mission is-${m.universe}`}>
+                <label key={id} className={`card arena-mission is-${m.place}`}>
                   <input type="radio" name="arena-mission" className="sr-only" checked={mission === id} onChange={() => setMission(id)} aria-describedby={`arena-mission-${id}`} />
                   <span className="small arena-mission-kind">
                     {m.kind}
@@ -231,7 +232,7 @@ export default function ArenaScreen() {
 function Briefing({ id, twist, seed, bossName, team, locked }: { id: MissionId; twist: TwistId | null; seed: string; bossName: string; team: Member[]; locked: number | null }) {
   const m = MISSIONS[id];
   return (
-    <section className={`card arena-brief is-${m.universe}`} aria-labelledby="arena-brief-title">
+    <section className={`card arena-brief is-${m.place}`} aria-labelledby="arena-brief-title">
       {isDuel(id) && <BossSigil missionId={id} />}
       <div>
         <p className="small arena-mission-kind">
@@ -566,7 +567,7 @@ function Fight({ assets, team, mission, bossName, mode, twist, seed, exitLabel, 
               {/* Il focus va al riquadro e non a un pulsante, che Spazio (l'attacco) premerebbe per sbaglio. */}
               <section ref={focusPanel} tabIndex={-1} className="card arena-panel" role="dialog" aria-modal="true" aria-labelledby="arena-panel-title">
                 <h2 id="arena-panel-title" className={hud.phase === 'won' ? 'is-win' : hud.phase === 'lost' ? 'is-loss' : undefined}>
-                  {hud.phase === 'won' ? (mode === 'field' && mission.duel ? 'Superboss battuto!' : mission.won) : hud.phase === 'lost' ? (hud.late ? 'Tempo scaduto' : hud.ward?.hp === 0 ? `${WARD_NAME} è caduto` : 'Squadra a terra') : 'Pausa'}
+                  {hud.phase === 'won' ? (mode === 'field' && mission.duel ? 'Superboss battuto!' : mission.won) : hud.phase === 'lost' ? (hud.late ? 'Tempo scaduto' : hud.task?.lost ? mission.ward!.lost : 'Squadra a terra') : 'Pausa'}
                 </h2>
                 {over ? (
                   <p>
@@ -657,7 +658,7 @@ const heroKey = (keys: Keys, i: number) => {
 
 /** In alto al centro: a che punto è la missione e che cosa fare adesso. */
 function Status({ hud, mission, bossName, twist }: { hud: Hud; mission: Mission; bossName: string; twist: TwistId | null }) {
-  const { crystals, ward } = hud;
+  const { task } = hud;
   const time = hud.left !== null && <span className={`arena-clock${hud.left < 30 ? ' is-short' : ''}`}>⧗ {clock(Math.ceil(hud.left))}</span>;
   // Come si batte chi si incontra per la prima volta; l'attacco di un superboss è più urgente.
   const notice = hud.notice && !hud.special && (
@@ -698,23 +699,23 @@ function Status({ hud, mission, bossName, twist }: { hud: Hud; mission: Mission;
   const now = `${mission.step} ${hud.wave + 1}/${total}`;
   return (
     <div className="arena-status" role="status">
-      {crystals ? (
+      {task ? (
         <>
           <span>
-            {now} · Cristalli {crystals.done}/{crystals.total}
+            {now}
+            {task.count && ` · ${task.count}`}
           </span>
-          <span className="arena-hint">{crystals.inHand ? 'Portalo al portale' : 'Raccogli un cristallo'}</span>
-        </>
-      ) : ward ? (
-        <>
-          <span>{now}</span>
-          <span className={`arena-hint${ward.alarm ? ' is-alarm' : ''}`}>{ward.alarm ? `Allontana i nemici da ${WARD_NAME}!` : `${WARD_NAME} ripara il quadro`}</span>
-          <span className="arena-gauges" aria-hidden="true">
-            <span>Vita</span>
-            <Bar className="arena-gauge" value={ward.hp / ward.max} />
-            <span>Quadro</span>
-            <Bar className="arena-gauge is-work" value={ward.work} />
-          </span>
+          <span className={`arena-hint${task.alarm ? ' is-alarm' : ''}`}>{task.hint}</span>
+          {task.gauges.length > 0 && (
+            <span className="arena-gauges" aria-hidden="true">
+              {task.gauges.map((g) => (
+                <Fragment key={g.name}>
+                  <span>{g.name}</span>
+                  <Bar className={`arena-gauge${g.work ? ' is-work' : ''}`} value={g.value} />
+                </Fragment>
+              ))}
+            </span>
+          )}
         </>
       ) : (
         <span>

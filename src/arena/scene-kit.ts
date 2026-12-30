@@ -43,6 +43,56 @@ export function many(scene: THREE.Scene, geometry: THREE.BufferGeometry, materia
   scene.add(mesh);
 }
 
+/** Unisce i pezzi fermi di un gruppo che hanno lo stesso materiale, così la scheda grafica li disegna in una volta sola. */
+export function fuse<T extends THREE.Object3D>(group: T): T {
+  const sets = new Map<THREE.Material, THREE.Mesh[]>();
+  for (const o of group.children) {
+    if (!(o instanceof THREE.Mesh) || o instanceof THREE.InstancedMesh || (o.material as THREE.MeshBasicMaterial).map) continue;
+    const material = o.material as THREE.Material;
+    sets.set(material, [...(sets.get(material) ?? []), o]);
+  }
+  for (const [material, parts] of sets) {
+    if (parts.length < 2) continue;
+    const shapes = parts.map((o) => {
+      o.updateMatrix();
+      return (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()).applyMatrix4(o.matrix);
+    });
+    const whole = new THREE.BufferGeometry();
+    for (const name of ['position', 'normal']) {
+      const lists = shapes.map((g) => g.getAttribute(name).array as Float32Array);
+      const all = new Float32Array(lists.reduce((n, l) => n + l.length, 0));
+      lists.reduce((at, l) => (all.set(l, at), at + l.length), 0);
+      whole.setAttribute(name, new THREE.BufferAttribute(all, 3));
+    }
+    for (const o of parts) o.geometry.dispose();
+    group.remove(...parts);
+    group.add(new THREE.Mesh(whole, material));
+  }
+  return group;
+}
+
+// --- Forme e scritte comuni ----------------------------------------------------------------------------------------------
+
+export type G = CanvasRenderingContext2D;
+export const cylinder = (top: number, bottom: number, h: number, sides = 14) => new THREE.CylinderGeometry(top, bottom, h, sides);
+export const cube = (w: number, h: number, d: number) => new THREE.BoxGeometry(w, h, d);
+/** I pezzi di campo e i passaggi che li uniscono. */
+export const rooms = (map: ArenaMap) => map.floors.slice(0, -map.links);
+export const links = (map: ArenaMap) => map.floors.slice(-map.links) as Box[];
+
+/** Scritta dipinta a terra, alta `size` metri. */
+export function write(g: G, text: string, x: number, z: number, size: number, color: string, turn = 0) {
+  g.save();
+  g.translate(x, z);
+  g.rotate(turn);
+  g.fillStyle = color;
+  g.font = `900 ${size}px sans-serif`;
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText(text, 0, 0);
+  g.restore();
+}
+
 // --- Pavimenti -------------------------------------------------------------------------------------------------------
 
 /** Contorno di un pezzo di pavimento o di un oggetto, da riempire o tracciare. */
@@ -72,12 +122,14 @@ export function ground(scene: THREE.Scene, floors: Floor[], paint: (g: CanvasRen
   map.anisotropy = 8;
   const top = new THREE.MeshBasicMaterial({ map });
   for (const f of floors) {
-    const shape = ('r' in f ? new THREE.CircleGeometry(f.r, 56) : new THREE.PlaneGeometry(f.w, f.d)).rotateX(-Math.PI / 2).translate(f.x, 0, f.z);
+    const turn = 'r' in f ? 0 : (f.turn ?? 0);
+    const shape = ('r' in f ? new THREE.CircleGeometry(f.r, 56) : new THREE.PlaneGeometry(f.w, f.d)).rotateX(-Math.PI / 2).rotateY(turn).translate(f.x, 0, f.z);
     const at = shape.getAttribute('position');
     const uv = shape.getAttribute('uv');
     for (let i = 0; i < at.count; i++) uv.setXY(i, (at.getX(i) - x0) / size, 1 - (at.getZ(i) - z0) / size);
     const flank = new THREE.Mesh('r' in f ? new THREE.CylinderGeometry(f.r, f.r * 0.82, depth, 40, 1, true) : new THREE.BoxGeometry(f.w - 0.02, depth, f.d - 0.02), side);
     flank.position.set(f.x, -depth / 2 - 0.02, f.z);
+    flank.rotation.y = turn;
     scene.add(new THREE.Mesh(shape, top), flank);
   }
 }

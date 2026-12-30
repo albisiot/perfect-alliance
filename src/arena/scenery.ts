@@ -1,31 +1,14 @@
 /**
- * L'aspetto delle tre arene (D-091, D-094…D-096): isole sospese di Rift, stanze della stazione orbitale di Astral, tetti
- * di Eclipse. La pianta viene da `maps.ts`; qui c'è solo ciò che sta fermo. Portale, cristalli e quadri sono in `goals.ts`.
+ * L'aspetto dei campi (D-091, D-094…D-096, D-106): isole sospese di Rift, stanze della stazione orbitale di Astral, tetti di
+ * Eclipse. I tre di Prime sono in `scenery-prime.ts`. La pianta viene da `maps.ts`; qui c'è solo ciò che sta fermo: quello che
+ * serve alla missione è in `goals.ts` e `goal-views.ts`.
  */
 import * as THREE from 'three';
 import { rock } from './costume';
 import type { ArenaMap, Box, Disc } from './maps';
 import type { Mission } from './missions';
-import { additive, canvasTexture, chance, fence, ground, many, outline, prop, shades, trace, type Cover, type Edge } from './scene-kit';
-
-type G = CanvasRenderingContext2D;
-const cylinder = (top: number, bottom: number, h: number, sides = 14) => new THREE.CylinderGeometry(top, bottom, h, sides);
-const cube = (w: number, h: number, d: number) => new THREE.BoxGeometry(w, h, d);
-const rooms = (map: ArenaMap) => map.floors.slice(0, -map.links);
-const links = (map: ArenaMap) => map.floors.slice(-map.links) as Box[];
-
-/** Scritta dipinta a terra, alta `size` metri. */
-function write(g: G, text: string, x: number, z: number, size: number, color: string, turn = 0) {
-  g.save();
-  g.translate(x, z);
-  g.rotate(turn);
-  g.fillStyle = color;
-  g.font = `900 ${size}px sans-serif`;
-  g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  g.fillText(text, 0, 0);
-  g.restore();
-}
+import { additive, canvasTexture, chance, cube, cylinder, fence, fuse, ground, links, many, outline, prop, rooms, shades, trace, write, type Cover, type Edge, type G } from './scene-kit';
+import { funfair, icebridge, volcano } from './scenery-prime';
 
 // --- Eclipse: due tetti al neon con il vuoto in mezzo -------------------------------------------------------------------
 
@@ -647,15 +630,18 @@ function astral(scene: THREE.Scene, map: ArenaMap, covers: Cover[]) {
 }
 
 type Light = { sky: number; hemisphere: [sky: number, ground: number, strength: number]; key: number };
-const LIGHTS: Record<Mission['universe'], Light> = {
+const LIGHTS: Record<Mission['place'], Light> = {
   eclipse: { sky: 0x0b0620, hemisphere: [0xb3a6ff, 0x2c1544, 2.1], key: 0xfff0dd },
   rift: { sky: 0x1d4a50, hemisphere: [0xd6f5e4, 0x33402c, 2.2], key: 0xffe2b0 },
   astral: { sky: 0x04060d, hemisphere: [0xcfe0ff, 0x222c3c, 2.1], key: 0xffffff },
+  volcano: { sky: 0x3a1410, hemisphere: [0xffd9c0, 0x7a2a14, 2.2], key: 0xffc890 },
+  bridge: { sky: 0x86abc2, hemisphere: [0xeaf6ff, 0x6a8296, 2.3], key: 0xfff4e6 },
+  park: { sky: 0x4a2a56, hemisphere: [0xffdcea, 0x4a3458, 2.2], key: 0xffd6a4 },
 };
 
 /** Costruisce il campo della missione con le sue luci. Restituisce gli oggetti che possono coprire qualcuno. */
-export function buildScenery(scene: THREE.Scene, { universe, map, sky: mood }: Mission): Cover[] {
-  const { hemisphere, key: color, ...light } = LIGHTS[universe];
+export function buildScenery(scene: THREE.Scene, { place, map, sky: mood }: Mission): Cover[] {
+  const { hemisphere, key: color, ...light } = LIGHTS[place];
   const sky = mood ?? light.sky;
   const covers: Cover[] = [];
   scene.background = new THREE.Color(sky);
@@ -664,6 +650,7 @@ export function buildScenery(scene: THREE.Scene, { universe, map, sky: mood }: M
   const key = new THREE.DirectionalLight(color, 2.3);
   key.position.set(5, 10, 6);
   scene.add(key);
-  ({ eclipse, rift, astral })[universe](scene, map, covers);
+  ({ eclipse, rift, astral, volcano, bridge: icebridge, park: funfair })[place](scene, map, covers);
+  for (const o of scene.children) if (o instanceof THREE.Group) fuse(o);
   return covers;
 }

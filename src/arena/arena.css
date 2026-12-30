@@ -42,6 +42,15 @@
 .arena-mission.is-astral {
   --tint: #8fc7ff;
 }
+.arena-mission.is-volcano {
+  --tint: #ff8a4a;
+}
+.arena-mission.is-bridge {
+  --tint: #bfeaff;
+}
+.arena-mission.is-park {
+  --tint: #ffc94a;
+}
 .arena-mission b {
   font: 700 1.05rem var(--font-display);
 }
@@ -134,6 +143,15 @@
 }
 .arena-brief.is-astral {
   --tint: #8fc7ff;
+}
+.arena-brief.is-volcano {
+  --tint: #ff8a4a;
+}
+.arena-brief.is-bridge {
+  --tint: #bfeaff;
+}
+.arena-brief.is-park {
+  --tint: #ffc94a;
 }
 .arena-brief .boss-sigil {
   flex: none;

@@ -321,6 +321,11 @@ export class Paths {
     return this.hop(this.at(from), goal) === goal;
   }
 
+  /** Metri di strada da dove sale la lava, o dalla partenza dell'arena: sempre misurati allo stesso modo, crescono poco alla volta. */
+  depth(p: Vec): number {
+    return this.field(this.at(this.map.source ?? this.map.start))[this.at(p)];
+  }
+
   /** Metri di strada fra due punti, girando intorno a muri e vuoti. */
   length(from: Vec, to: Vec): number {
     return this.direct(from, to) ? dist(from, to) : this.field(this.at(to))[this.at(from)];

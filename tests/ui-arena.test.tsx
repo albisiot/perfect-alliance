@@ -51,19 +51,21 @@ describe('arena 3D', () => {
     expect(heading()).toBe(results);
   });
 
-  it('si sceglie una missione su tre, e chi legge lo schermo a voce ne sente titolo e spiegazione', async () => {
+  it('si sceglie una missione fra otto, e chi legge lo schermo a voce ne sente titolo e spiegazione', async () => {
     const user = openGame();
     await user.click(screen.getByRole('button', { name: "Entra nell'arena" }));
     await screen.findByRole('button', { name: 'Inizia con Voltaria' }, { timeout: 5000 });
     expect(screen.getByRole('group', { name: 'Missione' })).toBeTruthy();
     const options = screen.getAllByRole<HTMLInputElement>('radio');
-    expect(options.map((o) => o.checked)).toEqual([true, false, false]);
+    const chosen = () => options.flatMap((o, i) => (o.checked ? [MISSION_IDS[i]] : []));
+    expect(options).toHaveLength(8);
+    expect(chosen()).toEqual(['deliver']);
     MISSION_IDS.forEach((id, i) => {
       expect(options[i].closest('label')!.textContent).toContain(MISSIONS[id].title);
       expect(document.getElementById(options[i].getAttribute('aria-describedby')!)!.textContent).toBe(MISSIONS[id].brief);
     });
     await user.click(screen.getByText(MISSIONS.protect.title));
-    expect(options.map((o) => o.checked)).toEqual([false, true, false]);
+    expect(chosen()).toEqual(['protect']);
   });
 
   it('se il dispositivo non ha la grafica 3D lo dice e resta sulla scelta', async () => {

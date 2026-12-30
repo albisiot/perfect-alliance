@@ -70,7 +70,7 @@ describe('chi si incontra', () => {
   it('nella prima ondata se ne conosce uno solo, poi arriva l’altro; mai troppi insieme, e il primo nemico è sempre un picchiatore', { timeout: MANY_GAMES }, () => {
     const most: Record<Specialist, number> = { shooter: 3, guard: 2, bomber: 3, healer: 1, leaper: 2 };
     for (const [i, mission] of [...MISSION_IDS, 'superboss-06' as const].entries()) {
-      const w = createWorld(team, `turni${i}`, i, mission);
+      const w = createWorld(team, `turni${i}`, i % 5, mission);
       const seen: Set<Trade>[] = [];
       while (w.time < 200 && w.phase !== 'won' && w.phase !== 'lost') {
         const before = w.wave;
@@ -92,7 +92,7 @@ describe('chi si incontra', () => {
         w.wave = i;
         while (w.phase === 'pause') step(w, NO_INPUT);
         const count = (kind: Fighter['kind']) => w.enemies.filter((e) => e.kind === kind).length;
-        expect([count('grunt'), count('chief'), count('boss')], `${mission} ${i}`).toEqual([wave.grunts, wave.chiefs, wave.boss ? 1 : 0]);
+        expect([count('grunt'), count('chief'), count('boss')], `${mission} ${i}`).toEqual([wave.grunts, wave.chiefs + (mission === 'hunt' ? wave.count! : 0), wave.boss ? 1 : 0]);
       });
     }
   });
