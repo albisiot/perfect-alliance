@@ -25,6 +25,10 @@ export function ConfirmationScreen() {
   const ready = specialsReady(run);
   // Con l'arena la squadra scende prima in campo, in una missione a sorpresa (D-104); si può passare subito alle 100.
   const field = FEATURES.arena;
+  const goToField = () => {
+    const { missionId, twist } = fieldReport(run, save, data);
+    dispatch({ type: 'START_FIELD', missionId, twist });
+  };
   const preview = useMemo(() => (hide ? [] : categoryPreview(run.picks, data, runMissions(run.seed, data))), [hide, run.picks, run.seed, data]);
 
   return (
@@ -101,7 +105,7 @@ export function ConfirmationScreen() {
 
       <div className="actions sticky-actions">
         {ready && field && (
-          <button type="button" className="btn btn-primary btn-large" disabled={!run.captainId} onClick={() => dispatch({ type: 'START_FIELD', missionId: fieldReport(run, save, data).missionId })}>
+          <button type="button" className="btn btn-primary btn-large" disabled={!run.captainId} onClick={goToField}>
             {T.startField}
           </button>
         )}

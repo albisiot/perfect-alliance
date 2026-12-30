@@ -71,10 +71,11 @@ export function describeCard(card: Card, kits: ArenaHero[]): { name: string; ico
   return { name: `${move.name} +`, icon: move.icon, help: `${helpFor(move)} L’eroe: +30% vita, +25% danni e recupera metà vita.`, base: move.help };
 }
 
-type Squad = { kits: ArenaHero[]; standing: boolean[]; owned: Card[] };
+/** `out`: posto di chi non può scendere in campo, e quindi nemmeno essere rialzato. */
+type Squad = { kits: ArenaHero[]; standing: boolean[]; out?: number | null; owned: Card[] };
 
 /** Le tre carte da mostrare: una d'attacco, una di difesa, una per un eroe in piedi e una sua mossa. */
-export function drawCards({ kits, standing, owned }: Squad, rng: Rng): Card[] {
+export function drawCards({ kits, standing, out, owned }: Squad, rng: Rng): Card[] {
   const pick = <T,>(list: T[]): T => list[Math.floor(rng.next() * list.length)];
   const ofSide = (side: Boon['side']): Card => {
     const ids = (Object.keys(BOONS) as BoonId[]).filter((id) => id !== 'revive' && BOONS[id].side === side && owned.filter((c) => c.id === id).length < BOONS[id].max);
@@ -84,5 +85,5 @@ export function drawCards({ kits, standing, owned }: Squad, rng: Rng): Card[] {
     standing[slot] ? ([0, 1, 2, 3] as const).filter((move) => !owned.some((c) => c.id === 'move' && c.slot === slot && c.move === move)).map((move) => ({ id: 'move' as const, slot, move })) : [],
   );
   // Con qualcuno a terra si può sempre scegliere di rialzarlo.
-  return [ofSide('attack'), standing.includes(false) ? { id: 'revive' } : ofSide('guard'), pick(plus)];
+  return [ofSide('attack'), standing.some((up, slot) => !up && slot !== out) ? { id: 'revive' } : ofSide('guard'), pick(plus)];
 }

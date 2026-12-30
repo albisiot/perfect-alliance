@@ -1,4 +1,4 @@
-/* Arena 3D (D-091, D-093…D-104). Si carica insieme alla schermata, non con il resto del gioco. */
+/* Arena 3D (D-091, D-093…D-105). Si carica insieme alla schermata, non con il resto del gioco. */
 
 /* --- Scelta della missione e dell'eroe --- */
 /* Sul telefono i pulsanti stanno in fila sotto il titolo. */
@@ -147,6 +147,34 @@
 .arena-brief p {
   margin: 0.3rem 0;
 }
+/* Nemici con un mestiere (il colore è quello del loro segno in campo) e imprevisto della missione (D-105). */
+.arena-crew {
+  list-style: none;
+  margin: 0.4rem 0;
+  padding: 0;
+}
+.arena-crew li {
+  margin: 0.2rem 0;
+  padding-left: 0.6rem;
+  border-left: 3px solid var(--tint);
+}
+.arena-crew b {
+  color: var(--tint);
+}
+.arena-twist {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  color: var(--warn);
+}
+.arena-twist > :first-child {
+  flex: none;
+  font-size: 1.4rem;
+}
+.arena-card.is-locked > :not(.btn) {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
 @keyframes arena-reveal {
   from {
     opacity: 0;
@@ -278,6 +306,10 @@ html:has(.arena) body {
   font-size: 1.55rem;
   color: var(--warn);
 }
+.arena-number.is-blocked {
+  font-size: 0.85rem;
+  color: #a8ccff;
+}
 .arena-number.is-curse {
   font-size: 1.15rem;
   color: #d9a6ff;
@@ -338,6 +370,28 @@ html:has(.arena) body {
 .arena-hero.is-dead {
   filter: grayscale(1);
   opacity: 0.4;
+}
+/* Non può scendere in campo: ritratto spento con sopra il divieto. */
+.arena-hero.is-locked {
+  filter: none;
+  opacity: 0.9;
+}
+.arena-hero.is-locked .avatar {
+  filter: grayscale(1) brightness(0.45);
+}
+.arena-hero.is-locked .arena-hp {
+  visibility: hidden;
+}
+.arena-hero.is-locked::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 60%;
+  aspect-ratio: 1;
+  border: 4px solid var(--loss);
+  border-radius: 50%;
+  background: linear-gradient(45deg, transparent calc(50% - 2px), var(--loss) 0 calc(50% + 2px), transparent 0);
 }
 .arena-key {
   position: absolute;
@@ -414,6 +468,14 @@ html:has(.arena) body {
 .arena-hint.is-special b {
   display: block;
   color: var(--warn);
+}
+.arena-clock {
+  display: block;
+  margin-top: 0.15rem;
+  font: 700 1rem var(--font-display);
+}
+.arena-clock.is-short {
+  color: #ff9aa8;
 }
 .arena-hint.is-alarm {
   color: #ff9aa8;

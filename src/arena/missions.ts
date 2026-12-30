@@ -60,8 +60,8 @@ const FREE = {
     brief: 'I mercenari del Cartello Cromo hanno assalito un convoglio. Raccogli i cristalli sparsi e portali al portale: un colpo pesante te li fa cadere di mano. I rinforzi arrivano finché non hai finito.',
     goal: 'Porta i cristalli al portale',
     map: RIFT, foe: MARTELLO,
-    waves: [{ grunts: 6, chiefs: 0, items: 1 }, { grunts: 7, chiefs: 1, items: 2 }, { grunts: 8, chiefs: 2, items: 2 }, { grunts: 9, chiefs: 3, items: 3 }],
-    more: { every: 8, count: 3 },
+    waves: [{ grunts: 6, chiefs: 0, items: 1 }, { grunts: 7, chiefs: 1, items: 2 }, { grunts: 7, chiefs: 2, items: 2 }, { grunts: 8, chiefs: 3, items: 3 }],
+    more: { every: 8.5, count: 3 },
   },
   protect: {
     id: 'protect', ...FREE_MISSIONS.protect, universe: 'astral', step: 'Tappa', won: `${WARD_NAME} è salvo!`,
@@ -89,7 +89,7 @@ const PLACES = { rift: bare(RIFT), astral: bare(ASTRAL), eclipse: bare(ECLIPSE) 
 const duel = (id: SuperbossId, title: string, universe: Mission['universe'], sky: number, brief: string): Mission => ({
   id, title, universe, sky, brief, duel: true, kind: 'Superboss', step: 'Ondata', won: 'Rivincita!', goal: `Batti ${inSentence(title)}`, map: PLACES[universe], foe: SUPERBOSSES[id],
   // Più corta del duello con Martello: due ondate per prendere due potenziamenti, poi il superboss.
-  waves: [{ grunts: 6, chiefs: 0 }, { grunts: 7, chiefs: 1 }, { grunts: 2, chiefs: 0, boss: true }],
+  waves: [{ grunts: 6, chiefs: 0 }, { grunts: 6, chiefs: 1 }, { grunts: 2, chiefs: 0, boss: true }],
 });
 
 export const MISSIONS: Record<MissionId, Mission> = {

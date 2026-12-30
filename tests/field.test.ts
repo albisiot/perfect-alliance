@@ -1,13 +1,13 @@
 /** La missione sul campo (D-104): quale esce e come si ricorda. */
 import { describe, expect, it } from 'vitest';
-import { fieldKind, fieldMissionFor, fieldMissionIds, fieldReport, FREE_MISSIONS, type FieldKind } from '../src/application/field.ts';
+import { fieldKind, fieldMissionFor, fieldMissionIds, fieldReport, FREE_MISSIONS, twistFor, TWISTS, TWIST_IDS, type FieldKind, type TwistId } from '../src/application/field.ts';
 import { emptySave, FIELD_LIMIT, loadSave, memoryStorage, recordField, writeSave, type FieldMission } from '../src/application/persistence.ts';
 import { MISSIONS } from '../src/arena/missions.ts';
 import { runMissions } from '../src/domain/missions.ts';
 import { realData } from './helpers.ts';
 
 const data = realData();
-const played = (runId: string, missionId: string, won = true, seconds = 80): FieldMission => ({ runId, missionId, won, seconds, dateIso: '2026-12-30T10:00:00.000Z' });
+const played = (runId: string, missionId: string, won = true, seconds = 80, twist: TwistId | null = 'glass'): FieldMission => ({ runId, missionId, twist, won, seconds, dateIso: '2026-12-30T10:00:00.000Z' });
 const run = (seed: string, runId = 'nuova', modeId = 'classic') => ({ runId, seed, modeId });
 const after = (missionId: string) => ({ fieldMissions: [played('prima', missionId)] });
 const SEEDS = Array.from({ length: 600 }, (_, i) => `CAMPO-${i}`);
@@ -57,6 +57,36 @@ describe('quale missione esce', () => {
       const missionId = fieldMissionFor(run(seed), emptySave(), data);
       expect(runMissions(seed, data).some((m) => m.id === missionId)).toBe(false);
     }
+  });
+});
+
+describe('quale imprevisto', () => {
+  const kept = (twist: TwistId | null) => ({ fieldMissions: [played('prima', 'boss', true, 80, twist)] });
+
+  it('escono tutti, ognuno con nome e spiegazione suoi; con lo stesso seed sempre lo stesso', () => {
+    const seen = SEEDS.map((s) => twistFor(run(s), emptySave()));
+    expect(new Set(seen).size).toBe(TWIST_IDS.length);
+    expect(SEEDS.map((s) => twistFor(run(s, 'altra'), emptySave()))).toEqual(seen);
+    for (const field of ['icon', 'name', 'help'] as const) expect(new Set(TWIST_IDS.map((t) => TWISTS[t][field])).size).toBe(TWIST_IDS.length);
+  });
+
+  it('mai due volte di fila lo stesso, tranne nella Daily, dove è uguale per tutti', () => {
+    for (const last of TWIST_IDS) {
+      const seen = new Set(SEEDS.map((s) => twistFor(run(s), kept(last))));
+      expect(seen.has(last)).toBe(false);
+      expect(seen.size).toBe(TWIST_IDS.length - 1);
+      const daily = run('DAILY-2026-12-30', 'x', 'daily');
+      expect(twistFor(daily, kept(last))).toBe(twistFor(daily, emptySave()));
+    }
+  });
+
+  it('giocata, la missione tiene il suo; quelle giocate prima che ci fossero non ne hanno', () => {
+    expect(fieldReport(run('X', 'a'), { fieldMissions: [played('a', 'boss', false, 80, 'hurry')] }, data).twist).toBe('hurry');
+    const old = { ...played('a', 'boss'), twist: null };
+    expect(fieldReport(run('X', 'a'), { fieldMissions: [old] }, data).twist).toBeNull();
+    const { twist: _, ...before } = played('a', 'boss');
+    const save = JSON.stringify({ ...emptySave(), fieldMissions: [before] });
+    expect(loadSave(memoryStorage({ 'perfect-alliance/save': save }), { dataVersion: 'd', rulesetVersion: 'r', engineVersion: 'e' }).save.fieldMissions).toEqual([old]);
   });
 });
 

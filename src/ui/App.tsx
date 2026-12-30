@@ -163,7 +163,7 @@ function Game({ data }: { data: GameData }) {
     },
     endField: (missionId, won, seconds) => {
       const runId = state.run?.runId;
-      if (runId) setSave((prev) => recordField(prev, { runId, missionId, won, seconds, dateIso: new Date().toISOString() }));
+      if (runId) setSave((prev) => recordField(prev, { runId, missionId, twist: state.field?.twist ?? null, won, seconds, dateIso: new Date().toISOString() }));
     },
     setReducedMotion: (v) => setSave((prev) => ({ ...prev, prefs: { ...prev.prefs, reducedMotion: v } })),
   };

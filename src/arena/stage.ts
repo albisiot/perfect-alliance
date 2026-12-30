@@ -1,8 +1,9 @@
 /**
- * Scena 3D dell'arena (D-091, D-094…D-096, D-101): disegna il mondo di `world.ts` senza cambiarlo. Telecamera dall'alto che segue
+ * Scena 3D dell'arena (D-091, D-094…D-096, D-101, D-105): disegna il mondo di `world.ts` senza cambiarlo. Telecamera dall'alto che segue
  * l'eroe da sola, effetti delle mosse e numeri dei danni. Il campo è in `scenery.ts`, gli obiettivi in `goals.ts`.
  */
 import * as THREE from 'three';
+import { Badges } from './badges';
 import { Figure, lookOf, type Assets } from './figures';
 import { STYLES } from './flight';
 import { CRYSTAL, GoalView } from './goals';
@@ -13,6 +14,7 @@ import { additive, bright, canvasTexture, uncover, type Cover } from './scene-ki
 import { buildScenery } from './scenery';
 import { foesEach, Sideshow } from './sideshow';
 import { overVoid, under } from './terrain';
+import { SPECIALISTS } from './troops';
 import { activeHero, CROWD, everyone, heightOf, rage, threatened, wardOf, type ArenaEvent, type Field, type Fighter, type Vec, type World } from './world';
 
 const figureId = (w: World, f: Fighter) => (f.kind === 'hero' ? w.team[f.slot].kit.heroId : f.kind === 'ward' ? 'zik' : { boss: w.foe.figure, chief: w.foe.chief, grunt: w.foe.minion }[f.kind]);
@@ -24,7 +26,11 @@ type Shadow = THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
 type Cloud = { group: THREE.Group; disc: THREE.Mesh<THREE.CircleGeometry, THREE.MeshBasicMaterial>; edge: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial> };
 
 const PARTICLES = 260;
-const MAX_CHIEFS = 3;
+const maxChiefs = (w: World) => (w.twist === 'chiefs' ? 4 : 3);
+/** Più mestieri uguali di così insieme non ce ne sono. */
+const MAX_SPECIALISTS = 3;
+/** Con la luce spenta: metri intorno all'eroe in cui si vede bene, e da cui è buio. */
+const GLOOM = { clear: 3, dark: 6.8, size: 150 };
 
 /** Molla smorzata senza rimbalzo su due assi: raggiunge il bersaglio in circa `time` secondi senza strappi. */
 class Spring {
@@ -68,6 +74,10 @@ export class Stage {
   private readonly shadows = new Map<number, Shadow>();
   /** Quota di chi vola, che cambia con dolcezza. */
   private readonly heights = new Map<number, number>();
+  /** Scudi, bombe, croci: il mestiere di ogni nemico. */
+  private readonly badges = new Badges();
+  /** Il buio, quando è andata via la luce: un velo con un buco che segue l'eroe. */
+  private readonly gloom?: THREE.Mesh;
   private readonly zones = new Map<number, Zone>();
   /** Zone lasciate a terra dalle mosse e aiutanti che girano intorno a chi è in campo. */
   private readonly clouds = new Map<number, Cloud>();
@@ -122,6 +132,7 @@ export class Stage {
       trail: (from, to, color, width, life, y, end) => this.trail(from, to, color, width, life, y, false, end),
       burst: (p, y, color, count, speed, floor) => this.burst(p, y, color, count, speed, 1, floor),
     });
+    if (world.twist === 'blackout') this.scene.add((this.gloom = darkness()));
     this.resize();
   }
 
@@ -155,6 +166,7 @@ export class Stage {
       figure = this.take(figureId(w, f), flightOf(w, f));
       this.scene.add(figure.group);
       this.figures.set(f.id, figure);
+      this.badges.wear(f, figure.group);
       const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: this.shadowTexture, transparent: true, depthWrite: false }));
       shadow.rotation.x = -Math.PI / 2;
       shadow.scale.setScalar(f.radius * 3.4);
@@ -185,7 +197,7 @@ export class Stage {
   prepare(w: World) {
     const { waves } = MISSIONS[w.mission];
     const squad = w.team.map(({ kit }) => new Figure(kit.heroId, this.assets, kit.flies));
-    const others = [...(waves.some((v) => v.boss) ? [w.foe.figure] : []), ...(wardOf(w) ? ['zik'] : []), ...Array<string>(CROWD + (w.team.length - 1) * foesEach()).fill(w.foe.minion), ...Array<string>(MAX_CHIEFS).fill(w.foe.chief)].map((id) => new Figure(id, this.assets));
+    const others = [...(waves.some((v) => v.boss) ? [w.foe.figure] : []), ...(wardOf(w) ? ['zik'] : []), ...Array<string>(CROWD + (w.team.length - 1) * foesEach()).fill(w.foe.minion), ...Array<string>(maxChiefs(w)).fill(w.foe.chief)].map((id) => new Figure(id, this.assets));
     const all = [...squad, ...others];
     const p = activeHero(w).pos;
     all.forEach((f, i) => {
@@ -204,6 +216,10 @@ export class Stage {
     this.show(w, { type: 'fall', to: p, time: 1, color: w.foe.color });
     this.syncZones({ ...w, zones: [{ id: -1, owner: -1, shape: 'circle', pos: { ...p }, facing: 0, radius: 2, length: 0, time: 0.5, total: 1 }] });
     this.goals.showAll(p);
+    const signs = new THREE.Group();
+    signs.position.set(p.x, 0, p.z);
+    this.badges.prepare(w.crew, MAX_SPECIALISTS, signs);
+    this.scene.add(signs);
     this.snap(p);
     this.place();
     // Anche ciò che da qui non si vede: le isole e le stanze lontane si preparano adesso, non quando ci si arriva.
@@ -227,7 +243,7 @@ export class Stage {
     for (const f of this.fx.splice(0)) this.keep.add(f.object);
     const zone = this.zones.get(-1)!;
     this.zones.delete(-1);
-    this.keep.add(zone.group);
+    this.keep.add(zone.group, signs);
     this.shake = 0;
     for (const s of this.sparks) s.age = s.life;
     this.numbers.replaceChildren();
@@ -248,6 +264,7 @@ export class Stage {
 
   private remove(id: number) {
     const figure = this.figures.get(id);
+    this.badges.remove(id);
     if (figure) this.store(figure);
     this.figures.delete(id);
     this.past.delete(id);
@@ -343,7 +360,8 @@ export class Stage {
         shadow.material.opacity = Math.max(0.35, 1 - far * 0.3);
         if (!paused && flightOf(w, f) === 'jet' && air > 0.4 && !f.dead) this.exhaust(at, height, f.moving || dash ? 1 : 0, lookOf(figure.id).rim, dt);
       }
-      const rim = f.charm ? 0xff6ae0 : f.shield ? 0x7dffc4 : f.boost ? 0xffe14a : f.mark ? 0xff7a1a : f.kind === 'boss' && rage(f) > 0.5 ? 0xff5a1a : f.stun > 0 ? 0xffe08a : f.burn ? 0xff5a1a : f.slow ? 0x5aa8ff : undefined;
+      const rim = f.charm ? 0xff6ae0 : f.shield ? 0x7dffc4 : f.boost ? 0xffe14a : f.mark ? 0xff7a1a : f.kind === 'boss' && rage(f) > 0.5 ? 0xff5a1a : f.stun > 0 ? 0xffe08a : f.burn ? 0xff5a1a : f.slow ? 0x5aa8ff : f.trade !== 'plain' ? SPECIALISTS[f.trade].color : undefined;
+      if (f.trade !== 'plain') this.badges.update(f, this.clock, at.facing);
       figure.setState({ hidden: !!f.vanish, rim });
       if (!paused) figure.update(dt, dash ? 14 : f.moving ? f.speed : f.action ? 3 : 0, air, !dash && (!!f.action || f.hurt > 0 || f.dead));
     }
@@ -361,6 +379,10 @@ export class Stage {
     this.sideshow.update(w, this.camera, this.between(hero, k), paused ? 0 : dt);
 
     this.moveCamera(w, dt, k);
+    if (this.gloom) {
+      const at = this.between(hero, k);
+      this.gloom.position.set(at.x, 0.6 + this.up(w), at.z);
+    }
     uncover(this.covers, [activeHero(w), ...w.enemies.filter((f) => !f.dead), ...(wardOf(w) ? [wardOf(w)!] : [])].map((f) => f.pos), this.camera.position, dt);
     this.renderer.render(this.scene, this.camera);
   }
@@ -702,9 +724,9 @@ export class Stage {
         const figure = this.figures.get(e.target);
         const tall = figure ? 1.9 * lookOf(figure.id).scale : 2;
         const lifted = f && flightOf(w, f) ? up : 0;
-        figure?.hitFlash(e.onHero ? (e.blocked ? 0x7dffc4 : 0xff3048) : 0xffffff, e.heavy ? 0.95 : 0.7);
+        figure?.hitFlash(e.onHero ? (e.blocked ? 0x7dffc4 : 0xff3048) : e.blocked ? SPECIALISTS.guard.color : 0xffffff, e.heavy ? 0.95 : 0.7);
         this.burst(e.pos, tall * 0.6 + lifted, e.onHero ? 0xff5470 : tint, e.heavy ? 14 : 7, e.heavy ? 6 : 4);
-        this.number(f?.pos ?? e.pos, tall + lifted, String(e.amount), e.onHero ? 'is-hero' : e.heavy ? 'is-heavy' : '');
+        this.number(f?.pos ?? e.pos, tall + lifted, String(e.amount), e.onHero ? 'is-hero' : e.blocked ? 'is-blocked' : e.heavy ? 'is-heavy' : '');
         break;
       }
       case 'chain':
@@ -718,8 +740,24 @@ export class Stage {
         }
         break;
       case 'shot':
+        if (e.foe) {
+          this.trail(e.from, e.to, tint, 0.34, 0.28, 1.3, true, 1.1);
+          this.trail(e.from, e.to, 0xffffff, 0.12, 0.22, 1.32, true, 1.12);
+          break;
+        }
         this.trail(e.from, e.to, tint, 0.2, 0.22, 1.05 + up, false, 1.05);
         this.burst(e.to, 1.1, tint, 5, 3);
+        break;
+      case 'cure': {
+        const { color: green } = SPECIALISTS.healer;
+        this.trail(e.from, e.to, green, 0.3, 0.5, 2.2, false, 1);
+        this.ring(e.to, 1.5, green, 0.6);
+        this.burst(e.to, 0.5, green, 18, 3, 2);
+        break;
+      }
+      case 'open':
+        this.ring(e.pos, 1.6, SPECIALISTS.guard.color, 0.4, 1);
+        this.number(e.pos, 2.6, 'Scudo giù', 'is-curse');
         break;
       case 'bolt':
         if (electric) this.lightning(at({ x: e.pos.x + 1.5, z: e.pos.z - 2 }, 13), at(e.pos, 0), tint, 0.07);
@@ -927,8 +965,28 @@ export class Stage {
       m.map?.dispose();
       m.dispose();
     });
+    this.badges.dispose();
     this.shadowTexture.dispose();
     this.renderer.dispose();
     this.numbers.replaceChildren();
   }
+}
+
+/** Velo nero steso sul campo, con un buco sfumato in mezzo. Si disegna per ultimo, sopra a tutto. */
+function darkness(): THREE.Mesh {
+  const { clear, dark, size } = GLOOM;
+  const map = canvasTexture(1024, (g, n) => {
+    // Il centro dell'immagine è l'eroe; oltre `dark` metri il nero è uguale dappertutto.
+    const at = (metres: number) => (metres / (size / 2)) * (n / 2);
+    const r = g.createRadialGradient(n / 2, n / 2, at(clear), n / 2, n / 2, at(dark));
+    r.addColorStop(0, 'rgba(3,1,12,0)');
+    r.addColorStop(0.55, 'rgba(3,1,12,.62)');
+    r.addColorStop(1, 'rgba(3,1,12,.93)');
+    g.fillStyle = r;
+    g.fillRect(0, 0, n, n);
+  });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(size, size).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map, transparent: true, depthTest: false, depthWrite: false }));
+  mesh.renderOrder = 999;
+  mesh.frustumCulled = false;
+  return mesh;
 }

@@ -2,7 +2,7 @@
 import { arenaHero, fearedOf } from '../src/arena/kits.ts';
 import type { MissionId } from '../src/arena/missions.ts';
 import { pathsOf } from '../src/arena/terrain.ts';
-import { carried, createWorld, ended, hunting, inZone, NO_INPUT, step, wardOf, type Input, type Teammate, type Vec, type World, type Zone } from '../src/arena/world.ts';
+import { carried, createWorld, ended, hunting, inZone, NO_INPUT, step, wardOf, type Extras, type Input, type Teammate, type Vec, type World, type Zone } from '../src/arena/world.ts';
 import { getHero, type GameData } from '../src/domain/catalog.ts';
 import type { Role } from '../src/domain/types.ts';
 
@@ -84,7 +84,7 @@ export function bot(w: World, careful = true): Input {
   const gap = (e: { pos: Vec }) => Math.hypot(e.pos.x - hero.pos.x, e.pos.z - hero.pos.z);
   const threats = ward && careful ? close.filter((e) => hunting(e) && Math.hypot(e.pos.x - ward.pos.x, e.pos.z - ward.pos.z) < 7) : [];
   const foe = (threats.length ? threats : close).reduce((a, b) => (road(w, b.pos) < road(w, a.pos) ? b : a));
-  const zone = w.zones.find((z) => z.total - z.time < 0.7 && (z.shape === 'line' && !z.blast ? true : z.shape === 'line' || z.shape === 'ring' ? inZone(z, hero.pos, 0.6) : Math.hypot(z.pos.x - hero.pos.x, z.pos.z - hero.pos.z) < z.radius + 0.6 && z.time >= 0));
+  const zone = w.zones.find((z) => z.total - z.time < 0.7 && (z.shape === 'line' || z.shape === 'ring' ? inZone(z, hero.pos, 0.6) : Math.hypot(z.pos.x - hero.pos.x, z.pos.z - hero.pos.z) < z.radius + 0.6 && z.time >= 0));
   const life = (h: { hp: number; maxHp: number }) => h.hp / h.maxHp;
   const other = w.heroes.reduce((a, b) => (!b.dead && life(b) > life(a) ? b : a), hero);
   const swap = life(hero) < 0.35 && other !== hero && w.swapWait === 0 ? other.slot : null;
@@ -128,8 +128,8 @@ export function masher(w: World): Input {
   return { ...i, cast: null, swap: null };
 }
 
-export function play(team: World['team'], seed: string, start: number, player: (w: World) => Input, limit = 400, mission: MissionId = 'boss'): World {
-  const w = createWorld(team, seed, start, mission);
+export function play(team: World['team'], seed: string, start: number, player: (w: World) => Input, limit = 400, mission: MissionId = 'boss', extras?: Extras): World {
+  const w = createWorld(team, seed, start, mission, extras);
   while (w.time < limit && !ended(w)) {
     step(w, player(w));
     w.events.length = 0;

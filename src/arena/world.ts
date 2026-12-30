@@ -1,10 +1,11 @@
 /**
- * Regole del combattimento nell'arena (D-091, D-093…D-096, D-101), senza grafica: `step` fa avanzare il mondo di un passo fisso e mette in
+ * Regole del combattimento nell'arena (D-091, D-093…D-096, D-101, D-105), senza grafica: `step` fa avanzare il mondo di un passo fisso e mette in
  * `world.events` ciò che la scena deve mostrare. Il caso usa il generatore del gioco: stesso seed e stessi comandi,
  * stesso combattimento. Non tocca partite, record e salvataggi.
  *
  * Piano x–z, in metri; `facing` è l'angolo dello sguardo (0 = verso +z), come la rotazione y in Three.js.
  */
+import type { TwistId } from '../application/field';
 import type { Stats } from '../domain/types';
 import { streamFor, type Rng } from '../domain/rng';
 import { ELECTRIC } from './moves';
@@ -13,6 +14,7 @@ import type { Blast, Foe, Special } from './foes';
 import type { ArenaMap } from './maps';
 import { GATE_RADIUS, MISSIONS, POST_RADIUS, type MissionId } from './missions';
 import { overVoid, pathsOf, settle, sight, skyOf } from './terrain';
+import { crewOf, type Specialist, type Trade } from './troops';
 import { BACKSTAB, BASICS, bodyFromStats, MEND, TAG, type ArenaHero, type DamageKind, type Move, type Strike } from './kits';
 
 export type Vec = { x: number; z: number };
@@ -27,6 +29,39 @@ export const CARD_DELAY = 0.45;
 const GRUNT = { hp: 92, speed: 4.2, damage: 28, reach: 2.1, radius: 0.45 };
 /** Quanto crescono vita e danni degli sgherri a ogni ondata. */
 const HARDER = { hp: 0.18, damage: 0.32 };
+/** Mestieri (D-105): vita e passo rispetto agli altri, quanti insieme al massimo e quanti in ogni ondata. */
+const CREW: Record<Specialist, { hp: number; speed: number; most: number }> = {
+  shooter: { hp: 0.7, speed: 1, most: 3 },
+  guard: { hp: 0.7, speed: 0.9, most: 2 },
+  bomber: { hp: 0.6, speed: 1.3, most: 3 },
+  healer: { hp: 0.8, speed: 0.95, most: 1 },
+  leaper: { hp: 0.8, speed: 1.05, most: 2 },
+};
+const CREW_SHARE = [0.34, 0.4, 0.44, 0.44];
+/** Colpo in linea: da quanto lontano, entro quanto arretra, quanto è largo e quanto resta annunciato. */
+const SHOT = { range: 10, near: 4, width: 0.4, at: 0.9, damage: 0.85, every: 2.8 };
+/** Scudo: quanto passa da davanti e per quanto un colpo pesante lo tiene abbassato. */
+const GUARD = { arc: Math.PI * 0.75, through: 0.45, open: 3, turn: 3.2 };
+/** Miccia: a che distanza la accende, quanto è grande lo scoppio e quanto fa all'eroe e agli altri nemici. */
+const BOMB = { light: 1.9, radius: 2.7, at: 1.05, damage: 1.9, friends: 90 };
+/** Cura: a che distanza, quanta vita, ogni quanto, e quanto si tiene lontano dall'eroe. */
+const CURE = { range: 9, share: 0.3, boss: 0.02, at: 0.7, every: 3.6, away: 5.5 };
+/** Salto: da dove parte, quanto è grande l'atterraggio e quanto resta annunciato. */
+const LEAP = { from: 3, to: 9, radius: 1.8, start: 0.35, at: 1.05, damage: 0.7, every: 4.4 };
+/** Imprevisti (D-105): i testi sono in `src/application/field.ts`. */
+const TWIST = {
+  swarm: { count: 2, hp: 0.6, damage: 0.75 },
+  /** Chi scende in campo in quattro regge di più. */
+  locked: 1.3,
+  fury: { speed: 1.18, hp: 0.66, wait: 0.85 },
+  glass: 1.5,
+  meteors: { every: 4.2, radius: 2.3, at: 1.35, damage: 46, foes: 130 },
+  adrenaline: { charge: 2, hp: 1.3 },
+};
+/** Secondi per finire quando si corre contro il tempo. */
+const LIMIT: Record<Goal['kind'] | 'duel', number> = { duel: 140, boss: 190, deliver: 220, protect: 215 };
+/** Le zone rosse che non sono di nessuno: cadono dal cielo. */
+const SKY_OWNER = 0;
 const CHIEF = { hp: 360, speed: 3.9, damage: 50, radius: 0.6, reach: 2.4 };
 /** Ciò che i boss hanno in comune; vita, danni e attacco speciale di ognuno sono in `foes.ts`. */
 const BOSS = { radius: 0.95, height: 3.4, swingReach: 3.1 };
@@ -140,6 +175,9 @@ export type Fighter = {
   /** È venuto per chi va protetto; `lured`: secondi per cui se la prende invece con l'eroe che l'ha colpito. */
   hunts: boolean;
   lured: number;
+  /** Come combatte uno sgherro; `open`: secondi per cui il suo scudo resta abbassato. */
+  trade: Trade;
+  open: number;
 };
 
 /** Avviso a terra: cerchio, striscia, mezzo cerchio davanti a chi colpisce o anello con il centro sicuro. */
@@ -173,7 +211,10 @@ export type ArenaEvent =
   | { type: 'line'; look: 'rocks' | 'spikes' | 'beam'; pos: Vec; facing: number; length: number; width: number; color?: number }
   | { type: 'bolt'; pos: Vec; color?: number }
   /** Colpo a distanza dell'attacco base o di un aiutante. */
-  | { type: 'shot'; from: Vec; to: Vec; color?: number }
+  | { type: 'shot'; from: Vec; to: Vec; color?: number; foe?: true }
+  /** Un nemico ne cura un altro; uno scudo si abbassa. */
+  | { type: 'cure'; from: Vec; to: Vec }
+  | { type: 'open'; pos: Vec }
   | { type: 'pull'; pos: Vec; radius: number; color?: number }
   | { type: 'drain'; pos: Vec; from: Vec[]; color?: number }
   | { type: 'warp'; from: Vec; to: Vec; radius: number; color?: number }
@@ -235,6 +276,18 @@ export type World = {
   events: ArenaEvent[];
   team: Teammate[];
   foe: Foe;
+  /** Mestieri che si incontrano qui e quelli già visti; quello appena arrivato, finché si dice come batterlo. */
+  crew: readonly Specialist[];
+  met: Specialist[];
+  notice: { trade: Specialist; left: number } | null;
+  /** Imprevisto della missione. `left`: secondi rimasti contro il tempo; `late`: è finito; `locked`: posto di chi non può scendere in campo. */
+  twist: TwistId | null;
+  left: number | null;
+  late: boolean;
+  locked: number | null;
+  /** Sgherri che aspettano di entrare perché in scena non c'è posto, e secondi prima della prossima meteora. */
+  pending: number;
+  meteor: number;
   /** Quante volte il boss ha chiamato rinforzi. */
   bossCalls: number;
   /** Secondi prima del prossimo attacco speciale, e per quanti ancora si dice come schivarlo. */
@@ -261,18 +314,24 @@ function fighter(w: Pick<World, 'nextId'>, kind: Fighter['kind'], pos: Vec, hp: 
   return {
     id: w.nextId++, kind, slot, pos: { ...pos }, push: { x: 0, z: 0 }, facing: angleTo(pos, look), radius, hp, maxHp: hp, speed, moving: false,
     action: null, hurt: 0, stun: 0, down: 0, dead: false, deadFor: 0, safe: 0, shield: null, regen: null, vanish: null, mark: null, slow: null, burn: null, boost: null, charm: null,
-    combo: 0, comboLeft: 0, cooldowns: [0, 0, 0], charge: 0, rest: 0, wait: 0, side: 1, hunts: false, lured: 0,
+    combo: 0, comboLeft: 0, cooldowns: [0, 0, 0], charge: 0, rest: 0, wait: 0, side: 1, hunts: false, lured: 0, trade: 'plain', open: 0,
   };
 }
 
-export function createWorld(team: Teammate[], seed: string, start = 0, mission: MissionId = 'boss'): World {
+/** Chi resta fuori quando l'imprevisto è «Fuori uno». */
+export const lockedSlot = (seed: string, size: number) => streamFor(seed, 'fuori').int(size);
+
+/** `crew`: solo per le prove, i mestieri da incontrare al posto di quelli della missione. */
+export type Extras = { twist?: TwistId | null; crew?: readonly Specialist[] };
+
+export function createWorld(team: Teammate[], seed: string, start = 0, mission: MissionId = 'boss', { twist = null, crew = crewOf(mission, seed) }: Extras = {}): World {
   const { map, foe } = MISSIONS[mission];
   const w: World = {
     mission, map, foe, special: SPECIAL.first, telling: 0, goal: { kind: 'boss' }, more: 0,
     phase: 'pause', time: 0, wave: 0, pauseLeft: 1.6, cardsDue: false, offer: [], offeredFor: 0, boons: [], sparks: 0, swapBoonWait: 0, breathUsed: false, heroes: [], enemies: [], zones: [], fields: [], helpers: null, active: start, swapWait: 0, kos: 0, events: [],
     // Copia: i potenziamenti migliorano le mosse solo per questo combattimento.
     team: team.map((t) => ({ ...t })),
-    bossCalls: 0, buffer: null, swapWish: null, nextId: 1, rng: streamFor(seed, 'arena'),
+    crew, met: [], notice: null, twist, left: null, late: false, locked: null, pending: 0, meteor: TWIST.meteors.every, bossCalls: 0, buffer: null, swapWish: null, nextId: 1, rng: streamFor(seed, 'arena'),
   };
   w.heroes = team.map(({ kit, stats }, i) => {
     const b = bodyFromStats(stats);
@@ -282,6 +341,16 @@ export function createWorld(team: Teammate[], seed: string, start = 0, mission: 
   });
   if (map.gate) w.goal = { kind: 'deliver', items: [], wait: 0 };
   if (map.ward) w.goal = { kind: 'protect', ward: fighter(w, 'ward', map.ward, WARD.hp, WARD.speed, WARD.radius), work: 0, zap: 0 };
+  if (twist === 'hurry') w.left = LIMIT[MISSIONS[mission].duel ? 'duel' : w.goal.kind];
+  // Il primo potenziamento prima ancora di cominciare.
+  if (twist === 'supplies') w.cardsDue = true;
+  if (twist === 'locked') {
+    w.locked = lockedSlot(seed, team.length);
+    for (const h of w.heroes) h.hp = h.maxHp = Math.round(h.maxHp * TWIST.locked);
+    // Per tutto il resto è come se fosse già caduto, ma niente lo rialza.
+    Object.assign(w.heroes[w.locked], { dead: true, hp: 0, deadFor: 9 });
+    if (start === w.locked) w.active = (start + 1) % team.length;
+  }
   return w;
 }
 
@@ -309,7 +378,7 @@ function takeCard(w: World, card: Card) {
       if (!h.dead) h.hp += more;
     }
   } else if (card.id === 'swift') for (const h of w.heroes) h.speed *= BOON.swift;
-  else if (card.id === 'revive') for (const h of w.heroes) if (h.dead) Object.assign(h, { dead: false, deadFor: 0, hp: Math.round(h.maxHp * BOON.revive) });
+  else if (card.id === 'revive') for (const h of w.heroes) if (h.dead && h.slot !== w.locked) Object.assign(h, { dead: false, deadFor: 0, hp: Math.round(h.maxHp * BOON.revive) });
   w.events.push({ type: 'boon', pos: { ...activeHero(w).pos } });
   w.offer = [];
   w.phase = 'pause';
@@ -320,7 +389,7 @@ function offerCards(w: World) {
   w.cardsDue = false;
   w.phase = 'choice';
   w.offeredFor = 0;
-  w.offer = drawCards({ kits: w.team.map((t) => t.kit), standing: w.heroes.map((h) => !h.dead), owned: w.boons }, w.rng);
+  w.offer = drawCards({ kits: w.team.map((t) => t.kit), standing: w.heroes.map((h) => !h.dead), out: w.locked, owned: w.boons }, w.rng);
   const hero = activeHero(w);
   hero.action = null;
   hero.moving = false;
@@ -401,11 +470,13 @@ function hurt(w: World, target: Fighter, b: Blow) {
   if (target.dead || target.safe > 0) return;
   const onHero = target.kind === 'hero';
   const friend = onHero || target.kind === 'ward';
-  let amount = b.amount * (target.mark?.bonus ?? 1);
+  let amount = b.amount * (target.mark?.bonus ?? 1) * (w.twist === 'glass' ? TWIST.glass : 1);
   // I colpi sono di chi è in campo: conta se il superboss teme uno dei suoi poteri.
   if (target.kind === 'boss') amount *= w.foe.takes[b.kind] * (w.team[w.active].edge ? EDGE : 1);
   if ((target.kind === 'boss' || target.kind === 'chief') && has(w, 'giant')) amount *= BOON.giant;
-  const blocked = !!target.shield;
+  const guarded = target.trade === 'guard' && target.open === 0 && !target.charm && !busy(target) && dist(b.from, target.pos) > 0.05 && angleGap(target.facing, angleTo(target.pos, b.from)) < GUARD.arc / 2;
+  if (guarded) amount *= GUARD.through;
+  const blocked = !!target.shield || guarded;
   if (target.shield) amount *= target.shield.factor;
   amount = Math.max(1, Math.round(amount));
   if (onHero && amount >= target.hp && has(w, 'breath') && !w.breathUsed) {
@@ -423,28 +494,22 @@ function hurt(w: World, target: Fighter, b: Blow) {
   w.events.push({ type: 'hit', target: target.id, pos: { ...target.pos }, amount, heavy: !!b.heavy, onHero: friend, blocked });
 
   const hero = activeHero(w);
-  if (!hero.action?.finisher && target.kind !== 'ward') hero.charge = Math.min(100, hero.charge + amount * (onHero ? CHARGE.taken : CHARGE.dealt) * (has(w, 'charge') ? BOON.charge : 1));
+  if (!hero.action?.finisher && target.kind !== 'ward') hero.charge = Math.min(100, hero.charge + amount * (onHero ? CHARGE.taken : CHARGE.dealt) * (has(w, 'charge') ? BOON.charge : 1) * (w.twist === 'adrenaline' ? TWIST.adrenaline.charge : 1));
 
-  if (target.hp === 0) {
-    target.dead = true;
-    target.action = null;
-    target.vanish = target.regen = target.shield = target.boost = target.charm = target.burn = null;
-    w.zones = w.zones.filter((z) => z.owner !== target.id);
-    w.events.push({ type: 'ko', target: target.id, pos: { ...target.pos } });
-    if (!friend) {
-      w.kos++;
-      if (has(w, 'momentum')) {
-        hero.charge = Math.min(100, hero.charge + BOON.momentum.charge);
-        for (const h of w.heroes) h.cooldowns = h.cooldowns.map((c) => Math.max(0, c - BOON.momentum.cooldown)) as Fighter['cooldowns'];
-      }
-    }
-  }
+  if (target.hp === 0) fall(w, target);
   if (onHero && (target.dead || (b.heavy && !blocked))) drop(w);
   if (!friend) target.lured = HUNT.lured;
   if (target.kind === 'ward') {
     // Colpito, smette per un attimo di lavorare; non si sposta.
     target.hurt = target.dead ? 0 : WARD.flinch;
     return;
+  }
+  if (guarded && b.heavy && !target.dead) {
+    // Un colpo pesante gli abbassa lo scudo: per un po' è come gli altri.
+    target.open = GUARD.open;
+    target.hurt = Math.max(target.hurt, 0.5);
+    cancel(w, target);
+    w.events.push({ type: 'open', pos: { ...target.pos } });
   }
   // Il boss non si sposta e non barcolla; l'eroe solo con i colpi pesanti e se non è protetto.
   const firm = target.kind === 'boss' || blocked || target.action?.armored;
@@ -467,6 +532,21 @@ function hurt(w: World, target: Fighter, b: Blow) {
     target.hurt = Math.max(target.hurt, b.stagger);
     cancel(w, target);
   }
+}
+
+/** Cade: spariscono i suoi avvisi a terra e, se è un nemico, conta fra gli sconfitti. */
+function fall(w: World, f: Fighter) {
+  f.dead = true;
+  f.action = null;
+  f.vanish = f.regen = f.shield = f.boost = f.charm = f.burn = null;
+  w.zones = w.zones.filter((z) => z.owner !== f.id);
+  w.events.push({ type: 'ko', target: f.id, pos: { ...f.pos } });
+  if (f.kind === 'hero' || f.kind === 'ward') return;
+  w.kos++;
+  if (!has(w, 'momentum')) return;
+  const hero = activeHero(w);
+  hero.charge = Math.min(100, hero.charge + BOON.momentum.charge);
+  for (const h of w.heroes) h.cooldowns = h.cooldowns.map((c) => Math.max(0, c - BOON.momentum.cooldown)) as Fighter['cooldowns'];
 }
 
 function cancel(w: World, f: Fighter) {
@@ -681,6 +761,7 @@ function cast(w: World, hero: Fighter, index: 0 | 1 | 2 | 3): boolean {
         for (const f of within(w, hero.pos, e.radius)) strike(f, { amount: damage(e.damage), kind: move.kind, from: hero.pos, knock: 9, stun: e.stun, heavy: true });
         for (const h of w.heroes) {
           // Chi era a terra torna fra quelli che aspettano, con meno vita.
+          if (h.slot === w.locked) continue;
           if (h.dead) Object.assign(h, { dead: false, deadFor: 0, hp: Math.round(h.maxHp * e.share * 0.7) });
           else mend(h, h.maxHp * e.share);
         }
@@ -891,7 +972,10 @@ function stepGrunt(w: World, f: Fighter, dt: number) {
   const attacking = w.enemies.filter((e) => e.kind !== 'boss' && e.action && !e.charm).length;
   // Quanti attaccano insieme: due nella prima ondata, che serve a imparare, fino a cinque.
   const allowed = Math.min(5, w.wave + 2);
-  const damage = GRUNT.damage * (1 + HARDER.damage * w.wave);
+  const damage = GRUNT.damage * (1 + HARDER.damage * w.wave) * (w.twist === 'swarm' ? TWIST.swarm.damage : 1);
+  const ready = f.wait === 0 && attacking < allowed;
+  if (f.trade === 'shooter' && sight(w.map, f.pos, prey.pos) && gap < SHOT.range) return aim(w, f, prey, gap, ready, damage, dt);
+  if (f.trade === 'healer' && tend(w, f, gap, dt)) return;
   // Dritto se può, altrimenti verso la prossima porta o il prossimo ponte.
   const to = pathsOf(w.map).toward(f.pos, prey.pos);
   if (gap > GRUNT.reach - 0.3 && gap < HURL.range && adrift(w, prey)) {
@@ -902,8 +986,15 @@ function stepGrunt(w: World, f: Fighter, dt: number) {
     } else if (gap > 6) walk(w, f, to, f.speed, dt);
     return;
   }
-  f.facing = turn(f.facing, angleTo(f.pos, to), 8 * dt);
+  // Chi ha lo scudo si gira piano: gli si può passare alle spalle.
+  f.facing = turn(f.facing, angleTo(f.pos, to), (f.trade === 'guard' ? GUARD.turn : 8) * dt);
   if (to !== prey.pos) return walk(w, f, to, f.speed, dt);
+  if (f.trade === 'bomber') {
+    if (gap < BOMB.light) light(w, f, damage);
+    else walk(w, f, prey.pos, f.speed, dt, 0.1 * f.side);
+    return;
+  }
+  if (f.trade === 'leaper' && ready && gap > LEAP.from && gap < LEAP.to) return leapOn(w, f, prey, damage);
   if (f.wait === 0 && gap < GRUNT.reach - 0.3 && attacking < allowed) {
     f.wait = 1 + w.rng.next() * 0.9;
     f.side = w.rng.next() < 0.5 ? 1 : -1;
@@ -913,6 +1004,84 @@ function stepGrunt(w: World, f: Fighter, dt: number) {
     });
   } else if (gap > (f.wait === 0 && attacking < allowed ? GRUNT.reach - 0.5 : 3)) walk(w, f, prey.pos, f.speed, dt, 0.15 * f.side);
   else if (f.wait > 0) walk(w, f, prey.pos, f.speed * 0.45, dt, 3 * f.side);
+}
+
+/** Tiratore: si tiene a distanza e spara lungo una linea rossa, sempre dritta dov'era il bersaglio quando ha mirato. */
+function aim(w: World, f: Fighter, prey: Fighter, gap: number, ready: boolean, damage: number, dt: number) {
+  f.facing = turn(f.facing, angleTo(f.pos, prey.pos), 7 * dt);
+  // Uno alla volta nella prima ondata, poi due.
+  const aiming = w.enemies.filter((e) => e.trade === 'shooter' && e.action && !e.charm).length;
+  if (ready && aiming < Math.min(2, w.wave + 1)) {
+    f.wait = SHOT.every + w.rng.next() * 1.2;
+    f.side = w.rng.next() < 0.5 ? 1 : -1;
+    f.facing = angleTo(f.pos, prey.pos);
+    const length = Math.min(SHOT.range + 2, gap + 2.5);
+    const zone: Zone = { id: w.nextId++, owner: f.id, shape: 'line', pos: { ...f.pos }, facing: f.facing, radius: SHOT.width, length, time: 0, total: SHOT.at };
+    w.zones.push(zone);
+    act(f, {
+      clip: 'Spell_Simple_Shoot', rate: 0.42, duration: SHOT.at + 0.35, hits: [SHOT.at],
+      onHit: () => {
+        const d = dirOf(zone.facing);
+        w.events.push({ type: 'shot', from: zone.pos, to: { x: zone.pos.x + d.x * length, z: zone.pos.z + d.z * length }, color: 0xff5a3a, foe: true });
+        strikeFriends(w, f, damage * SHOT.damage, (h) => inZone(zone, h.pos, h.radius * 0.5), { knock: 2.5, stagger: 0.2 });
+      },
+    });
+  } else if (gap < SHOT.near) walk(w, f, { x: f.pos.x * 2 - prey.pos.x, z: f.pos.z * 2 - prey.pos.z }, f.speed * 0.8, dt, 0.4 * f.side);
+  else walk(w, f, prey.pos, f.speed * 0.35, dt, 3 * f.side);
+}
+
+/** Guaritore: sta dietro agli altri e li cura. Rimasto solo combatte come gli altri, e allora non c'è niente di suo da fare. */
+function tend(w: World, f: Fighter, gap: number, dt: number): boolean {
+  const others = alive(w).filter((e) => e !== f && !e.charm && e.trade !== 'healer');
+  if (!others.length) return false;
+  const near = others.reduce((a, b) => (dist(f.pos, b.pos) < dist(f.pos, a.pos) ? b : a));
+  const life = (e: Fighter) => e.hp / e.maxHp;
+  const hurtOnes = others.filter((e) => life(e) < 0.95 && dist(f.pos, e.pos) < CURE.range && sight(w.map, f.pos, e.pos));
+  if (f.wait === 0 && hurtOnes.length) {
+    const target = hurtOnes.reduce((a, b) => (life(b) < life(a) ? b : a));
+    f.wait = CURE.every;
+    f.facing = angleTo(f.pos, target.pos);
+    act(f, {
+      clip: 'Spell_Simple_Enter', rate: 0.9, duration: 1.1, hits: [CURE.at],
+      onHit: () => {
+        if (target.dead) return;
+        mend(target, target.maxHp * (target.kind === 'boss' ? CURE.boss : CURE.share));
+        w.events.push({ type: 'cure', from: { ...f.pos }, to: { ...target.pos } });
+      },
+    });
+    return true;
+  }
+  const hero = activeHero(w).pos;
+  f.facing = turn(f.facing, angleTo(f.pos, near.pos), 6 * dt);
+  if (gap < CURE.away) walk(w, f, { x: f.pos.x * 2 - hero.x, z: f.pos.z * 2 - hero.z }, f.speed, dt, 0.5 * f.side);
+  else if (dist(f.pos, near.pos) > 4) walk(w, f, pathsOf(w.map).toward(f.pos, near.pos), f.speed, dt);
+  return true;
+}
+
+/** Esplosivo: accesa la miccia non si muove più. Scoppia anche in faccia ai suoi; abbattuto prima, non scoppia. */
+function light(w: World, f: Fighter, damage: number) {
+  const { radius, at } = BOMB;
+  w.zones.push({ id: w.nextId++, owner: f.id, shape: 'circle', pos: { ...f.pos }, facing: 0, radius, length: 0, time: 0, total: at });
+  act(f, {
+    clip: 'Chest_Open', rate: 1, duration: at + 0.1, hits: [at],
+    onHit: () => {
+      const pos = { ...f.pos };
+      w.events.push({ type: 'smash', pos, radius });
+      strikeFriends(w, f, damage * BOMB.damage, (h) => dist(pos, h.pos) - h.radius * 0.5 <= radius, { knock: 7, stagger: 0.35, heavy: true });
+      for (const e of within(w, pos, radius)) if (e !== f) hurt(w, e, { amount: BOMB.friends, kind: 'physical', from: pos, knock: 6, stagger: 0.5, heavy: true });
+      f.hp = 0;
+      fall(w, f);
+    },
+  });
+}
+
+/** Saltatore: atterra dov'era il bersaglio, sul cerchio rosso. */
+function leapOn(w: World, f: Fighter, prey: Fighter, damage: number) {
+  f.wait = LEAP.every + w.rng.next() * 1.4;
+  const to = { ...prey.pos };
+  settle(w.map, to, f.radius);
+  f.facing = angleTo(f.pos, to);
+  slam(w, f, { centre: to, radius: LEAP.radius, at: LEAP.at, duration: LEAP.at + 0.55, rate: 0.42, damage: damage * LEAP.damage, knock: 4, stagger: 0.3 }).leap = { from: { ...f.pos }, to, start: LEAP.start, time: LEAP.at - LEAP.start };
 }
 
 /** Colpo a distanza contro chi vola sul vuoto. */
@@ -935,7 +1104,7 @@ function hurl(w: World, f: Fighter, prey: Fighter, { radius, at }: { radius: num
 type Slam = { centre: Vec; radius: number; at: number; duration: number; rate: number; damage: number; knock: number; stagger: number };
 const ahead = (f: Fighter, far: number): Vec => ({ x: f.pos.x + dirOf(f.facing).x * far, z: f.pos.z + dirOf(f.facing).z * far });
 
-/** Zona rossa e colpo pesante: lo usano capisquadra e boss. */
+/** Zona rossa e colpo pesante: lo usano capisquadra, saltatori e boss. */
 function slam(w: World, f: Fighter, { centre, ...o }: Slam): Action {
   w.zones.push({ id: w.nextId++, owner: f.id, shape: 'circle', pos: centre, facing: 0, radius: o.radius, length: 0, time: 0, total: o.at });
   return act(f, {
@@ -973,7 +1142,7 @@ function stepBoss(w: World, f: Fighter, dt: number) {
   f.wait = Math.max(0, f.wait - dt);
   if (w.bossCalls < BOSS_CALLS.length && f.hp < f.maxHp * BOSS_CALLS[w.bossCalls]) {
     w.bossCalls++;
-    spawnGrunts(w, 3, 1);
+    spawnGrunts(w, 3);
   }
   if (hero.vanish || hero.dead) return;
   const gap = dist(f.pos, hero.pos) - hero.radius;
@@ -1112,28 +1281,56 @@ function doors(w: World): Vec[] {
   return list.slice(0, DOORS.open).map((d) => d.at);
 }
 
+/** I mestieri dei prossimi `count` sgherri: prima quello che si conosce, dalla seconda ondata anche l'altro. Il primo è sempre un picchiatore. */
+function recruits(w: World, count: number): Trade[] {
+  const list = Array<Trade>(count).fill('plain');
+  const crew = w.crew.slice(0, w.wave + 1);
+  const there = (t: Specialist) => alive(w).filter((e) => e.trade === t).length + list.filter((x) => x === t).length;
+  const share = CREW_SHARE[Math.min(w.wave, CREW_SHARE.length - 1)];
+  // Uno sì e uno no, così arrivano da varchi diversi.
+  const places = list.map((_, i) => i).filter((i) => i % 2 === 1);
+  for (const [i, at] of places.slice(0, Math.round(count * share)).entries()) {
+    const free = crew.filter((t) => there(t) < CREW[t].most);
+    if (!free.length) break;
+    // A turno: anche nei rinforzi si vedono tutti e due.
+    list[at] = free[(w.kos + i) % free.length];
+  }
+  return list;
+}
+
 function spawnGrunts(w: World, count: number, chiefs = 0) {
+  const trades = recruits(w, count);
   count += chiefs;
   const from = doors(w);
+  // I capisquadra arrivano in mezzo agli altri.
+  const middle = Math.floor((count - chiefs) / 2);
   for (let i = 0; i < count; i++) {
-    // I capisquadra arrivano in mezzo agli altri.
-    const chief = Math.abs(i - (count - 1) / 2) < chiefs / 2;
+    const chief = i >= middle && i < middle + chiefs;
     const door = from[i % from.length];
     const a = w.rng.next() * Math.PI * 2;
     const far = 0.3 + w.rng.next() * 1.4;
-    addFoe(w, { x: door.x + Math.sin(a) * far, z: door.z + Math.cos(a) * far }, chief, i);
+    addFoe(w, { x: door.x + Math.sin(a) * far, z: door.z + Math.cos(a) * far }, chief, i, chief ? 'plain' : trades.shift());
   }
 }
 
 /** Uno sgherro o un caposquadra in quel punto. */
-function addFoe(w: World, at: Vec, chief: boolean, i: number) {
-  const o = chief ? CHIEF : GRUNT;
+function addFoe(w: World, at: Vec, chief: boolean, i: number, trade: Trade = 'plain') {
+  const base = chief ? CHIEF : GRUNT;
+  const { hp, speed } = trade === 'plain' ? { hp: 1, speed: 1 } : CREW[trade];
+  const tough = (w.twist === 'swarm' && !chief ? TWIST.swarm.hp : 1) * (w.twist === 'fury' ? TWIST.fury.hp : 1) * (w.twist === 'adrenaline' ? TWIST.adrenaline.hp : 1);
+  const o = { ...base, hp: base.hp * hp * tough, speed: base.speed * speed * (w.twist === 'fury' ? TWIST.fury.speed : 1) };
   const pos = { ...at };
   settle(w.map, pos, o.radius);
   const f = fighter(w, chief ? 'chief' : 'grunt', pos, o.hp, o.speed * (0.9 + w.rng.next() * 0.25), o.radius, -1, activeHero(w).pos);
   f.maxHp = f.hp = Math.round(f.hp * (1 + HARDER.hp * w.wave));
   f.wait = 0.4 + w.rng.next();
   f.side = i % 2 ? 1 : -1;
+  f.trade = trade;
+  if (trade !== 'plain' && !w.met.includes(trade)) {
+    // La prima volta si dice come batterlo.
+    w.met.push(trade);
+    w.notice = { trade, left: 6 };
+  }
   if (wardOf(w)) f.hunts = w.rng.next() < HUNT.share;
   w.enemies.push(f);
   w.events.push({ type: 'spawn', target: f.id, pos: { ...f.pos } });
@@ -1156,7 +1353,12 @@ function startWave(w: World) {
     const spots = [...w.map.spots!];
     w.goal.items = Array.from({ length: wave.items! }, () => ({ pos: { ...spots.splice(Math.floor(w.rng.next() * spots.length), 1)[0] }, state: 'ground' }));
   } else if (w.goal.kind === 'protect') w.goal.work = 0;
-  spawnGrunts(w, wave.grunts, wave.chiefs);
+  const grunts = wave.grunts * (w.twist === 'swarm' ? TWIST.swarm.count : 1);
+  const chiefs = wave.chiefs + (w.twist === 'chiefs' ? 1 : 0);
+  // Chi non ci sta entra man mano che gli altri cadono.
+  const now = Math.min(grunts, CROWD - w.enemies.length - chiefs);
+  w.pending = grunts - now;
+  spawnGrunts(w, now, chiefs);
   w.more = more?.every ?? 0;
   w.events.push({ type: 'wave', index: w.wave, boss: !!wave.boss });
 }
@@ -1238,12 +1440,17 @@ function goalDone(w: World): boolean {
   if (goal.kind === 'protect') return goal.work >= MISSIONS[w.mission].waves[w.wave].work!;
   // Caduto il superboss, i suoi non hanno più motivo di combattere.
   const leader = MISSIONS[w.mission].duel && boss(w);
-  return leader ? leader.dead : alive(w).length === 0;
+  return leader ? leader.dead : alive(w).length === 0 && w.pending === 0;
 }
 
 /** Finché la tappa non è finita arrivano altri nemici, prima se il campo è vuoto. */
 function reinforce(w: World, dt: number) {
   const { more } = MISSIONS[w.mission];
+  if (w.pending && w.enemies.length <= CROWD - 3) {
+    const count = Math.min(3, w.pending);
+    w.pending -= count;
+    spawnGrunts(w, count);
+  }
   if (!more) return;
   w.more -= dt * (alive(w).length ? 1 : 2);
   if (w.more > 0 || w.enemies.length + more.count > CROWD) return;
@@ -1253,12 +1460,32 @@ function reinforce(w: World, dt: number) {
 
 /** Obiettivo raggiunto con dei nemici ancora in piedi: un'onda di luce li spazza via. */
 function clearField(w: World) {
+  w.pending = 0;
   if (!alive(w).length) return;
   for (const e of alive(w)) Object.assign(e, { dead: true, action: null, push: { x: 0, z: 0 } });
   w.zones = [];
   const { goal } = w;
   w.events.push({ type: 'clear', pos: { ...(goal.kind === 'protect' ? goal.ward.pos : (w.map.gate ?? activeHero(w).pos)) } });
 }
+
+/** Imprevisto «Pioggia di meteore»: una ogni pochi secondi dov'è l'eroe. Fa male a chiunque ci resti sotto, nemici compresi. */
+function stepSky(w: World, dt: number) {
+  const { every, radius, at, damage, foes: toFoes } = TWIST.meteors;
+  if (w.phase === 'fight' && (w.meteor -= dt) <= 0) {
+    w.meteor = every * (0.8 + w.rng.next() * 0.4);
+    const pos = { ...activeHero(w).pos };
+    w.zones.push({ id: w.nextId++, owner: SKY_OWNER, shape: 'circle', pos, facing: 0, radius, length: 0, time: 0, total: at });
+    w.events.push({ type: 'fall', to: pos, time: at, color: SKY_COLOR });
+  }
+  for (const z of w.zones) {
+    if (z.owner !== SKY_OWNER || (z.time += dt) < z.total) continue;
+    w.events.push({ type: 'blast', shape: 'circle', pos: z.pos, facing: 0, radius, length: 0, color: SKY_COLOR });
+    const h = activeHero(w);
+    if (inZone(z, h.pos, h.radius * 0.5)) hurt(w, h, { amount: damage * (1 + HARDER.damage * w.wave * 0.5), kind: 'power', from: z.pos, knock: 5, stagger: 0.35, heavy: true });
+    for (const e of within(w, z.pos, radius)) hurt(w, e, { amount: toFoes, kind: 'power', from: z.pos, knock: 5, stagger: 0.5, heavy: true });
+  }
+}
+const SKY_COLOR = 0xffa040;
 
 function end(w: World, won: boolean) {
   w.phase = won ? 'won' : 'lost';
@@ -1285,6 +1512,7 @@ function stepBody(w: World, f: Fighter, dt: number, realDt: number) {
   f.down = Math.max(0, f.down - dt);
   f.safe = Math.max(0, f.safe - realDt);
   f.lured = Math.max(0, f.lured - realDt);
+  f.open = Math.max(0, f.open - realDt);
   f.shield = tick(f.shield, realDt);
   f.regen = tick(f.regen, realDt);
   f.vanish = tick(f.vanish, realDt);
@@ -1390,6 +1618,7 @@ export function step(w: World, input: Input, dt = STEP) {
   w.time += dt;
   if (boss(w)) w.special = Math.max(0, w.special - dt);
   w.telling = Math.max(0, w.telling - dt);
+  w.notice = tick(w.notice, dt);
   stepHero(w, input, dt);
   if (ended(w)) return;
   stepBody(w, activeHero(w), dt, dt);
@@ -1397,6 +1626,7 @@ export function step(w: World, input: Input, dt = STEP) {
 
   for (const f of w.enemies) {
     const own = dt * (f.slow?.factor ?? 1);
+    if (w.twist === 'fury' && f.wait > 0) f.wait = Math.max(0, f.wait - own * (1 / TWIST.fury.wait - 1));
     f.moving = false;
     if (!busy(f) && !f.action) STEPS[f.kind](w, f, own);
     stepBody(w, f, own, dt);
@@ -1406,8 +1636,14 @@ export function step(w: World, input: Input, dt = STEP) {
       else z.time += own;
     }
   }
+  if (w.twist === 'meteors') stepSky(w, dt);
   w.zones = w.zones.filter((z) => z.time < z.total);
   stepLasting(w, dt);
+  // Fra un'ondata e l'altra il tempo non corre.
+  if (w.left !== null && w.phase === 'fight' && (w.left = Math.max(0, w.left - dt)) === 0) {
+    w.late = true;
+    return end(w, false);
+  }
   w.enemies = w.enemies.filter((f) => f.deadFor < 3);
 
   // L'eroe non passa attraverso i nemici in piedi (tranne durante gli scatti).

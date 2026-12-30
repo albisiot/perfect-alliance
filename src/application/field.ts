@@ -17,6 +17,26 @@ export const FREE_MISSIONS = {
   boss: { title: "Duello nell'arena di Eclipse", kind: 'Batti il boss' },
 } as const;
 
+/**
+ * Imprevisti (D-105): ogni missione dopo il draft ne ha uno, che ne cambia una regola. Qui nome e spiegazione, gli effetti
+ * sono in `src/arena/world.ts` (`TWIST`). Nessuno rallenta l'eroe: andare piano dà fastidio e basta.
+ */
+export const TWISTS = {
+  blackout: { icon: '☾', name: 'Blackout', help: 'È andata via la luce: si vede bene solo intorno a chi è in campo.' },
+  hurry: { icon: '⧗', name: 'Contro il tempo', help: 'C’è un tempo massimo: finito quello, la missione è persa.' },
+  swarm: { icon: '⁂', name: 'Sciame', help: 'I nemici sono il doppio, ma molto più deboli.' },
+  locked: { icon: '⊘', name: 'Fuori uno', help: 'Uno dei cinque non può scendere in campo: gli altri quattro reggono di più.' },
+  chiefs: { icon: '♛', name: 'Troppi capi', help: 'In ogni ondata c’è un caposquadra in più.' },
+  fury: { icon: '⚡︎', name: 'Furia', help: 'I nemici sono più veloci, ma reggono meno colpi.' },
+  glass: { icon: '◇', name: 'Tutto di vetro', help: 'Ogni colpo fa il 50% in più, ai nemici e a voi.' },
+  meteors: { icon: '☄︎', name: 'Pioggia di meteore', help: 'Cadono dove sei: spostati, e falle cadere sui nemici.' },
+  adrenaline: { icon: '✦', name: 'Adrenalina', help: 'La mossa finale si carica due volte più in fretta, ma i nemici sono più resistenti.' },
+  supplies: { icon: '✚', name: 'Rifornimenti', help: 'Si comincia scegliendo subito un potenziamento.' },
+} as const;
+export type TwistId = keyof typeof TWISTS;
+export const TWIST_IDS = Object.keys(TWISTS) as TwistId[];
+export const isTwist = (id: unknown): id is TwistId => typeof id === 'string' && id in TWISTS;
+
 export type FieldKind = keyof typeof FREE_MISSIONS | 'superboss';
 /** Quanto spesso esce ogni tipo: i superboss sono dieci, tutti diversi. */
 const KINDS: Record<FieldKind, number> = { deliver: 1, protect: 1, boss: 1, superboss: 2 };
@@ -45,12 +65,21 @@ export function fieldMissionFor(run: RunRef, save: Pick<SaveData, 'fieldMissions
   return rng.pick(free.length ? free : bosses);
 }
 
-/** La missione di una partita e com'è andata: null se non è stata ancora finita. */
-export type FieldReport = { missionId: string; title: string; played: FieldMission | null };
+/** L'imprevisto di una partita: anche lui dal seed, e mai quello della partita prima (tranne nella Daily). */
+export function twistFor(run: RunRef, save: Pick<SaveData, 'fieldMissions'>): TwistId {
+  const before = dailyMode(run.modeId) ? undefined : save.fieldMissions.find((f) => f.runId !== run.runId);
+  return streamFor(run.seed, 'imprevisto').pick(TWIST_IDS.filter((t) => t !== before?.twist));
+}
+
+/** Quello che serve per giocare la missione di una partita. */
+export type FieldPlan = { missionId: string; twist: TwistId | null };
+/** La missione di una partita e com'è andata: `played` è null se non è stata ancora finita. */
+export type FieldReport = FieldPlan & { title: string; played: FieldMission | null };
 
 export function fieldReport(run: RunRef, save: Pick<SaveData, 'fieldMissions'>, data: GameData): FieldReport {
   const played = save.fieldMissions.find((f) => f.runId === run.runId) ?? null;
   const missionId = played?.missionId ?? fieldMissionFor(run, save, data);
+  const twist = played ? (isTwist(played.twist) ? played.twist : null) : twistFor(run, save);
   const free = FREE_MISSIONS[missionId as keyof typeof FREE_MISSIONS];
-  return { missionId, title: free?.title ?? data.missionsById.get(missionId)?.title ?? '', played };
+  return { missionId, twist, title: free?.title ?? data.missionsById.get(missionId)?.title ?? '', played };
 }

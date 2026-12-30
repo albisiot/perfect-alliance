@@ -62,7 +62,7 @@ export type DailyDay = { runIds: string[]; best?: { wins: number; losses: number
 export type DuelWin = { runId: string; missionId: string; seconds: number; dateIso: string };
 
 /** La missione giocata di persona dopo il draft di una partita: una per partita, con l'esito migliore. */
-export type FieldMission = { runId: string; missionId: string; won: boolean; seconds: number; dateIso: string };
+export type FieldMission = { runId: string; missionId: string; twist: string | null; won: boolean; seconds: number; dateIso: string };
 
 export type SaveData = {
   schemaVersion: number;
@@ -204,7 +204,8 @@ function readFieldMissions(v: unknown): FieldMission[] {
   if (!Array.isArray(v)) return [];
   return v
     .filter((d) => isObj(d) && typeof d.runId === 'string' && typeof d.missionId === 'string' && typeof d.won === 'boolean' && typeof d.seconds === 'number' && d.seconds > 0 && typeof d.dateIso === 'string')
-    .map(({ runId, missionId, won, seconds, dateIso }) => ({ runId, missionId, won, seconds, dateIso }))
+    // Le prime missioni giocate non avevano imprevisti.
+    .map(({ runId, missionId, twist, won, seconds, dateIso }) => ({ runId, missionId, twist: typeof twist === 'string' ? twist : null, won, seconds, dateIso }))
     .slice(0, FIELD_LIMIT);
 }
 

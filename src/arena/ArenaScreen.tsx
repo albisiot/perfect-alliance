@@ -1,5 +1,5 @@
 /**
- * Schermata dell'arena (D-091…D-104): la squadra dell'ultima partita finita, o una di prova; scelta della missione e
+ * Schermata dell'arena (D-091…D-105): la squadra dell'ultima partita finita, o una di prova; scelta della missione e
  * dell'eroe con cui iniziare, combattimento, potenziamenti fra una tappa e l'altra, pausa e risultato.
  * Dai risultati ci si arriva per affrontare di persona un superboss della partita: allora al posto delle missioni ci sono
  * i superboss di quella partita, e chi vince lo ritrova scritto nei risultati. Appena finito il draft invece la missione
@@ -7,6 +7,7 @@
  * Si carica solo quando la si apre (vedi `src/ui/screens/ArenaHost.tsx`), con Three.js e i modelli.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { TWISTS, type TwistId } from '../application/field';
 import { browserStorage } from '../application/persistence';
 import { inSentence, rematches, type Rematch } from '../application/selectors';
 import { getHero } from '../domain/catalog';
@@ -25,7 +26,8 @@ import { labelOf, loadKeys, saveKeys, signalsOf, type Action, type Keys } from '
 import { PadSetup } from './PadSetup';
 import { bindTouches, STICK, touchFirst } from './touch';
 import { countedWaves, isDuel, MISSIONS, MISSION_IDS, WARD_NAME, type Mission, type MissionId } from './missions';
-import { CARD_DELAY, EDGE } from './world';
+import { crewOf, SPECIALISTS } from './troops';
+import { CARD_DELAY, EDGE, lockedSlot } from './world';
 
 const MOVES: readonly Action[] = ['move1', 'move2', 'move3', 'finisher'];
 const HEROES: readonly Action[] = ['hero1', 'hero2', 'hero3', 'hero4', 'hero5'];
@@ -42,7 +44,10 @@ type Mode = 'free' | 'duel' | 'field';
 export default function ArenaScreen() {
   const { data, state, dispatch, save, reducedMotion, winDuel, endField } = useGame();
   /** Missione uscita per questa partita, da giocare con la squadra appena scelta. */
-  const field = state.run && state.field ? (state.field as MissionId) : null;
+  const field = state.run && state.field ? (state.field.missionId as MissionId) : null;
+  const twist = (field && state.field?.twist) || null;
+  /** La missione di una partita è sempre la stessa, anche riprovando; le altre cambiano ogni volta. */
+  const seed = field ? state.run!.seed : null;
   const drafted = state.run && (field || state.run.phase === 'simulated') ? state.run.picks : null;
   /** Rivincita: i superboss della partita appena finita, al posto delle missioni dell'arena. */
   const foes = useMemo(() => (state.duel && state.result ? rematches(state.result, save, data) : null), [data, save, state.duel, state.result]);
@@ -58,6 +63,7 @@ export default function ArenaScreen() {
   );
   // Se il boss è in squadra, quello da battere è un impostore.
   const bossName = isDuel(mission) ? MISSIONS[mission].title : `${team.some((m) => m.hero.id === BOSS_ID) ? 'Falso ' : ''}${getHero(data, BOSS_ID).name}`;
+  const locked = seed && twist === 'locked' ? lockedSlot(seed, team.length) : null;
   const [assets, setAssets] = useState<Assets | null>(null);
   const [error, setError] = useState<string | null>(null);
   /** Eroe con cui iniziare e numero della partita; null finché si sceglie. */
@@ -97,6 +103,8 @@ export default function ArenaScreen() {
         mission={MISSIONS[mission]}
         bossName={bossName}
         mode={mode}
+        twist={twist}
+        seed={seed}
         exitLabel={mode === 'free' ? 'Esci' : exitLabel}
         start={match.start}
         calm={reducedMotion}
@@ -152,7 +160,7 @@ export default function ArenaScreen() {
         </p>
       )}
       {foes && <Foes foes={foes} chosen={mission} onChoose={(id) => setMission(id as MissionId)} team={team} />}
-      {field && <Briefing id={field} bossName={bossName} team={team} />}
+      {field && <Briefing id={field} twist={twist} seed={seed!} bossName={bossName} team={team} locked={locked} />}
       {mode === 'free' && (
         <fieldset className="arena-missions">
           <legend>Missione</legend>
@@ -182,7 +190,7 @@ export default function ArenaScreen() {
       </p>
       <ul className="arena-cards">
         {team.map(({ hero, kit, feared }, i) => (
-          <li className="card arena-card" key={hero.id}>
+          <li className={`card arena-card${i === locked ? ' is-locked' : ''}`} key={hero.id}>
             <div className="arena-card-head">
               <HeroAvatar hero={hero} size="lg" />
               <div>
@@ -208,8 +216,8 @@ export default function ArenaScreen() {
                 </li>
               ))}
             </ul>
-            <button type="button" className="btn btn-primary" disabled={!assets} onClick={() => setMatch({ start: i, n: 1 })}>
-              {assets ? `Inizia con ${hero.name}` : 'Carico i personaggi…'}
+            <button type="button" className="btn btn-primary" disabled={!assets || i === locked} onClick={() => setMatch({ start: i, n: 1 })}>
+              {i === locked ? 'Non può scendere in campo' : assets ? `Inizia con ${hero.name}` : 'Carico i personaggi…'}
             </button>
           </li>
         ))}
@@ -220,7 +228,7 @@ export default function ArenaScreen() {
 }
 
 /** La missione uscita per questa partita: che cosa c'è da fare e, contro un superboss, come batterlo. */
-function Briefing({ id, bossName, team }: { id: MissionId; bossName: string; team: Member[] }) {
+function Briefing({ id, twist, seed, bossName, team, locked }: { id: MissionId; twist: TwistId | null; seed: string; bossName: string; team: Member[]; locked: number | null }) {
   const m = MISSIONS[id];
   return (
     <section className={`card arena-brief is-${m.universe}`} aria-labelledby="arena-brief-title">
@@ -233,8 +241,30 @@ function Briefing({ id, bossName, team }: { id: MissionId; bossName: string; tea
         <h2 id="arena-brief-title">{m.title}</h2>
         <p>{m.brief}</p>
         {isDuel(id) && <BossTips id={id} team={team} />}
+        <Crew id={id} seed={seed} />
+        {twist && (
+          <p className="arena-twist">
+            <span aria-hidden="true">{TWISTS[twist].icon}</span>
+            <span>
+              <b>Imprevisto, {inSentence(TWISTS[twist].name)}:</b> {locked === null ? TWISTS[twist].help : `${team[locked].hero.name} non può scendere in campo; gli altri quattro reggono di più.`}
+            </span>
+          </p>
+        )}
       </div>
     </section>
+  );
+}
+
+/** I nemici di questa missione che combattono in modo particolare. */
+function Crew({ id, seed }: { id: MissionId; seed: string }) {
+  return (
+    <ul className="arena-crew" aria-label="Nemici particolari">
+      {crewOf(id, seed).map((t) => (
+        <li key={t} style={{ '--tint': `#${SPECIALISTS[t].color.toString(16).padStart(6, '0')}` }}>
+          <b>{SPECIALISTS[t].name}.</b> {SPECIALISTS[t].tip}.
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -281,6 +311,7 @@ function Foes({ foes, chosen, onChoose, team }: { foes: Rematch[]; chosen: Missi
       <div className="card arena-foe-info" id="arena-foe-info">
         <p>{MISSIONS[chosen].brief}</p>
         <BossTips id={chosen} team={team} />
+        <Crew id={chosen} seed="" />
       </div>
     </fieldset>
   );
@@ -335,6 +366,9 @@ type FightProps = {
   mission: Mission;
   bossName: string;
   mode: Mode;
+  twist: TwistId | null;
+  /** Se manca, ogni combattimento è diverso. */
+  seed: string | null;
   exitLabel: string;
   start: number;
   calm: boolean;
@@ -348,7 +382,7 @@ type FightProps = {
   onExit: () => void;
 };
 
-function Fight({ assets, team, mission, bossName, mode, exitLabel, start, calm, touch, keys, onKeys, onError, onEnd, onAgain, onChoose, onExit }: FightProps) {
+function Fight({ assets, team, mission, bossName, mode, twist, seed, exitLabel, start, calm, touch, keys, onKeys, onError, onEnd, onAgain, onChoose, onExit }: FightProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const numbers = useRef<HTMLDivElement>(null);
   const game = useRef<ArenaGame | null>(null);
@@ -380,7 +414,8 @@ function Fight({ assets, team, mission, bossName, mode, exitLabel, start, calm, 
         team: team.map(({ hero, kit, feared }) => ({ kit, stats: hero.stats, edge: feared.length > 0 })),
         start,
         mission: mission.id,
-        seed: String(Date.now()),
+        twist,
+        seed: seed ?? String(Date.now()),
         calm,
         keys,
         onHud: setHud,
@@ -455,10 +490,10 @@ function Fight({ assets, team, mission, bossName, mode, exitLabel, start, calm, 
                   <li key={h.id}>
                     <button
                       type="button"
-                      className={`arena-hero${i === hud.active ? ' is-active' : ''}${s.dead ? ' is-dead' : ''}`}
+                      className={`arena-hero${i === hud.active ? ' is-active' : ''}${s.dead ? ' is-dead' : ''}${i === hud.locked ? ' is-locked' : ''}`}
                       disabled={s.dead}
                       onPointerDown={() => controls()?.pressSwap(i)}
-                      aria-label={`${h.name}, vita ${s.hp} su ${s.max}${i === hud.active ? ', in campo' : ''}${feared.length ? ', colpisce il punto debole' : ''}`}
+                      aria-label={`${h.name}, ${i === hud.locked ? 'non può scendere in campo' : `vita ${s.hp} su ${s.max}`}${i === hud.active ? ', in campo' : ''}${feared.length ? ', colpisce il punto debole' : ''}`}
                     >
                       <HeroAvatar hero={h} size="md" />
                       <span className="arena-key" aria-hidden="true">
@@ -475,7 +510,7 @@ function Fight({ assets, team, mission, bossName, mode, exitLabel, start, calm, 
                 );
               })}
             </ul>
-            <Status hud={hud} mission={mission} bossName={bossName} />
+            <Status hud={hud} mission={mission} bossName={bossName} twist={twist} />
             <button type="button" className="arena-pause" onPointerDown={() => setPaused(true)} onClick={() => setPaused(true)} aria-label="Pausa">
               II
             </button>
@@ -524,14 +559,14 @@ function Fight({ assets, team, mission, bossName, mode, exitLabel, start, calm, 
             </button>
           </div>
 
-          {choosing && !paused && <Choice key={hud.boons.length} step={`${mission.step} ${hud.wave} di ${countedWaves(mission)} superata`} cards={hud.offer} team={team} keys={keys} onPick={(i) => controls()?.pressCard(i)} />}
+          {choosing && !paused && <Choice key={hud.boons.length} step={hud.wave === 0 ? 'Rifornimenti' : `${mission.step} ${hud.wave} di ${countedWaves(mission)} superata`} cards={hud.offer} team={team} keys={keys} onPick={(i) => controls()?.pressCard(i)} />}
 
           {(over ? result : paused) && (
             <div className="arena-veil">
               {/* Il focus va al riquadro e non a un pulsante, che Spazio (l'attacco) premerebbe per sbaglio. */}
               <section ref={focusPanel} tabIndex={-1} className="card arena-panel" role="dialog" aria-modal="true" aria-labelledby="arena-panel-title">
                 <h2 id="arena-panel-title" className={hud.phase === 'won' ? 'is-win' : hud.phase === 'lost' ? 'is-loss' : undefined}>
-                  {hud.phase === 'won' ? (mode === 'field' && mission.duel ? 'Superboss battuto!' : mission.won) : hud.phase === 'lost' ? (hud.ward?.hp === 0 ? `${WARD_NAME} è caduto` : 'Squadra a terra') : 'Pausa'}
+                  {hud.phase === 'won' ? (mode === 'field' && mission.duel ? 'Superboss battuto!' : mission.won) : hud.phase === 'lost' ? (hud.late ? 'Tempo scaduto' : hud.ward?.hp === 0 ? `${WARD_NAME} è caduto` : 'Squadra a terra') : 'Pausa'}
                 </h2>
                 {over ? (
                   <p>
@@ -543,6 +578,11 @@ function Fight({ assets, team, mission, bossName, mode, exitLabel, start, calm, 
                     <p>
                       <b>{mission.goal}.</b> {mission.brief}
                     </p>
+                    {twist && (
+                      <p>
+                        <b>Imprevisto, {inSentence(TWISTS[twist].name)}:</b> {inSentence(TWISTS[twist].help)}
+                      </p>
+                    )}
                     <Help keys={keys} />
                   </>
                 )}
@@ -616,14 +656,26 @@ const heroKey = (keys: Keys, i: number) => {
 };
 
 /** In alto al centro: a che punto è la missione e che cosa fare adesso. */
-function Status({ hud, mission, bossName }: { hud: Hud; mission: Mission; bossName: string }) {
+function Status({ hud, mission, bossName, twist }: { hud: Hud; mission: Mission; bossName: string; twist: TwistId | null }) {
   const { crystals, ward } = hud;
+  const time = hud.left !== null && <span className={`arena-clock${hud.left < 30 ? ' is-short' : ''}`}>⧗ {clock(Math.ceil(hud.left))}</span>;
+  // Come si batte chi si incontra per la prima volta; l'attacco di un superboss è più urgente.
+  const notice = hud.notice && !hud.special && (
+    <span className="arena-hint is-special">
+      <b>{hud.notice.name}</b> {hud.notice.tip}
+    </span>
+  );
   const total = countedWaves(mission);
   if (hud.phase === 'pause') {
     return (
       <div className="arena-status" role="status">
-        <b>{hud.cardsDue ? `${mission.step} ${hud.wave} superata` : hud.wave === total ? `Arriva ${mission.duel ? inSentence(bossName) : bossName}` : `${mission.step} ${hud.wave + 1}`}</b>
+        <b>{hud.cardsDue ? (hud.wave === 0 ? 'Arrivano i rifornimenti' : `${mission.step} ${hud.wave} superata`) : hud.wave === total ? `Arriva ${mission.duel ? inSentence(bossName) : bossName}` : `${mission.step} ${hud.wave + 1}`}</b>
         {hud.wave === 0 && <span className="arena-hint">{mission.goal}</span>}
+        {hud.wave === 0 && twist && (
+          <span className="arena-hint is-special">
+            <b>{TWISTS[twist].name}</b> {TWISTS[twist].help}
+          </span>
+        )}
       </div>
     );
   }
@@ -638,6 +690,8 @@ function Status({ hud, mission, bossName }: { hud: Hud; mission: Mission; bossNa
             <b>{hud.special.name}</b> {hud.special.tip}
           </span>
         )}
+        {time}
+        {notice}
       </div>
     );
   }
@@ -667,6 +721,8 @@ function Status({ hud, mission, bossName }: { hud: Hud; mission: Mission; bossNa
           {now} · {hud.enemies} {hud.enemies === 1 ? 'nemico' : 'nemici'}
         </span>
       )}
+      {time}
+      {notice}
     </div>
   );
 }

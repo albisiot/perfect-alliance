@@ -3,10 +3,12 @@
 /** La missione sul campo (D-104) usata come farebbe una persona: dal draft all'arena, poi alle 100 missioni. Il combattimento è finto. */
 import { act, screen, within } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fieldMissionFor } from '../src/application/field.ts';
+import { fieldMissionFor, twistFor, TWISTS, type TwistId } from '../src/application/field.ts';
 import { emptySave } from '../src/application/persistence.ts';
 import type { ArenaGame, Hud } from '../src/arena/game.ts';
 import { MISSIONS, type MissionId } from '../src/arena/missions.ts';
+import { crewOf, SPECIALISTS } from '../src/arena/troops.ts';
+import { lockedSlot } from '../src/arena/world.ts';
 import { getHero } from '../src/domain/catalog.ts';
 import { commitPick, createRun, getValidRoles } from '../src/domain/draft.ts';
 import { MISSION_TYPES } from '../src/domain/types.ts';
@@ -36,7 +38,7 @@ vi.mock('../src/arena/game.ts', () => ({
 }));
 const hud = (options: Options, more: Partial<Hud>): Hud => ({
   phase: 'fight', wave: 1, enemies: 3, time: 83.4, kos: 14, active: 0, heroes: options.team.map(() => ({ hp: 100, max: 100, dead: false })),
-  moves: [0, 1, 2, 3].map(() => ({ left: 0, wait: 5, plus: false })), charge: 0, boss: null, special: null, crystals: null, ward: null, cardsDue: false, offer: [], boons: [], ...more,
+  moves: [0, 1, 2, 3].map(() => ({ left: 0, wait: 5, plus: false })), charge: 0, boss: null, special: null, notice: null, left: null, late: false, locked: null, crystals: null, ward: null, cardsDue: false, offer: [], boons: [], ...more,
 });
 
 beforeEach(() => {
@@ -80,9 +82,13 @@ async function toResults(user: User) {
   await user.click(button('Salta animazione'));
   await user.click(button('Vedi risultati'));
 }
-/** Un seed in cui, alla prima partita, esce la missione voluta. */
-const seedFor = (want: (id: string) => boolean) => {
-  for (let i = 0; ; i++) if (want(fieldMissionFor({ runId: 'x', seed: `CAMPO-${i}`, modeId: 'classic' }, emptySave(), data))) return `CAMPO-${i}`;
+/** Un seed in cui, alla prima partita, escono la missione e l'imprevisto voluti. */
+const seedFor = (want: (id: string) => boolean, twist: TwistId = 'swarm') => {
+  for (let i = 0; i < 5000; i++) {
+    const run = { runId: 'x', seed: `CAMPO-${i}`, modeId: 'classic' };
+    if (twistFor(run, emptySave()) === twist && want(fieldMissionFor(run, emptySave(), data))) return run.seed;
+  }
+  throw new Error('nessun seed');
 };
 
 describe('la missione dopo il draft', () => {
@@ -99,17 +105,20 @@ describe('la missione dopo il draft', () => {
     const brief = screen.getByRole('region', { name: title });
     expect(brief.textContent).toContain(foe.special!.name);
     expect(brief.textContent).toContain('Punto debole');
+    // Chi combatte in modo particolare e l'imprevisto si sanno prima di scegliere con chi iniziare.
+    for (const t of crewOf(missionId, seed)) expect(brief.textContent).toContain(`${SPECIALISTS[t].name}. ${SPECIALISTS[t].tip}.`);
+    expect(brief.textContent).toContain(`Imprevisto, sciame: ${TWISTS.swarm.help}`);
     expect(screen.queryAllByRole('radio')).toEqual([]);
 
     await user.click(starters[1]);
-    expect(fights[0]).toMatchObject({ mission: missionId, start: 1 });
+    expect(fights[0]).toMatchObject({ mission: missionId, twist: 'swarm', seed, start: 1 });
     expect(fights[0].team.map((m) => m.kit.heroId)).toEqual(run.picks.map((s) => s.heroId));
     const panel = await end('won', 'Superboss battuto!');
     await user.click(panel.getByRole('button', { name: 'Passa alle 100 missioni' }));
     await toResults(user);
     expect(within(report()).getByText(title)).toBeTruthy();
-    expect(report().textContent).toContain('✓ Riuscita in 1:23');
-    expect(saved().fieldMissions).toMatchObject([{ missionId, won: true, seconds: 83.4 }]);
+    expect(report().textContent).toContain('Imprevisto: sciame✓ Riuscita in 1:23');
+    expect(saved().fieldMissions).toMatchObject([{ missionId, twist: 'swarm', won: true, seconds: 83.4 }]);
     // Sta a parte: la rivincita e la storia della partita non ne sanno niente.
     expect(saved().duels).toEqual([]);
     expect(saved().history).toHaveLength(1);
@@ -130,7 +139,7 @@ describe('la missione dopo il draft', () => {
     panel = await end('lost', 'Squadra a terra');
     await user.click(panel.getByRole('button', { name: 'Passa alle 100 missioni' }));
     await toResults(user);
-    expect(report().textContent).toContain(`${MISSIONS.deliver.title}Non riuscita`);
+    expect(report().textContent).toContain(`${MISSIONS.deliver.title}Imprevisto: sciameNon riuscita`);
     const results = heading();
 
     await user.click(button('Riprova la missione'));
@@ -140,6 +149,33 @@ describe('la missione dopo il draft', () => {
     expect(heading()).toBe(results);
     expect(report().textContent).toContain('✓ Riuscita in 1:23');
     expect(saved().history).toHaveLength(1);
+  });
+
+  it('«Fuori uno»: chi non può scendere in campo si vede, e non si può scegliere né chiamare', { timeout: WHOLE_GAME_TIMEOUT }, async () => {
+    const user = openGame();
+    const seed = seedFor((id) => id === 'boss', 'locked');
+    const run = await ready(user, seed);
+    const starters = await toMission(user);
+    const slot = lockedSlot(seed, 5);
+    const out = getHero(data, run.picks[slot].heroId).name;
+    expect(starters).toHaveLength(4);
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Non può scendere in campo' }).disabled).toBe(true);
+    expect(screen.getByRole('region', { name: MISSIONS.boss.title }).textContent).toContain(`Imprevisto, fuori uno: ${out} non può scendere in campo`);
+    await user.click(starters[0]);
+    act(() => fights[0].onHud(hud(fights[0], { locked: slot, heroes: run.picks.map((_, i) => ({ hp: i === slot ? 0 : 100, max: 100, dead: i === slot })) })));
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: `${out}, non può scendere in campo` }).disabled).toBe(true);
+  });
+
+  it('in campo si leggono il tempo che resta e come si battono i nemici appena incontrati', { timeout: WHOLE_GAME_TIMEOUT }, async () => {
+    const user = openGame();
+    await ready(user, seedFor((id) => id === 'boss', 'hurry'));
+    await user.click((await toMission(user))[0]);
+    const status = () => screen.getByRole('status').textContent;
+    act(() => fights[0].onHud(hud(fights[0], { phase: 'pause', wave: 0, left: 200 })));
+    expect(status()).toContain(`${TWISTS.hurry.name} ${TWISTS.hurry.help}`);
+    act(() => fights[0].onHud(hud(fights[0], { wave: 0, left: 141.2, notice: SPECIALISTS.guard })));
+    expect(status()).toBe(`Ondata 1/4 · 3 nemici⧗ 2:22Scudieri ${SPECIALISTS.guard.tip}`);
+    expect((await (async () => { act(() => fights[0].onHud(hud(fights[0], { phase: 'lost', left: 0, late: true }))); return screen.findByRole('dialog', { name: 'Tempo scaduto' }, { timeout: 4000 }); })())).toBeTruthy();
   });
 
   it('si può saltare; nei risultati aspetta ancora, senza dire quale sarà', { timeout: WHOLE_GAME_TIMEOUT }, async () => {

@@ -26,7 +26,8 @@ const run = (w: World, seconds: number, i: Input = NO_INPUT) => {
 };
 /** Prima tappa già cominciata, senza nemici e senza rinforzi in arrivo. */
 function calm(mission: MissionId, start = VOLTARIA): World {
-  const w = createWorld(team, 'missione', start, mission);
+  // Solo picchiatori: i mestieri dei nemici si provano in arena-troops.
+  const w = createWorld(team, 'missione', start, mission, { crew: [] });
   while (w.phase === 'pause') step(w, NO_INPUT);
   w.enemies = [];
   w.events = [];

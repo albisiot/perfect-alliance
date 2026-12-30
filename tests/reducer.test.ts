@@ -126,22 +126,22 @@ describe('Macchina a stati home → draft → conferma → simulazione → risul
   it('la missione sul campo (D-104) si gioca a squadra pronta o dai risultati, e le 100 missioni vengono identiche', () => {
     const ready = readyToSimulate('CAMPO');
     const straight = apply(ready, { type: 'START_SIMULATION' });
-    const out = apply(ready, { type: 'START_FIELD', missionId: 'deliver' });
-    expect(out).toEqual({ ...ready, screen: 'arena', field: 'deliver' });
+    const out = apply(ready, { type: 'START_FIELD', missionId: 'deliver', twist: 'swarm' });
+    expect(out).toEqual({ ...ready, screen: 'arena', field: { missionId: 'deliver', twist: 'swarm' } });
     expect(apply(out, { type: 'START_SIMULATION' })).toEqual(straight);
     // Uscendo a metà la partita resta dov'era.
     expect(apply(out, { type: 'NAVIGATE', screen: 'home' })).toEqual({ ...ready, screen: 'home' });
 
     const results = apply(straight, { type: 'SHOW_RESULTS' });
-    const again = apply(results, { type: 'START_DUEL', missionId: results.result!.missions.find((m) => m.type === 'superboss')!.missionId }, { type: 'SHOW_RESULTS' }, { type: 'START_FIELD', missionId: 'superboss-03' });
-    expect(again).toMatchObject({ screen: 'arena', field: 'superboss-03', duel: null });
+    const again = apply(results, { type: 'START_DUEL', missionId: results.result!.missions.find((m) => m.type === 'superboss')!.missionId }, { type: 'SHOW_RESULTS' }, { type: 'START_FIELD', missionId: 'superboss-03', twist: null });
+    expect(again).toMatchObject({ screen: 'arena', field: { missionId: 'superboss-03', twist: null }, duel: null });
     expect(again.result).toBe(results.result);
     expect(apply(again, { type: 'SHOW_RESULTS' })).toMatchObject({ screen: 'results', field: null });
 
-    expect(apply(ready, { type: 'START_FIELD', missionId: 'combat-001' })).toBe(ready);
-    expect(apply(initialAppState, { type: 'START_FIELD', missionId: 'deliver' })).toBe(initialAppState);
+    expect(apply(ready, { type: 'START_FIELD', missionId: 'combat-001', twist: null })).toBe(ready);
+    expect(apply(initialAppState, { type: 'START_FIELD', missionId: 'deliver', twist: 'swarm' })).toBe(initialAppState);
     const unready = { ...ready, run: { ...ready.run!, picks: ready.run!.picks.map(({ special: _, ...p }) => p) } };
-    expect(apply(unready, { type: 'START_FIELD', missionId: 'deliver' })).toBe(unready);
+    expect(apply(unready, { type: 'START_FIELD', missionId: 'deliver', twist: 'swarm' })).toBe(unready);
   });
 });
 

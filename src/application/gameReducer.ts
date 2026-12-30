@@ -7,7 +7,7 @@ import { simulateRun, type RunResult } from '../domain/analytics';
 import { DomainError, type GameData } from '../domain/catalog';
 import { canReroll, commitPick, createRun, getValidRoles, markSimulated, rerollOffer, setCaptain, setSpecial, specialsReady, type RunState } from '../domain/draft';
 import type { MissionType, Role } from '../domain/types';
-import { fieldMissionIds } from './field';
+import { fieldMissionIds, type FieldPlan } from './field';
 
 export type Screen = 'home' | 'draft' | 'confirmation' | 'simulating' | 'results' | 'catalog' | 'rules' | 'progress' | 'arena';
 
@@ -20,7 +20,7 @@ export type AppState = {
   /** Superboss di questa partita da affrontare di persona nell'arena (D-101); null se ci si va per giocare le altre missioni. */
   duel: string | null;
   /** Missione sul campo della partita (D-104), mentre la si gioca nell'arena. */
-  field: string | null;
+  field: FieldPlan | null;
   error: string | null;
 };
 
@@ -43,7 +43,7 @@ export type Action =
   /** Va nell'arena contro un superboss della partita appena finita. */
   | { type: 'START_DUEL'; missionId: string }
   /** Va nell'arena a giocare la missione della partita: a squadra pronta, prima delle 100 missioni, o più tardi dai risultati. */
-  | { type: 'START_FIELD'; missionId: string }
+  | ({ type: 'START_FIELD' } & FieldPlan)
   | { type: 'DISMISS_ERROR' };
 
 export const initialAppState: AppState = { screen: 'home', run: null, selectedHeroId: null, selectedRole: null, result: null, duel: null, field: null, error: null };
@@ -126,7 +126,7 @@ export function createGameReducer(data: GameData) {
         const { run } = state;
         const ready = run?.phase === 'simulated' ? !!state.result : run?.phase === 'confirmation' && !!run.captainId && specialsReady(run);
         if (!ready || !fieldMissionIds(data).includes(action.missionId)) return state;
-        return { ...state, screen: 'arena', field: action.missionId, duel: null, error: null };
+        return { ...state, screen: 'arena', field: { missionId: action.missionId, twist: action.twist }, duel: null, error: null };
       }
       case 'DISMISS_ERROR':
         return { ...state, error: null };

@@ -218,8 +218,10 @@ describe('compagni sullo sfondo', () => {
         plain.events = [];
         watched.events = [];
       }
-      expect(JSON.stringify(watched.heroes)).toBe(JSON.stringify(plain.heroes));
-      expect(JSON.stringify(watched.enemies)).toBe(JSON.stringify(plain.enemies));
+      // Il numero di un'azione serve solo alle animazioni e cresce da un mondo all'altro.
+      const state = (list: World['heroes']) => JSON.stringify(list, (name, value) => (name === 'key' ? undefined : value));
+      expect(state(watched.heroes)).toBe(state(plain.heroes));
+      expect(state(watched.enemies)).toBe(state(plain.enemies));
       // Intanto loro combattono davvero, per finta.
       expect(back.burst.mock.calls.length, id).toBeGreaterThan(20);
     }
