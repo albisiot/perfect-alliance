@@ -2,6 +2,7 @@
 import type { Card } from './boons';
 import { Controls } from './controls';
 import type { Assets } from './figures';
+import type { Keys } from './keys';
 import { MISSIONS, type MissionId } from './missions';
 import { Stage } from './stage';
 import { pathsOf, skyOf } from './terrain';
@@ -69,6 +70,8 @@ type Options = {
   mission: MissionId;
   seed: string;
   calm: boolean;
+  /** Tasti scelti dal giocatore. */
+  keys: Keys;
   onHud: (hud: Hud) => void;
   onPause: () => void;
 };
@@ -85,7 +88,7 @@ export class ArenaGame {
   private readonly observer: ResizeObserver;
 
   constructor(private readonly o: Options) {
-    this.controls = new Controls(o.onPause);
+    this.controls = new Controls(o.onPause, o.keys);
     this.world = createWorld(o.team, o.seed, o.start, o.mission);
     this.stage = new Stage(o.canvas, o.numbers, o.assets, o.calm, this.world);
     this.stage.prepare(this.world);
@@ -109,6 +112,7 @@ export class ArenaGame {
     // Un fotogramma lento non fa saltare avanti il combattimento.
     const dt = Math.min(0.1, (now - (this.last || now)) / 1000);
     this.last = now;
+    this.controls.poll();
     this.advance(dt);
   };
 

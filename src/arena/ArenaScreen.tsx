@@ -1,11 +1,12 @@
 /**
- * Schermata dell'arena (D-091…D-101): la squadra dell'ultima partita finita, o una di prova; scelta della missione e
+ * Schermata dell'arena (D-091…D-103): la squadra dell'ultima partita finita, o una di prova; scelta della missione e
  * dell'eroe con cui iniziare, combattimento, potenziamenti fra una tappa e l'altra, pausa e risultato.
  * Dai risultati ci si arriva per affrontare di persona un superboss della partita: allora al posto delle missioni ci sono
  * i superboss di quella partita, e chi vince lo ritrova scritto nei risultati.
  * Si carica solo quando la si apre (vedi `src/ui/screens/ArenaHost.tsx`), con Three.js e i modelli.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { browserStorage } from '../application/persistence';
 import { inSentence, rematches, type Rematch } from '../application/selectors';
 import { getHero } from '../domain/catalog';
 import type { HeroVariant } from '../domain/types';
@@ -19,11 +20,19 @@ import type { CastSlot, Controls } from './controls';
 import { disposeFigures, loadAssets, type Assets } from './figures';
 import { ArenaGame, type Hud } from './game';
 import { arenaHero, BOSS_ID, DEMO_TEAM, fearedOf, type ArenaHero } from './kits';
+import { labelOf, loadKeys, saveKeys, signalsOf, type Action, type Keys } from './keys';
+import { PadSetup } from './PadSetup';
 import { bindTouches, STICK, touchFirst } from './touch';
 import { countedWaves, isDuel, MISSIONS, MISSION_IDS, WARD_NAME, type Mission, type MissionId } from './missions';
 import { CARD_DELAY, EDGE } from './world';
 
-const KEYS = ['Q', 'E', 'R', 'F'];
+const MOVES: readonly Action[] = ['move1', 'move2', 'move3', 'finisher'];
+const HEROES: readonly Action[] = ['hero1', 'hero2', 'hero3', 'hero4', 'hero5'];
+/** Il tasto da scrivere sul pulsante, in breve: quello scelto o il primo di serie. */
+const keyName = (keys: Keys, action: Action) => {
+  const [signal] = signalsOf(keys, action);
+  return signal ? labelOf(signal).replace(/^Pulsante (a )?/, '') : '–';
+};
 /** `feared`: poteri dell'eroe che il superboss scelto teme. */
 type Member = { hero: HeroVariant; kit: ArenaHero; feared: string[] };
 
@@ -48,6 +57,13 @@ export default function ArenaScreen() {
   /** Eroe con cui iniziare e numero della partita; null finché si sceglie. */
   const [match, setMatch] = useState<{ start: number; n: number } | null>(null);
   const touch = useTouch();
+  /** Tasti scelti dal giocatore, ricordati su questo dispositivo (D-103). */
+  const [keys, setKeys] = useState(() => loadKeys(browserStorage()));
+  const [setup, setSetup] = useState(false);
+  const changeKeys = (next: Keys) => {
+    setKeys(next);
+    saveKeys(browserStorage(), next);
+  };
   const home = useCallback(() => dispatch({ type: 'NAVIGATE', screen: 'home' }), [dispatch]);
   const exit = useCallback(() => (state.result ? dispatch({ type: 'SHOW_RESULTS' }) : home()), [dispatch, home, state.result]);
 
@@ -74,6 +90,8 @@ export default function ArenaScreen() {
         start={match.start}
         calm={reducedMotion}
         touch={touch}
+        keys={keys}
+        onKeys={changeKeys}
         onError={(m) => {
           setMatch(null);
           setError(m);
@@ -96,11 +114,15 @@ export default function ArenaScreen() {
               Torna ai risultati
             </button>
           )}
+          <button type="button" className="btn btn-small" onClick={() => setSetup(true)}>
+            Configura controller
+          </button>
           <button type="button" className="btn btn-small btn-ghost" onClick={home}>
             Torna alla home
           </button>
         </div>
       </header>
+      {setup && <PadSetup keys={keys} onChange={changeKeys} onClose={() => setSetup(false)} />}
       <p className="help">
         {foes
           ? "Affronta di persona i superboss della tua partita, con la tua squadra. Il risultato della partita, i record e la Daily non cambiano: qui conta solo la soddisfazione."
@@ -173,7 +195,7 @@ export default function ArenaScreen() {
           </li>
         ))}
       </ul>
-      <Help />
+      <Help keys={keys} />
     </main>
   );
 }
@@ -229,16 +251,26 @@ function useTouch() {
   return touch;
 }
 
-function Help() {
+function Help({ keys }: { keys: Keys }) {
+  const chosen = Object.keys(keys).length > 0;
   return (
     <section className="card arena-help" aria-label="Comandi">
-      <p className="small arena-only-keys">
-        <b>Tastiera:</b> <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> o frecce per muoverti · <kbd>Spazio</kbd> o clic per attaccare · <kbd>Q</kbd> <kbd>E</kbd> <kbd>R</kbd> le tre mosse ·{' '}
-        <kbd>F</kbd> la finale quando è carica · da <kbd>1</kbd> a <kbd>5</kbd> per cambiare eroe · <kbd>Esc</kbd> pausa.
-      </p>
+      {chosen ? (
+        <p className="small arena-only-keys">
+          <b>Tastiera:</b> valgono i tasti che hai scelto in «Configura controller»; con il clic si attacca.
+        </p>
+      ) : (
+        <p className="small arena-only-keys">
+          <b>Tastiera:</b> <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> o frecce per muoverti · <kbd>Spazio</kbd> o clic per attaccare · <kbd>Q</kbd> <kbd>E</kbd> <kbd>R</kbd> le tre mosse ·{' '}
+          <kbd>F</kbd> la finale quando è carica · da <kbd>1</kbd> a <kbd>5</kbd> per cambiare eroe · <kbd>Esc</kbd> pausa.
+        </p>
+      )}
       <p className="small arena-only-touch">
         <b>Telefono:</b> trascina il pollice sinistro per muoverti, tieni premuto ⚔︎ per attaccare, gli altri tre pulsanti sono le mosse. La finale compare quando è carica. Tocca un ritratto
         in alto per cambiare eroe.
+      </p>
+      <p className="small arena-pad-help">
+        <b>Controller:</b> collegalo al dispositivo e scegli i tasti con «Configura controller».
       </p>
       <p className="small">
         Quando a terra compare una zona rossa, spostati prima che si riempia: basta muoversi, anche a metà di un attacco. I capisquadra, più grandi degli altri e bordati d'ambra, colpiscono solo così.
@@ -258,6 +290,8 @@ type FightProps = {
   start: number;
   calm: boolean;
   touch: boolean;
+  keys: Keys;
+  onKeys: (keys: Keys) => void;
   onError: (message: string) => void;
   onWon: (seconds: number) => void;
   onAgain: () => void;
@@ -265,12 +299,13 @@ type FightProps = {
   onExit: () => void;
 };
 
-function Fight({ assets, team, mission, bossName, start, calm, touch, onError, onWon, onAgain, onChoose, onExit }: FightProps) {
+function Fight({ assets, team, mission, bossName, start, calm, touch, keys, onKeys, onError, onWon, onAgain, onChoose, onExit }: FightProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const numbers = useRef<HTMLDivElement>(null);
   const game = useRef<ArenaGame | null>(null);
   const [hud, setHud] = useState<Hud | null>(null);
   const [paused, setPaused] = useState(false);
+  const [setup, setSetup] = useState(false);
   const over = hud?.phase === 'won' || hud?.phase === 'lost';
   useEffect(() => {
     if (hud?.phase === 'won') onWon(hud.time);
@@ -297,6 +332,7 @@ function Fight({ assets, team, mission, bossName, start, calm, touch, onError, o
         mission: mission.id,
         seed: String(Date.now()),
         calm,
+        keys,
         onHud: setHud,
         onPause: () => setPaused((p) => !p),
       });
@@ -320,6 +356,15 @@ function Fight({ assets, team, mission, bossName, start, calm, touch, onError, o
   useEffect(() => {
     game.current?.setPaused(paused && !over);
   }, [paused, over]);
+
+  useEffect(() => {
+    const c = game.current?.controls;
+    if (!c) return;
+    c.keys = keys;
+    c.muted = setup;
+    // Chiusa la finestra dei tasti il focus torna al riquadro della pausa, non al pulsante che l'ha aperta.
+    if (!setup) focusPanel(document.querySelector('.arena-panel'));
+  }, [keys, setup]);
 
   const controls = () => game.current?.controls;
   const { kit } = team[hud?.active ?? start];
@@ -367,7 +412,7 @@ function Fight({ assets, team, mission, bossName, start, calm, touch, onError, o
                     >
                       <HeroAvatar hero={h} size="md" />
                       <span className="arena-key" aria-hidden="true">
-                        {i + 1}
+                        {heroKey(keys, i)}
                       </span>
                       {feared.length > 0 && (
                         <span className="arena-edge-mark" aria-hidden="true">
@@ -391,7 +436,7 @@ function Fight({ assets, team, mission, bossName, start, calm, touch, onError, o
               <button type="button" className={`arena-btn arena-finisher${hud.moves[3].plus ? ' is-plus' : ''}`} onPointerDown={() => controls()?.pressCast(3)}>
                 <span aria-hidden="true">{kit.finisher.icon}</span>
                 <span className="arena-btn-name">{kit.finisher.name}</span>
-                <kbd>{KEYS[3]}</kbd>
+                <kbd>{keyName(keys, MOVES[3])}</kbd>
               </button>
             )}
             {kit.moves.map((m, i) => {
@@ -407,7 +452,7 @@ function Fight({ assets, team, mission, bossName, start, calm, touch, onError, o
                 >
                   <span aria-hidden="true">{left > 0 ? Math.ceil(left) : m.icon}</span>
                   <span className="arena-btn-name">{m.name}</span>
-                  <kbd>{KEYS[i]}</kbd>
+                  <kbd>{keyName(keys, MOVES[i])}</kbd>
                 </button>
               );
             })}
@@ -425,11 +470,11 @@ function Fight({ assets, team, mission, bossName, start, calm, touch, onError, o
               onPointerCancel={() => controls()?.releaseAttack()}
             >
               <span aria-hidden="true">⚔︎</span>
-              <kbd>Spazio</kbd>
+              <kbd>{keyName(keys, 'attack')}</kbd>
             </button>
           </div>
 
-          {choosing && !paused && <Choice key={hud.boons.length} step={`${mission.step} ${hud.wave} di ${countedWaves(mission)} superata`} cards={hud.offer} team={team} onPick={(i) => controls()?.pressCard(i)} />}
+          {choosing && !paused && <Choice key={hud.boons.length} step={`${mission.step} ${hud.wave} di ${countedWaves(mission)} superata`} cards={hud.offer} team={team} keys={keys} onPick={(i) => controls()?.pressCard(i)} />}
 
           {(over ? result : paused) && (
             <div className="arena-veil">
@@ -448,7 +493,7 @@ function Fight({ assets, team, mission, bossName, start, calm, touch, onError, o
                     <p>
                       <b>{mission.goal}.</b> {mission.brief}
                     </p>
-                    <Help />
+                    <Help keys={keys} />
                   </>
                 )}
                 {over && mission.duel && (
@@ -477,6 +522,11 @@ function Fight({ assets, team, mission, bossName, start, calm, touch, onError, o
                       Riprendi
                     </button>
                   )}
+                  {!over && (
+                    <button type="button" className="btn" onClick={() => setSetup(true)}>
+                      Configura controller
+                    </button>
+                  )}
                   <button type="button" className={over ? 'btn btn-primary' : 'btn'} onClick={onAgain}>
                     Ricomincia
                   </button>
@@ -488,6 +538,7 @@ function Fight({ assets, team, mission, bossName, start, calm, touch, onError, o
                   </button>
                 </div>
               </section>
+              {setup && <PadSetup keys={keys} onChange={onKeys} onClose={() => setSetup(false)} />}
             </div>
           )}
         </>
@@ -495,6 +546,12 @@ function Fight({ assets, team, mission, bossName, start, calm, touch, onError, o
     </main>
   );
 }
+
+/** Nell'angolo del ritratto c'è posto per un paio di caratteri. */
+const heroKey = (keys: Keys, i: number) => {
+  const name = keyName(keys, HEROES[i]);
+  return name.length <= 2 ? name : i + 1;
+};
 
 /** In alto al centro: a che punto è la missione e che cosa fare adesso. */
 function Status({ hud, mission, bossName }: { hud: Hud; mission: Mission; bossName: string }) {
@@ -552,8 +609,8 @@ function Status({ hud, mission, bossName }: { hud: Hud; mission: Mission; bossNa
   );
 }
 
-/** Scelta fra tre potenziamenti: tutto aspetta. I tasti 1–3 li legge `Controls`. */
-function Choice({ step, cards, team, onPick }: { step: string; cards: Card[]; team: Member[]; onPick: (index: number) => void }) {
+/** Scelta fra tre potenziamenti: tutto aspetta. I tasti (gli stessi dei primi tre eroi) li legge `Controls`. */
+function Choice({ step, cards, team, keys, onPick }: { step: string; cards: Card[]; team: Member[]; keys: Keys; onPick: (index: number) => void }) {
   // Chi sta ancora premendo i tasti non deve prenderne una per sbaglio.
   const [ready, setReady] = useState(false);
   useEffect(() => {
@@ -586,7 +643,7 @@ function Choice({ step, cards, team, onPick }: { step: string; cards: Card[]; te
                     {base && <span className="small muted">{base}</span>}
                     <span className="small">{help}</span>
                   </span>
-                  <kbd aria-hidden="true">{i + 1}</kbd>
+                  <kbd aria-hidden="true">{keyName(keys, HEROES[i])}</kbd>
                 </button>
               </li>
             );

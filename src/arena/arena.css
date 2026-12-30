@@ -1,6 +1,10 @@
-/* Arena 3D (D-091, D-093…D-101). Si carica insieme alla schermata, non con il resto del gioco. */
+/* Arena 3D (D-091, D-093…D-103). Si carica insieme alla schermata, non con il resto del gioco. */
 
 /* --- Scelta della missione e dell'eroe --- */
+/* Sul telefono i pulsanti stanno in fila sotto il titolo. */
+.arena-choose .screen-header {
+  flex-wrap: wrap;
+}
 .arena-missions {
   margin: 1rem 0;
   padding: 0;
@@ -664,6 +668,10 @@ html:has(.arena) body {
 .arena-panel .arena-help {
   text-align: left;
 }
+/* In pausa il pulsante «Configura controller» è già lì sotto. */
+.arena-panel .arena-pad-help {
+  display: none;
+}
 .arena-panel h2.is-win {
   color: var(--win);
 }
@@ -790,6 +798,14 @@ html:has(.arena) body {
   }
   .arena-panel .actions {
     margin-top: 0.5rem;
+    gap: 0.4rem;
+  }
+  .arena-panel .actions .btn {
+    min-height: 44px;
+    padding: 0.25rem 0.8rem;
+  }
+  .arena-veil {
+    padding: 0.4rem;
   }
   .arena-choice {
     padding: 0.6rem 0.75rem;
@@ -811,8 +827,101 @@ html:has(.arena) body {
     font-size: 1.2rem;
   }
 }
+/* Sui telefoni più corti la pausa lascia fuori l'ultimo consiglio, che si legge scegliendo l'eroe. */
+@media (max-height: 480px) and (max-width: 740px) {
+  .arena-panel .arena-help p:last-child {
+    display: none;
+  }
+}
 @media (max-height: 480px) {
   :where(.is-touch) .arena-boon {
     padding-bottom: 0.6rem;
   }
+}
+
+/* --- Configura controller (D-103) --- */
+.pad-list:focus,
+.pad-listen:focus {
+  outline: none;
+}
+.pad-list > p {
+  margin: 0.5rem 0;
+}
+.notice-text {
+  min-height: 1.4em;
+  color: var(--accent-2);
+}
+.pad-groups {
+  display: grid;
+  gap: 0.25rem 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+}
+.pad-groups h3 {
+  margin: 0.5rem 0 0.35rem;
+  font-size: 0.95rem;
+}
+.pad-groups ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+.pad-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.35rem 0.75rem;
+  font: inherit;
+  text-align: left;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.pad-row.is-lit {
+  border-color: var(--win);
+  box-shadow: 0 0 12px var(--win);
+}
+.pad-keys {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  color: var(--muted);
+}
+.pad-keys kbd {
+  font: 600 0.8rem var(--font);
+  padding: 0.1em 0.5em;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+}
+.pad-row.is-own kbd {
+  color: var(--text);
+  border-color: var(--accent-2);
+}
+.pad-listen {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.5rem;
+  min-height: 15rem;
+  text-align: center;
+}
+.pad-listen p {
+  margin: 0;
+}
+.pad-listen [role='status'] {
+  font-size: 1.15rem;
+}
+.pad-listen [role='status'] b {
+  display: block;
+  margin-top: 0.25rem;
+  font: 700 1.6rem var(--font-display);
+  color: var(--accent-2);
 }

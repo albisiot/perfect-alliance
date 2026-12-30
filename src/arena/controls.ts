@@ -1,21 +1,21 @@
 /**
- * Comandi dell'arena (D-091): tastiera e mouse sul computer, levetta e pulsanti sul telefono (`touch.ts`). Tutti
- * scrivono nello stesso posto e il ciclo di gioco legge con `read()` una volta per passo.
+ * Comandi dell'arena (D-091): tastiera, mouse e controller (`keys.ts`), levetta e pulsanti sul telefono (`touch.ts`).
+ * Tutti scrivono nello stesso posto e il ciclo di gioco legge con `read()` una volta per passo.
  */
+import { actionOf, padSignals, PRESSED, signalOf, type Action, type Keys } from './keys';
 import { ThumbStick } from './touch';
-import type { Input, Vec } from './world';
+import type { Input } from './world';
 
 export type CastSlot = 0 | 1 | 2 | 3;
 
-const MOVE_KEYS: Record<string, Vec> = {
-  KeyW: { x: 0, z: -1 }, ArrowUp: { x: 0, z: -1 }, KeyS: { x: 0, z: 1 }, ArrowDown: { x: 0, z: 1 },
-  KeyA: { x: -1, z: 0 }, ArrowLeft: { x: -1, z: 0 }, KeyD: { x: 1, z: 0 }, ArrowRight: { x: 1, z: 0 },
-};
-/** Per posizione sulla tastiera (`code`), così valgono anche con disposizioni diverse. */
-const CAST_KEYS: Record<string, CastSlot> = { KeyQ: 0, KeyE: 1, KeyR: 2, KeyF: 3 };
-const SWAP_KEYS: Record<string, number> = { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, Digit5: 4 };
+/** Valgono finché si tiene premuto; le altre azioni una volta per pressione. */
+const HELD: readonly Action[] = ['up', 'down', 'left', 'right', 'attack'];
+const CASTS: Partial<Record<Action, CastSlot>> = { move1: 0, move2: 1, move3: 2, finisher: 3 };
+const HEROES: readonly Action[] = ['hero1', 'hero2', 'hero3', 'hero4', 'hero5'];
 
 const TAP_STEPS = 12;
+
+const strong = (signals: Map<string, number>) => [...signals].filter(([, v]) => v >= PRESSED).map(([signal]) => signal);
 
 export class Controls {
   readonly thumb = new ThumbStick();
@@ -23,13 +23,23 @@ export class Controls {
   private attackHeld = false;
   /** Passi per cui vale ancora un tocco breve: può iniziare e finire fra due fotogrammi, o cadere durante un colpo. */
   private tap = 0;
-  private readonly held = new Set<string>();
+  /** Tasti premuti adesso, con ciò che fanno. */
+  private readonly held = new Map<string, Action>();
+  /** Lo stesso per i gamepad, da 0 a 1: una levetta può essere inclinata a metà. */
+  private readonly padHeld = new Map<Action, number>();
+  /** Segnali dei gamepad già premuti al fotogramma prima. */
+  private padDown = new Set(strong(padSignals()));
+  /** Mentre si scelgono i tasti il controller non comanda la partita. */
+  muted = false;
   private cast: CastSlot | null = null;
   private swap: number | null = null;
   /** Carta scelta fra un'ondata e l'altra: i tasti 1–3 valgono per il cambio o per la carta, secondo il momento. */
   private pick: number | null = null;
 
-  constructor(private readonly onPause: () => void) {
+  constructor(
+    private readonly onPause: () => void,
+    public keys: Keys = {},
+  ) {
     window.addEventListener('keydown', this.down);
     window.addEventListener('keyup', this.up);
     window.addEventListener('blur', this.release);
@@ -53,25 +63,57 @@ export class Controls {
   }
 
   private readonly down = (e: KeyboardEvent) => {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.code === 'Escape' || e.code === 'KeyP') {
-      if (!e.repeat) this.onPause();
-      e.preventDefault();
-      return;
-    }
-    if (e.code in MOVE_KEYS || e.code === 'Space') {
+    const signal = signalOf(e);
+    if (!signal) return;
+    const chosen = Object.values(this.keys).includes(signal);
+    if (!chosen && (e.ctrlKey || e.metaKey || e.altKey)) return;
+    const action = actionOf(this.keys, signal);
+    if (!action) return;
+    if (HELD.includes(action)) {
       // In pausa e alla fine Spazio deve poter premere i pulsanti della finestra.
       if (e.target instanceof HTMLElement && e.target.closest('.arena-panel')) return;
-      this.held.add(e.code);
-      if (e.code === 'Space' && !e.repeat) this.tap = TAP_STEPS;
-      e.preventDefault();
-    } else if (!e.repeat && e.code in CAST_KEYS) this.cast = CAST_KEYS[e.code];
-    else if (!e.repeat && e.code in SWAP_KEYS) this.swap = this.pick = SWAP_KEYS[e.code];
+      this.held.set(signal, action);
+    }
+    if (!e.repeat) this.press(action);
+    if (chosen || HELD.includes(action) || action === 'pause') e.preventDefault();
   };
-  private readonly up = (e: KeyboardEvent) => void this.held.delete(e.code);
+  private readonly up = (e: KeyboardEvent) => void this.held.delete(signalOf(e) ?? '');
+
+  /** Appena premuto, da tastiera o gamepad. */
+  private press(action: Action) {
+    const hero = HEROES.indexOf(action);
+    if (action === 'pause') this.onPause();
+    else if (action === 'attack') this.tap = TAP_STEPS;
+    else if (hero >= 0) this.swap = this.pick = hero;
+    else this.cast = CASTS[action] ?? this.cast;
+  }
+
+  /** Legge i gamepad: a ogni fotogramma, anche in pausa, per poter riprendere. */
+  poll() {
+    const signals = padSignals();
+    const down = new Set(strong(signals));
+    const before = this.padDown;
+    this.padDown = down;
+    this.padHeld.clear();
+    if (this.muted) return;
+    for (const [signal, value] of signals) {
+      const action = actionOf(this.keys, signal);
+      if (!action) continue;
+      if (HELD.includes(action)) this.padHeld.set(action, Math.max(value, this.padHeld.get(action) ?? 0));
+      if (down.has(signal) && !before.has(signal)) this.press(action);
+    }
+  }
+
+  /** Quanto si sta premendo, da 0 a 1. */
+  private amount(action: Action): number {
+    for (const a of this.held.values()) if (a === action) return 1;
+    return this.padHeld.get(action) ?? 0;
+  }
+
   /** Lascia tutto: cambiando finestra il rilascio dei tasti non arriva. */
   readonly release = () => {
     this.held.clear();
+    this.padHeld.clear();
     this.thumb.release();
     this.attackHeld = false;
     this.tap = 0;
@@ -79,13 +121,10 @@ export class Controls {
   };
 
   read(): Input {
-    let { x, z } = this.thumb.move;
-    for (const code of this.held) {
-      x += MOVE_KEYS[code]?.x ?? 0;
-      z += MOVE_KEYS[code]?.z ?? 0;
-    }
+    const x = this.thumb.move.x + this.amount('right') - this.amount('left');
+    const z = this.thumb.move.z + this.amount('down') - this.amount('up');
     const n = Math.hypot(x, z);
-    const input: Input = { move: n > 1 ? { x: x / n, z: z / n } : { x, z }, attack: this.attackHeld || this.held.has('Space') || this.tap > 0, cast: this.cast, swap: this.swap, pick: this.pick };
+    const input: Input = { move: n > 1 ? { x: x / n, z: z / n } : { x, z }, attack: this.attackHeld || this.amount('attack') >= PRESSED || this.tap > 0, cast: this.cast, swap: this.swap, pick: this.pick };
     this.cast = this.swap = this.pick = null;
     this.tap = Math.max(0, this.tap - 1);
     return input;
