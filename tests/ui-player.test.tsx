@@ -201,5 +201,17 @@ describe('home e draft (versione dei giocatori)', () => {
     // «Arena» compare anche nei titoli di qualche missione: si cercano la sezione e i pulsanti per nome.
     expect(screen.queryByRole('region', { name: 'La rivincita' })).toBeNull();
     expect(screen.queryByRole('button', { name: /^(Affronta |Porta la squadra nell'arena)/ })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'La tua missione' })).toBeNull();
+  });
+
+  it('a squadra pronta si simula e basta, senza missione da giocare (D-104)', async () => {
+    const run = assignSpecials(autoDraft(data, 'PRONTA'));
+    writeSave(localStorage, withCurrentRun(emptySave(), run));
+    const user = openGame();
+    await user.click(screen.getByRole('button', { name: /^Riprendi/ }));
+    expect(heading()).toBe('La tua squadra');
+    expect(screen.queryByRole('button', { name: 'Vai in missione' })).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Simula 100 missioni' }));
+    expect(heading()).toBe('Simulazione in corso');
   });
 });

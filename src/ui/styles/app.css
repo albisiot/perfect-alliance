@@ -3650,6 +3650,48 @@ span.boss-sigil {
   background: var(--accent-2);
 }
 
+.field-intro {
+  margin: 1rem 0 0;
+}
+
+@media (max-width: 560px) {
+  .confirmation .sticky-actions .btn {
+    flex: 1 1 100%;
+  }
+}
+
+/* Risultati: la missione giocata di persona dopo il draft (D-104). */
+.field-report {
+  margin: 1rem 0;
+}
+
+.field-report h2 {
+  margin: 0 0 0.4rem;
+}
+
+.field-row {
+  --tint: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.field-row .rematch-sigil {
+  width: 2.4rem;
+}
+
+.field-row .rematch-text {
+  flex: 1;
+}
+
+.field-row.is-won {
+  --tint: var(--win);
+}
+
+.field-row.is-lost {
+  --tint: #ff8fa3;
+}
+
 /* La rivincita (D-101): superboss da affrontare nell'arena. */
 .rematches {
   margin: 1rem 0;

@@ -1,7 +1,9 @@
 /**
  * Le missioni dell'arena (D-094) e le rivincite contro i superboss (D-101): solo dati. Le regole sono in `world.ts`, i
- * campi su cui si giocano in `maps.ts` e il loro aspetto in `scenery.ts`. I titoli sono di missioni del catalogo.
+ * campi su cui si giocano in `maps.ts` e il loro aspetto in `scenery.ts`. I titoli sono di missioni del catalogo. Quale
+ * esce dopo un draft lo decide `src/application/field.ts`.
  */
+import { FREE_MISSIONS } from '../application/field';
 import { inSentence } from '../application/selectors';
 import { MARTELLO, SUPERBOSSES, type Foe, type SuperbossId } from './foes';
 import { ASTRAL, ECLIPSE, RIFT, type ArenaMap } from './maps';
@@ -54,7 +56,7 @@ export const POST_RADIUS = 0.7;
 
 const FREE = {
   deliver: {
-    id: 'deliver', title: 'Il convoglio dei cristalli', universe: 'rift', kind: 'Recupera e consegna', step: 'Tappa', won: 'Cristalli al sicuro!',
+    id: 'deliver', ...FREE_MISSIONS.deliver, universe: 'rift', step: 'Tappa', won: 'Cristalli al sicuro!',
     brief: 'I mercenari del Cartello Cromo hanno assalito un convoglio. Raccogli i cristalli sparsi e portali al portale: un colpo pesante te li fa cadere di mano. I rinforzi arrivano finché non hai finito.',
     goal: 'Porta i cristalli al portale',
     map: RIFT, foe: MARTELLO,
@@ -62,7 +64,7 @@ const FREE = {
     more: { every: 8, count: 3 },
   },
   protect: {
-    id: 'protect', title: 'Soccorso sulla stazione orbitale', universe: 'astral', kind: 'Proteggi qualcuno', step: 'Tappa', won: `${WARD_NAME} è salvo!`,
+    id: 'protect', ...FREE_MISSIONS.protect, universe: 'astral', step: 'Tappa', won: `${WARD_NAME} è salvo!`,
     brief: `La stazione è fuori orbita e ${WARD_NAME}, il suo tecnico, deve riparare quattro quadri. Tieni lontani i mercenari: con un nemico vicino smette di lavorare, se cade hai perso. Chi ha il segno rosso sta andando da lui: colpiscilo e se la prenderà con te.`,
     goal: `Proteggi ${WARD_NAME} mentre ripara`,
     map: ASTRAL, foe: MARTELLO,
@@ -70,7 +72,7 @@ const FREE = {
     more: { every: 5, count: 4 },
   },
   boss: {
-    id: 'boss', title: "Duello nell'arena di Eclipse", universe: 'eclipse', kind: 'Batti il boss', step: 'Ondata', won: 'Arena ripulita!',
+    id: 'boss', ...FREE_MISSIONS.boss, universe: 'eclipse', step: 'Ondata', won: 'Arena ripulita!',
     brief: 'Quattro ondate di mercenari del Cartello Cromo sui tetti di Eclipse, sempre più dure, poi il loro campione.',
     goal: 'Batti tutte le ondate',
     map: ECLIPSE, foe: MARTELLO,

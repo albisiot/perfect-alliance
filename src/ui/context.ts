@@ -17,6 +17,8 @@ export type GameContextValue = {
   setReducedMotion: (v: 'system' | 'on' | 'off') => void;
   /** Superboss di questa partita battuto di persona nell'arena (D-101). */
   winDuel: (missionId: string, seconds: number) => void;
+  /** Missione sul campo di questa partita finita, vinta o persa (D-104). */
+  endField: (missionId: string, won: boolean, seconds: number) => void;
 };
 
 export const GameContext = createContext<GameContextValue | null>(null);

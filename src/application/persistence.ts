@@ -6,6 +6,7 @@
  * - Daily Challenge: per ogni giorno, i tentativi iniziati e il miglior risultato (D-047).
  * - Progressi (D-078): serie di giorni nella Daily, album degli eroi schierati, obiettivi sbloccati (`progress.ts`).
  * - Rivincite nell'arena (D-101): superboss battuti di persona. Stanno a parte: non toccano record, Daily e progressi.
+ * - Missioni sul campo (D-104): com'è andata quella giocata di persona dopo il draft. Anche queste stanno a parte.
  * Storage non disponibile o danneggiato: recupero controllato, mai blocco dell'avvio.
  */
 import type { RunResult } from '../domain/analytics';
@@ -24,6 +25,8 @@ export const HISTORY_LIMIT = 50;
 export const DAILY_DAYS_LIMIT = 30;
 /** Rivincite nell'arena conservate (le più recenti). */
 export const DUELS_LIMIT = 100;
+/** Missioni sul campo conservate (le più recenti). */
+export const FIELD_LIMIT = 100;
 
 export interface StorageLike {
   getItem(key: string): string | null;
@@ -58,6 +61,9 @@ export type DailyDay = { runIds: string[]; best?: { wins: number; losses: number
 /** Un superboss di una partita battuto di persona nell'arena, con il tempo migliore. */
 export type DuelWin = { runId: string; missionId: string; seconds: number; dateIso: string };
 
+/** La missione giocata di persona dopo il draft di una partita: una per partita, con l'esito migliore. */
+export type FieldMission = { runId: string; missionId: string; won: boolean; seconds: number; dateIso: string };
+
 export type SaveData = {
   schemaVersion: number;
   currentRun: RunState | null;
@@ -75,6 +81,8 @@ export type SaveData = {
   achievements: Record<string, AchievementUnlock>;
   /** Superboss battuti di persona nell'arena, dal più recente (D-101). */
   duels: DuelWin[];
+  /** Missioni sul campo, dalla più recente (D-104). */
+  fieldMissions: FieldMission[];
   /** Dati di versioni incompatibili conservati senza perdita silenziosa. */
   legacy: unknown[];
 };
@@ -95,6 +103,7 @@ export function emptySave(): SaveData {
     album: {},
     achievements: {},
     duels: [],
+    fieldMissions: [],
     legacy: [],
   };
 }
@@ -191,6 +200,14 @@ function readDuels(v: unknown): DuelWin[] {
     .slice(0, DUELS_LIMIT);
 }
 
+function readFieldMissions(v: unknown): FieldMission[] {
+  if (!Array.isArray(v)) return [];
+  return v
+    .filter((d) => isObj(d) && typeof d.runId === 'string' && typeof d.missionId === 'string' && typeof d.won === 'boolean' && typeof d.seconds === 'number' && d.seconds > 0 && typeof d.dateIso === 'string')
+    .map(({ runId, missionId, won, seconds, dateIso }) => ({ runId, missionId, won, seconds, dateIso }))
+    .slice(0, FIELD_LIMIT);
+}
+
 function looksLikeRun(v: unknown): v is RunState {
   return isObj(v) && typeof v.runId === 'string' && typeof v.seed === 'string' && Array.isArray(v.picks) && typeof v.phase === 'string';
 }
@@ -234,6 +251,7 @@ export function loadSave(storage: StorageLike | null, versions: Versions): LoadR
   save.album = readAlbum(parsed.album, save.history);
   save.achievements = readAchievements(parsed.achievements);
   save.duels = readDuels(parsed.duels);
+  save.fieldMissions = readFieldMissions(parsed.fieldMissions);
   if (isObj(parsed.prefs)) save.prefs = { ...save.prefs, ...(parsed.prefs as Partial<Preferences>) };
   if (parsed.currentRun) {
     if (looksLikeRun(parsed.currentRun) && isRunCompatible(parsed.currentRun, versions)) save.currentRun = parsed.currentRun;
@@ -309,6 +327,13 @@ export function recordDuel(save: SaveData, win: DuelWin): SaveData {
   const old = save.duels.find(same);
   if (old && old.seconds <= win.seconds) return save;
   return { ...save, duels: [win, ...save.duels.filter((d) => !same(d))].slice(0, DUELS_LIMIT) };
+}
+
+/** Segna com'è andata la missione sul campo di una partita. Riprovando resta l'esito migliore: vinta, poi più veloce. */
+export function recordField(save: SaveData, played: FieldMission): SaveData {
+  const old = save.fieldMissions.find((f) => f.runId === played.runId);
+  if (old && (played.won ? old.won && old.seconds <= played.seconds : true)) return save;
+  return { ...save, fieldMissions: [played, ...save.fieldMissions.filter((f) => f !== old)].slice(0, FIELD_LIMIT) };
 }
 
 /** Daily Challenge: aggiorna il miglior risultato del giorno del seed (non del giorno in cui la partita finisce). */

@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'preact/hooks';
+import { fieldReport } from '../../application/field';
 import { categoryPreview } from '../../application/selectors';
 import { getDerived, getHero } from '../../domain/catalog';
 import { specialsReady } from '../../domain/draft';
@@ -10,17 +11,20 @@ import { RunInfo } from '../components/RunInfo';
 import { SpecialBoard } from '../components/SpecialBoard';
 import { SynergyList } from '../components/SynergyList';
 import { useGame } from '../context';
+import { FEATURES } from '../features';
 import { name, roleName, signed } from '../format';
 import { MISSION_TYPE_ICONS, T } from '../strings';
 
 export function ConfirmationScreen() {
-  const { data, state, dispatch, reducedMotion } = useGame();
+  const { data, state, dispatch, save, reducedMotion } = useGame();
   const run = state.run!;
   const mode = getMode(run.modeId);
   const hide = !!mode.hideStatsDuringDraft;
   const [detailId, setDetailId] = useState<string | null>(null);
   const specials = useRef<HTMLElement>(null);
   const ready = specialsReady(run);
+  // Con l'arena la squadra scende prima in campo, in una missione a sorpresa (D-104); si può passare subito alle 100.
+  const field = FEATURES.arena;
   const preview = useMemo(() => (hide ? [] : categoryPreview(run.picks, data, runMissions(run.seed, data))), [hide, run.picks, run.seed, data]);
 
   return (
@@ -89,9 +93,20 @@ export function ConfirmationScreen() {
         )}
       </section>
 
+      {field && (
+        <p className="help field-intro">
+          Adesso scendi in campo tu: una missione a sorpresa nell'arena, con la squadra che hai scelto. Poi arrivano le 100 missioni, che non dipendono da come va la tua.
+        </p>
+      )}
+
       <div className="actions sticky-actions">
+        {ready && field && (
+          <button type="button" className="btn btn-primary btn-large" disabled={!run.captainId} onClick={() => dispatch({ type: 'START_FIELD', missionId: fieldReport(run, save, data).missionId })}>
+            {T.startField}
+          </button>
+        )}
         {ready ? (
-          <button type="button" className="btn btn-primary btn-large" disabled={!run.captainId} onClick={() => dispatch({ type: 'START_SIMULATION' })}>
+          <button type="button" className={field ? 'btn' : 'btn btn-primary btn-large'} disabled={!run.captainId} onClick={() => dispatch({ type: 'START_SIMULATION' })}>
             {T.simulate}
           </button>
         ) : (

@@ -122,6 +122,27 @@ describe('Macchina a stati home → draft → conferma → simulazione → risul
     // Andando nell'arena da un'altra parte si trovano le missioni di sempre.
     expect(apply(duel, { type: 'NAVIGATE', screen: 'arena' }).duel).toBeNull();
   });
+
+  it('la missione sul campo (D-104) si gioca a squadra pronta o dai risultati, e le 100 missioni vengono identiche', () => {
+    const ready = readyToSimulate('CAMPO');
+    const straight = apply(ready, { type: 'START_SIMULATION' });
+    const out = apply(ready, { type: 'START_FIELD', missionId: 'deliver' });
+    expect(out).toEqual({ ...ready, screen: 'arena', field: 'deliver' });
+    expect(apply(out, { type: 'START_SIMULATION' })).toEqual(straight);
+    // Uscendo a metà la partita resta dov'era.
+    expect(apply(out, { type: 'NAVIGATE', screen: 'home' })).toEqual({ ...ready, screen: 'home' });
+
+    const results = apply(straight, { type: 'SHOW_RESULTS' });
+    const again = apply(results, { type: 'START_DUEL', missionId: results.result!.missions.find((m) => m.type === 'superboss')!.missionId }, { type: 'SHOW_RESULTS' }, { type: 'START_FIELD', missionId: 'superboss-03' });
+    expect(again).toMatchObject({ screen: 'arena', field: 'superboss-03', duel: null });
+    expect(again.result).toBe(results.result);
+    expect(apply(again, { type: 'SHOW_RESULTS' })).toMatchObject({ screen: 'results', field: null });
+
+    expect(apply(ready, { type: 'START_FIELD', missionId: 'combat-001' })).toBe(ready);
+    expect(apply(initialAppState, { type: 'START_FIELD', missionId: 'deliver' })).toBe(initialAppState);
+    const unready = { ...ready, run: { ...ready.run!, picks: ready.run!.picks.map(({ special: _, ...p }) => p) } };
+    expect(apply(unready, { type: 'START_FIELD', missionId: 'deliver' })).toBe(unready);
+  });
 });
 
 describe('Modalità', () => {

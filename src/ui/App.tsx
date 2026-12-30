@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'preact/hooks';
 import { createGameReducer, initialAppState } from '../application/gameReducer';
-import { browserStorage, loadSave, recordDuel, recordResult, resetSave, startDailyAttempt, withCurrentRun, writeSave, type SaveData } from '../application/persistence';
+import { browserStorage, loadSave, recordDuel, recordField, recordResult, resetSave, startDailyAttempt, withCurrentRun, writeSave, type SaveData } from '../application/persistence';
 import { refreshAchievements } from '../application/progress';
 import { RAW_CATALOG } from '../data';
 import { buildGameData, type GameData } from '../domain/catalog';
@@ -160,6 +160,10 @@ function Game({ data }: { data: GameData }) {
     winDuel: (missionId, seconds) => {
       const runId = state.result?.runId;
       if (runId) setSave((prev) => recordDuel(prev, { runId, missionId, seconds, dateIso: new Date().toISOString() }));
+    },
+    endField: (missionId, won, seconds) => {
+      const runId = state.run?.runId;
+      if (runId) setSave((prev) => recordField(prev, { runId, missionId, won, seconds, dateIso: new Date().toISOString() }));
     },
     setReducedMotion: (v) => setSave((prev) => ({ ...prev, prefs: { ...prev.prefs, reducedMotion: v } })),
   };

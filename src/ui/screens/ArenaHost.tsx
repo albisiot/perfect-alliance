@@ -7,7 +7,7 @@ import { useGame } from '../context';
  * scaricano solo quando si entra qui e chi non ci entra non scarica niente in più.
  */
 export function ArenaHost() {
-  const { dispatch } = useGame();
+  const { state, dispatch } = useGame();
   const [Screen, setScreen] = useState<ComponentType | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -31,9 +31,17 @@ export function ArenaHost() {
       ) : (
         <p role="status">Carico l'arena…</p>
       )}
-      <button type="button" className="btn" onClick={() => dispatch({ type: 'NAVIGATE', screen: 'home' })}>
-        Torna alla home
-      </button>
+      <div className="actions">
+        {/* Senza arena la partita va avanti lo stesso. */}
+        {state.field && state.run?.phase === 'confirmation' && (
+          <button type="button" className={failed ? 'btn btn-primary' : 'btn'} onClick={() => dispatch({ type: 'START_SIMULATION' })}>
+            Passa alle 100 missioni
+          </button>
+        )}
+        <button type="button" className="btn" onClick={() => dispatch({ type: 'NAVIGATE', screen: 'home' })}>
+          Torna alla home
+        </button>
+      </div>
     </main>
   );
 }

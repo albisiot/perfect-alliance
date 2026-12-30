@@ -5,6 +5,7 @@ import { dayLabel, shareText, specialReports } from '../../application/selectors
 import { getHero } from '../../domain/catalog';
 import { dailyDayOfSeed, dailyMode, utcDay } from '../../domain/modes';
 import type { MissionResult } from '../../domain/types';
+import { FieldReport } from '../components/FieldReport';
 import { HeroAvatar } from '../components/HeroAvatar';
 import { HeroDetail } from '../components/HeroDetail';
 import { MissionDetail } from '../components/MissionDetail';
@@ -253,6 +254,7 @@ export function ResultsScreen() {
         </section>
       )}
 
+      {FEATURES.arena && <FieldReport />}
       {FEATURES.arena && <Rematches />}
 
       <section aria-labelledby="missions-title">

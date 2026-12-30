@@ -1,4 +1,4 @@
-/* Arena 3D (D-091, D-093…D-103). Si carica insieme alla schermata, non con il resto del gioco. */
+/* Arena 3D (D-091, D-093…D-104). Si carica insieme alla schermata, non con il resto del gioco. */
 
 /* --- Scelta della missione e dell'eroe --- */
 /* Sul telefono i pulsanti stanno in fila sotto il titolo. */
@@ -118,6 +118,43 @@
 }
 .arena-foe-info p {
   margin: 0.3rem 0;
+}
+/* La missione dopo il draft (D-104): una sola, che si scopre arrivando. */
+.arena-brief {
+  --tint: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 1rem 0;
+  border: 2px solid var(--tint);
+  animation: arena-reveal 0.6s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+}
+.arena-brief.is-rift {
+  --tint: #5ff2e0;
+}
+.arena-brief.is-astral {
+  --tint: #8fc7ff;
+}
+.arena-brief .boss-sigil {
+  flex: none;
+  width: 4.5rem;
+  color: var(--tint);
+}
+.arena-brief h2 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+.arena-brief p {
+  margin: 0.3rem 0;
+}
+@keyframes arena-reveal {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+.reduce-motion .arena-brief {
+  animation: none;
 }
 .arena-edge {
   color: var(--warn);
@@ -601,6 +638,11 @@ html:has(.arena) body {
   }
   .arena-foe .boss-sigil {
     width: 2.2rem;
+  }
+  .arena-brief {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
   }
   .arena-foes {
     grid-template-columns: 1fr;

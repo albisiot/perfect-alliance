@@ -1,8 +1,9 @@
 /**
- * Schermata dell'arena (D-091…D-103): la squadra dell'ultima partita finita, o una di prova; scelta della missione e
+ * Schermata dell'arena (D-091…D-104): la squadra dell'ultima partita finita, o una di prova; scelta della missione e
  * dell'eroe con cui iniziare, combattimento, potenziamenti fra una tappa e l'altra, pausa e risultato.
  * Dai risultati ci si arriva per affrontare di persona un superboss della partita: allora al posto delle missioni ci sono
- * i superboss di quella partita, e chi vince lo ritrova scritto nei risultati.
+ * i superboss di quella partita, e chi vince lo ritrova scritto nei risultati. Appena finito il draft invece la missione
+ * è una sola, a sorpresa, e dopo si passa alle 100 missioni.
  * Si carica solo quando la si apre (vedi `src/ui/screens/ArenaHost.tsx`), con Three.js e i modelli.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
@@ -35,23 +36,28 @@ const keyName = (keys: Keys, action: Action) => {
 };
 /** `feared`: poteri dell'eroe che il superboss scelto teme. */
 type Member = { hero: HeroVariant; kit: ArenaHero; feared: string[] };
+/** Missioni a scelta, rivincita contro un superboss della partita (D-101) o missione dopo il draft (D-104). */
+type Mode = 'free' | 'duel' | 'field';
 
 export default function ArenaScreen() {
-  const { data, state, dispatch, save, reducedMotion, winDuel } = useGame();
-  const drafted = state.run?.phase === 'simulated' ? state.run.picks : null;
+  const { data, state, dispatch, save, reducedMotion, winDuel, endField } = useGame();
+  /** Missione uscita per questa partita, da giocare con la squadra appena scelta. */
+  const field = state.run && state.field ? (state.field as MissionId) : null;
+  const drafted = state.run && (field || state.run.phase === 'simulated') ? state.run.picks : null;
   /** Rivincita: i superboss della partita appena finita, al posto delle missioni dell'arena. */
   const foes = useMemo(() => (state.duel && state.result ? rematches(state.result, save, data) : null), [data, save, state.duel, state.result]);
-  const [mission, setMission] = useState<MissionId>(foes && isDuel(state.duel) ? state.duel : 'deliver');
+  const mode: Mode = field ? 'field' : foes ? 'duel' : 'free';
+  const [mission, setMission] = useState<MissionId>(field ?? (foes && isDuel(state.duel) ? state.duel : 'deliver'));
   const team = useMemo<Member[]>(
     () =>
       (drafted ?? DEMO_TEAM).map(({ heroId, role }) => {
         const hero = getHero(data, heroId);
-        return { hero, kit: arenaHero(data, hero, role), feared: foes ? fearedOf(data, mission, heroId) : [] };
+        return { hero, kit: arenaHero(data, hero, role), feared: isDuel(mission) ? fearedOf(data, mission, heroId) : [] };
       }),
-    [data, drafted, foes, mission],
+    [data, drafted, mission],
   );
   // Se il boss è in squadra, quello da battere è un impostore.
-  const bossName = `${team.some((m) => m.hero.id === BOSS_ID) ? 'Falso ' : ''}${getHero(data, BOSS_ID).name}`;
+  const bossName = isDuel(mission) ? MISSIONS[mission].title : `${team.some((m) => m.hero.id === BOSS_ID) ? 'Falso ' : ''}${getHero(data, BOSS_ID).name}`;
   const [assets, setAssets] = useState<Assets | null>(null);
   const [error, setError] = useState<string | null>(null);
   /** Eroe con cui iniziare e numero della partita; null finché si sceglie. */
@@ -65,7 +71,10 @@ export default function ArenaScreen() {
     saveKeys(browserStorage(), next);
   };
   const home = useCallback(() => dispatch({ type: 'NAVIGATE', screen: 'home' }), [dispatch]);
-  const exit = useCallback(() => (state.result ? dispatch({ type: 'SHOW_RESULTS' }) : home()), [dispatch, home, state.result]);
+  /** Dopo la missione sul campo vengono le 100 missioni, se la partita non le ha già fatte. */
+  const before = !!field && state.run!.phase === 'confirmation';
+  const exit = useCallback(() => (before ? dispatch({ type: 'START_SIMULATION' }) : state.result ? dispatch({ type: 'SHOW_RESULTS' }) : home()), [before, dispatch, home, state.result]);
+  const exitLabel = before ? 'Passa alle 100 missioni' : state.result ? 'Torna ai risultati' : 'Esci';
 
   useEffect(() => {
     let gone = false;
@@ -86,7 +95,9 @@ export default function ArenaScreen() {
         assets={assets}
         team={team}
         mission={MISSIONS[mission]}
-        bossName={foes ? MISSIONS[mission].title : bossName}
+        bossName={bossName}
+        mode={mode}
+        exitLabel={mode === 'free' ? 'Esci' : exitLabel}
         start={match.start}
         calm={reducedMotion}
         touch={touch}
@@ -96,7 +107,10 @@ export default function ArenaScreen() {
           setMatch(null);
           setError(m);
         }}
-        onWon={(seconds) => foes && winDuel(mission, seconds)}
+        onEnd={(won, seconds) => {
+          if (field) endField(mission, won, seconds);
+          else if (foes && won) winDuel(mission, seconds);
+        }}
         onAgain={() => setMatch({ start: match.start, n: match.n + 1 })}
         onChoose={() => setMatch(null)}
         onExit={exit}
@@ -107,11 +121,11 @@ export default function ArenaScreen() {
   return (
     <main className={`screen arena-choose${touch ? ' is-touch' : ''}`} id="main">
       <header className="screen-header">
-        <h1>{foes ? 'La rivincita' : 'Arena'}</h1>
+        <h1>{{ free: 'Arena', duel: 'La rivincita', field: 'La tua missione' }[mode]}</h1>
         <div className="actions">
-          {state.result && (
+          {(before || state.result) && (
             <button type="button" className="btn btn-small" onClick={exit}>
-              Torna ai risultati
+              {exitLabel}
             </button>
           )}
           <button type="button" className="btn btn-small" onClick={() => setSetup(true)}>
@@ -124,7 +138,11 @@ export default function ArenaScreen() {
       </header>
       {setup && <PadSetup keys={keys} onChange={changeKeys} onClose={() => setSetup(false)} />}
       <p className="help">
-        {foes
+        {field
+          ? before
+            ? 'Prima delle 100 missioni tocca a te, con la squadra che hai appena scelto. Come va qui non cambia il risultato della partita.'
+            : 'La missione di questa partita, con la tua squadra. Il risultato delle 100 missioni non cambia.'
+          : foes
           ? "Affronta di persona i superboss della tua partita, con la tua squadra. Il risultato della partita, i record e la Daily non cambiano: qui conta solo la soddisfazione."
           : "Scegli una missione e l'eroe con cui iniziare: gli altri restano pronti e puoi cambiare quando vuoi. Fra una tappa e l'altra prendi un potenziamento."}
       </p>
@@ -134,7 +152,8 @@ export default function ArenaScreen() {
         </p>
       )}
       {foes && <Foes foes={foes} chosen={mission} onChoose={(id) => setMission(id as MissionId)} team={team} />}
-      {!foes && (
+      {field && <Briefing id={field} bossName={bossName} team={team} />}
+      {mode === 'free' && (
         <fieldset className="arena-missions">
           <legend>Missione</legend>
           <div className="arena-mission-list">
@@ -159,7 +178,7 @@ export default function ArenaScreen() {
       )}
       <h2 className="arena-subtitle">Con chi inizi?</h2>
       <p className="help">
-        {foes ? "Gli altri restano pronti e puoi cambiare quando vuoi. Fra un'ondata e l'altra prendi un potenziamento." : drafted ? 'È la squadra della tua ultima partita.' : 'È una squadra di prova: finisci un draft per portare i tuoi eroi.'}
+        {mode !== 'free' ? "Gli altri restano pronti e puoi cambiare quando vuoi. Fra un'ondata e l'altra prendi un potenziamento." : drafted ? 'È la squadra della tua ultima partita.' : 'È una squadra di prova: finisci un draft per portare i tuoi eroi.'}
       </p>
       <ul className="arena-cards">
         {team.map(({ hero, kit, feared }, i) => (
@@ -200,12 +219,50 @@ export default function ArenaScreen() {
   );
 }
 
-/** I superboss della partita: quale affrontare, il suo attacco speciale e chi in squadra ha un potere che teme. */
-function Foes({ foes, chosen, onChoose, team }: { foes: Rematch[]; chosen: MissionId; onChoose: (id: string) => void; team: Member[] }) {
+/** La missione uscita per questa partita: che cosa c'è da fare e, contro un superboss, come batterlo. */
+function Briefing({ id, bossName, team }: { id: MissionId; bossName: string; team: Member[] }) {
+  const m = MISSIONS[id];
+  return (
+    <section className={`card arena-brief is-${m.universe}`} aria-labelledby="arena-brief-title">
+      {isDuel(id) && <BossSigil missionId={id} />}
+      <div>
+        <p className="small arena-mission-kind">
+          {m.kind}
+          {id === 'boss' && `: ${bossName}`}
+        </p>
+        <h2 id="arena-brief-title">{m.title}</h2>
+        <p>{m.brief}</p>
+        {isDuel(id) && <BossTips id={id} team={team} />}
+      </div>
+    </section>
+  );
+}
+
+/** L'attacco speciale di un superboss e chi in squadra ha un potere che teme. */
+function BossTips({ id, team }: { id: MissionId; team: Member[] }) {
   const { data } = useGame();
-  const { brief, foe } = MISSIONS[chosen];
-  const weak = data.missionsById.get(chosen)!.requiredPowerTags;
+  const { foe } = MISSIONS[id];
+  const weak = data.missionsById.get(id)!.requiredPowerTags;
   const strong = team.filter((m) => m.feared.length > 0);
+  return (
+    <>
+      {foe.special && (
+        <p>
+          <b>Attacco speciale, {foe.special.name}:</b> {inSentence(foe.special.tip)}.
+        </p>
+      )}
+      <p>
+        <b>Punto debole:</b> {weak.map((t) => tagLabel(data, t)).join(', ')}.{' '}
+        {strong.length > 0
+          ? `${strong.map((m) => m.hero.name).join(', ')}: ${Math.round((EDGE - 1) * 100)}% di danni in più al superboss.`
+          : 'In squadra nessuno ha questi poteri: si può vincere lo stesso, ma ci vorrà di più.'}
+      </p>
+    </>
+  );
+}
+
+/** I superboss della partita, fra cui scegliere quale affrontare. */
+function Foes({ foes, chosen, onChoose, team }: { foes: Rematch[]; chosen: MissionId; onChoose: (id: string) => void; team: Member[] }) {
   return (
     <fieldset className="arena-missions">
       <legend>Chi affronti?</legend>
@@ -222,18 +279,8 @@ function Foes({ foes, chosen, onChoose, team }: { foes: Rematch[]; chosen: Missi
         ))}
       </div>
       <div className="card arena-foe-info" id="arena-foe-info">
-        <p>{brief}</p>
-        {foe.special && (
-          <p>
-            <b>Attacco speciale, {foe.special.name}:</b> {inSentence(foe.special.tip)}.
-          </p>
-        )}
-        <p>
-          <b>Punto debole:</b> {weak.map((t) => tagLabel(data, t)).join(', ')}.{' '}
-          {strong.length > 0
-            ? `${strong.map((m) => m.hero.name).join(', ')}: ${Math.round((EDGE - 1) * 100)}% di danni in più al superboss.`
-            : 'In squadra nessuno ha questi poteri: si può vincere lo stesso, ma ci vorrà di più.'}
-        </p>
+        <p>{MISSIONS[chosen].brief}</p>
+        <BossTips id={chosen} team={team} />
       </div>
     </fieldset>
   );
@@ -287,19 +334,21 @@ type FightProps = {
   team: Member[];
   mission: Mission;
   bossName: string;
+  mode: Mode;
+  exitLabel: string;
   start: number;
   calm: boolean;
   touch: boolean;
   keys: Keys;
   onKeys: (keys: Keys) => void;
   onError: (message: string) => void;
-  onWon: (seconds: number) => void;
+  onEnd: (won: boolean, seconds: number) => void;
   onAgain: () => void;
   onChoose: () => void;
   onExit: () => void;
 };
 
-function Fight({ assets, team, mission, bossName, start, calm, touch, keys, onKeys, onError, onWon, onAgain, onChoose, onExit }: FightProps) {
+function Fight({ assets, team, mission, bossName, mode, exitLabel, start, calm, touch, keys, onKeys, onError, onEnd, onAgain, onChoose, onExit }: FightProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const numbers = useRef<HTMLDivElement>(null);
   const game = useRef<ArenaGame | null>(null);
@@ -307,8 +356,9 @@ function Fight({ assets, team, mission, bossName, start, calm, touch, keys, onKe
   const [paused, setPaused] = useState(false);
   const [setup, setSetup] = useState(false);
   const over = hud?.phase === 'won' || hud?.phase === 'lost';
+  const onward = mode === 'field' && hud?.phase === 'won';
   useEffect(() => {
-    if (hud?.phase === 'won') onWon(hud.time);
+    if (over) onEnd(hud.phase === 'won', hud.time);
   }, [hud?.phase]);
   // Il risultato arriva dopo un attimo: si vede l'esultanza e chi sta ancora premendo i tasti non tocca i pulsanti.
   const [result, setResult] = useState(false);
@@ -481,7 +531,7 @@ function Fight({ assets, team, mission, bossName, start, calm, touch, keys, onKe
               {/* Il focus va al riquadro e non a un pulsante, che Spazio (l'attacco) premerebbe per sbaglio. */}
               <section ref={focusPanel} tabIndex={-1} className="card arena-panel" role="dialog" aria-modal="true" aria-labelledby="arena-panel-title">
                 <h2 id="arena-panel-title" className={hud.phase === 'won' ? 'is-win' : hud.phase === 'lost' ? 'is-loss' : undefined}>
-                  {hud.phase === 'won' ? mission.won : hud.phase === 'lost' ? (hud.ward?.hp === 0 ? `${WARD_NAME} è caduto` : 'Squadra a terra') : 'Pausa'}
+                  {hud.phase === 'won' ? (mode === 'field' && mission.duel ? 'Superboss battuto!' : mission.won) : hud.phase === 'lost' ? (hud.ward?.hp === 0 ? `${WARD_NAME} è caduto` : 'Squadra a terra') : 'Pausa'}
                 </h2>
                 {over ? (
                   <p>
@@ -496,9 +546,13 @@ function Fight({ assets, team, mission, bossName, start, calm, touch, keys, onKe
                     <Help keys={keys} />
                   </>
                 )}
-                {over && mission.duel && (
+                {over && mode !== 'free' && (
                   <p className="small muted">
-                    {hud.phase === 'won' ? 'La rivincita è segnata nei risultati della partita, che per il resto non cambiano.' : 'Il risultato della partita non cambia: puoi riprovare quante volte vuoi.'}
+                    {hud.phase === 'lost'
+                      ? 'Il risultato della partita non cambia: puoi riprovare quante volte vuoi.'
+                      : mode === 'duel'
+                        ? 'La rivincita è segnata nei risultati della partita, che per il resto non cambiano.'
+                        : 'La missione è segnata: la ritrovi nei risultati della partita.'}
                   </p>
                 )}
                 {hud.boons.length > 0 && (
@@ -527,15 +581,23 @@ function Fight({ assets, team, mission, bossName, start, calm, touch, keys, onKe
                       Configura controller
                     </button>
                   )}
-                  <button type="button" className={over ? 'btn btn-primary' : 'btn'} onClick={onAgain}>
+                  {/* Dopo una missione sul campo riuscita la cosa da fare è andare avanti. */}
+                  {onward && (
+                    <button type="button" className="btn btn-primary" onClick={onExit}>
+                      {exitLabel}
+                    </button>
+                  )}
+                  <button type="button" className={over && !onward ? 'btn btn-primary' : 'btn'} onClick={onAgain}>
                     Ricomincia
                   </button>
                   <button type="button" className="btn" onClick={onChoose}>
-                    {mission.duel ? 'Cambia superboss o eroe' : 'Cambia missione o eroe'}
+                    {{ free: 'Cambia missione o eroe', duel: 'Cambia superboss o eroe', field: 'Cambia eroe' }[mode]}
                   </button>
-                  <button type="button" className="btn" onClick={onExit}>
-                    {mission.duel ? 'Torna ai risultati' : 'Esci'}
-                  </button>
+                  {!onward && (
+                    <button type="button" className="btn" onClick={onExit}>
+                      {exitLabel}
+                    </button>
+                  )}
                 </div>
               </section>
               {setup && <PadSetup keys={keys} onChange={onKeys} onClose={() => setSetup(false)} />}

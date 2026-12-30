@@ -1,12 +1,13 @@
 /**
  * Macchina a stati dell'applicazione (sezione 14.3):
- *   home -> draft -> confirmation -> simulating -> results
+ *   home -> draft -> confirmation (-> arena, la missione sul campo) -> simulating -> results
  * Le guardie di stato impediscono doppie conferme e doppie simulazioni indipendentemente dalla UI.
  */
 import { simulateRun, type RunResult } from '../domain/analytics';
 import { DomainError, type GameData } from '../domain/catalog';
-import { canReroll, commitPick, createRun, getValidRoles, markSimulated, rerollOffer, setCaptain, setSpecial, type RunState } from '../domain/draft';
+import { canReroll, commitPick, createRun, getValidRoles, markSimulated, rerollOffer, setCaptain, setSpecial, specialsReady, type RunState } from '../domain/draft';
 import type { MissionType, Role } from '../domain/types';
+import { fieldMissionIds } from './field';
 
 export type Screen = 'home' | 'draft' | 'confirmation' | 'simulating' | 'results' | 'catalog' | 'rules' | 'progress' | 'arena';
 
@@ -18,6 +19,8 @@ export type AppState = {
   result: RunResult | null;
   /** Superboss di questa partita da affrontare di persona nell'arena (D-101); null se ci si va per giocare le altre missioni. */
   duel: string | null;
+  /** Missione sul campo della partita (D-104), mentre la si gioca nell'arena. */
+  field: string | null;
   error: string | null;
 };
 
@@ -39,9 +42,11 @@ export type Action =
   | { type: 'NAVIGATE'; screen: 'home' | 'catalog' | 'rules' | 'progress' | 'arena' }
   /** Va nell'arena contro un superboss della partita appena finita. */
   | { type: 'START_DUEL'; missionId: string }
+  /** Va nell'arena a giocare la missione della partita: a squadra pronta, prima delle 100 missioni, o più tardi dai risultati. */
+  | { type: 'START_FIELD'; missionId: string }
   | { type: 'DISMISS_ERROR' };
 
-export const initialAppState: AppState = { screen: 'home', run: null, selectedHeroId: null, selectedRole: null, result: null, duel: null, error: null };
+export const initialAppState: AppState = { screen: 'home', run: null, selectedHeroId: null, selectedRole: null, result: null, duel: null, field: null, error: null };
 
 function runResultFor(run: RunState, data: GameData): RunResult {
   return simulateRun({ runId: run.runId, seed: run.seed, modeId: run.modeId, roster: run.picks, captainId: run.captainId! }, data);
@@ -97,11 +102,11 @@ export function createGameReducer(data: GameData) {
         // Guardia: una sola simulazione per partita, calcolata prima dell'animazione.
         if (!state.run || state.run.phase !== 'confirmation') return state;
         const run = markSimulated(state.run);
-        return { ...state, run, result: runResultFor(run, data), screen: 'simulating' };
+        return { ...state, run, result: runResultFor(run, data), screen: 'simulating', field: null };
       }
       case 'SHOW_RESULTS': {
         if (!state.result) return state;
-        return { ...state, screen: 'results' };
+        return { ...state, screen: 'results', field: null };
       }
       case 'RESUME_RUN': {
         const run = action.run;
@@ -111,11 +116,17 @@ export function createGameReducer(data: GameData) {
       case 'ABANDON_RUN':
         return { ...initialAppState };
       case 'NAVIGATE':
-        return { ...state, screen: action.screen, duel: null, error: null };
+        return { ...state, screen: action.screen, duel: null, field: null, error: null };
       case 'START_DUEL': {
         // Solo i superboss di quella partita: il risultato resta com'è, si va soltanto a combattere.
         if (!state.result?.missions.some((m) => m.missionId === action.missionId && m.type === 'superboss')) return state;
-        return { ...state, screen: 'arena', duel: action.missionId, error: null };
+        return { ...state, screen: 'arena', duel: action.missionId, field: null, error: null };
+      }
+      case 'START_FIELD': {
+        const { run } = state;
+        const ready = run?.phase === 'simulated' ? !!state.result : run?.phase === 'confirmation' && !!run.captainId && specialsReady(run);
+        if (!ready || !fieldMissionIds(data).includes(action.missionId)) return state;
+        return { ...state, screen: 'arena', field: action.missionId, duel: null, error: null };
       }
       case 'DISMISS_ERROR':
         return { ...state, error: null };
