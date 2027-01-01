@@ -590,7 +590,7 @@ export class Stage {
     const people = [hero, ...w.enemies.filter((f) => !f.dead), ...(wardOf(w) ? [wardOf(w)!] : [])].map((f) => f.pos);
     if (this.cinema) {
       const near = people.filter((p) => Math.hypot(p.x - hero.pos.x, p.z - hero.pos.z) < NEARBY);
-      uncover(this.covers, near, this.camera.position, dt, true);
+      uncover(this.covers, near, this.camera.position, dt, true, this.two ? 0 : undefined);
       uncover(this.goals.covers, [hero.pos], this.camera.position, dt);
       this.rig?.frame();
     } else uncover(this.covers, people, this.camera.position, dt);

@@ -289,6 +289,58 @@ export function jet(shared: Shared, jets: Jet[]): THREE.Points {
   return points;
 }
 
+/** Fuochi d'artificio: ognuno scoppia ogni `every` secondi, mai due volte nello stesso punto, si apre e cade piano. */
+export type Burst = { at: Triple; reach: number; colors: [number, number]; every: number; wait: number; count?: number };
+export function fireworks(shared: Shared, bursts: Burst[], { size = 0.55, power = 2 } = {}): THREE.Points {
+  const list = { position: [] as number[], aGo: [] as number[], aTime: [] as number[], aTint: [] as number[] };
+  bursts.forEach((b, k) => {
+    const [from, to] = b.colors.map((c) => new THREE.Color(c).multiplyScalar(power));
+    const n = b.count ?? 130;
+    for (let i = 0; i < n; i++) {
+      // Punti sparsi in modo regolare su una sfera: la corolla viene piena.
+      const y = 1 - (2 * (i + 0.5)) / n;
+      const a = i * 2.39996 + k;
+      const flat = Math.sqrt(1 - y * y);
+      const far = b.reach * (0.84 + chance(i, k + 3) * 0.2) * (i % 5 ? 1 : 0.5);
+      list.position.push(...b.at);
+      list.aGo.push(Math.cos(a) * flat * far, y * far, Math.sin(a) * flat * far, chance(i, k + 5));
+      list.aTime.push(b.every, b.wait, k);
+      const c = i % 5 ? from : to;
+      list.aTint.push(c.r, c.g, c.b);
+    }
+  });
+  const g = new THREE.BufferGeometry();
+  for (const [name, n] of [['position', 3], ['aGo', 4], ['aTime', 3], ['aTint', 3]] as const) g.setAttribute(name, new THREE.Float32BufferAttribute(list[name], n));
+  const points = new THREE.Points(g, new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { ...shared },
+    vertexShader: /* glsl */ `
+      ${UNIFORMS}
+      uniform float uTall;
+      attribute vec4 aGo;
+      attribute vec3 aTime, aTint;
+      varying vec3 vLight;
+      void main() {
+        float clock = uTime + aTime.y, turn = floor(clock / aTime.x), t = clock - turn * aTime.x;
+        vec3 off = fract(sin(vec3(turn * 12.98 + aTime.z * 7.1, turn * 78.2 + aTime.z * 3.7, turn * 37.7 + aTime.z)) * 43758.5453) - .5;
+        vec3 p = position + off * vec3(30., 6., 10.) + aGo.xyz * (1. - exp(-t * 2.4)) - vec3(0., .55 * t * t, 0.);
+        vec4 view = viewMatrix * vec4(p, 1.);
+        float life = 2.1 + aGo.w * .9;
+        gl_Position = t > life ? vec4(2., 2., 2., 1.) : projectionMatrix * view;
+        float px = ${size.toFixed(2)} * projectionMatrix[1][1] * uTall * .5 / max(.1, -view.z);
+        gl_PointSize = clamp(px, 1.5, 40.);
+        vLight = mix(vec3(dot(aTint, vec3(.5))), aTint, smoothstep(0., .25, t)) * smoothstep(life, life * .35, t) * (t > life * .55 ? .5 + .5 * sin(uTime * 34. + aGo.w * 90.) : 1.) * min(1., px);
+      }`,
+    fragmentShader: /* glsl */ `
+      varying vec3 vLight;
+      void main() { gl_FragColor = vec4(vLight * smoothstep(1., .1, length(gl_PointCoord * 2. - 1.)), 1.); }`,
+  }));
+  points.frustumCulled = false;
+  points.renderOrder = 2;
+  points.userData.own = true;
+  return points;
+}
+
 /** Sbuffi a richiesta: neve, polvere e schizzi sollevati da chi corre. Una riserva fissa che gira: niente crescita. */
 const KICKS = 96;
 export class Kicks {

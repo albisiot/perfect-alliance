@@ -256,11 +256,11 @@ export function hides(c: Pick<Cover, 'at' | 'half' | 'h'>, p: Vec, eye: THREE.Ve
   return aside < c.half + 0.45 && 0.4 + (eye.y - 0.4) * low < c.h;
 }
 
-/** Fa trasparenti gli oggetti che coprono qualcuno e riporta pieni gli altri, un po' alla volta. `low`: la telecamera è bassa. */
-export function uncover(covers: Cover[], people: Vec[], eye: THREE.Vector3, dt: number, low = false) {
+/** Fa trasparenti gli oggetti che coprono qualcuno e riporta pieni gli altri, un po' alla volta. `low`: la telecamera è bassa; `inside`: quanto resta di un oggetto che ce l'ha addosso. */
+export function uncover(covers: Cover[], people: Vec[], eye: THREE.Vector3, dt: number, low = false, inside = GHOST) {
   for (const c of covers) {
-    const close = low && eye.y < c.h + 1 && Math.hypot(c.at.x - eye.x, c.at.z - eye.z) < c.half + CLOSE;
-    const wanted = close || people.some((p) => hides(c, p, eye)) ? GHOST : 1;
+    const gone = low && eye.y < c.h + 1 ? Math.hypot(c.at.x - eye.x, c.at.z - eye.z) - c.half : Infinity;
+    const wanted = gone < CLOSE ? inside : people.some((p) => hides(c, p, eye)) ? GHOST : 1;
     if (c.shown === wanted) continue;
     const gap = wanted - c.shown;
     fade(c, Math.abs(gap) < 0.02 ? wanted : c.shown + gap * Math.min(1, dt * 9));

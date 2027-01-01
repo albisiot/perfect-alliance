@@ -275,6 +275,42 @@ export class Workshop {
     return small.root;
   }
 
+  /**
+   * Tante copie di un pezzo fatto di più parti, che si muovono una per una: cavallucci, vagoni, cabine. Si costruisce intorno
+   * all'origine; a ogni fotogramma si dà il posto di ognuna e poi si chiama `done`. Tutte insieme costano un disegno.
+   */
+  copies(count: number, build: (w: Workshop) => void, { shadow = true, tint }: { shadow?: boolean; tint?: (i: number) => number } = {}): { set(i: number, at: THREE.Matrix4): void; done(): void } {
+    const small = new Workshop(this.shared, this.layers, this.paint, this.fine);
+    small.cover = this.cover;
+    small.gain = this.gain;
+    small.serial = this.serial + 900;
+    build(small);
+    small.finish();
+    const moved = new Set<THREE.BufferGeometry>();
+    const frame = new THREE.Group();
+    frame.applyMatrix4(this.stack.at(-1)!);
+    const c = new THREE.Color();
+    const twin = new Map<THREE.Mesh, THREE.InstancedMesh>();
+    for (const o of small.root.children as THREE.Mesh[]) {
+      // Chi svanisce ha due superfici con la stessa forma: si rimette al suo posto una volta sola.
+      if (!moved.has(o.geometry)) o.geometry.translate(o.position.x, o.position.y, o.position.z);
+      moved.add(o.geometry);
+      const mesh = new THREE.InstancedMesh(o.geometry, o.material, count);
+      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      if (tint) for (let i = 0; i < count; i++) mesh.setColorAt(i, c.set(tint(i)));
+      mesh.visible = o.visible;
+      mesh.castShadow = o.castShadow && shadow;
+      mesh.receiveShadow = true;
+      mesh.frustumCulled = false;
+      twin.set(o, mesh);
+      frame.add(mesh);
+    }
+    for (const f of small.fades) this.fades.push({ solid: twin.get(f.solid)!, ghost: twin.get(f.ghost)! });
+    this.root.add(frame);
+    const all = [...twin.values()];
+    return { set: (i, at) => { for (const m of all) m.setMatrixAt(i, at); }, done: () => { for (const m of all) m.instanceMatrix.needsUpdate = true; } };
+  }
+
   private geometry(b: Bucket): THREE.BufferGeometry {
     const g = new THREE.BufferGeometry();
     const join = <T extends Float32Array | Int8Array | Uint32Array>(lists: T[], all: T): T => {
