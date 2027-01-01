@@ -127,6 +127,8 @@ export type Smoke = {
   drift?: { speed: number; span: number };
   /** Metri in cui svanisce avvicinandosi alla telecamera. */
   near?: number;
+  /** Quota del suolo: lì svanisce, così non si vede il taglio. */
+  low?: number;
 };
 
 export function smoke(shared: Shared, s: Smoke): THREE.Mesh {
@@ -146,7 +148,7 @@ export function smoke(shared: Shared, s: Smoke): THREE.Mesh {
       ...shared,
       uLit: { value: new THREE.Color(s.lit) }, uShade: { value: new THREE.Color(s.shade) },
       uLook: { value: new THREE.Vector4(s.opacity, s.torn ?? 0.6, s.glow ?? 0, s.near ?? 5) },
-      uDrift: { value: new THREE.Vector2(s.drift?.speed ?? 0, s.drift?.span ?? 1) },
+      uDrift: { value: new THREE.Vector2(s.drift?.speed ?? 0, s.drift?.span ?? 1) }, uLow: { value: s.low ?? -99 },
     },
     vertexShader: /* glsl */ `
       ${UNIFORMS}
@@ -190,6 +192,7 @@ export function smoke(shared: Shared, s: Smoke): THREE.Mesh {
       ${AIR}
       uniform vec3 uLit, uShade;
       uniform vec4 uLook;
+      uniform float uLow;
       varying vec2 vAt, vNoise;
       varying vec3 vWorld, vTint;
       varying float vShow;
@@ -198,7 +201,7 @@ export function smoke(shared: Shared, s: Smoke): THREE.Mesh {
         if (d > 1.) discard;
         float n = texture2D(uNoise, vNoise + uTime * .004).r * .62 + texture2D(uNoise, vNoise * 2.6 - uTime * .007).g * .38;
         float body = 1. - d * d;
-        float a = smoothstep(uLook.y * .75, uLook.y * .75 + .5, body * .78 + (n - .5) * uLook.y * 1.5 + .12) * body * uLook.x * vShow;
+        float a = smoothstep(uLook.y * .75, uLook.y * .75 + .5, body * .78 + (n - .5) * uLook.y * 1.5 + .12) * body * uLook.x * vShow * smoothstep(uLow, uLow + .7, vWorld.y);
         if (a < .006) discard;
         // In luce dalla parte del sole, in ombra dall'altra.
         float side = dot(vAt, normalize((viewMatrix * vec4(uSunDir, 0.)).xy + vec2(0., .35))) * .5 + .5;

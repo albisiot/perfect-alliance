@@ -9,8 +9,8 @@ import type { Workshop } from './workshop';
 
 // --- Insegne ---------------------------------------------------------------------------------------------------------
 
-/** `flicker`: 0 fissa, 1 al neon che ogni tanto cede, 2 schermo con righe, 3 ologramma, 4 scorre di lato, 5 lampadine che si rincorrono, 6 lampeggia piano come le luci degli aerei. */
-export type Sign = { at: Triple; turn?: number; tilt?: Triple; w: number; h: number; power?: number; flicker?: 0 | 1 | 2 | 3 | 4 | 5 | 6; tint?: number };
+/** `flicker`: 0 fissa, 1 al neon che ogni tanto cede, 2 schermo con righe, 3 ologramma, 4 scorre di lato, 5 lampadine che si rincorrono, 6 lampeggia piano come le luci degli aerei, 7 e 8 lampeggianti che si alternano, 9 alone fisso. Da 6 in su la luce si somma e non copre ciò che c'è dietro. */
+export type Sign = { at: Triple; turn?: number; tilt?: Triple; w: number; h: number; power?: number; flicker?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9; tint?: number };
 /** Immagine divisa in caselle: ognuna si disegna una volta e si può appendere quante volte si vuole. */
 export class Signs {
   private readonly canvas = document.createElement('canvas');
@@ -142,8 +142,10 @@ export class Signs {
           if (kind == 3) k = (.7 + .3 * sin(vUv.y * 120. - uTime * 9.)) * (.8 + .2 * beat) * (.75 + .5 * smoothstep(.06, 0., abs(fract(uTime * .22 + vLook.z) - vUv.y)));
           if (kind == 5) k = .35 + .9 * step(.5, fract((p.x + p.y) * 6. - uTime * 1.1));
           if (kind == 6) k = .12 + pow(max(0., sin(uTime * 2.1 + vLook.z * 50.)), 9.) * 1.6;
+          // Lampeggianti a coppie: due colpi da una parte, due dall'altra.
+          if (kind == 7 || kind == 8) { float q = fract(uTime * 1.15 + (kind == 8 ? .5 : 0.)); k = q < .5 ? step(.45, fract(q * 5.)) : .04; }
           float show = max(max(c.r, c.g), c.b);
-          float a = max(veil, kind == 3 || kind == 6 ? 0. : show * .9) * vShown;
+          float a = max(veil, kind == 3 || kind > 5 ? 0. : show * .9) * vShown;
           vec3 haze;
           float air = airOf(vWorld, haze);
           vec3 light = c * vTint * vLook.x * k * vShown * (1. - air * .75) + haze * air * a;

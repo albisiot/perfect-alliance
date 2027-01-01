@@ -34,7 +34,7 @@ SOURCES = {
     'asfalto': ('Road012B', 0.8, 0.27, 0.8),
     'rattoppi': ('Road015C', 0.8, 0.26, 0.8),
     'neve': ('Snow010A', 0.8, None, 0.8),
-    'ghiaccio': ('Ice003', 0.3, None, 1),
+    'ghiaccio': ('Ice003', 0.3, 0.6, 0.9),
     'cemento': ('Concrete031', 0.8, 0.46, 0.8),
     'intonaco': ('Concrete036', 0.8, 0.6, 0.7),
     'acciaio': ('Metal055A', 0.5, 0.78, 0.6),

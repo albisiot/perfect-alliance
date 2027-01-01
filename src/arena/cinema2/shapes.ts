@@ -172,6 +172,65 @@ export function cliff(edge: (a: number) => number, depth: number, seed: number, 
   return g;
 }
 
+/**
+ * Carrozzeria: sezioni lungo x, ognuna larga `w` per parte e alta da `y0` a `y1`; più `p` è grande, più è squadrata.
+ * La pelle passa liscia da una sezione all'altra e si chiude in fondo.
+ */
+export function loft(sections: [x: number, w: number, y0: number, y1: number, p?: number][], sides = 24): THREE.BufferGeometry {
+  const pos: number[] = [];
+  const idx: number[] = [];
+  for (const [x, w, y0, y1, p = 4] of sections) {
+    for (let i = 0; i < sides; i++) {
+      const a = ((i + 0.5) / sides) * PI * 2;
+      const round = (v: number) => Math.sign(v) * abs(v) ** (2 / p);
+      pos.push(x, (y0 + y1) / 2 + (round(sin(a)) * (y1 - y0)) / 2, round(cos(a)) * w);
+    }
+  }
+  const last = sections.length - 1;
+  for (let j = 0; j < last; j++) for (let i = 0; i < sides; i++) {
+    const [a, b] = [j * sides + i, j * sides + ((i + 1) % sides)];
+    idx.push(a, b, a + sides, b, b + sides, a + sides);
+  }
+  for (const j of [0, last]) {
+    const [x, , y0, y1] = sections[j];
+    const c = pos.length / 3;
+    pos.push(x, (y0 + y1) / 2, 0);
+    for (let i = 0; i < sides; i++) { const [a, b] = [j * sides + i, j * sides + ((i + 1) % sides)]; idx.push(...(j ? [a, b, c] : [b, a, c])); }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
+/** Abete: falde a punte irregolari, una sopra l'altra. Alto 1, con la base a terra. */
+export function fir(seed: number, { tiers = 6, points = 9 } = {}): THREE.BufferGeometry {
+  const pos: number[] = [];
+  const idx: number[] = [];
+  const c = (k: number) => noise3(k * 1.7, seed * 3.1, k * 0.37);
+  for (let t = 0; t < tiers; t++) {
+    const k = t / tiers;
+    const [y, r, tall] = [0.1 + k * 0.78, 0.25 * (1 - k) ** 0.85 + 0.025, 0.3 * (1 - k * 0.5)];
+    const top = pos.length / 3;
+    pos.push(0, min(1, y + tall), 0);
+    const n = points * 2;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * PI * 2 + t * 0.9;
+      // Punte e rientri si alternano: i rami pendono, le rientranze restano su.
+      const out = (i % 2 ? 0.58 : 1) * r * (0.84 + c(t * 31 + i) * 0.34);
+      pos.push(sin(a) * out, y + (i % 2 ? 0.05 : -0.015) + c(t * 17 + i) * 0.025, cos(a) * out);
+    }
+    for (let i = 0; i < n; i++) idx.push(top, top + 1 + i, top + 1 + ((i + 1) % n));
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  const flat = g.toNonIndexed();
+  flat.computeVertexNormals();
+  return flat;
+}
+
 /** Superficie ondulata su una griglia: montagne, dune, prati. `height(x, z)` in metri. */
 export function hill(w: number, d: number, nx: number, nz: number, height: (x: number, z: number) => number): THREE.BufferGeometry {
   const g = new THREE.PlaneGeometry(w, d, nx, nz).rotateX(-PI / 2);

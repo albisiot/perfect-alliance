@@ -47,6 +47,7 @@ const PLACES: Partial<Record<Mission['place'], () => Promise<{ place: PlaceKit }
   rift: () => import('./places/rift'),
   eclipse: () => import('./places/eclipse'),
   volcano: () => import('./places/volcano'),
+  bridge: () => import('./places/bridge'),
 };
 /** La vernice serve sempre: vetro, gomma e luci sono vernice trattata in un altro modo. */
 const texturesOf = (place: PlaceKit, { id }: Mission) => [...new Set<TexName>(['vernice', ...place.textures, ...(GOAL_TEXTURES[id] ?? [])])];

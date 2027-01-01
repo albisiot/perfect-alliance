@@ -19,7 +19,7 @@ const { PI, sin, cos } = Math;
 /** Materiali in più che servono agli obiettivi, oltre a quelli del luogo. */
 export const GOAL_TEXTURES: Record<string, readonly TexName[]> = {
   deliver: ['intonaco', 'lastre', 'acciaio'], protect: ['acciaio', 'pannelli', 'griglia'], escape: ['basalto', 'roccia', 'assi', 'telo'], capture: ['acciaio', 'ferro'],
-  sabotage: ['pannelli', 'acciaio', 'ferro'], escort: ['acciaio', 'ferro', 'mandorlata'],
+  sabotage: ['pannelli', 'acciaio', 'ferro'], escort: ['acciaio', 'ferro', 'mandorlata', 'ruggine'],
 };
 
 type Lit = { material: { color: THREE.Color } };
