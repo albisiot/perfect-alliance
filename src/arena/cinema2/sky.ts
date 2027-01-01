@@ -195,10 +195,16 @@ export function planet(shared: Shared, { at, r, a, b, rim, light, bands = 0, rin
           vec3 n = vec3(vAt, sqrt(1. - d * d));
           vec2 p = vec2(atan(n.x, n.z) / 6.2831853 + uTime * .0006, n.y * .5);
           float warp = texture2D(uNoise, p * vec2(2., 3.)).r;
-          float k = uBands > 0. ? texture2D(uNoise, vec2(p.x * .6 + warp * .05, p.y * uBands + warp * .12)).r : texture2D(uNoise, p * 2. + warp * .2).r * .6 + texture2D(uNoise, p * 6.).b * .4;
+          // A fasce se è di gas; se no mari, terre e vortici di nuvole.
+          float soil = texture2D(uNoise, p * 2.3 + .3).r * .7 + texture2D(uNoise, p * 7.).g * .3;
+          vec2 swirl = vec2(texture2D(uNoise, p * 3.1).r, texture2D(uNoise, p * 3.1 + .47).r) - .5;
+          float cloud = smoothstep(.5, .86, texture2D(uNoise, p * vec2(2.2, 3.4) + swirl * .34).r * .66 + texture2D(uNoise, p * vec2(7., 10.) + swirl * .6).g * .44);
+          float k = uBands > 0. ? texture2D(uNoise, vec2(p.x * .6 + warp * .05, p.y * uBands + warp * .12)).r : smoothstep(.5, .66, soil) * .3 + cloud * .9;
           float lit = smoothstep(-.12, .75, dot(n, uLight));
           float edge = pow(1. - n.z, 2.6);
           c = vec4(mix(uA, uB, k) * (lit * 1.15 + .025) + uRim * edge * (lit * 1.4 + .1), 1.);
+          // Di notte, sulle terre, si accendono le città.
+          if (uBands == 0.) c.rgb += vec3(1., .66, .3) * smoothstep(.55, .7, soil) * (1. - cloud) * smoothstep(.1, 0., lit) * smoothstep(.62, .9, texture2D(uNoise, p * 31.).g) * 1.3;
         } else {
           float halo = exp(-(d - 1.) * 11.) * smoothstep(-.5, .7, dot(vAt / d, uLight.xy));
           c = vec4(uRim * halo * .8, 0.);
