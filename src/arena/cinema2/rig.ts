@@ -12,6 +12,7 @@ import { grains, Kicks, smoke, type Grains, type Smoke } from './air';
 import { AIR, bounceTexture, createShared, LIGHT, noiseTexture, UNIFORMS, type Mood, type Shared } from './light';
 import { Paint, type Coat } from './materials';
 import { Post } from './post';
+import { setRoundness } from './shapes';
 import { Sky, type SkyLook } from './sky';
 import { GOAL_TEXTURES, Props } from './props';
 import { fetchLayers, Layers, openLayers, type Images, type TexName } from './textures';
@@ -69,6 +70,8 @@ export async function warmKit(mission: Mission, side: Detail['textures']) {
 /** Mezzo lato del quadrato intorno all'eroe in cui si vedono le ombre, in metri. */
 const SHADE = 15;
 const DARK = new THREE.Color(0, 0, 0);
+/** Serve solo a dire a three.js quali luci contano mentre prepara i materiali. */
+const EYE = new THREE.PerspectiveCamera();
 
 export class Cinema2 {
   readonly shared = createShared();
@@ -107,9 +110,12 @@ export class Cinema2 {
     renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.shadowMap.autoUpdate = false;
     shared.uNoise.value = noiseTexture();
-    this.layers = new Layers(renderer, images, detail.textures === 1024 ? 8 : 4);
+    this.layers = new Layers(renderer, images, detail.textures === 1024 ? 4 : 2);
     this.paint = new Paint(shared, this.layers, place.coat);
     this.work = new Workshop(shared, this.layers, this.paint, detail.textures === 1024);
+    const spots = [...mission.map.floors, ...mission.map.asides];
+    this.work.gap = (x, z) => Math.min(...spots.map((f) => 'r' in f ? Math.max(0, Math.hypot(x - f.x, z - f.z) - f.r) : Math.hypot(Math.max(0, Math.abs(x - f.x) - f.w / 2), Math.max(0, Math.abs(z - f.z) - f.d / 2))));
+    setRoundness(detail.textures === 1024 ? 1 : 0.58);
     this.scenery = place.build({ w: this.work, map: mission.map, mission, shared });
     this.work.finish();
     this.covers = this.work.covers;
@@ -131,7 +137,6 @@ export class Cinema2 {
     shared.uWind.value.set(wx, wz, strong, 0);
 
     // La luce delle lampade sulla pianta: un quadrato che contiene il campo e un po' di contorno.
-    const spots = [...mission.map.floors, ...mission.map.asides];
     const half = (f: (typeof spots)[number]) => ('r' in f ? f.r : Math.max(f.w, f.d) / 2);
     const x0 = Math.min(...spots.map((f) => f.x - half(f))) - 8;
     const z0 = Math.min(...spots.map((f) => f.z - half(f))) - 8;
@@ -161,8 +166,9 @@ export class Cinema2 {
   open() {
     this.props.w.finish();
     this.shared.uBounce.value = bounceTexture([...this.work.lamps, ...this.props.w.lamps], this.plan);
-    this.mirror = this.capture();
     this.quality(this.detail);
+    this.warm();
+    this.mirror = this.capture();
   }
 
   /** Luci, foschia e colori del luogo; nel Graphics Lab si cambiano mentre si guarda. */
@@ -216,6 +222,24 @@ export class Cinema2 {
   /** Riflesso del luogo sui personaggi. */
   get sheen(): THREE.Texture {
     return this.mirror!.texture;
+  }
+
+  /**
+   * Fa partire insieme la preparazione di tutti i materiali in scena: il dispositivo li prepara in parallelo, mentre usandoli
+   * uno dopo l'altro aspetterebbe ciascuno.
+   */
+  warm() {
+    const { renderer, scene } = this;
+    renderer.setRenderTarget(this.post.scene);
+    renderer.compile(scene, EYE);
+    renderer.setRenderTarget(null);
+    this.post.warm();
+  }
+
+  /** Aspetta che la scheda grafica abbia finito: l'attesa sta dietro al caricamento, non nel primo fotogramma della partita. */
+  settle() {
+    const gl = this.renderer.getContext();
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
   }
 
   /** Il luogo visto dal centro, in tutte le direzioni: è ciò che si riflette su metalli, vetri, acqua ed eroi. */
@@ -325,7 +349,10 @@ export class Cinema2 {
     const back = scene.background;
     scene.background = null;
     camera.layers.set(SIGNALS);
+    // Il luogo non ha segnali: inutile ripassarlo tutto. E i posti sono quelli appena calcolati.
+    this.root.visible = scene.matrixWorldAutoUpdate = false;
     renderer.render(scene, camera);
+    this.root.visible = scene.matrixWorldAutoUpdate = true;
     camera.layers.set(0);
     scene.background = back;
     renderer.autoClear = true;

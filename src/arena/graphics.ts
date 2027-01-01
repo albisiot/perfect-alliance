@@ -146,6 +146,7 @@ export function firstStep(gpu: string, coarse: boolean, cores = 8): number {
   if (/swiftshader|llvmpipe|basic render/i.test(gpu)) return LADDER.length - 1;
   if (/apple gpu|apple m\d/i.test(gpu)) return coarse ? 2 : 1;
   if (coarse) return /adreno.*\b[78]\d\d\b|mali-g7[1-9]\d|immortalis|xclipse/i.test(gpu) ? 2 : 3;
-  if (/intel.*(hd|uhd|iris)|radeon\(tm\) graphics|vega \d\b/i.test(gpu)) return cores >= 8 ? 2 : 3;
+  if (/intel.*\bu?hd\b/i.test(gpu)) return 4;
+  if (/intel.*iris|radeon\(tm\) graphics|vega \d\b/i.test(gpu)) return cores >= 8 ? 2 : 3;
   return cores >= 6 ? 0 : 1;
 }

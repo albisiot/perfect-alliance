@@ -143,7 +143,7 @@ function build({ w, map, shared }: Site): Scenery {
 
   // --- Parapetti: cordolo di cemento, guardrail d'acciaio, corrimano; neve ammucchiata contro ---
   const beam = plate([[0, 0], [0.07, 0.05], [0.07, 0.1], [0.012, 0.145], [0.012, 0.175], [0.07, 0.22], [0.07, 0.27], [0, 0.32], [-0.018, 0.32], [0.05, 0.265], [0.05, 0.225], [-0.008, 0.18], [-0.008, 0.14], [0.05, 0.095], [0.05, 0.055], [-0.018, 0]], 1, 0);
-  const lump = [0, 1, 2].map((i) => boulder(80 + i, { detail: 4, rough: 0.22, layers: 0, sharp: 0 }));
+  const lump = [0, 1, 2].map((i) => boulder(80 + i, { detail: 3, rough: 0.22, layers: 0, sharp: 0 }));
   const drifts: { x: number; z: number; flat: boolean; s: number }[] = [];
   outline(all).forEach((e, n) => {
     const flat = e.side === 'n' || e.side === 's';

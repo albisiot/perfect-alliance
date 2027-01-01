@@ -20,9 +20,9 @@ const { PI, sin, cos, hypot, abs, round, max, min } = Math;
 
 const DAY: Mood = {
   sun: { from: [-0.55, 0.62, -0.42], seen: [-0.36, 0.17, -0.92], color: 0xffdca0, power: 4.6 },
-  fill: { from: [0.5, 0.4, 0.8], color: 0x8fc4ff, power: 0.7 },
-  sky: 0xa8d4f2, ground: 0x6d7d4c, ambient: 0.62, haze: 0xa6d2e2, hazeSun: 0xffe2a8, clear: 96, floor: -15, thick: 12,
-  exposure: 0.92, grade: { shadow: [0, 0.008, 0.022], light: [1, 0.965, 0.886], saturation: 1.1, contrast: 1.07 },
+  fill: { from: [0.5, 0.4, 0.8], color: 0x9fccff, power: 1.25 },
+  sky: 0xa8d4f2, ground: 0x7d8d5c, ambient: 0.85, haze: 0xa6d2e2, hazeSun: 0xffe2a8, clear: 96, floor: -15, thick: 12,
+  exposure: 0.92, grade: { shadow: [0, 0.008, 0.022], light: [1, 0.965, 0.886], saturation: 1.1, contrast: 1.04 },
 };
 const DAY_SKY: SkyLook = {
   zenith: 0x1f6fb8, mid: 0x63b4dc, horizon: 0xf4e3bd, low: 0x86bccb,
@@ -257,7 +257,7 @@ function build({ w, map, mission, shared }: Site): Scenery {
       }
     });
   }
-  const boards = w.scatter(slab(1, 0.1, 1, 0.018), 'legno', planks.length, (i) => planks[i], { bare: true });
+  const boards = w.scatter(slab(1, 0.1, 1, 0.018), 'legno', planks.length, (i) => planks[i], { bare: true, apart: true });
   if (boards) boards.userData.walk = true;
   w.scatter(cyl(0.022, 0.022, 0.012, 6), 'metallo', nails.length, (i) => nails[i], { shadow: false, bare: true });
 

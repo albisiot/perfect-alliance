@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { chance, type G } from '../scene-kit';
 import { AIR, LIGHT, MAX_COVERS, SHADOW_PARS, SHADOW_VERTEX, SHADOW_VERTEX_PARS, UNIFORMS, withLights, type Shared, type Triple } from './light';
-import type { Workshop } from './workshop';
+import { BACKDROP, type Workshop } from './workshop';
 
 // --- Insegne ---------------------------------------------------------------------------------------------------------
 
@@ -174,6 +174,7 @@ export class Facades {
   private readonly look: number[] = [];
   private readonly grid: number[] = [];
   private readonly wall: number[] = [];
+  private readonly away: number[] = [];
   private count = 0;
 
   constructor(private readonly w: Workshop) {}
@@ -192,6 +193,7 @@ export class Facades {
       const n: Triple = [-a[2], 0, a[0]];
       const cols = Math.max(1, Math.round(long / grid[0]));
       const rows = Math.max(1, Math.round(h / grid[1]));
+      this.away.push(this.w.gap(x + p[0] + (a[0] * long) / 2, z + p[2] + (a[2] * long) / 2));
       for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) {
         this.pos.push(x + p[0] + a[0] * long * u, y + h * v, z + p[2] + a[2] * long * u);
         this.nor.push(...n);
@@ -209,6 +211,8 @@ export class Facades {
     if (!this.count) return;
     const g = new THREE.BufferGeometry();
     for (const [name, list, size] of [['position', this.pos, 3], ['normal', this.nor, 3], ['uv', this.uv, 2], ['aLook', this.look, 4], ['aGrid', this.grid, 2], ['aWall', this.wall, 3]] as const) g.setAttribute(name, new THREE.Float32BufferAttribute(list, size));
+    // Prima i lati più vicini: con tanti palazzi uno dietro l'altro, di quelli nascosti non si calcola niente.
+    g.setIndex(this.away.map((_, i) => i).sort((i, j) => this.away[i] - this.away[j]).flatMap((i) => [0, 1, 2, 3, 4, 5].map((k) => i * 6 + k)));
     const mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({
       lights: true,
       uniforms: withLights(this.w.shared, { uPower: { value: power }, uStreet: { value: new THREE.Color(street).multiplyScalar(glow) }, uStreetY: { value: ground } }),
@@ -267,27 +271,31 @@ export class Facades {
           float window = mix(area, glass, fine);
           // Interi piani di uffici accesi, appartamenti qua e là.
           float office = step(.8, level.y), on = step(1. - vLook.y * (.45 + level.x * .9) - office * .5, r.x);
-          // La stanza dietro il vetro: si cerca dove lo sguardo tocca pareti, soffitto e fondo.
-          vec3 ray = vec3(slide, 1. / (vGrid.x * 1.5)), at = vec3(g, 0.);
-          vec3 t = (step(0., ray) - at) / (ray + sign(ray) * 1e-4 + 1e-5);
-          float hit = min(t.x, min(t.y, t.z));
-          vec3 q = at + ray * hit;
-          float back = step(t.z, min(t.x, t.y) + 1e-4), top = step(t.y, min(t.x, t.z)) * step(0., ray.y);
           vec3 tone = mix(vec3(1., .56, .24), vec3(.5, .74, 1.), max(step(vLook.w, r.y), office * .8));
           tone = mix(tone, vec3(1., .26, .66), step(.95, r.z));
-          float near = exp(-length((q - vec3(.5, .95, .45)) * vec3(1.1, 1., .9)) * 2.3);
-          float bulbs = top * smoothstep(.16, .1, abs(q.x - .5)) * step(.5, fract(q.z * 2.5)) * (.4 + office);
-          // Mobili e persone: sagome scure contro la parete di fondo.
-          vec4 thing = dice(floor(vec2(q.x * 4., 0.)) + cell * 7.);
-          float stuff = back * step(q.y, .18 + thing.x * .34) * step(.35, thing.y);
-          float head = back * step(.8, q4.x) * smoothstep(.01, 0., min(length((q.xy - vec2(.3 + q4.y * .4, .5)) * vec2(1.5, 1.)) - .07, max(abs(q.x - .3 - q4.y * .4) - .1, q.y - .42)));
-          vec3 wallpaper = mix(vec3(.9), vec3(.55 + q4.z * .4, .6, .7), back);
-          vec3 room = tone * wallpaper * (.09 + near * 2.1) * (1. - .78 * max(stuff, head)) + tone * bulbs * 3.;
-          // Tende chiare che filtrano la luce, oppure veneziane.
-          float cloth = step(.66, r.w) * step(1. - fract(r.w * 17.) * 1.2, pane.y);
-          room = mix(room, tone * (.34 + .16 * sin(g.x * 90.)), cloth * (1. - step(.9, r.w)));
-          room *= 1. - .7 * step(.9, r.w) * step(.45, fract(pane.y * 11.));
-          room = mix(tone * .42, room, fine);
+          vec3 room = tone * .42;
+          // Da lontano o a luce spenta della stanza non si vede niente: non la si calcola.
+          if (on * window * fine > .01) {
+            // La stanza dietro il vetro: si cerca dove lo sguardo tocca pareti, soffitto e fondo.
+            vec3 ray = vec3(slide, 1. / (vGrid.x * 1.5)), at = vec3(g, 0.);
+            vec3 t = (step(0., ray) - at) / (ray + sign(ray) * 1e-4 + 1e-5);
+            float hit = min(t.x, min(t.y, t.z));
+            vec3 q = at + ray * hit;
+            float back = step(t.z, min(t.x, t.y) + 1e-4), top = step(t.y, min(t.x, t.z)) * step(0., ray.y);
+            float near = exp(-length((q - vec3(.5, .95, .45)) * vec3(1.1, 1., .9)) * 2.3);
+            float bulbs = top * smoothstep(.16, .1, abs(q.x - .5)) * step(.5, fract(q.z * 2.5)) * (.4 + office);
+            // Mobili e persone: sagome scure contro la parete di fondo.
+            vec4 thing = dice(floor(vec2(q.x * 4., 0.)) + cell * 7.);
+            float stuff = back * step(q.y, .18 + thing.x * .34) * step(.35, thing.y);
+            float head = back * step(.8, q4.x) * smoothstep(.01, 0., min(length((q.xy - vec2(.3 + q4.y * .4, .5)) * vec2(1.5, 1.)) - .07, max(abs(q.x - .3 - q4.y * .4) - .1, q.y - .42)));
+            vec3 wallpaper = mix(vec3(.9), vec3(.55 + q4.z * .4, .6, .7), back);
+            room = tone * wallpaper * (.09 + near * 2.1) * (1. - .78 * max(stuff, head)) + tone * bulbs * 3.;
+            // Tende chiare che filtrano la luce, oppure veneziane.
+            float cloth = step(.66, r.w) * step(1. - fract(r.w * 17.) * 1.2, pane.y);
+            room = mix(room, tone * (.34 + .16 * sin(g.x * 90.)), cloth * (1. - step(.9, r.w)));
+            room *= 1. - .7 * step(.9, r.w) * step(.45, fract(pane.y * 11.));
+            room = mix(tone * .42, room, fine);
+          }
           float level2 = (.28 + .9 * q4.w) * (1. + .5 * step(.93, r.z) * sin(uTime * 7. + r.w * 40.) * step(.5, q4.x));
           vec3 light = room * on * uPower * level2;
           Surf s;
@@ -314,6 +322,7 @@ export class Facades {
     mesh.receiveShadow = true;
     mesh.userData.own = true;
     mesh.frustumCulled = false;
+    mesh.renderOrder = BACKDROP - 1;
     this.w.root.add(mesh);
   }
 }

@@ -65,7 +65,8 @@ describe('da dove parte l’Automatica', () => {
   const at = (gpu: string, coarse = false, cores = 8) => LADDER[firstStep(gpu, coarse, cores)].quality;
   it('dal meglio su un computer con una scheda vera, a metà con quella integrata, in basso senza scheda', () => {
     expect(at('ANGLE (NVIDIA, NVIDIA GeForce RTX 3060)')).toBe('high');
-    expect(at('ANGLE (Intel, Intel(R) UHD Graphics Direct3D11)')).toBe('medium');
+    expect(at('ANGLE (Intel, Intel(R) Iris(R) Xe Graphics Direct3D11)')).toBe('medium');
+    expect(at('ANGLE (Intel, Intel(R) UHD Graphics (0x00009A60) Direct3D11)')).toBe('low');
     expect(at('Google SwiftShader')).toBe('low');
   });
   it('a metà sui telefoni, iPhone e iPad compresi', () => {

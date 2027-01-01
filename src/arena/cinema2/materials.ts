@@ -7,7 +7,7 @@ import { AIR, LIGHT, MAX_COVERS, SHADOW_PARS, SHADOW_VERTEX, SHADOW_VERTEX_PARS,
 import type { Layers, TexName } from './textures';
 
 /** `size`: metri coperti da una ripetizione. `grain`: le venature seguono il lato lungo. `coat`: neve, muschio o cenere ci si posano. */
-export type Matter = { tex: TexName; size: number; metal?: number; rough?: number; tint?: number; grain?: true; coat?: false; glow?: number; /** Quanto luccica al sole: erba e muschio si fanno ombra da soli. */ shine?: number };
+export type Matter = { tex: TexName; size: number; metal?: number; rough?: number; tint?: number; grain?: true; coat?: false; glow?: number; /** Quanto luccica al sole: erba e muschio si fanno ombra da soli. */ shine?: number; /** Forme naturali: nessuno sa come erano di preciso, e si semplificano di più. */ wild?: true };
 const matters = <T extends Record<string, Matter>>(list: T): Record<keyof T, Matter> => list;
 export const MATTER = matters({
   cemento: { tex: 'cemento', size: 3 },
@@ -26,18 +26,18 @@ export const MATTER = matters({
   legno: { tex: 'assi', size: 2, grain: true },
   tavolato: { tex: 'tavolato', size: 2.6, grain: true },
   corteccia: { tex: 'corteccia', size: 1.4 },
-  roccia: { tex: 'roccia', size: 4.5 },
-  basalto: { tex: 'basalto', size: 3.4 },
+  roccia: { tex: 'roccia', size: 4.5, wild: true },
+  basalto: { tex: 'basalto', size: 3.4, wild: true },
   pietra: { tex: 'intonaco', size: 2.2, tint: 0xd8d2c0 },
   lastre: { tex: 'lastre', size: 3.4 },
-  terreno: { tex: 'terra', size: 3.6 },
+  terreno: { tex: 'terra', size: 3.6, wild: true },
   erba: { tex: 'erba', size: 2.6, rough: 1.7, shine: 0.22 },
-  muschio: { tex: 'muschio', size: 3.2, rough: 1.4, shine: 0.3 },
+  muschio: { tex: 'muschio', size: 3.2, rough: 1.4, shine: 0.3, wild: true },
   ghiaia: { tex: 'ghiaia', size: 2.4 },
-  sabbia: { tex: 'terra', size: 2.4, tint: 0xf3dcae, rough: 1.1 },
-  neve: { tex: 'neve', size: 3 },
-  ghiaccio: { tex: 'ghiaccio', size: 3.4, rough: 0.7, coat: false },
-  crosta: { tex: 'lava-fredda', size: 3.6 },
+  sabbia: { tex: 'terra', size: 2.4, tint: 0xf3dcae, rough: 1.1, wild: true },
+  neve: { tex: 'neve', size: 3, wild: true },
+  ghiaccio: { tex: 'ghiaccio', size: 3.4, rough: 0.7, coat: false, wild: true },
+  crosta: { tex: 'lava-fredda', size: 3.6, wild: true },
   plastica: { tex: 'vernice', size: 1.2, rough: 0.62 },
   gomma: { tex: 'vernice', size: 0.8, rough: 1.5, tint: 0x17181b },
   tecnologica: { tex: 'pannelli', size: 4, metal: 0.55, rough: 1 },
@@ -172,12 +172,14 @@ const FRAGMENT = /* glsl */ `
 /** Ciò che si posa sulle facce rivolte in su: neve, muschio, cenere. Da dove a dove comincia, quanto è irregolare, quanto copre. */
 export type Coat = { color: number; from: number; to: number; rough: number; much: number };
 
-/** Il materiale di quasi tutto: una sola ricetta, in quattro varianti (normale, mossa dal vento, a due facce, in dissolvenza). */
+/** Le quattro varianti: normale, in dissolvenza, mossa dal vento, mossa e in dissolvenza. */
+type Variants = Record<'solid' | 'ghost' | 'sway' | 'swayGhost', THREE.ShaderMaterial>;
+
+/** Il materiale di quasi tutto: una sola ricetta, in quattro varianti. */
 export class Paint {
-  readonly solid: THREE.ShaderMaterial;
-  readonly ghost: THREE.ShaderMaterial;
-  readonly sway: THREE.ShaderMaterial;
-  readonly swayGhost: THREE.ShaderMaterial;
+  readonly one: Variants;
+  /** Le stesse, per gli oggetti in tante copie: con le stesse di prima three.js le riprepara a ogni passaggio dagli uni agli altri. */
+  readonly many: Variants;
 
   constructor(shared: Shared, layers: Layers, coat?: Coat) {
     const own = {
@@ -189,14 +191,13 @@ export class Paint {
     };
     const make = (defines: Record<string, ''>, side: THREE.Side = THREE.FrontSide) =>
       new THREE.ShaderMaterial({ vertexShader: VERTEX, fragmentShader: FRAGMENT, uniforms: withLights(shared, own), lights: true, side, defines: { ...defines, ...(coat ? { COAT: '' } : {}) } });
-    this.solid = make({});
-    this.ghost = make({ GHOST: '' });
-    this.sway = make({ SWAY: '', DOUBLE: '' }, THREE.DoubleSide);
-    this.swayGhost = make({ SWAY: '', DOUBLE: '', GHOST: '' }, THREE.DoubleSide);
+    const all = (): Variants => ({ solid: make({}), ghost: make({ GHOST: '' }), sway: make({ SWAY: '', DOUBLE: '' }, THREE.DoubleSide), swayGhost: make({ SWAY: '', DOUBLE: '', GHOST: '' }, THREE.DoubleSide) });
+    this.one = all();
+    this.many = all();
   }
 
   dispose() {
-    for (const m of [this.solid, this.ghost, this.sway, this.swayGhost]) m.dispose();
+    for (const m of [...Object.values(this.one), ...Object.values(this.many)]) m.dispose();
   }
 }
 

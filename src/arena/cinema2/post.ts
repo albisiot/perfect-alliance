@@ -295,6 +295,19 @@ export class Post {
     this.final.needsUpdate = true;
   }
 
+  /** Fa partire la preparazione dei passaggi che servono, senza aspettarla. */
+  warm() {
+    const { renderer, effects: e } = this;
+    const list = [this.shrink, ...(e.ao ? [this.corners, this.soften] : []), ...(e.rays ? [this.ray] : []), ...(e.bloom ? [this.first, this.down, this.up] : [])];
+    const start = (m: THREE.ShaderMaterial, to: THREE.WebGLRenderTarget | null) => {
+      this.quad.material = m;
+      renderer.setRenderTarget(to);
+      renderer.compile(this.stage, this.eye);
+    };
+    for (const m of list) start(m, this.small);
+    start(this.final, null);
+  }
+
   look({ shadow, light, saturation, contrast }: Grade, exposure: number, { bloom = 1, vignette = 0.42, heat = 0 } = {}) {
     const u = this.final.uniforms;
     u.uGradeShadow.value.set(...shadow);

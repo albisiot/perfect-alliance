@@ -5,6 +5,16 @@ import { chance } from '../scene-kit';
 export type P3 = [number, number, number];
 const { PI, sin, cos, abs, floor, hypot, min, max } = Math;
 
+/**
+ * Quanto sono tonde le forme: 1 come sono scritte, meno per i dispositivi che non reggono tanti triangoli. Vale per tutto ciò
+ * che si costruisce da lì in poi: lo decide chi monta il luogo.
+ */
+let roundness = 1;
+export const setRoundness = (k: number) => { roundness = k; };
+/** Lati di un cerchio. Gli ottagoni e gli esagoni larghi sono forme volute: restano come sono. */
+const sidesOf = (n: number, r = 0) => (roundness === 1 || n < 6 || (n <= 8 && r > 0.2) ? n : max(r > 0.06 ? 6 : 4, Math.ceil(n * roundness)));
+const stepsOf = (n: number) => (roundness === 1 || n < 4 ? n : max(3, Math.ceil(n * roundness)));
+
 /** Rumore nello spazio, liscio, fra −1 e 1. */
 function hash(x: number, y: number, z: number) {
   const s = sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453;
@@ -112,6 +122,7 @@ const balls = new Map<number, THREE.BufferGeometry>();
 
 /** Masso di raggio 1: spaccature nette e strati orizzontali. `layers` alza gli strati, `sharp` le creste. */
 export function boulder(seed: number, { detail = 6, rough = 0.34, layers = 0.1, sharp = 0.5, tall = 1 } = {}): THREE.BufferGeometry {
+  if (detail > 2) detail = max(2, Math.round((detail + 1) * roundness ** 0.75) - 1);
   if (!balls.has(detail)) balls.set(detail, ball(detail));
   const g = balls.get(detail)!.clone();
   const p = g.getAttribute('position');
@@ -141,6 +152,7 @@ export function boulder(seed: number, { detail = 6, rough = 0.34, layers = 0.1, 
  * `edge(a)` è il raggio del bordo; sopra la quota 0 non c'è niente, quindi non intralcia chi cammina.
  */
 export function cliff(edge: (a: number) => number, depth: number, seed: number, { around = 72, down = 16, lip = 0.25, strata = 0.5, tip = 0.1 } = {}): THREE.BufferGeometry {
+  [around, down] = [stepsOf(around), stepsOf(down)];
   const pos: number[] = [];
   const idx: number[] = [];
   for (let j = 0; j <= down; j++) {
@@ -177,6 +189,7 @@ export function cliff(edge: (a: number) => number, depth: number, seed: number, 
  * La pelle passa liscia da una sezione all'altra e si chiude in fondo.
  */
 export function loft(sections: [x: number, w: number, y0: number, y1: number, p?: number][], sides = 24): THREE.BufferGeometry {
+  sides = sidesOf(sides);
   const pos: number[] = [];
   const idx: number[] = [];
   for (const [x, w, y0, y1, p = 4] of sections) {
@@ -233,7 +246,7 @@ export function fir(seed: number, { tiers = 6, points = 9 } = {}): THREE.BufferG
 
 /** Superficie ondulata su una griglia: montagne, dune, prati. `height(x, z)` in metri. */
 export function hill(w: number, d: number, nx: number, nz: number, height: (x: number, z: number) => number): THREE.BufferGeometry {
-  const g = new THREE.PlaneGeometry(w, d, nx, nz).rotateX(-PI / 2);
+  const g = new THREE.PlaneGeometry(w, d, stepsOf(nx), stepsOf(nz)).rotateX(-PI / 2);
   const p = g.getAttribute('position');
   for (let i = 0; i < p.count; i++) p.setY(i, height(p.getX(i), p.getZ(i)));
   g.deleteAttribute('uv');
@@ -243,12 +256,13 @@ export function hill(w: number, d: number, nx: number, nz: number, height: (x: n
 
 /** Tubo lungo una curva che passa per i punti dati. */
 export function pipe(points: P3[], r: number, sides = 8, steps = points.length * 6, closed = false): THREE.BufferGeometry {
-  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p)), closed, 'catmullrom', 0.5), steps, r, sides, closed);
+  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p)), closed, 'catmullrom', 0.5), stepsOf(steps), r, sidesOf(sides, r), closed);
 }
 /** Tubo che si assottiglia: tronchi, rami, radici, artigli. `r(t)` è il raggio lungo la curva, da 0 a 1. */
 export function taper(points: P3[], r: (t: number) => number, sides = 8, steps = points.length * 5): THREE.BufferGeometry {
-  const g = pipe(points, 1, sides, steps);
+  [sides, steps] = [sidesOf(sides, r(0)), stepsOf(steps)];
   const path = new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p)), false, 'catmullrom', 0.5);
+  const g = new THREE.TubeGeometry(path, steps, 1, sides, false);
   const p = g.getAttribute('position');
   const q = new THREE.Vector3();
   for (let i = 0; i < p.count; i++) {
@@ -267,15 +281,15 @@ export function cable(a: P3, b: P3, sag: number, r = 0.02, steps = 10, sides = 5
 /** Cilindro dritto da un punto all'altro. */
 export function rod(a: P3, b: P3, r: number, r2 = r, sides = 8): THREE.BufferGeometry {
   const [p, q] = [new THREE.Vector3(...a), new THREE.Vector3(...b)];
-  const g = new THREE.CylinderGeometry(r2, r, p.distanceTo(q), sides);
+  const g = new THREE.CylinderGeometry(r2, r, p.distanceTo(q), sidesOf(sides, max(r, r2)));
   g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), q.clone().sub(p).normalize()));
   return g.translate((p.x + q.x) / 2, (p.y + q.y) / 2, (p.z + q.z) / 2);
 }
 /** Profilo (raggio, quota) fatto girare intorno all'asse: colonne, vasi, campane, ruote. */
-export const lathe = (profile: [number, number][], sides = 24) => new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), sides);
-export const cyl = (top: number, bottom: number, h: number, sides = 20) => new THREE.CylinderGeometry(top, bottom, h, sides);
-export const ring = (r: number, thick: number, around = 40, sides = 8) => new THREE.TorusGeometry(r, thick, sides, around);
-export const dome = (r: number, from = 0, to = PI / 2, around = 24, down = 10) => new THREE.SphereGeometry(r, around, down, 0, PI * 2, from, to);
+export const lathe = (profile: [number, number][], sides = 24) => new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), sidesOf(sides, max(...profile.map(([r]) => r))));
+export const cyl = (top: number, bottom: number, h: number, sides = 20) => new THREE.CylinderGeometry(top, bottom, h, sidesOf(sides, max(top, bottom)));
+export const ring = (r: number, thick: number, around = 40, sides = 8) => new THREE.TorusGeometry(r, thick, sidesOf(sides, thick), sidesOf(around, r));
+export const dome = (r: number, from = 0, to = PI / 2, around = 24, down = 10) => new THREE.SphereGeometry(r, sidesOf(around, r), stepsOf(down), 0, PI * 2, from, to);
 /** Sagoma piatta con spessore e spigoli smussati. */
 export function plate(points: [number, number][], thick: number, bevel = 0.02, holes: [number, number][][] = []): THREE.BufferGeometry {
   const shape = new THREE.Shape(points.map(([x, y]) => new THREE.Vector2(x, y)));

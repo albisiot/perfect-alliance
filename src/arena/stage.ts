@@ -421,6 +421,7 @@ export class Stage {
       if (o.frustumCulled) far.push(o);
     });
     for (const o of far) o.frustumCulled = false;
+    this.two?.warm();
     for (const hidden of [true, false]) {
       all.forEach((f, i) => f.setState({ hidden: (i % 2 === 1) === hidden }));
       this.draw();
@@ -440,6 +441,7 @@ export class Stage {
     this.shake = this.punch = 0;
     for (const s of this.sparks) s.age = s.life;
     this.numbers.replaceChildren();
+    this.two?.settle();
   }
 
   /** Da chiamare prima di ogni passo delle regole. */

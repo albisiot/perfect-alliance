@@ -35,7 +35,7 @@ export class Fans {
 
   finish({ blades = 5, tint = 0x9aa0aa } = {}) {
     if (!this.list.length) return;
-    const mesh = this.w.scatter(rotor(blades), 'lamiera', this.list.length, () => ({ at: [0, 0, 0], size: 1, tint }), { shadow: false })!;
+    const mesh = this.w.scatter(rotor(blades), 'lamiera', this.list.length, () => ({ at: [0, 0, 0], size: 1, tint }), { shadow: false, apart: true })!;
     const m = new THREE.Matrix4();
     const turn = (t: number) => {
       this.list.forEach((f, i) => mesh.setMatrixAt(i, m.makeRotationY(t * f.speed + i * 1.7).premultiply(f.frame)));
