@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { chance } from '../scene-kit';
 
 export type P3 = [number, number, number];
-const { PI, sin, cos, abs, floor, hypot, min, max } = Math;
+const { PI, sin, cos, abs, floor, min, max } = Math;
 
 /**
  * Quanto sono tonde le forme: 1 come sono scritte, meno per i dispositivi che non reggono tanti triangoli. Vale per tutto ciò
@@ -297,4 +297,3 @@ export function plate(points: [number, number][], thick: number, bevel = 0.02, h
   return new THREE.ExtrudeGeometry(shape, { depth: thick - bevel * 2, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 1, bevelEnabled: bevel > 0, curveSegments: 12 }).translate(0, 0, -thick / 2 + bevel);
 }
 export const around = (n: number, r: number, from = 0): { x: number; z: number; a: number }[] => Array.from({ length: n }, (_, i) => { const a = from + (i / n) * PI * 2; return { x: sin(a) * r, z: cos(a) * r, a }; });
-export const gapTo = (a: { x: number; z: number }, x: number, z: number) => hypot(a.x - x, a.z - z);

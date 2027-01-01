@@ -25,7 +25,7 @@ const data = realData();
 const fights: Options[] = [];
 const hud = (options: Options, more: Partial<Hud>): Hud => ({
   phase: 'fight', wave: 2, enemies: 1, time: 83.4, kos: 14, active: 0, heroes: options.team.map(() => ({ hp: 100, max: 100, dead: false })),
-  moves: [0, 1, 2, 3].map(() => ({ left: 0, wait: 5, plus: false })), charge: 0, boss: { hp: 340, max: 1000 }, special: null, notice: null, left: null, late: false, locked: null, task: null, cardsDue: false, offer: [], boons: [], ...more,
+  moves: [0, 1, 2, 3].map(() => ({ left: 0, wait: 5, plus: false })), charge: 0, boss: { hp: 340, max: 1000 }, special: null, notice: null, left: null, late: false, locked: null, task: null, fps: 60, cardsDue: false, offer: [], boons: [], ...more,
 });
 
 vi.mock('../src/arena/figures.ts', async (original) => ({

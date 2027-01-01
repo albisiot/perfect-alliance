@@ -15,28 +15,27 @@ L'attribuzione non è obbligatoria, ma ambientCG suggerisce questa forma, che va
 | Nome nel gioco | Materiale | Pagina | Dove si vede |
 |---|---|---|---|
 | erba | Grass004 | <https://ambientcg.com/view?id=Grass004> | prati di Rift |
-| muschio | Ground037 | <https://ambientcg.com/view?id=Ground037> | isole lontane, rocce |
-| terra | Ground103 | <https://ambientcg.com/view?id=Ground103> | sentieri, sabbia |
-| ghiaia | Ground110 | <https://ambientcg.com/view?id=Ground110> | detriti, bordi di strada |
-| roccia | Rock051 | <https://ambientcg.com/view?id=Rock051> | fianchi delle isole, massi |
-| basalto | Rock035 | <https://ambientcg.com/view?id=Rock035> | vulcano |
-| lava-fredda | Rock030 | <https://ambientcg.com/view?id=Rock030> | crosta della lava |
-| lastre | PavingStones138 | <https://ambientcg.com/view?id=PavingStones138> | tempio, luna park |
+| muschio | Ground037 | <https://ambientcg.com/view?id=Ground037> | rocce e isole di Rift, riva del ponte |
+| terra | Ground103 | <https://ambientcg.com/view?id=Ground103> | sentieri di Rift, vulcano, serra dell’astronave |
+| roccia | Rock051 | <https://ambientcg.com/view?id=Rock051> | isole, massi, montagne, scogli del luna park |
+| basalto | Rock035 | <https://ambientcg.com/view?id=Rock035> | vulcano, rocce alla deriva nello spazio |
+| lava-fredda | Rock030 | <https://ambientcg.com/view?id=Rock030> | sentiero e crosta della lava |
+| lastre | PavingStones138 | <https://ambientcg.com/view?id=PavingStones138> | tempio di Rift, mosaico del luna park |
 | assi | Planks023A | <https://ambientcg.com/view?id=Planks023A> | ponti di legno, casse |
-| tavolato | Planks037A | <https://ambientcg.com/view?id=Planks037A> | molo del luna park |
-| corteccia | Bark014 | <https://ambientcg.com/view?id=Bark014> | alberi, radici |
-| asfalto | Road012B | <https://ambientcg.com/view?id=Road012B> | ponte ghiacciato |
-| rattoppi | Road015C | <https://ambientcg.com/view?id=Road015C> | tetti di Eclipse, strade rovinate |
-| neve | Snow010A | <https://ambientcg.com/view?id=Snow010A> | ponte ghiacciato, montagne |
-| ghiaccio | Ice003 | <https://ambientcg.com/view?id=Ice003> | lastre di ghiaccio |
-| cemento | Concrete031 | <https://ambientcg.com/view?id=Concrete031> | tetti, pilastri |
-| intonaco | Concrete036 | <https://ambientcg.com/view?id=Concrete036> | pareti, pietra lavorata |
-| acciaio | Metal055A | <https://ambientcg.com/view?id=Metal055A> | metallo spazzolato |
-| ferro | Metal046B | <https://ambientcg.com/view?id=Metal046B> | metallo usato |
-| ruggine | Metal041B | <https://ambientcg.com/view?id=Metal041B> | metallo arrugginito |
-| lamiera | MetalPlates013 | <https://ambientcg.com/view?id=MetalPlates013> | pannelli, paratie |
-| ondulata | CorrugatedSteel009 | <https://ambientcg.com/view?id=CorrugatedSteel009> | capanni, container |
-| mandorlata | DiamondPlate009 | <https://ambientcg.com/view?id=DiamondPlate009> | passerelle |
+| tavolato | Planks037A | <https://ambientcg.com/view?id=Planks037A> | molo del luna park, serbatoi di Eclipse |
+| corteccia | Bark014 | <https://ambientcg.com/view?id=Bark014> | alberi, radici, corde |
+| asfalto | Road012B | <https://ambientcg.com/view?id=Road012B> | strade di Eclipse e oltre il ponte |
+| rattoppi | Road015C | <https://ambientcg.com/view?id=Road015C> | strada del ponte, tetti di Eclipse |
+| neve | Snow010A | <https://ambientcg.com/view?id=Snow010A> | ponte ghiacciato |
+| ghiaccio | Ice003 | <https://ambientcg.com/view?id=Ice003> | lastre di ghiaccio, specchi del luna park |
+| cemento | Concrete031 | <https://ambientcg.com/view?id=Concrete031> | tetti, cordoli, pilastri |
+| intonaco | Concrete036 | <https://ambientcg.com/view?id=Concrete036> | pietra lavorata, pareti, osservatorio |
+| acciaio | Metal055A | <https://ambientcg.com/view?id=Metal055A> | metallo spazzolato, in tutti i luoghi |
+| ferro | Metal046B | <https://ambientcg.com/view?id=Metal046B> | metallo usato, in tutti i luoghi |
+| ruggine | Metal041B | <https://ambientcg.com/view?id=Metal041B> | serbatoi e impianti di Eclipse, luna park, scuolabus |
+| lamiera | MetalPlates013 | <https://ambientcg.com/view?id=MetalPlates013> | paratie dell’astronave, cassoni, autocarri |
+| ondulata | CorrugatedSteel009 | <https://ambientcg.com/view?id=CorrugatedSteel009> | tetti e container |
+| mandorlata | DiamondPlate009 | <https://ambientcg.com/view?id=DiamondPlate009> | passerelle di Eclipse, ponte |
 
 ## Calcolati dal progetto
 
@@ -46,7 +45,7 @@ L'attribuzione non è obbligatoria, ma ambientCG suggerisce questa forma, che va
 
 - Ogni materiale è di due immagini: il colore, con l'ombra delle fessure già dentro, e la superficie (rosso e verde la normale, blu la ruvidità). Metallo, tinta e scala li decide `src/arena/cinema2/materials.ts`.
 - Due misure: 1024 pixel per Cinema alta e ultra, 512 per media e bassa. Si scaricano solo quelle del luogo in cui si gioca, e poi restano nella memoria del dispositivo per giocare senza rete.
-- **Perché WebP e non KTX2.** KTX2/Basis occupa meno memoria sulla scheda grafica, ma nel browser ha bisogno di un decodificatore WebAssembly di circa 250 KB, pesa di più da scaricare a parità di resa e sulle mappe normali lascia quadrettature. Con al massimo una dozzina di materiali per luogo, messi in un'unica pila di immagini (texture array), la memoria resta contenuta: conviene WebP.
+- **Perché WebP e non KTX2.** KTX2/Basis occupa meno memoria sulla scheda grafica, ma nel browser ha bisogno di un decodificatore WebAssembly di circa 250 KB, pesa di più da scaricare a parità di resa e sulle mappe normali lascia quadrettature. Con meno di venti materiali per luogo, messi in un'unica pila di immagini (texture array), la memoria resta contenuta: conviene WebP.
 - **Perché non 2048.** I pavimenti grandi mescolano due materiali da 1024 con una tela dipinta apposta che arriva a 2048 pixel: il dettaglio vicino è quello di una texture da 2048 senza il suo peso.
 - Poly Haven e Kenney non sono serviti: ambientCG copriva già tutto con uno stile uniforme. Nel progetto non c'è nessun file di questi siti.
 

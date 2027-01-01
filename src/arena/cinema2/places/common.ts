@@ -88,7 +88,7 @@ export function haunted(mood: Mood, sky: SkyLook, tint: number, much = 0.6): { m
   return {
     mood: {
       ...mood, sun: { ...mood.sun, color: mix(mood.sun.color, 1, much * 0.45) }, fill: { ...mood.fill, color: mix(mood.fill.color, 1.2) },
-      sky: mix(mood.sky, 1.1), ground: mix(mood.ground, 1), haze: mix(mood.haze, 1.1), hazeSun: mix(mood.hazeSun, 1.2),
+      sky: mix(mood.sky, 1.1), ground: mix(mood.ground, 1), ambient: mood.ambient * 1.2, haze: mix(mood.haze, 1.1), hazeSun: mix(mood.hazeSun, 1.2),
     },
     sky: {
       ...sky, zenith: mix(sky.zenith, 0.9), mid: mix(sky.mid, 1.1), horizon: mix(sky.horizon, 1.2), low: mix(sky.low, 1),

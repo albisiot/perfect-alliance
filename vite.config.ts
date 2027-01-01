@@ -28,7 +28,7 @@ export default defineConfig({
         assetFileNames: (asset) =>
           asset.originalFileNames.some((f) => /(^|[\\/])src[\\/]ui[\\/]portraits-grandi[\\/]/.test(f))
             ? `${ON_DEMAND_DIR}[name]-[hash][extname]`
-            : asset.originalFileNames.some((f) => ARENA_FILES.test(f)) || asset.names.some((n) => n.startsWith('ArenaScreen'))
+            : asset.originalFileNames.some((f) => ARENA_FILES.test(f)) || asset.names.some((n) => n.endsWith('.css') && !n.startsWith('index'))
               ? `${ARENA_DIR}[name]-[hash][extname]`
               : 'assets/[name]-[hash][extname]',
       },

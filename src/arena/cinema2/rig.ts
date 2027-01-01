@@ -7,7 +7,7 @@ import type { BodyPatch } from '../figures';
 import type { Detail } from '../graphics';
 import type { ArenaMap } from '../maps';
 import type { Mission } from '../missions';
-import type { Cover } from '../scene-kit';
+import { SIGNALS, type Cover } from '../scene-kit';
 import { grains, Kicks, smoke, type Grains, type Smoke } from './air';
 import { AIR, bounceTexture, createShared, LIGHT, noiseTexture, UNIFORMS, type Mood, type Shared } from './light';
 import { Paint, type Coat } from './materials';
@@ -41,8 +41,8 @@ export type Scenery = {
 };
 export type Site = { w: Workshop; map: ArenaMap; mission: Mission; shared: Shared };
 export type PlaceKit = { textures: readonly TexName[]; coat?: Coat; build: (site: Site) => Scenery };
-/** Tutto ciò che serve per costruire un luogo, già scaricato. */
-export type Kit = { place: PlaceKit; images: Images };
+/** Tutto ciò che serve per costruire un luogo, già scaricato: anche il motore, che chi usa la Classica non scarica. */
+export type Kit = { place: PlaceKit; images: Images; Cinema2: typeof Cinema2 };
 
 const PLACES: Partial<Record<Mission['place'], () => Promise<{ place: PlaceKit }>>> = {
   rift: () => import('./places/rift'),
@@ -59,7 +59,7 @@ export async function loadKit(mission: Mission, side: Detail['textures']): Promi
   const load = PLACES[mission.place];
   if (!load) return null;
   const { place } = await load();
-  return { place, images: await openLayers(texturesOf(place, mission), side) };
+  return { place, images: await openLayers(texturesOf(place, mission), side), Cinema2 };
 }
 /** Comincia a scaricare mentre si sceglie con chi giocare. */
 export async function warmKit(mission: Mission, side: Detail['textures']) {
@@ -358,7 +358,7 @@ export class Cinema2 {
     renderer.autoClear = true;
   }
 
-  /** Aggiunge ai personaggi la luce delle lampade e dei colpi e la foschia del luogo. */
+  /** Aggiunge ai personaggi la luce delle lampade e dei colpi, il controluce del cielo e la foschia del luogo. */
   readonly body: BodyPatch = (shader) => {
     Object.assign(shader.uniforms, this.shared);
     shader.vertexShader = shader.vertexShader
@@ -373,6 +373,9 @@ export class Cinema2 {
           float gap = length(toFlash), near = max(0., 1. - gap / uFlash.w);
           vec3 extra = bounceAt(vPlace, wn) * 1.15 + uFlashColor * (near * near * (max(0., dot(wn, toFlash / max(gap, .01))) * .7 + .3));
           outgoingLight += extra * diffuseColor.rgb;
+          // Controluce del cielo sui contorni rivolti in su: chi è scuro si stacca dal fondo scuro.
+          float edge = 1. - max(0., dot(normalize(vViewPosition), normal));
+          outgoingLight += (uSkyColor * .5 + uFillColor * .1) * (edge * edge * edge * smoothstep(-.5, .7, wn.y));
           outgoingLight = throughAir(outgoingLight, vPlace);
         }
         #include <opaque_fragment>`);
@@ -427,6 +430,3 @@ export class Cinema2 {
     this.root.removeFromParent();
   }
 }
-
-/** Strato su cui si disegnano i segnali di gioco: zone rosse, cerchi, frecce. */
-export const SIGNALS = 1;

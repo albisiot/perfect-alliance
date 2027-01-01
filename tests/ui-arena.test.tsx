@@ -73,7 +73,8 @@ describe('arena 3D', () => {
     const user = openGame();
     await user.click(screen.getByRole('button', { name: "Entra nell'arena" }));
     await user.click(await screen.findByRole('button', { name: 'Inizia con Voltaria' }, { timeout: 5000 }));
-    expect((await screen.findByRole('alert')).textContent).toContain('grafica 3D');
+    // Prima prova a caricare la Cinema 2.0: la prima volta ci vuole un po'.
+    expect((await screen.findByRole('alert', {}, { timeout: 5000 })).textContent).toContain('grafica 3D');
     expect(screen.getByRole('button', { name: 'Inizia con Voltaria' })).toBeTruthy();
     vi.restoreAllMocks();
   });

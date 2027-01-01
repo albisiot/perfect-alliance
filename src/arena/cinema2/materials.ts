@@ -33,7 +33,6 @@ export const MATTER = matters({
   terreno: { tex: 'terra', size: 3.6, wild: true },
   erba: { tex: 'erba', size: 2.6, rough: 1.7, shine: 0.22 },
   muschio: { tex: 'muschio', size: 3.2, rough: 1.4, shine: 0.3, wild: true },
-  ghiaia: { tex: 'ghiaia', size: 2.4 },
   sabbia: { tex: 'terra', size: 2.4, tint: 0xf3dcae, rough: 1.1, wild: true },
   neve: { tex: 'neve', size: 3, wild: true },
   ghiaccio: { tex: 'ghiaccio', size: 3.4, rough: 0.7, coat: false, wild: true },
@@ -300,6 +299,7 @@ const FLOOR_FRAGMENT = /* glsl */ `
     n = normalize(vec3(m.x, 1., -m.y));
     s.n = n;
     s.shine = mix(mix(uShine.x, uShine.y, k), uWet.w, wet);
+    glint = mix(24., .6, smoothstep(0., .3, wet));
     vec3 V = normalize(cameraPosition - vWorld);
     vec3 r = reflect(-V, s.n);
     vec3 mirror = reflected(vWorld, r, s.rough);

@@ -278,3 +278,6 @@ export function fade(c: Cover, shown: number) {
     m.depthWrite = shown > 0.9;
   }
 }
+
+/** Strato su cui si disegnano i segnali di gioco: zone rosse, cerchi, frecce. */
+export const SIGNALS = 1;

@@ -6,7 +6,7 @@ import * as THREE from 'three';
 
 const FILES = import.meta.glob<string>('../assets/tex/*.webp', { query: '?url', import: 'default', eager: true });
 export type TexName =
-  | 'erba' | 'muschio' | 'terra' | 'ghiaia' | 'roccia' | 'basalto' | 'lava-fredda' | 'lastre' | 'assi' | 'tavolato' | 'corteccia' | 'asfalto' | 'rattoppi' | 'neve' | 'ghiaccio'
+  | 'erba' | 'muschio' | 'terra' | 'roccia' | 'basalto' | 'lava-fredda' | 'lastre' | 'assi' | 'tavolato' | 'corteccia' | 'asfalto' | 'rattoppi' | 'neve' | 'ghiaccio'
   | 'cemento' | 'intonaco' | 'acciaio' | 'ferro' | 'ruggine' | 'lamiera' | 'ondulata' | 'mandorlata' | 'vernice' | 'pannelli' | 'griglia' | 'telo';
 /** Lato delle texture: 1024 per chi può, 512 per telefoni e schede deboli (un quarto della memoria). */
 export type Side = 512 | 1024;

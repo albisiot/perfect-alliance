@@ -225,6 +225,8 @@ export const LIGHT = /* glsl */ `
     vec3 d = normalize(P - uEnvInfo.xyz + r * 30.);
     return textureLod(uEnv, d, sqrt(rough) * 5.5).rgb * uEnvInfo.w;
   }
+  // Quanto può accecare il riflesso del sole: sull'acqua di una pozzanghera l'orlo diventerebbe bianco.
+  float glint = 24.;
   // mirror: ciò che si riflette, già letto da chi chiama.
   vec3 shade(Surf s, vec3 P, vec3 V, float lit, vec3 mirror) {
     float nv = max(dot(s.n, V), .001);
@@ -237,7 +239,7 @@ export const LIGHT = /* glsl */ `
     vec3 f = f0 + (1. - f0) * exp2((-5.55473 * vh - 6.98316) * vh);
     float k = s.rough * s.rough * .5;
     float spec = a2 / (q * q) * .25 / ((nl * (1. - k) + k) * (nv * (1. - k) + k));
-    vec3 c = uSunColor * (lit * nl) * (diffuse * .31831 + f * (min(spec * .31831, 24.) * min(s.shine, 1.)));
+    vec3 c = uSunColor * (lit * nl) * (diffuse * .31831 + f * (min(spec * .31831, glint) * min(s.shine, 1.)));
     c += uFillColor * max(dot(s.n, uFillDir) * .7 + .3, 0.) * diffuse * s.ao;
     vec3 around = mix(uGroundColor, uSkyColor, s.n.y * .5 + .5) + bounceAt(P, s.n);
     around += uUnder * (exp(min(0., (uUnderAt.x - P.y) * uUnderAt.y)) * (.62 - .38 * s.n.y));

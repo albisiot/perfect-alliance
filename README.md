@@ -8,7 +8,7 @@ Gioco web di **draft strategico di supereroi**: in cinque estrazioni componi una
 - Motore matematico trasparente: ogni missione mostra contributi, copertura dei poteri, capitano, sinergie, passive, abilità speciali, probabilità e tiro.
 - Partite riproducibili tramite seed; modalità Classic, Hero IQ, Daily Challenge e *Pacchetto casuale* (sperimentale).
 - Daily Challenge: ogni giorno la stessa partita per tutti, 5 tentativi, vale il migliore. In home c'è il risultato di oggi, nello storico il record di ogni giorno, e il testo da condividere dice di quale giorno è la sfida.
-- Per ora i giocatori vedono una versione semplificata: Classic e Daily Challenge, senza seed né Catalogo, senza «Dettagli» sulle carte del draft e con le statistiche avanzate in una sezione chiusa. Le altre funzioni sono pronte e si attivano da `src/ui/features.ts`; aggiungendo `?dev` all'indirizzo si vede tutto, compreso il prototipo dell'arena 3D in cui si comanda di persona la squadra scelta nel draft, in otto missioni su sei campi e con due grafiche, Cinema e Classica (D-091…D-107), e il modellino 3D nella scheda di ogni eroe (D-098). La home elenca ciò che è nascosto o in programma nella finestra «In arrivo», che si apre dalla barra in basso.
+- Per ora i giocatori vedono una versione semplificata: Classic e Daily Challenge, senza seed né Catalogo, senza «Dettagli» sulle carte del draft e con le statistiche avanzate in una sezione chiusa. Le altre funzioni sono pronte e si attivano da `src/ui/features.ts`; aggiungendo `?dev` all'indirizzo si vede tutto, compreso il prototipo dell'arena 3D in cui si comanda di persona la squadra scelta nel draft, in otto missioni su sei campi, con la grafica Cinema 2.0 in quattro qualità o la Classica (D-091…D-109), il Graphics Lab per provarla, e il modellino 3D nella scheda di ogni eroe (D-098). La home elenca ciò che è nascosto o in programma nella finestra «In arrivo», che si apre dalla barra in basso.
 - Risultati illustrati: l'MVP in evidenza con il suo ritratto e la squadra con i cinque ritratti grandi. Si possono condividere come immagine (cartolina 1080×1350 con record, voto, MVP e squadra) dal pannello di condivisione del telefono, o scaricarla dal computer; il testo da copiare resta.
 - Progressi: la serie di giorni di fila nella Daily (in home, nella scheda della sfida), 19 obiettivi da sbloccare (da «Prima alleanza» al 100-0, alle serie di 30 giorni e all'album completo) e l'album dei 337 eroi, che si riempie con quelli schierati. I risultati dicono cosa ha sbloccato la partita; tutto si vede nella pagina «Progressi» della home.
 - Funziona interamente nel browser, senza account né server; salvataggio locale.
@@ -47,6 +47,8 @@ L'import si blocca con l'elenco degli errori per riga se il master contiene ID d
 
 - [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md) — regole, formule, struttura del codice e come estendere eroi, poteri, missioni, sinergie, modalità.
 - [docs/DECISIONS.md](docs/DECISIONS.md) — decisioni prese rispetto alla specifica (scala 0–99, strategie di offerta, sinergie…).
+- [docs/CINEMA_2.md](docs/CINEMA_2.md) — la grafica Cinema 2.0 dell'arena: com'è fatta, misure, prove, Graphics Lab.
+- [docs/RISORSE_GRAFICHE.md](docs/RISORSE_GRAFICHE.md) — fonti e licenze delle texture.
 - [docs/BALANCE_REPORT.md](docs/BALANCE_REPORT.md) — risultati del benchmark e target raggiunti/non raggiunti.
 
 ## Pubblicazione

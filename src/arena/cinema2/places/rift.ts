@@ -166,6 +166,9 @@ function build({ w, map, mission, shared }: Site): Scenery {
   for (const o of [south, islet]) w.lamp({ x: o.x, z: o.z, y: 0.2, color: 0x2fe0c4, power: 0.5, reach: 4.5 });
   w.scatter(slab(1, 0.1, 1, 0.035), 'pietra', paths.length, (i) => { const p = paths[i]; return { at: [p.x, -0.03 + p.tone * 0.008, p.z], tilt: [(p.tone - 0.5) * 0.02, p.turn, (chance(i, 64) - 0.5) * 0.02], size: [p.w, 1, p.d], tint: [0xb8b4a0, 0xa19e8c, 0xc9c2ac][i % 3] }; }, { shadow: false, bare: true });
 
+  /** Qui cade l'acqua: niente radici né massi davanti. */
+  const streams = (o: Disc, a: number, near: number) => CASCADES(west, east, temple).some(([q, b]) => q === o && abs(Math.atan2(sin(a - b), cos(a - b))) < near);
+
   // --- Fianchi delle isole: strati di roccia che si chiudono in una punta, radici e rampicanti che pendono ---
   islands.forEach((o, k) => {
     w.within({ at: [o.x, 0, o.z] }, () => {
@@ -174,7 +177,7 @@ function build({ w, map, mission, shared }: Site): Scenery {
       w.add(lathe([[o.r + 0.42, -0.5], [o.r + 0.34, -0.2], [o.r + 0.16, -0.05], [o.r - 0.3, -0.012]], 96), 'terreno', { tint: 0xc8b090 });
       for (let i = 0; i < 20; i++) {
         const a = (i / 20) * PI * 2 + chance(i, 80 + k) * 0.25;
-        if (landing(map, { x: o.x + sin(a) * o.r, z: o.z + cos(a) * o.r }, 0.2)) continue;
+        if (landing(map, { x: o.x + sin(a) * o.r, z: o.z + cos(a) * o.r }, 0.2) || streams(o, a, 0.24)) continue;
         const r = o.r + 0.3;
         const long = 0.9 + chance(i, 82 + k) * 2.2;
         w.add(taper([[sin(a) * (r - 0.6), -0.06, cos(a) * (r - 0.6)], [sin(a) * (r + 0.15), -0.2, cos(a) * (r + 0.15)], [sin(a + 0.06) * (r + 0.34), -0.2 - long * 0.5, cos(a + 0.06) * (r + 0.34)], [sin(a + 0.1) * (r + 0.1), -0.2 - long, cos(a + 0.1) * (r + 0.1)]], (t) => 0.075 * (1 - t) + 0.012, 5, 10), 'corteccia', { tint: 0xc8a888, bare: true });
@@ -189,7 +192,7 @@ function build({ w, map, mission, shared }: Site): Scenery {
     const s = 0.16 + chance(i, 1 + k) ** 2 * 0.46;
     const far = o.r + 0.12 - s * 0.2;
     const [x, z] = [o.x + sin(a) * far, o.z + cos(a) * far];
-    return landing(map, { x, z }) || CASCADES(west, east, temple).some(([q, b]) => q === o && abs(Math.atan2(sin(a - b), cos(a - b))) < 0.16) ? null : { at: [x, 0.02, z], tilt: [chance(i, 5) * 0.5, chance(i, 3) * 6, 0], size: [s * 1.35, s * 0.9, s], tint: [ROCK, 0xc4b6a2, 0xe2d3bc][i % 3] };
+    return landing(map, { x, z }) || streams(o, a, 0.16) ? null : { at: [x, 0.02, z], tilt: [chance(i, 5) * 0.5, chance(i, 3) * 6, 0], size: [s * 1.35, s * 0.9, s], tint: [ROCK, 0xc4b6a2, 0xe2d3bc][i % 3] };
   }));
 
   // --- Erba e fiori ---
@@ -361,7 +364,7 @@ function build({ w, map, mission, shared }: Site): Scenery {
   for (const [o, a] of CASCADES(west, east, temple)) {
     const wide = o === temple ? 1.1 : 1.5;
     const P = (r: number, y: number): P3 => [o.x + sin(a) * r, y, o.z + cos(a) * r];
-    const fall = ribbon([P(o.r - 0.5, 0.03), P(o.r + 0.25, -0.03), P(o.r + 0.62, -0.7), P(o.r + 0.85, -3), P(o.r + 1, -7), P(o.r + 1.1, -15)], (t) => wide * (1 + t * 0.9), [cos(a), 0, -sin(a)], 30);
+    const fall = ribbon([P(o.r - 0.5, 0.03), P(o.r + 0.4, 0), P(o.r + 1.02, -0.62), P(o.r + 1.35, -2.4), P(o.r + 1.5, -7), P(o.r + 1.55, -15)], (t) => wide * (1 + t * 0.9), [cos(a), 0, -sin(a)], 30);
     w.root.add(waterfall(shared, fall, { long: 15, color: 0xe2f6ff }));
     for (const s of [-1, 1]) w.add(stones[1], 'roccia', { at: [o.x + sin(a) * (o.r - 0.1) + cos(a) * s * (wide / 2 + 0.26), 0.06, o.z + cos(a) * (o.r - 0.1) - sin(a) * s * (wide / 2 + 0.26)], size: [0.36, 0.32, 0.4], turn: s + a, tint: 0xa89c8c });
     mist.push(...plume(P(o.r + 1, -9), { n: 4, size: 2, rise: -3, time: 5, seed: o.x + 40, spread: 1 }));

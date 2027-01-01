@@ -23,7 +23,6 @@ SOURCES = {
     'erba': ('Grass004', 0.9, None, 1),
     'muschio': ('Ground037', 0.7, None, 0.9),
     'terra': ('Ground103', 0.8, None, 1),
-    'ghiaia': ('Ground110', 0.9, None, 0.9),
     'roccia': ('Rock051', 0.9, None, 0.85),
     'basalto': ('Rock035', 0.8, 0.35, 0.25),
     'lava-fredda': ('Rock030', 0.9, 0.36, 0.5),
