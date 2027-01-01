@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fieldMissionFor, twistFor, TWISTS, type TwistId } from '../src/application/field.ts';
 import { emptySave } from '../src/application/persistence.ts';
 import type { ArenaGame, Hud } from '../src/arena/game.ts';
+import { GRAPHICS_STORAGE } from '../src/arena/graphics.ts';
 import { MISSIONS, type MissionId } from '../src/arena/missions.ts';
 import { crewOf, SPECIALISTS } from '../src/arena/troops.ts';
 import { lockedSlot } from '../src/arena/world.ts';
@@ -43,6 +44,8 @@ const hud = (options: Options, more: Partial<Hud>): Hud => ({
 
 beforeEach(() => {
   resetBrowser();
+  // Con la Classica il combattimento si apre subito: qui la grafica non c'entra.
+  localStorage.setItem(GRAPHICS_STORAGE, 'classic');
   fights.length = 0;
   broken.webgl = false;
 });

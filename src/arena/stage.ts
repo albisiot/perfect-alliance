@@ -14,6 +14,7 @@ import { STYLES } from './flight';
 import { CRYSTAL, GoalView } from './goals';
 import { LADDER, URGENT, type Detail, type Graphics } from './graphics';
 import { BASICS, type Flight } from './kits';
+import { PLAIN, type Eye, type Look } from './lab';
 import { MISSIONS } from './missions';
 import { ELECTRIC } from './moves';
 import { threatened } from './objectives';
@@ -91,6 +92,22 @@ const ramp = (from: number, to: number, v: number) => { const k = Math.min(1, Ma
 /** Quanto sono più accesi i colpi con Cinema 2.0: la curva della pellicola li spegnerebbe, e così invece fanno alone. */
 const GLARE = 1.9;
 const FOV = 53;
+
+export type Measures = {
+  calls: number;
+  triangles: number;
+  geometries: number;
+  textures: number;
+  programs: number;
+  /** Pixel della scena, prima che si adatti allo schermo. */
+  width: number;
+  height: number;
+  /** Byte stimati, solo con Cinema 2.0. */
+  memory?: { textures: number; targets: number; surfaces: number };
+  /** Luci che si possono provare, e quale è quella del gioco. */
+  moods: string[];
+  mood: number;
+};
 
 const ladder = () => new Pace(LADDER.length - 1, URGENT, Math.max(0, auto.step));
 
@@ -240,6 +257,37 @@ export class Stage {
   private polish(figure: Figure) {
     if (this.two) figure.setCinema(this.two.sheen, true, this.two.body);
     else figure.setCinema(this.cinema ? this.rig!.sheen : null, !!LEVELS[this.pace.level].shaded);
+  }
+
+  /** Telecamera libera del Graphics Lab: se c'è, non si segue l'eroe. */
+  eye: Eye | null = null;
+  private shown: Look = PLAIN;
+
+  /** Da dove si guarda adesso. */
+  view(): Eye {
+    const d = this.camera.getWorldDirection(new THREE.Vector3());
+    const { x, y, z } = this.camera.position;
+    return { x, y, z, yaw: Math.atan2(-d.x, -d.z), pitch: Math.asin(d.y), fov: this.camera.fov };
+  }
+
+  /** Luci da provare nel Graphics Lab; con le altre grafiche non c'è niente da cambiare. */
+  relight(look: Look) {
+    const { two, shown } = this;
+    this.shown = look;
+    if (!two) return;
+    const { scenery } = two;
+    const { mood, sky } = scenery.moods?.[look.mood] ?? scenery;
+    const lit = { ...mood, sun: { ...mood.sun, power: mood.sun.power * look.sun }, ambient: mood.ambient * look.ambient, exposure: mood.exposure * look.exposure, clear: mood.clear / Math.max(0.05, look.haze) };
+    two.air(look.air);
+    if (look.mood === shown.mood) return two.light(lit);
+    two.relight(lit, sky);
+    for (const f of this.made) this.polish(f);
+  }
+
+  /** Il fotogramma di adesso, senza riquadri. */
+  shot(): Promise<Blob | null> {
+    this.draw();
+    return new Promise((done) => this.canvas.toBlob(done, 'image/png'));
   }
 
   private draw(dt = 0) {
@@ -613,6 +661,18 @@ export class Stage {
   }
 
   private place() {
+    if (this.eye) {
+      const { x, y, z, yaw, pitch, fov } = this.eye;
+      this.camera.position.set(x, y, z);
+      this.camera.rotation.set(pitch, yaw, 0, 'YXZ');
+      this.camera.fov = fov;
+      this.camera.updateProjectionMatrix();
+      // Le ombre vanno dove si guarda, non dov'è l'eroe.
+      const ahead = pitch < -0.1 ? Math.min(14, Math.max(0, y) / Math.tan(-pitch)) : 14;
+      this.focus.set(x - Math.sin(yaw) * ahead, 0.8, z - Math.cos(yaw) * ahead);
+      if (this.cinema) (this.two ?? this.rig!).follow(this.focus);
+      return;
+    }
     const quake = this.calm || this.detail?.shake === false ? 0 : this.shake ** 2;
     const dip = quake * 0.07 * Math.sin(this.clock * 28);
     const away = this.zoom * this.far * (1 - this.ending * 0.1);
@@ -1204,10 +1264,12 @@ export class Stage {
     this.two.blast(new THREE.Vector3(e.pos.x, 1.2 + up, e.pos.z), color, power, Math.max(4, ('radius' in e ? e.radius : 2) * 1.8));
   }
 
-  /** Triangoli e chiamate di disegno dell'ultimo fotogramma, per misurare la scena in sviluppo. */
-  stats() {
-    const { calls, triangles } = this.renderer.info.render;
-    return { calls, triangles };
+  /** Quanto costa l'ultimo fotogramma e quanto c'è sulla scheda grafica. */
+  stats(): Measures {
+    const { render, memory, programs } = this.renderer.info;
+    const moods = Object.entries(this.two?.scenery.moods ?? {});
+    const size = this.two ? this.two.drawn : this.renderer.getDrawingBufferSize(new THREE.Vector2());
+    return { calls: render.calls, triangles: render.triangles, geometries: memory.geometries, textures: memory.textures, programs: programs?.length ?? 0, width: size.width, height: size.height, memory: this.two?.memory(), moods: this.two ? (moods.length ? moods.map(([name]) => name) : ['']) : [], mood: moods.findIndex(([, m]) => m.mood === this.two!.scenery.mood) };
   }
 
   dispose() {

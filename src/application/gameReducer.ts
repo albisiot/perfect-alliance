@@ -9,7 +9,7 @@ import { canReroll, commitPick, createRun, getValidRoles, markSimulated, rerollO
 import type { MissionType, Role } from '../domain/types';
 import { fieldMissionIds, type FieldPlan } from './field';
 
-export type Screen = 'home' | 'draft' | 'confirmation' | 'simulating' | 'results' | 'catalog' | 'rules' | 'progress' | 'arena';
+export type Screen = 'home' | 'draft' | 'confirmation' | 'simulating' | 'results' | 'catalog' | 'rules' | 'progress' | 'arena' | 'lab';
 
 export type AppState = {
   screen: Screen;
@@ -39,7 +39,7 @@ export type Action =
   | { type: 'RESUME_RUN'; run: RunState }
   | { type: 'ABANDON_RUN' }
   | { type: 'REPLAY_SEED'; runId: string }
-  | { type: 'NAVIGATE'; screen: 'home' | 'catalog' | 'rules' | 'progress' | 'arena' }
+  | { type: 'NAVIGATE'; screen: 'home' | 'catalog' | 'rules' | 'progress' | 'arena' | 'lab' }
   /** Va nell'arena contro un superboss della partita appena finita. */
   | { type: 'START_DUEL'; missionId: string }
   /** Va nell'arena a giocare la missione della partita: a squadra pronta, prima delle 100 missioni, o più tardi dai risultati. */

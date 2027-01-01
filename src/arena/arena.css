@@ -795,18 +795,21 @@ html:has(.arena) body {
 .arena-panel .arena-help {
   text-align: left;
 }
-/* Cinema o Classica: due pulsanti affiancati, quello scelto è acceso. */
-.arena-graphics {
-  display: flex;
+/* In pausa la grafica sta al centro come il resto; le singole voci si leggono da sinistra. */
+.arena-panel .graphics-modes {
   justify-content: center;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 0.75rem;
 }
-.arena-graphics .btn[aria-pressed='true'] {
-  color: var(--accent-2-ink);
-  background: var(--accent-2);
-  border-color: var(--accent-2);
+.arena-fps {
+  position: absolute;
+  left: calc(0.75rem + env(safe-area-inset-left));
+  top: 50%;
+  margin: 0;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: rgb(11 6 32 / 0.6);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
 }
 /* In pausa il pulsante «Configura controller» è già lì sotto. */
 .arena-panel .arena-pad-help {
@@ -936,12 +939,10 @@ html:has(.arena) body {
   .arena-panel .arena-help {
     padding: 0.4rem 0.75rem;
   }
-  .arena-panel .actions,
-  .arena-graphics {
+  .arena-panel .actions {
     margin-top: 0.5rem;
     gap: 0.4rem;
   }
-  .arena-graphics .btn,
   .arena-panel .actions .btn {
     min-height: 44px;
     padding: 0.25rem 0.8rem;

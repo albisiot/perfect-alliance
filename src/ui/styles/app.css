@@ -992,6 +992,46 @@ html:has(.app-home) {
   margin-top: 0;
 }
 
+/* Grafica dell'arena (D-109): impostazioni, pausa e Graphics Lab. */
+.graphics-panel {
+  margin: 0.9rem 0;
+}
+.graphics-panel h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+}
+.graphics-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.graphics-modes .btn[aria-pressed='true'] {
+  color: var(--accent-2-ink);
+  background: var(--accent-2);
+  border-color: var(--accent-2);
+}
+.graphics-panel p {
+  margin: 0.45rem 0;
+}
+.graphics-panel summary {
+  padding: 0.6rem 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+.graphics-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.5rem 0.9rem;
+  margin-bottom: 0.6rem;
+  text-align: left;
+}
+.graphics-options label {
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
 .settings-version {
   margin: 0.9rem 0 0;
 }

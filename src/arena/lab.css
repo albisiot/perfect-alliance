@@ -1,0 +1,152 @@
+/* Graphics Lab (D-109): un riquadro di comandi a lato del campo. */
+.lab-panel {
+  position: absolute;
+  top: calc(0.75rem + env(safe-area-inset-top));
+  right: calc(0.75rem + env(safe-area-inset-right));
+  width: min(21rem, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  display: flex;
+  flex-direction: column;
+  background: rgb(11 6 32 / 0.86);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  user-select: text;
+}
+.lab-panel:not([open]) {
+  width: auto;
+}
+.lab-panel summary {
+  padding: 0.6rem 0.9rem;
+  font: 700 1rem var(--font-display);
+  cursor: pointer;
+}
+.lab-panel,
+.lab-panel * {
+  touch-action: pan-y;
+}
+.lab-body {
+  max-height: calc(100dvh - 5rem);
+  overflow-y: auto;
+  padding: 0 0.9rem 0.9rem;
+}
+.lab-body label:not(.lab-toggle) {
+  display: block;
+  margin-bottom: 0.6rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.lab-body select,
+.lab-body input[type='range'] {
+  width: 100%;
+}
+.lab-body fieldset {
+  margin: 0.75rem 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.lab-body fieldset:disabled label {
+  opacity: 0.5;
+}
+.lab-body output {
+  float: right;
+  font-weight: 400;
+}
+.lab-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.8rem;
+  margin: 0.5rem 0;
+}
+.lab-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2rem;
+  font-size: 0.9rem;
+}
+.lab-measures {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.15rem 0.75rem;
+  margin: 0.75rem 0;
+  font-size: 0.85rem;
+}
+.lab-measures dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.lab-body [aria-pressed='true'] {
+  color: var(--accent-2-ink);
+  background: var(--accent-2);
+  border-color: var(--accent-2);
+}
+/* Con i comandi nascosti resta solo un segno, per chi non ha una tastiera. */
+.lab.is-hidden .arena-numbers {
+  display: none;
+}
+.lab-show {
+  position: absolute;
+  right: calc(0.5rem + env(safe-area-inset-right));
+  bottom: calc(0.5rem + env(safe-area-inset-bottom));
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  background: rgb(11 6 32 / 0.4);
+  opacity: 0.35;
+  cursor: pointer;
+}
+.lab-versus {
+  position: absolute;
+  inset: 0;
+  background: #000;
+}
+.lab-versus img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.lab-versus .is-old {
+  clip-path: inset(0 calc(100% - var(--at)) 0 0);
+}
+.lab-versus::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 var(--at);
+  width: 2px;
+  background: #fff;
+}
+.lab-tag {
+  position: absolute;
+  top: 1rem;
+  padding: 0.3rem 0.7rem;
+  background: rgb(11 6 32 / 0.8);
+  border-radius: 999px;
+  font-weight: 700;
+}
+.lab-tag.is-left {
+  left: 1rem;
+}
+.lab-tag.is-right {
+  right: 1rem;
+}
+.lab-versus input {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  bottom: 4.5rem;
+  width: 100%;
+  margin: 0;
+}
+.lab-versus .btn {
+  position: absolute;
+  z-index: 1;
+  bottom: 1rem;
+  left: 50%;
+  translate: -50% 0;
+}

@@ -192,7 +192,10 @@ function Game({ data }: { data: GameData }) {
       screen = <ProgressScreen />;
       break;
     case 'arena':
-      screen = <ArenaHost />;
+      screen = <ArenaHost key="arena" />;
+      break;
+    case 'lab':
+      screen = <ArenaHost key="lab" lab />;
       break;
     default:
       screen = <HomeScreen />;

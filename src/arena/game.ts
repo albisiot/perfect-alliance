@@ -4,14 +4,15 @@ import type { Card } from './boons';
 import { Controls } from './controls';
 import type { Assets } from './figures';
 import { auto, detailFor, gearUp, type Gear } from './cinema2/gear';
-import { isCinema2, LADDER, type Graphics, type Options as Tweaks } from './graphics';
+import { GRAPHICS_NAMES, isCinema2, LADDER, type Graphics, type Options as Tweaks } from './graphics';
 import type { Keys } from './keys';
+import type { Lab } from './lab';
 import { MISSIONS, type MissionId } from './missions';
 import { Stage } from './stage';
 import { pathsOf, skyOf } from './terrain';
 import { taskOf, type Task } from './task';
 import { SPECIALISTS } from './troops';
-import { activeHero, alive, boss, cooldownOf, createWorld, ended, step, STEP, type Teammate, type World } from './world';
+import { activeHero, alive, boss, cooldownOf, createWorld, ended, NO_INPUT, step, STEP, type Teammate, type World } from './world';
 
 /** Ciò che serve ai riquadri sullo schermo; cambia una decina di volte al secondo. */
 export type Hud = {
@@ -93,6 +94,8 @@ type Options = {
   /** Voci della grafica forzate dal giocatore, e ciò che serve a Cinema 2.0, già scaricato. */
   tweaks?: Tweaks;
   gear?: Gear | null;
+  /** Solo nel Graphics Lab. */
+  lab?: Lab;
   onHud: (hud: Hud) => void;
   onPause: () => void;
 };
@@ -109,6 +112,7 @@ export class ArenaGame {
   private turn = 0;
   private graphics: Graphics;
   private lost = 0;
+  private over = false;
   private frame = 0;
   private last = 0;
   private debt = 0;
@@ -142,7 +146,8 @@ export class ArenaGame {
       // Se la Cinema 2.0 non si è potuta scaricare, si disegna con la prima.
       const stage = new Stage(canvas, this.o.numbers, this.o.assets, this.o.calm, this.world, this.gear || !isCinema2(graphics) ? graphics : 'one', this.gear);
       stage.prepare(this.world);
-      canvas.addEventListener('webglcontextlost', () => this.stage === stage && this.recover());
+      this.o.lab?.dress(stage);
+      canvas.addEventListener('webglcontextlost', () => this.stage === stage && void this.recover());
       return stage;
     } catch (e) {
       if (!this.gear) throw e;
@@ -152,10 +157,14 @@ export class ArenaGame {
   }
 
   /** Il dispositivo si è ripreso la scheda grafica, di solito per la memoria: si riparte, più leggeri se la qualità è automatica. */
-  private recover() {
-    if (this.lost++ > 2) return;
+  private async recover() {
+    if (this.over || this.lost++ > 2) return;
+    const turn = ++this.turn;
     if (this.graphics === 'auto') auto.step = Math.min(LADDER.length - 1, Math.max(0, auto.step) + 2);
-    if (this.gear) this.gear = { ...this.gear, detail: detailFor(this.graphics, this.gear.options) };
+    // Le immagini erano sulla scheda grafica: si riaprono da quelle già scaricate.
+    const gear = this.gear && (await gearUp(this.graphics, this.gear.options, this.world.mission));
+    if (turn !== this.turn) return;
+    this.gear = gear;
     this.stage.dispose();
     this.stage = this.mount(this.graphics);
   }
@@ -194,12 +203,15 @@ export class ArenaGame {
 
   /** Avanza di `dt` secondi e disegna. */
   advance(dt: number) {
+    this.o.lab?.fly(dt, this.controls.thumb.move);
     if (!this.paused) {
       this.debt += dt;
       while (this.debt >= STEP) {
         this.debt -= STEP;
         this.stage.remember(this.world);
-        step(this.world, this.controls.read());
+        this.o.lab?.before(this.world);
+        // Con la telecamera libera i comandi muovono quella.
+        step(this.world, this.o.lab?.eye ? NO_INPUT : this.controls.read());
         for (const e of this.world.events.splice(0)) this.stage.show(this.world, e);
       }
     }
@@ -207,11 +219,29 @@ export class ArenaGame {
     this.hudAt += dt;
     if (this.hudAt > 0.09 || (ended(this.world) && this.hudAt > 0)) {
       this.hudAt = 0;
-      this.o.onHud(hudOf(this.world, Math.round(1 / Math.max(0.001, this.pace))));
+      this.o.onHud(hudOf(this.world, this.fps));
     }
   }
 
+  get fps() {
+    return Math.round(1 / Math.max(0.001, this.pace));
+  }
+  /** La qualità che si sta davvero disegnando: con l'Automatica cambia da sola. */
+  get quality() {
+    if (!isCinema2(this.graphics)) return GRAPHICS_NAMES[this.graphics];
+    if (!this.gear) return `${GRAPHICS_NAMES.one} (la 2.0 non si è caricata)`;
+    if (this.graphics !== 'auto') return GRAPHICS_NAMES[this.graphics];
+    const { quality, scale } = LADDER[auto.step];
+    return `${GRAPHICS_NAMES[quality]}, ${Math.round(scale * 100)}%`;
+  }
+  /** Immagine del fotogramma di adesso. */
+  capture(): Promise<Blob | null> {
+    this.stage.render(this.world, 0, true, this.debt / STEP);
+    return this.stage.shot();
+  }
+
   dispose() {
+    this.over = true;
     this.turn++;
     cancelAnimationFrame(this.frame);
     this.observer.disconnect();

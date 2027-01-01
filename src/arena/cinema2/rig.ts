@@ -244,7 +244,7 @@ export class Cinema2 {
     this.renderer.shadowMap.needsUpdate = true;
     this.work.density(d.green);
     for (const { points, full } of this.dust) points.geometry.setDrawRange(0, Math.round(full * d.dust));
-    for (const p of this.puffs) p.visible = d.air;
+    this.air(this.airy);
     this.shared.uEnvInfo.value.w = d.mirror ? (this.scenery.mirror ?? 1) : 0.25;
     if (this.post.scene.samples !== d.samples) {
       this.post.scene.dispose();
@@ -256,6 +256,7 @@ export class Cinema2 {
   }
 
   private focusing = false;
+  private airy = true;
   private effects() {
     const { detail: d, scenery: s } = this;
     this.post.set({ bloom: d.bloom, ao: d.ao, rays: d.air && d.ao && !!s.rays, blur: d.blur, heat: d.air && !!s.heat, focus: this.focusing, mirror: d.mirror === 2 }, d.scale < 0.96);
@@ -342,10 +343,16 @@ export class Cinema2 {
         #include <opaque_fragment>`);
   };
 
+  /** Misura dell'immagine disegnata. */
+  get drawn(): { width: number; height: number } {
+    return this.post.scene;
+  }
+
   /** Mostra o nasconde l'atmosfera (Graphics Lab). */
   air(on: boolean) {
+    this.airy = on;
     for (const { points } of this.dust) points.visible = on;
-    for (const p of this.puffs) p.visible = on;
+    for (const p of this.puffs) p.visible = on && this.detail.air;
   }
 
   /** Byte stimati sulla scheda grafica: texture, immagini di lavoro, ombre, superfici. */

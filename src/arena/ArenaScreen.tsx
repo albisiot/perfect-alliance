@@ -19,15 +19,16 @@ import { useGame } from '../ui/context';
 import { clock, roleName, tagLabel } from '../ui/format';
 import './arena.css';
 import { describeCard, type Card } from './boons';
-import { gearUp, type Gear } from './cinema2/gear';
-import type { CastSlot, Controls } from './controls';
+import { gearUp, warm, type Gear } from './cinema2/gear';
+import type { CastSlot } from './controls';
 import { disposeFigures, loadAssets, type Assets } from './figures';
 import { ArenaGame, type Hud } from './game';
-import { GRAPHICS, GRAPHICS_NAMES, isCinema2, loadGraphics, loadOptions, saveGraphics, type Graphics } from './graphics';
+import { isCinema2, loadGraphics, loadOptions, saveGraphics, saveOptions, type Graphics, type Options } from './graphics';
+import { GraphicsPanel } from './GraphicsPanel';
 import { arenaHero, BOSS_ID, DEMO_TEAM, fearedOf, type ArenaHero } from './kits';
 import { labelOf, loadKeys, saveKeys, signalsOf, type Action, type Keys } from './keys';
 import { PadSetup } from './PadSetup';
-import { bindTouches, STICK, touchFirst } from './touch';
+import { Stick, useTouch } from './Stick';
 import { countedWaves, isDuel, MISSIONS, MISSION_IDS, type Mission, type MissionId } from './missions';
 import { crewOf, SPECIALISTS } from './troops';
 import { CARD_DELAY, EDGE, lockedSlot } from './world';
@@ -96,6 +97,9 @@ export default function ArenaScreen() {
       disposeFigures();
     };
   }, []);
+
+  // Il luogo della missione scelta arriva mentre si guardano gli eroi.
+  useEffect(() => void warm(loadGraphics(browserStorage()), loadOptions(browserStorage()), mission), [mission]);
 
   if (match && assets) {
     return (
@@ -320,18 +324,6 @@ function Foes({ foes, chosen, onChoose, team }: { foes: Rematch[]; chosen: Missi
   );
 }
 
-/** Comandi a tocco: subito su telefoni e tablet, altrove dal primo tocco. Una volta comparsi non spariscono più. */
-function useTouch() {
-  const [touch, setTouch] = useState(touchFirst);
-  useEffect(() => {
-    if (touch) return;
-    const on = () => setTouch(true);
-    window.addEventListener('touchstart', on, { passive: true });
-    return () => window.removeEventListener('touchstart', on);
-  }, [touch]);
-  return touch;
-}
-
 function Help({ keys }: { keys: Keys }) {
   const chosen = Object.keys(keys).length > 0;
   return (
@@ -392,7 +384,7 @@ function Fight({ assets, team, mission, bossName, mode, twist, seed, exitLabel, 
   const [hud, setHud] = useState<Hud | null>(null);
   /** Cinema o Classica, ricordata su questo dispositivo (D-107): si cambia anche a metà partita. */
   const [graphics, setGraphics] = useState(() => loadGraphics(browserStorage()));
-  const [tweaks] = useState(() => loadOptions(browserStorage()));
+  const [tweaks, setTweaks] = useState(() => loadOptions(browserStorage()));
   const [paused, setPaused] = useState(false);
   const [setup, setSetup] = useState(false);
   const over = hud?.phase === 'won' || hud?.phase === 'lost';
@@ -468,10 +460,12 @@ function Fight({ assets, team, mission, bossName, mode, twist, seed, exitLabel, 
     if (!setup) focusPanel(document.querySelector('.arena-panel'));
   }, [keys, setup]);
 
-  const changeGraphics = (next: Graphics) => {
+  const changeGraphics = (next: Graphics, options: Options) => {
     setGraphics(next);
+    setTweaks(options);
     saveGraphics(browserStorage(), next);
-    void game.current?.setGraphics(next, tweaks);
+    saveOptions(browserStorage(), options);
+    void game.current?.setGraphics(next, options);
   };
 
   const controls = () => game.current?.controls;
@@ -496,6 +490,7 @@ function Fight({ assets, team, mission, bossName, mode, twist, seed, exitLabel, 
         }}
       />
       <div ref={numbers} className="arena-numbers" aria-hidden="true" />
+      {tweaks.meter && hud && <p className="arena-fps">{hud.fps} al secondo</p>}
       {hud && game.current && <Stick controls={game.current.controls} />}
 
       {!hud && (
@@ -634,14 +629,7 @@ function Fight({ assets, team, mission, bossName, mode, twist, seed, exitLabel, 
                   </section>
                 )}
                 {!over && (
-                  <div className="arena-graphics" role="group" aria-labelledby="arena-graphics">
-                    <span id="arena-graphics">Grafica</span>
-                    {GRAPHICS.map((g) => (
-                      <button key={g} type="button" className="btn" aria-pressed={g === graphics} onClick={() => changeGraphics(g)}>
-                        {GRAPHICS_NAMES[g]}
-                      </button>
-                    ))}
-                  </div>
+                  <GraphicsPanel graphics={graphics} options={tweaks} onGraphics={(g) => changeGraphics(g, tweaks)} onOptions={(o) => changeGraphics(graphics, o)} />
                 )}
                 <div className="actions">
                   {!over && (
@@ -815,33 +803,3 @@ function Bar({ className, value }: { className: string; value: number }) {
   );
 }
 
-/** Levetta per il telefono: nasce dove si appoggia il pollice, nella metà sinistra dello schermo, e lo segue. */
-function Stick({ controls }: { controls: Controls }) {
-  const zone = useRef<HTMLDivElement>(null);
-  const base = useRef<HTMLSpanElement>(null);
-  const knob = useRef<HTMLSpanElement>(null);
-  // Si disegna senza passare da Preact: il dito può muoversi 120 volte al secondo.
-  useEffect(() => {
-    const { thumb } = controls;
-    const area = zone.current!;
-    thumb.draw = () => {
-      const held = thumb.base;
-      const { left, top } = area.getBoundingClientRect();
-      base.current!.classList.toggle('is-held', !!held);
-      base.current!.style.translate = held ? `${held.x - left}px ${held.y - top}px` : '';
-      knob.current!.style.translate = `${thumb.move.x * STICK}px ${thumb.move.z * STICK}px`;
-    };
-    const unbind = bindTouches(area.parentElement!, area, controls);
-    return () => {
-      unbind();
-      thumb.draw = () => {};
-    };
-  }, [controls]);
-  return (
-    <div ref={zone} className="arena-stick" aria-hidden="true">
-      <span ref={base} className="arena-stick-base">
-        <span ref={knob} className="arena-stick-knob" />
-      </span>
-    </div>
-  );
-}

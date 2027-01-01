@@ -1,33 +1,35 @@
 // @vitest-environment happy-dom
 // @vitest-environment-options {"url": "http://localhost/?dev"}
 /** «Configura controller» (D-103) e scelta della grafica (D-107), usate come farebbe una persona. Il combattimento è finto. */
-import { act, fireEvent, screen, within } from '@testing-library/preact';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ArenaGame, Hud } from '../src/arena/game.ts';
-import { GRAPHICS_STORAGE, type Graphics } from '../src/arena/graphics.ts';
+import { GRAPHICS_STORAGE, OPTIONS_STORAGE, type Graphics, type Options as Tweaks } from '../src/arena/graphics.ts';
 import { ACTIONS, ACTION_NAMES, KEYS_STORAGE, type Keys } from '../src/arena/keys.ts';
 import { openGame, reloadGame, resetBrowser, type User } from './ui-helpers.tsx';
 
 type Options = ConstructorParameters<typeof ArenaGame>[0];
-const fights: { options: Options; controls: { keys?: Keys; muted?: boolean }; graphics: Graphics }[] = [];
+const fights: { options: Options; controls: { keys?: Keys; muted?: boolean }; graphics: Graphics; tweaks?: Tweaks }[] = [];
 
 vi.mock('../src/arena/figures.ts', async (original) => ({
   ...(await original<typeof import('../src/arena/figures.ts')>()),
   loadAssets: async () => ({ bodies: {}, rig: null, clips: new Map() }),
 }));
+vi.mock('../src/arena/cinema2/gear.ts', () => ({ gearUp: async () => null, warm: async () => {} }));
 vi.mock('../src/arena/game.ts', () => ({
   ArenaGame: class {
     controls: { thumb: unknown; releaseAttack: () => void; keys?: Keys; muted?: boolean } = { thumb: { move: { x: 0, z: 0 }, base: null, draw: () => {} }, releaseAttack() {} };
-    private readonly fight;
+    private readonly fight: (typeof fights)[number];
+    stage = { view: () => null, relight() {}, stats: () => ({ moods: [] }) };
     constructor(options: Options) {
-      this.fight = { options, controls: this.controls, graphics: options.graphics };
+      this.fight = { options, controls: this.controls, graphics: options.graphics, tweaks: options.tweaks };
       fights.push(this.fight);
-      const hud: Hud = { phase: 'fight', wave: 1, enemies: 3, time: 5, kos: 0, active: 0, heroes: options.team.map(() => ({ hp: 100, max: 100, dead: false })), moves: [0, 1, 2, 3].map(() => ({ left: 0, wait: 5, plus: false })), charge: 0, boss: null, special: null, notice: null, left: null, late: false, locked: null, task: null, cardsDue: false, offer: [], boons: [] };
+      const hud: Hud = { phase: 'fight', wave: 1, enemies: 3, time: 5, kos: 0, active: 0, heroes: options.team.map(() => ({ hp: 100, max: 100, dead: false })), moves: [0, 1, 2, 3].map(() => ({ left: 0, wait: 5, plus: false })), charge: 0, boss: null, special: null, notice: null, left: null, late: false, locked: null, task: null, fps: 57, cardsDue: false, offer: [], boons: [] };
       options.onHud(hud);
     }
     setPaused() {}
-    setGraphics(graphics: Graphics) {
-      this.fight.graphics = graphics;
+    async setGraphics(graphics: Graphics, tweaks: Tweaks) {
+      Object.assign(this.fight, { graphics, tweaks });
     }
     dispose() {}
   },
@@ -37,6 +39,7 @@ beforeEach(() => {
   resetBrowser();
   localStorage.removeItem(KEYS_STORAGE);
   localStorage.removeItem(GRAPHICS_STORAGE);
+  localStorage.removeItem(OPTIONS_STORAGE);
   fights.length = 0;
 });
 afterEach(() => {
@@ -176,37 +179,90 @@ describe('configura controller', () => {
 });
 
 describe('grafica dell\'arena', () => {
-  const choice = (name: string) => within(screen.getByRole('dialog', { name: 'Pausa' })).getByRole('button', { name });
+  const pause = () => screen.getByRole('dialog', { name: 'Pausa' });
+  const choice = (name: string) => within(pause()).getByRole('button', { name });
+  const start = async (user: User) => {
+    const n = fights.length;
+    await user.click(screen.getByRole('button', { name: 'Inizia con Voltaria' }));
+    await waitFor(() => expect(fights).toHaveLength(n + 1));
+  };
 
-  it('dalla pausa si passa da Cinema a Classica a metà partita, e la scelta resta per le volte dopo', async () => {
+  it('dalla pausa si cambia modalità a metà partita, e la scelta resta per le volte dopo', async () => {
     const user = openGame();
     await enter(user);
-    await user.click(screen.getByRole('button', { name: 'Inizia con Voltaria' }));
-    expect(fights[0].graphics).toBe('cinema');
+    await start(user);
+    expect(fights[0].graphics).toBe('auto');
     act(() => fights[0].options.onPause());
-    expect(choice('Cinema').getAttribute('aria-pressed')).toBe('true');
+    expect(choice('Automatica').getAttribute('aria-pressed')).toBe('true');
     await user.click(choice('Classica'));
     expect(fights).toHaveLength(1);
     expect(fights[0].graphics).toBe('classic');
     expect(choice('Classica').getAttribute('aria-pressed')).toBe('true');
-    expect(choice('Cinema').getAttribute('aria-pressed')).toBe('false');
+    expect(choice('Automatica').getAttribute('aria-pressed')).toBe('false');
     expect(localStorage.getItem(GRAPHICS_STORAGE)).toBe('classic');
+    // Con la Classica non c'è altro da regolare, e la 1.0 non si offre a chi gioca.
+    expect(within(pause()).queryByLabelText('Ombre')).toBeNull();
+    expect(within(pause()).queryByRole('button', { name: 'Cinema 1.0' })).toBeNull();
     const again = reloadGame();
     await enter(again);
-    await again.click(screen.getByRole('button', { name: 'Inizia con Voltaria' }));
+    await start(again);
     expect(fights[1].options.graphics).toBe('classic');
+  });
+
+  it('una voce sola si cambia, si conta e si rimette a posto', async () => {
+    const user = openGame();
+    await enter(user);
+    await start(user);
+    act(() => fights[0].options.onPause());
+    await user.click(choice('Cinema media'));
+    await user.selectOptions(within(pause()).getByLabelText('Ombre'), 'No');
+    expect(fights[0]).toMatchObject({ graphics: 'medium', tweaks: { shadow: 'off' } });
+    expect(JSON.parse(localStorage.getItem(OPTIONS_STORAGE)!)).toEqual({ shadow: 'off' });
+    expect(pause().textContent).toContain('Regola ogni voce (1 cambiata)');
+    await user.click(choice('Torna alla modalità scelta'));
+    expect(fights[0].tweaks).toEqual({});
+  });
+
+  it('chi mostra i fotogrammi li vede in campo', async () => {
+    localStorage.setItem(OPTIONS_STORAGE, '{"meter":"on"}');
+    const user = openGame();
+    await enter(user);
+    await start(user);
+    expect(screen.getByText('57 al secondo')).toBeTruthy();
   });
 
   it('dalle impostazioni della home vale per la partita che si apre', async () => {
     const user = openGame();
     await user.click(screen.getByRole('button', { name: 'Impostazioni' }));
-    const select = screen.getByLabelText<HTMLSelectElement>("Grafica dell'arena");
-    expect(select.value).toBe('cinema');
-    await user.selectOptions(select, 'Classica');
-    expect(localStorage.getItem(GRAPHICS_STORAGE)).toBe('classic');
+    expect(screen.getByRole('button', { name: 'Automatica' }).getAttribute('aria-pressed')).toBe('true');
+    await user.click(screen.getByRole('button', { name: 'Cinema bassa' }));
+    await user.selectOptions(screen.getByLabelText('Limite di fotogrammi'), '30 al secondo');
+    expect(localStorage.getItem(GRAPHICS_STORAGE)).toBe('low');
     await user.click(screen.getByRole('button', { name: 'Chiudi' }));
     await enter(user);
-    await user.click(screen.getByRole('button', { name: 'Inizia con Voltaria' }));
-    expect(fights[0].options.graphics).toBe('classic');
+    await start(user);
+    expect(fights[0].options).toMatchObject({ graphics: 'low', tweaks: { fps: '30' } });
+  });
+
+  it('il Graphics Lab prova luoghi, eroi e grafica senza toccare niente di salvato', async () => {
+    const user = openGame();
+    const before = JSON.stringify({ ...localStorage });
+    await user.click(screen.getByRole('button', { name: 'Graphics Lab' }));
+    await screen.findByLabelText('Luogo e missione', undefined, { timeout: 5000 });
+    await waitFor(() => expect(fights).toHaveLength(1));
+    expect(fights[0].options).toMatchObject({ mission: 'deliver', seed: 'lab' });
+    expect(fights[0].options.lab!.foes).toBe(false);
+    await user.click(screen.getByLabelText('Nemici'));
+    expect(fights[0].options.lab!.foes).toBe(true);
+    await user.click(screen.getByRole('button', { name: 'Cinema 1.0' }));
+    await waitFor(() => expect(fights[0].graphics).toBe('one'));
+    await user.selectOptions(screen.getByLabelText('Luogo e missione'), 'boss');
+    await waitFor(() => expect(fights).toHaveLength(2));
+    await user.selectOptions(screen.getByLabelText('Eroe'), 'Lucerna');
+    await waitFor(() => expect(fights).toHaveLength(3));
+    expect(fights[2].options).toMatchObject({ mission: 'boss', graphics: 'one' });
+    expect(fights[2].options.team).toHaveLength(5);
+    await user.click(screen.getByRole('button', { name: 'Torna alla home' }));
+    expect(JSON.stringify({ ...localStorage })).toBe(before);
   });
 });

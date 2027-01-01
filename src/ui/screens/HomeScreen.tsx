@@ -3,7 +3,8 @@ import { useState } from 'preact/hooks';
 import { bestKey, browserStorage, dailyAttemptNumber, dailyAttemptsLeft, dailyDay } from '../../application/persistence';
 import { streakNow } from '../../application/progress';
 import { dayLabel } from '../../application/selectors';
-import { GRAPHICS, GRAPHICS_NAMES, loadGraphics, saveGraphics, type Graphics } from '../../arena/graphics';
+import { loadGraphics, loadOptions, saveGraphics, saveOptions } from '../../arena/graphics';
+import { GraphicsPanel } from '../../arena/GraphicsPanel';
 import { getHero } from '../../domain/catalog';
 import { dailyDayOfSeed, dailyMode, utcDay, type GameModeDefinition } from '../../domain/modes';
 import { Modal } from '../components/Modal';
@@ -144,6 +145,9 @@ export function HomeScreen() {
                 <p className="small daily-status">Prototipo: guida {finished ? 'la squadra della tua ultima partita' : 'cinque eroi'} in otto missioni: scappa dalla lava, scorta uno scuolabus, conquista il luna park e altre cinque.</p>
                 <button type="button" className="btn" onClick={() => dispatch({ type: 'NAVIGATE', screen: 'arena' })}>
                   Entra nell'arena
+                </button>
+                <button type="button" className="btn btn-ghost" onClick={() => dispatch({ type: 'NAVIGATE', screen: 'lab' })}>
+                  Graphics Lab
                 </button>
               </section>
             )}
@@ -350,6 +354,7 @@ function Settings() {
   const { data, save, resetAll, reducedMotion, setReducedMotion } = useGame();
   const [confirmReset, setConfirmReset] = useState(false);
   const [graphics, setGraphics] = useState(() => loadGraphics(browserStorage()));
+  const [options, setOptions] = useState(() => loadOptions(browserStorage()));
   return (
     <div className="settings">
       <div className="field">
@@ -361,24 +366,18 @@ function Settings() {
         </select>
       </div>
       {FEATURES.arena && (
-        <div className="field">
-          <label htmlFor="graphics-select">Grafica dell'arena</label>
-          <select
-            id="graphics-select"
-            value={graphics}
-            onChange={(e) => {
-              const next = e.currentTarget.value as Graphics;
-              saveGraphics(browserStorage(), next);
-              setGraphics(next);
-            }}
-          >
-            {GRAPHICS.map((g) => (
-              <option key={g} value={g}>
-                {GRAPHICS_NAMES[g]}
-              </option>
-            ))}
-          </select>
-        </div>
+        <GraphicsPanel
+          graphics={graphics}
+          options={options}
+          onGraphics={(g) => {
+            saveGraphics(browserStorage(), g);
+            setGraphics(g);
+          }}
+          onOptions={(o) => {
+            saveOptions(browserStorage(), o);
+            setOptions(o);
+          }}
+        />
       )}
       {!confirmReset ? (
         <button type="button" className="btn btn-danger" onClick={() => setConfirmReset(true)}>

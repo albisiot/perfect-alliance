@@ -177,6 +177,7 @@ export class Post {
       uniform mat4 uBack;
       uniform float uTime, uHeat, uFocus;
       varying vec2 vUv;
+      float tone(vec3 c) { float l = dot(c, vec3(.3, .59, .11)); return l / (1. + l); }
       vec3 film(vec3 c) {
         // ACES, nella versione di Stephen Hill che usa anche three.js.
         c *= uLook.x / .6;
@@ -197,7 +198,21 @@ export class Post {
           }
         #endif
         vec3 c = texture2D(uColor, uv).rgb;
-        #ifdef SHARP
+        #ifdef EDGE
+          {
+            // Senza campioni in più sui bordi, le scalette si sfumano qui: si cerca da che parte va il bordo e si media lungo quello (FXAA).
+            float mid = tone(c), nw = tone(texture2D(uColor, uv + vec2(-uPx.x, uPx.y)).rgb), ne = tone(texture2D(uColor, uv + uPx).rgb), sw = tone(texture2D(uColor, uv - uPx).rgb), se = tone(texture2D(uColor, uv + vec2(uPx.x, -uPx.y)).rgb);
+            float low = min(mid, min(min(nw, ne), min(sw, se))), high = max(mid, max(max(nw, ne), max(sw, se)));
+            if (high - low > max(.02, high * .1)) {
+              vec2 go = vec2(sw + se - nw - ne, nw + sw - ne - se);
+              go = clamp(go / (min(abs(go.x), abs(go.y)) + max((nw + ne + sw + se) * .03, .008)), -6., 6.) * uPx;
+              vec3 a = (texture2D(uColor, uv - go * .1667).rgb + texture2D(uColor, uv + go * .1667).rgb) * .5;
+              vec3 b = a * .5 + (texture2D(uColor, uv - go * .5).rgb + texture2D(uColor, uv + go * .5).rgb) * .25;
+              float t = tone(b);
+              c = t < low || t > high ? a : b;
+            }
+          }
+        #elif defined(SHARP)
           vec3 a = texture2D(uColor, uv + vec2(uPx.x, 0.)).rgb, b = texture2D(uColor, uv - vec2(uPx.x, 0.)).rgb, d = texture2D(uColor, uv + vec2(0., uPx.y)).rgb, e = texture2D(uColor, uv - vec2(0., uPx.y)).rgb;
           vec3 low = min(c, min(min(a, b), min(d, e))), high = max(c, max(max(a, b), max(d, e)));
           c = clamp(c + (c * 4. - a - b - d - e) * .16, low, high);
@@ -273,7 +288,7 @@ export class Post {
   /** `sharp`: si disegna a meno della misura dello schermo, quindi si ridà un po' di contrasto ai bordi. */
   set(e: Effects, sharp: boolean) {
     this.effects = e;
-    const on: [string, boolean][] = [['BLOOM', e.bloom], ['AO', e.ao], ['RAYS', e.rays], ['BLUR', e.blur], ['HEAT', e.heat], ['FOCUS', e.focus], ['SHARP', sharp]];
+    const on: [string, boolean][] = [['BLOOM', e.bloom], ['AO', e.ao], ['RAYS', e.rays], ['BLUR', e.blur], ['HEAT', e.heat], ['FOCUS', e.focus], ['SHARP', sharp], ['EDGE', !this.scene.samples]];
     const defines = Object.fromEntries(on.filter(([, v]) => v).map(([k]) => [k, '']));
     if (Object.keys(defines).join() === Object.keys(this.final.defines ?? {}).join()) return;
     this.final.defines = defines;

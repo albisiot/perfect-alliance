@@ -39,6 +39,16 @@ export function stepDetail(step: number, options: Options): Detail {
   return { ...detail, scale: options.scale ? detail.scale : scale };
 }
 
+/** Comincia a scaricare il luogo mentre si sceglie con chi giocare; se non ci riesce ci si riprova all'inizio della partita. */
+export async function warm(graphics: Graphics, options: Options, mission: MissionId) {
+  if (!isCinema2(graphics)) return;
+  try {
+    await (await import('./rig')).warmKit(MISSIONS[mission], detailFor(graphics, options).textures);
+  } catch {
+    /* ci si riprova */
+  }
+}
+
 /** Scarica ciò che serve, o riusa ciò che c'è in `now`. `null`: si disegna senza Cinema 2.0. */
 export async function gearUp(graphics: Graphics, options: Options, mission: MissionId, now?: Gear | null): Promise<Gear | null> {
   if (!isCinema2(graphics)) return null;

@@ -8,6 +8,7 @@ import { act, cleanup, render, screen, within } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SUPERBOSSES } from '../src/arena/foes.ts';
 import type { ArenaGame, Hud } from '../src/arena/game.ts';
+import { GRAPHICS_STORAGE } from '../src/arena/graphics.ts';
 import { fearedOf } from '../src/arena/kits.ts';
 import type { MissionId } from '../src/arena/missions.ts';
 import { getHero } from '../src/domain/catalog.ts';
@@ -45,6 +46,8 @@ vi.mock('../src/arena/game.ts', () => ({
 
 beforeEach(() => {
   resetBrowser();
+  // Con la Classica il combattimento si apre subito: qui la grafica non c'entra.
+  localStorage.setItem(GRAPHICS_STORAGE, 'classic');
   fights.length = 0;
 });
 afterEach(resetBrowser);
