@@ -232,18 +232,29 @@ const FLOOR_FRAGMENT = /* glsl */ `
   uniform mat4 uLastView;
   uniform float uLastOn;
   vec4 onScreen(vec3 P, vec3 r, float rough) {
-    float t = .22 * (.7 + .6 * dither());
+    float t = .2 * (.75 + .5 * dither()), last = 0.;
     for (int i = 0; i < 16; i++) {
       vec4 q = uLastView * vec4(P + r * t, 1.);
       if (q.w < .2) break;
       vec2 uv = q.xy / q.w * .5 + .5;
       if (uv.x < 0. || uv.x > 1. || uv.y > 1. || uv.y < 0.) break;
-      vec4 seen = textureLod(uLast, uv, 0.);
-      float gap = q.w - seen.a;
-      if (gap > 0. && gap < .25 + t * .32) {
-        vec2 edge = smoothstep(.0, .12, uv) * smoothstep(1., .88, uv);
-        return vec4(min(seen.rgb, vec3(12.)), edge.x * edge.y * smoothstep(.42, .25, rough));
+      float gap = q.w - textureLod(uLast, uv, 0.).a;
+      if (gap > 0.) {
+        // Passato dietro qualcosa: si torna indietro fino al punto esatto.
+        float a = last, b = t;
+        for (int j = 0; j < 4; j++) {
+          float mid = (a + b) * .5;
+          q = uLastView * vec4(P + r * mid, 1.);
+          uv = q.xy / q.w * .5 + .5;
+          gap = q.w - textureLod(uLast, uv, 0.).a;
+          if (gap > 0.) b = mid; else a = mid;
+        }
+        if (gap < .2 + b * .1) {
+          vec2 edge = smoothstep(.0, .12, uv) * smoothstep(1., .88, uv);
+          return vec4(min(textureLod(uLast, uv, 0.).rgb, vec3(12.)), edge.x * edge.y * smoothstep(.42, .25, rough));
+        }
       }
+      last = t;
       t *= 1.34;
     }
     return vec4(0.);
@@ -282,7 +293,8 @@ const FLOOR_FRAGMENT = /* glsl */ `
     m *= 1. - wet * uWet.z;
     #ifdef RIPPLE
       vec2 w = vec2(texture2D(uNoise, vWorld.xz * .35 + uTime * .05).g, texture2D(uNoise, vWorld.zx * .35 - uTime * .04).g) - .5;
-      m += w * wet * .06;
+      // Lontano le increspature sono più piccole di un pixel: svaniscono invece di sfarfallare.
+      m += w * wet * .05 * smoothstep(.16, .02, fwidth(vWorld.z));
     #endif
     n = normalize(vec3(m.x, 1., -m.y));
     s.n = n;

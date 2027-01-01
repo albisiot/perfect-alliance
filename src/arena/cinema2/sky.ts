@@ -100,11 +100,13 @@ export class Sky {
               float turn = atan(dot(d, side), dot(d, cross(side, uSunView)));
               float ray = texture2D(uNoise, vec2(turn * .1592 * 3., uTime * .004)).g;
               c += uDisc * smoothstep(.98, 1.03, far) * (.9 * exp(-(far - 1.) * 9.) + .25 * ray * exp(-(far - 1.) * 2.2));
-              c *= 1. - disc * .97;
             #else
               c += uDisc * disc;
             #endif
             c += uGlow * (pow(facing, 7.) * .22 + pow(facing, 60.) * .5 + pow(facing, 600.) * 1.1);
+            #ifdef ECLIPSE
+              c = mix(c, uZenith * .35, disc * .96);
+            #endif
           #endif
           #ifdef AURORA
             {
@@ -133,6 +135,10 @@ export class Sky {
               #ifdef STORM
                 float bolt = step(.985, fract(sin(floor(uTime * 7.) * 12.9898) * 43758.5)) * step(.6, fract(uTime * .13));
                 tone += uLit * bolt * uStorm * smoothstep(.35, 0., abs(around - (fract(sin(floor(uTime * .6) * 7.7) * 91.) - .5) * .5)) * n;
+              #endif
+              #ifdef ECLIPSE
+                // Davanti al disco nero passano solo veli sottili.
+                a *= 1. - disc * .8;
               #endif
               c = mix(c, tone, a * .96);
             }

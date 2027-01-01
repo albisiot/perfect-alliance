@@ -9,8 +9,8 @@ import type { Workshop } from './workshop';
 
 // --- Insegne ---------------------------------------------------------------------------------------------------------
 
-/** `flicker`: 0 fissa, 1 al neon che ogni tanto cede, 2 schermo con righe, 3 ologramma, 4 scorre di lato, 5 lampadine che si rincorrono. */
-export type Sign = { at: Triple; turn?: number; tilt?: Triple; w: number; h: number; power?: number; flicker?: 0 | 1 | 2 | 3 | 4 | 5; tint?: number };
+/** `flicker`: 0 fissa, 1 al neon che ogni tanto cede, 2 schermo con righe, 3 ologramma, 4 scorre di lato, 5 lampadine che si rincorrono, 6 lampeggia piano come le luci degli aerei. */
+export type Sign = { at: Triple; turn?: number; tilt?: Triple; w: number; h: number; power?: number; flicker?: 0 | 1 | 2 | 3 | 4 | 5 | 6; tint?: number };
 /** Immagine divisa in caselle: ognuna si disegna una volta e si può appendere quante volte si vuole. */
 export class Signs {
   private readonly canvas = document.createElement('canvas');
@@ -141,8 +141,9 @@ export class Signs {
           if (kind == 2) { k = .82 + .18 * sin(vUv.y * 220.); veil = .85; }
           if (kind == 3) k = (.7 + .3 * sin(vUv.y * 120. - uTime * 9.)) * (.8 + .2 * beat) * (.75 + .5 * smoothstep(.06, 0., abs(fract(uTime * .22 + vLook.z) - vUv.y)));
           if (kind == 5) k = .35 + .9 * step(.5, fract((p.x + p.y) * 6. - uTime * 1.1));
+          if (kind == 6) k = .12 + pow(max(0., sin(uTime * 2.1 + vLook.z * 50.)), 9.) * 1.6;
           float show = max(max(c.r, c.g), c.b);
-          float a = max(veil, kind == 3 ? 0. : show * .9) * vShown;
+          float a = max(veil, kind == 3 || kind == 6 ? 0. : show * .9) * vShown;
           vec3 haze;
           float air = airOf(vWorld, haze);
           vec3 light = c * vTint * vLook.x * k * vShown * (1. - air * .75) + haze * air * a;
@@ -201,13 +202,14 @@ export class Facades {
     return this;
   }
 
-  finish(power = 2.2) {
+  /** `street`: il chiarore che sale dalle strade, alla quota `ground`. */
+  finish(power = 1.6, { street = 0x000000, glow = 1, ground = 0 } = {}) {
     if (!this.count) return;
     const g = new THREE.BufferGeometry();
     for (const [name, list, size] of [['position', this.pos, 3], ['normal', this.nor, 3], ['uv', this.uv, 2], ['aLook', this.look, 4], ['aGrid', this.grid, 2], ['aWall', this.wall, 3]] as const) g.setAttribute(name, new THREE.Float32BufferAttribute(list, size));
     const mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({
       lights: true,
-      uniforms: withLights(this.w.shared, { uPower: { value: power } }),
+      uniforms: withLights(this.w.shared, { uPower: { value: power }, uStreet: { value: new THREE.Color(street).multiplyScalar(glow) }, uStreetY: { value: ground } }),
       vertexShader: /* glsl */ `
         ${SHADOW_VERTEX_PARS}
         attribute vec4 aLook;
@@ -229,7 +231,8 @@ export class Facades {
         ${UNIFORMS}
         ${AIR}
         ${LIGHT}
-        uniform float uPower;
+        uniform float uPower, uStreetY;
+        uniform vec3 uStreet;
         varying vec3 vWorld, vNormal, vWall;
         varying vec2 vUv;
         flat varying vec4 vLook;
@@ -237,42 +240,72 @@ export class Facades {
         vec4 dice(vec2 p) { return fract(sin(vec4(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)), dot(p, vec2(419.2, 371.9)), dot(p, vec2(74.7, 246.1)))) * 43758.5453); }
         void main() {
           vec2 cell = floor(vUv), f = vUv - cell, px = fwidth(vUv);
-          float fine = smoothstep(.55, .2, max(px.x, px.y));
-          vec4 r = dice(cell + vLook.x);
-          float floorLit = dice(vec2(cell.y, vLook.x * 3.1)).x;
+          float fine = smoothstep(.5, .16, max(px.x, px.y));
+          vec4 r = dice(cell + vLook.x), q4 = dice(cell.yx * 1.7 + vLook.x * 2.3 + 5.);
+          vec4 level = dice(vec2(cell.y, vLook.x * 3.1));
           int style = int(vLook.z + .5);
-          // Bordo del muro intorno al vetro, secondo lo stile.
-          vec2 rim = style == 0 ? vec2(.17, .2) : style == 1 ? vec2(.02, .26) : style == 2 ? vec2(.2, .03) : vec2(.035, .045);
-          vec2 inside = smoothstep(rim - px, rim + px, f) * smoothstep(rim - px, rim + px, 1. - f);
-          float glass = mix((1. - rim.x * 2.) * (1. - rim.y * 2.), inside.x * inside.y, fine);
-          float on = step(1. - vLook.y * (.5 + floorLit), r.x);
+          // Bordo del muro intorno al vetro, secondo lo stile, e quanto il vetro sta in dentro.
+          vec4 rim = style == 0 ? vec4(.2, .2, .26, .16) : style == 1 ? vec4(.0, .0, .34, .12) : style == 2 ? vec4(.24, .24, .06, .02) : vec4(.03, .03, .05, .03);
+          float deep = style == 3 ? .03 : .16;
           vec3 V = normalize(cameraPosition - vWorld);
-          vec3 n = normalize(vNormal);
+          vec3 n = normalize(vNormal), along = vec3(n.z, 0., -n.x);
+          vec3 into = vec3(dot(-V, along) / vGrid.x, -V.y / vGrid.y, max(.03, dot(-V, -n)));
+          vec2 slide = into.xy / into.z;
+          // Fuori dalla cornice c'è muro; dentro si guarda il vetro incassato, e fra i due si vede lo spessore del muro.
+          vec2 lo = rim.xz, hi = 1. - rim.yw;
+          vec2 open = smoothstep(lo - px, lo + px, f) * smoothstep(-hi - px, -hi + px, -f);
+          vec2 g = f + slide * deep * fine;
+          vec2 held = smoothstep(lo - px, lo + px, g) * smoothstep(-hi - px, -hi + px, -g);
+          float hole = open.x * open.y, glass = hole * held.x * held.y, reveal = hole - glass;
+          vec2 pane = (g - lo) / (hi - lo);
+          float bars = style == 2 ? 1. : 2.;
+          float mull = max(smoothstep(.045, .02, abs(fract(pane.x * bars + .5) - .5) / bars * (hi.x - lo.x) * vGrid.x), style == 1 ? 0. : smoothstep(.04, .018, abs(pane.y - .3) * (hi.y - lo.y) * vGrid.y));
+          glass *= 1. - mull * fine;
+          float area = (hi.x - lo.x) * (hi.y - lo.y) * .86;
+          float window = mix(area, glass, fine);
+          // Interi piani di uffici accesi, appartamenti qua e là.
+          float office = step(.8, level.y), on = step(1. - vLook.y * (.45 + level.x * .9) - office * .5, r.x);
           // La stanza dietro il vetro: si cerca dove lo sguardo tocca pareti, soffitto e fondo.
-          vec3 along = vec3(n.z, 0., -n.x);
-          vec3 into = vec3(dot(-V, along) / vGrid.x, -V.y / vGrid.y, max(.02, dot(-V, -n)) / (vGrid.x * 1.4));
-          vec3 at = vec3(f, 0.);
-          vec3 t = (step(0., into) - at) / (into + sign(into) * 1e-4 + 1e-5);
-          t.z = 1. / into.z;
+          vec3 ray = vec3(slide, 1. / (vGrid.x * 1.5)), at = vec3(g, 0.);
+          vec3 t = (step(0., ray) - at) / (ray + sign(ray) * 1e-4 + 1e-5);
           float hit = min(t.x, min(t.y, t.z));
-          vec3 q = at + into * hit;
-          float back = step(t.z, min(t.x, t.y) + 1e-4);
-          float lampAt = exp(-length((q - vec3(.5, 1., .5)) * vec3(1., 1., .8)) * 1.7);
-          vec3 warm = mix(vec3(1., .62, .3), vec3(.55, .78, 1.), step(vLook.w, r.y));
-          warm = mix(warm, vec3(1., .35, .75), step(.94, r.z));
-          float stuff = mix(1., .45 + .55 * step(.5, dice(floor(q.xy * vec2(4., 3.)) + cell * 7.).x), back * step(q.y, .62));
-          float curtain = mix(1., .35, step(.72, r.w) * step(fract(r.w * 9.), f.y));
-          vec3 room = warm * (.16 + lampAt * 1.9) * stuff * curtain * (1. - q.z * .35);
-          room = mix(warm * .62, room, fine);
-          vec3 light = room * on * uPower;
+          vec3 q = at + ray * hit;
+          float back = step(t.z, min(t.x, t.y) + 1e-4), top = step(t.y, min(t.x, t.z)) * step(0., ray.y);
+          vec3 tone = mix(vec3(1., .56, .24), vec3(.5, .74, 1.), max(step(vLook.w, r.y), office * .8));
+          tone = mix(tone, vec3(1., .26, .66), step(.95, r.z));
+          float near = exp(-length((q - vec3(.5, .95, .45)) * vec3(1.1, 1., .9)) * 2.3);
+          float bulbs = top * smoothstep(.16, .1, abs(q.x - .5)) * step(.5, fract(q.z * 2.5)) * (.4 + office);
+          // Mobili e persone: sagome scure contro la parete di fondo.
+          vec4 thing = dice(floor(vec2(q.x * 4., 0.)) + cell * 7.);
+          float stuff = back * step(q.y, .18 + thing.x * .34) * step(.35, thing.y);
+          float head = back * step(.8, q4.x) * smoothstep(.01, 0., min(length((q.xy - vec2(.3 + q4.y * .4, .5)) * vec2(1.5, 1.)) - .07, max(abs(q.x - .3 - q4.y * .4) - .1, q.y - .42)));
+          vec3 wallpaper = mix(vec3(.9), vec3(.55 + q4.z * .4, .6, .7), back);
+          vec3 room = tone * wallpaper * (.09 + near * 2.1) * (1. - .78 * max(stuff, head)) + tone * bulbs * 3.;
+          // Tende chiare che filtrano la luce, oppure veneziane.
+          float cloth = step(.66, r.w) * step(1. - fract(r.w * 17.) * 1.2, pane.y);
+          room = mix(room, tone * (.34 + .16 * sin(g.x * 90.)), cloth * (1. - step(.9, r.w)));
+          room *= 1. - .7 * step(.9, r.w) * step(.45, fract(pane.y * 11.));
+          room = mix(tone * .42, room, fine);
+          float level2 = (.28 + .9 * q4.w) * (1. + .5 * step(.93, r.z) * sin(uTime * 7. + r.w * 40.) * step(.5, q4.x));
+          vec3 light = room * on * uPower * level2;
           Surf s;
-          float grime = texture2D(uNoise, vec2(vWorld.x + vWorld.z, vWorld.y * .5) * .06).r;
-          s.albedo = mix(vWall * (.6 + grime * .8), vec3(.02, .025, .035), glass);
+          // Muro: pannelli con le fughe, colature sotto i davanzali, spigoli che prendono luce.
+          vec2 flat2 = vec2(dot(vWorld, along), vWorld.y);
+          float grime = texture2D(uNoise, flat2 * .045).r, rain = texture2D(uNoise, vec2(flat2.x * .9, flat2.y * .04)).g, grain = texture2D(uNoise, flat2 * .9).g;
+          float joint = max(smoothstep(.02, .006, min(f.x, 1. - f.x)), smoothstep(.02, .006, min(f.y, 1. - f.y))) * fine;
+          vec3 wall = vWall * (.55 + grime * .55) * (.72 + rain * .5) * (.86 + grain * .28) * (1. - joint * .45);
+          vec2 edge = vec2(smoothstep(.06, 0., lo.x - f.x) * step(f.x, lo.x) - smoothstep(.06, 0., f.x - hi.x) * step(hi.x, f.x), smoothstep(.07, 0., lo.y - f.y) * step(f.y, lo.y) - smoothstep(.06, 0., f.y - hi.y) * step(hi.y, f.y)) * fine;
+          s.albedo = mix(wall, vWall * .5, reveal);
+          s.albedo = mix(s.albedo, vec3(.018, .022, .032), window);
+          s.albedo = mix(s.albedo, vWall * .35, hole * held.x * held.y * mull * fine);
           // I vetri non sono mai allineati alla perfezione: ognuno riflette un pezzo di cielo diverso.
-          vec3 m = normalize(n + along * (r.z - .5) * .05 * glass + vec3(0., (r.w - .5) * .05 * glass, 0.));
-          s.n = m; s.rough = mix(.8, .1, glass); s.metal = mix(.15, 0., glass); s.ao = .8; s.shine = 1. + glass * .6;
+          vec3 m = normalize(n + (along * edge.x + vec3(0., edge.y, 0.)) * .8 * (1. - hole) + (along * (r.z - .5) + vec3(0., r.w - .5, 0.)) * .06 * window);
+          s.n = m; s.rough = mix(.72, .08, window); s.metal = 0.; s.ao = mix(1., .55, reveal); s.shine = mix(.6, 1.5, window);
           vec3 c = shade(s, vWorld, V, sunlight(), reflected(vWorld, reflect(-V, m), s.rough));
-          c += light * glass;
+          // La luce della stanza schiarisce lo spessore del muro e sborda sul davanzale.
+          c += light * window + tone * on * uPower * level2 * .13 * vWall * (reveal * 3. + smoothstep(.2, 0., abs(f.y - lo.y)) * open.x * (1. - hole) * 1.5) * fine;
+          // In basso la città si illumina da sola: il chiarore delle strade sale lungo i palazzi.
+          c += vWall * uStreet * exp(-max(0., vWorld.y - uStreetY) * .055);
           gl_FragColor = vec4(throughAir(c, vWorld), 1.);
         }`,
     }));

@@ -85,6 +85,8 @@ export class Workshop {
   readonly green: { mesh: THREE.InstancedMesh; full: number }[] = [];
   private readonly buckets = new Map<string, Bucket>();
   private readonly stack: THREE.Matrix4[] = [new THREE.Matrix4()];
+  /** Quanto schiarire le tinte: di notte le texture, da sole, assorbono troppo. Non tocca ciò che fa luce. */
+  gain = 1;
   private cover = 0;
   private serial = 0;
   private readonly fades: { solid: THREE.Mesh; ghost: THREE.Mesh }[] = [];
@@ -158,7 +160,8 @@ export class Workshop {
     let b = this.buckets.get(key);
     if (!b) this.buckets.set(key, (b = { pos: [], nor: [], uv: [], tint: [], mat: [], sway: [], index: [], count: 0, corners: 0, covers: !!this.cover }));
     const c = new THREE.Color(tint);
-    const shade = [c.r * 127, c.g * 127, c.b * 127, Math.min(255, glow * 25.5)];
+    const k2 = 127 * (glow > 0 ? 1 : this.gain);
+    const shade = [c.r * k2, c.g * k2, c.b * k2].map((v) => Math.min(255, v)).concat(Math.min(255, glow * 25.5));
     const layer = this.layers.of(matter.tex) + (matter.coat === false || look.bare ? 32 : 0);
     const mat = [layer, Math.round((look.metal ?? matter.metal ?? 0) * 255), Math.min(255, Math.round((look.rough ?? matter.rough ?? 1) * 128)), this.cover];
     const pos = g.getAttribute('position').array;
@@ -230,6 +233,7 @@ export class Workshop {
     const list = Array.from({ length: count }, (_, i) => place(i)).filter((p) => p !== null);
     if (!list.length) return null;
     const small = new Workshop(this.shared, this.layers, this.paint, this.fine);
+    small.gain = this.gain;
     small.add(shape, name, { glow, sway: sway ? 0.03 : undefined, tint: 0xffffff, rough, bare });
     const g = small.geometry([...small.buckets.values()][0]);
     const mesh = new THREE.InstancedMesh(g, sway ? this.paint.sway : this.paint.solid, list.length);
@@ -256,6 +260,7 @@ export class Workshop {
   part(build: (w: Workshop) => void, { shadow = true } = {}): THREE.Group {
     const small = new Workshop(this.shared, this.layers, this.paint, this.fine);
     small.cover = this.cover;
+    small.gain = this.gain;
     small.serial = this.serial + 500;
     build(small);
     small.finish();
