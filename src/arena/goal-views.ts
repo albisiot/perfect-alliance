@@ -4,6 +4,7 @@
  * Portale, cristalli e quadri sono in `goals.ts`; le regole in `objectives.ts`.
  */
 import * as THREE from 'three';
+import type { Props } from './cinema2/props';
 import { rock } from './costume';
 import type { Box } from './maps';
 import { MISSIONS } from './missions';
@@ -111,11 +112,14 @@ function lavaSheet(w: World) {
   return { sheet, uniforms: material.uniforms };
 }
 
-function escape(root: THREE.Group, w: World): GoalPart {
-  const lava = lavaSheet(w);
-  root.add(lava.sheet);
+function escape(root: THREE.Group, w: World, skin?: Props): GoalPart {
+  const lava = skin ? undefined : lavaSheet(w);
+  const flood = skin?.flood(w.map, (p) => alongRoad(w.map, p));
+  root.add((lava ?? flood)!.sheet);
+  const front = flood?.front ?? lava!.uniforms.front;
   const covers: Cover[] = [];
   const slides = w.map.slides!.map((at, k) => {
+    if (skin) return skin.slide(at, k);
     const pile = new THREE.Group();
     const stones = [toon(0x7a665c), toon(0x5c4b46), toon(0x94806f)];
     for (let i = 0; i < 17; i++) {
@@ -139,6 +143,15 @@ function escape(root: THREE.Group, w: World): GoalPart {
     const group = new THREE.Group();
     const ring = flat(new THREE.RingGeometry(SHELTER_RADIUS - 0.2, SHELTER_RADIUS, 56), SAFE, 0.8, 0.07);
     const light = beam(SAFE, 1, 8, 0.26);
+    const spot = () => {
+      group.add(ring, light);
+      group.position.set(at.x, 0, at.z);
+      root.add(group);
+    };
+    if (skin) {
+      spot();
+      return { ring, light, ...skin.shelter(at) };
+    }
     // Bandierina su un cumulo di pietre: si riconosce anche quando non è ancora il suo turno.
     const pole = new THREE.Mesh(cylinder(0.05, 0.07, 2.6, 6), toon(0xe8dcc8));
     pole.position.set(0, 1.3, -1.2);
@@ -147,20 +160,19 @@ function escape(root: THREE.Group, w: World): GoalPart {
     const cairn = new THREE.Mesh(rock(51), toon(0x94806f));
     cairn.position.set(0, 0.15, -1.2);
     cairn.scale.set(0.5, 0.35, 0.5);
-    group.add(ring, light, pole, flag, cairn);
-    group.position.set(at.x, 0, at.z);
-    root.add(group);
+    spot();
+    group.add(pole, flag, cairn);
     covers.push(cover({ x: at.x + 0.35, z: at.z - 1.2 }, 0.8, 2.6, pole.material, flag.material, cairn.material));
     return { ring, light, flag };
   });
   return {
     covers,
-    showAll: () => { lava.uniforms.front.value = 999; },
+    showAll: () => { front.value = 999; },
     sync: (now, { clock, pulse }) => {
       const goal = now.goal as Of<'escape'>;
       const { slide } = goal;
-      lava.uniforms.front.value = now.time > 0 ? goal.front : -LAVA.behind;
-      lava.uniforms.time.value = clock;
+      front.value = now.time > 0 ? goal.front : -LAVA.behind;
+      if (lava) lava.uniforms.time.value = clock;
       slides.forEach((pile, i) => {
         const here = i === now.wave && slide;
         pile.visible = i > now.wave || (i === now.wave && !slide?.dead);
@@ -184,12 +196,17 @@ function escape(root: THREE.Group, w: World): GoalPart {
 
 // --- Conquista -------------------------------------------------------------------------------------------------------
 
-function capture(root: THREE.Group, w: World): GoalPart {
+function capture(root: THREE.Group, w: World, skin?: Props): GoalPart {
   const zones = Array.from({ length: mostOf(w) }, () => {
     const group = new THREE.Group();
     const dial = new Dial(ZONE_RADIUS - 0.42, ZONE_RADIUS);
     const floor = flat(new THREE.CircleGeometry(ZONE_RADIUS - 0.42, 48), ARROW, 0.1, 0.05);
     const light = beam(ARROW, 0.7, 8, 0.24);
+    if (skin) {
+      const { group: mast, flag } = skin.pole(group.position);
+      mast.add(dial.group, floor, light);
+      return { group: mast, dial, floor, light, flag, cloth: { color: flag.material.color, emissive: new THREE.Color() }, cover: cover(group.position, 0.9, 3.4) };
+    }
     // La bandiera sale mentre la zona si riempie.
     const pole = new THREE.Mesh(cylinder(0.05, 0.06, 3.4, 6), toon(0xf4e8d8));
     pole.position.y = 1.7;
@@ -233,8 +250,19 @@ function capture(root: THREE.Group, w: World): GoalPart {
 
 const ALIEN = 0x7dff5a;
 
-function sabotage(root: THREE.Group, w: World): GoalPart {
+function sabotage(root: THREE.Group, w: World, skin?: Props): GoalPart {
   const machines = Array.from({ length: mostOf(w) }, () => {
+    // Quello che ne resta dopo l'esplosione.
+    const scorch = new THREE.Mesh(new THREE.CircleGeometry(1.9, 24).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: 0x05060a, transparent: true, opacity: 0.55, depthWrite: false }));
+    scorch.position.y = 0.03;
+    const dial = new Dial(1.35, 1.62);
+    const light = beam(ALIEN, 0.55, 7, 0.28);
+    if (skin) {
+      const at = new THREE.Vector3();
+      const m = skin.machine(at);
+      m.group.add(scorch, dial.group, light);
+      return { ...m, scorch, dial, light, at, cover: cover(at, 0.8, 2.1) };
+    }
     const group = new THREE.Group();
     const whole = new THREE.Group();
     const shell = toon(0x3a2f58);
@@ -258,14 +286,9 @@ function sabotage(root: THREE.Group, w: World): GoalPart {
       }
     }
     fuse(claws);
-    // Quello che ne resta dopo l'esplosione.
-    const scorch = new THREE.Mesh(new THREE.CircleGeometry(1.9, 24).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: 0x05060a, transparent: true, opacity: 0.55, depthWrite: false }));
-    scorch.position.y = 0.03;
-    const dial = new Dial(1.35, 1.62);
-    const light = beam(ALIEN, 0.55, 7, 0.28);
     group.add(base, whole, scorch, dial.group, light);
     root.add(group);
-    return { group, whole, heart, halo, core, scorch, dial, light, base, cover: cover(group.position, 0.8, 2.1, shell, core) };
+    return { group, whole, heart, halo, core, scorch, dial, light, base, at: group.position, cover: cover(group.position, 0.8, 2.1, shell, core) };
   });
   return {
     covers: machines.map((m) => m.cover),
@@ -278,6 +301,7 @@ function sabotage(root: THREE.Group, w: World): GoalPart {
         if (!f) return;
         const about = f.hp === 0 && !f.dead;
         place(m.group, f.pos);
+        m.at.set(f.pos.x, 0, f.pos.z);
         m.whole.visible = m.dial.group.visible = !f.dead;
         m.scorch.visible = f.dead;
         m.base.scale.y = f.dead ? 0.45 : 1;
@@ -334,8 +358,9 @@ function schoolBus() {
   return fuse(bus);
 }
 
-function escort(root: THREE.Group, w: World): GoalPart {
-  const bus = schoolBus();
+function escort(root: THREE.Group, w: World, skin?: Props): GoalPart {
+  const nice = skin?.bus();
+  const bus = nice?.group ?? schoolBus();
   root.add(bus);
   const stops = w.map.route!.slice(1).map((at, i) => {
     const line = flat(new THREE.PlaneGeometry(0.5, 7.4), SAFE, 0.5, 0.06);
@@ -355,7 +380,7 @@ function escort(root: THREE.Group, w: World): GoalPart {
     return mark;
   });
   let roll = 0;
-  const paints = new Set(bus.children.filter((o) => !ways.includes(o as Flat)).map((o) => (o as THREE.Mesh).material as THREE.Material));
+  const paints = new Set(nice ? [] : bus.children.filter((o) => !ways.includes(o as Flat)).map((o) => (o as THREE.Mesh).material as THREE.Material));
   for (const m of paints) m.transparent = true;
   let shown = 1;
   return {
@@ -374,6 +399,7 @@ function escort(root: THREE.Group, w: World): GoalPart {
         ? [-1, 0, 1].some((k) => hides({ at: { x: at.x + sin(at.facing) * RIDE.half * k, z: at.z + cos(at.facing) * RIDE.half * k }, half: RIDE.side, h: 2.6 }, hero, eye))
         : hero.z < at.z - 0.6 && hero.z > at.z - 4.2 && Math.abs(hero.x - at.x) < RIDE.half + RIDE.side + 0.3;
       shown += ((behind ? 0.35 : 1) - shown) * 0.15;
+      if (nice) nice.cover.shown = shown > 0.99 ? 1 : shown;
       for (const m of paints) {
         m.opacity = shown;
         m.depthWrite = shown > 0.9;
@@ -433,4 +459,4 @@ function hunt(root: THREE.Group, w: World): GoalPart {
   };
 }
 
-export const GOAL_PARTS: Partial<Record<Goal['kind'], (root: THREE.Group, w: World) => GoalPart>> = { escape, capture, sabotage, escort, hunt };
+export const GOAL_PARTS: Partial<Record<Goal['kind'], (root: THREE.Group, w: World, skin?: Props) => GoalPart>> = { escape, capture, sabotage, escort, hunt };

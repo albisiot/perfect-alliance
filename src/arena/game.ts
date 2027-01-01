@@ -3,7 +3,8 @@ import type { TwistId } from '../application/field';
 import type { Card } from './boons';
 import { Controls } from './controls';
 import type { Assets } from './figures';
-import type { Graphics } from './graphics';
+import { auto, detailFor, gearUp, type Gear } from './cinema2/gear';
+import { isCinema2, LADDER, type Graphics, type Options as Tweaks } from './graphics';
 import type { Keys } from './keys';
 import { MISSIONS, type MissionId } from './missions';
 import { Stage } from './stage';
@@ -36,13 +37,15 @@ export type Hud = {
   locked: number | null;
   /** Che cosa manca per superare la tappa, dove non basta battere tutti. */
   task: Task | null;
+  /** Fotogrammi al secondo degli ultimi istanti. */
+  fps: number;
   /** Carte fra cui scegliere (vuoto se non è il momento) e potenziamenti già presi. */
   cardsDue: boolean;
   offer: Card[];
   boons: Card[];
 };
 
-const hudOf = (w: World): Hud => {
+const hudOf = (w: World, fps = 0): Hud => {
   const hero = activeHero(w);
   const b = boss(w);
   return {
@@ -66,6 +69,7 @@ const hudOf = (w: World): Hud => {
     late: w.late,
     locked: w.locked,
     task: taskOf(w),
+    fps,
     cardsDue: w.cardsDue,
     offer: w.offer,
     boons: [...w.boons],
@@ -73,7 +77,8 @@ const hudOf = (w: World): Hud => {
 };
 
 type Options = {
-  canvas: HTMLCanvasElement;
+  /** Dove va la tela: se ne crea una nuova ogni volta che la grafica va rifatta da capo. */
+  host: HTMLElement;
   numbers: HTMLElement;
   assets: Assets;
   team: Teammate[];
@@ -85,6 +90,9 @@ type Options = {
   /** Tasti scelti dal giocatore. */
   keys: Keys;
   graphics: Graphics;
+  /** Voci della grafica forzate dal giocatore, e ciò che serve a Cinema 2.0, già scaricato. */
+  tweaks?: Tweaks;
+  gear?: Gear | null;
   onHud: (hud: Hud) => void;
   onPause: () => void;
 };
@@ -92,7 +100,15 @@ type Options = {
 export class ArenaGame {
   readonly controls: Controls;
   readonly world: World;
-  readonly stage: Stage;
+  stage: Stage;
+  private gear: Gear | null;
+  /** Fotogrammi al secondo al massimo (0: nessun limite), e quanto dura in media un fotogramma. */
+  private limit: number;
+  private pace = 1 / 60;
+  /** Cresce a ogni cambio di grafica: vale solo l'ultimo chiesto. */
+  private turn = 0;
+  private graphics: Graphics;
+  private lost = 0;
   private frame = 0;
   private last = 0;
   private debt = 0;
@@ -103,20 +119,61 @@ export class ArenaGame {
   constructor(private readonly o: Options) {
     this.controls = new Controls(o.onPause, o.keys);
     this.world = createWorld(o.team, o.seed, o.start, o.mission, { twist: o.twist });
-    this.stage = new Stage(o.canvas, o.numbers, o.assets, o.calm, this.world, o.graphics);
-    this.stage.prepare(this.world);
+    this.graphics = o.graphics;
+    this.gear = o.gear ?? null;
+    this.limit = detailFor(o.graphics, o.tweaks ?? {}).fps;
+    this.observer = new ResizeObserver(() => this.stage.resize());
+    this.observer.observe(o.host);
+    this.stage = this.mount(o.graphics);
     // Le strade dell'arena si calcolano adesso, non quando arriva il primo nemico o il boss.
     pathsOf(this.world.map);
     if (MISSIONS[o.mission].waves.some((v) => v.boss)) pathsOf(this.world.map, 'big');
     if (o.team.some((t) => t.kit.flies)) pathsOf(skyOf(this.world.map));
-    this.observer = new ResizeObserver(() => this.stage.resize());
-    this.observer.observe(o.canvas);
     o.onHud(hudOf(this.world));
     this.frame = requestAnimationFrame(this.tick);
   }
 
-  setGraphics(graphics: Graphics) {
-    this.stage.setGraphics(graphics);
+  /** Tela e scena nuove per la partita in corso: la partita non se ne accorge. */
+  private mount(graphics: Graphics): Stage {
+    this.graphics = graphics;
+    const canvas = document.createElement('canvas');
+    this.o.host.replaceChildren(canvas);
+    try {
+      // Se la Cinema 2.0 non si è potuta scaricare, si disegna con la prima.
+      const stage = new Stage(canvas, this.o.numbers, this.o.assets, this.o.calm, this.world, this.gear || !isCinema2(graphics) ? graphics : 'one', this.gear);
+      stage.prepare(this.world);
+      canvas.addEventListener('webglcontextlost', () => this.stage === stage && this.recover());
+      return stage;
+    } catch (e) {
+      if (!this.gear) throw e;
+      this.gear = null;
+      return this.mount(graphics);
+    }
+  }
+
+  /** Il dispositivo si è ripreso la scheda grafica, di solito per la memoria: si riparte, più leggeri se la qualità è automatica. */
+  private recover() {
+    if (this.lost++ > 2) return;
+    if (this.graphics === 'auto') auto.step = Math.min(LADDER.length - 1, Math.max(0, auto.step) + 2);
+    if (this.gear) this.gear = { ...this.gear, detail: detailFor(this.graphics, this.gear.options) };
+    this.stage.dispose();
+    this.stage = this.mount(this.graphics);
+  }
+
+  /** Cambia grafica anche a metà partita. La scena si rifà solo se serve. */
+  async setGraphics(graphics: Graphics, tweaks: Tweaks = {}) {
+    const turn = ++this.turn;
+    const before = this.gear;
+    const gear = await gearUp(graphics, tweaks, this.world.mission, before);
+    if (turn !== this.turn) return;
+    this.gear = gear;
+    this.limit = detailFor(graphics, tweaks).fps;
+    if (gear && before && gear.kit === before.kit) {
+      this.graphics = graphics;
+      return this.stage.regear(gear);
+    }
+    this.stage.dispose();
+    this.stage = this.mount(graphics);
   }
 
   setPaused(paused: boolean) {
@@ -127,7 +184,9 @@ export class ArenaGame {
   private readonly tick = (now: number) => {
     this.frame = requestAnimationFrame(this.tick);
     // Un fotogramma lento non fa saltare avanti il combattimento.
+    if (this.limit && now - this.last < 1000 / this.limit - 4) return;
     const dt = Math.min(0.1, (now - (this.last || now)) / 1000);
+    this.pace += (dt - this.pace) * 0.06;
     this.last = now;
     this.controls.poll();
     this.advance(dt);
@@ -148,11 +207,12 @@ export class ArenaGame {
     this.hudAt += dt;
     if (this.hudAt > 0.09 || (ended(this.world) && this.hudAt > 0)) {
       this.hudAt = 0;
-      this.o.onHud(hudOf(this.world));
+      this.o.onHud(hudOf(this.world, Math.round(1 / Math.max(0.001, this.pace))));
     }
   }
 
   dispose() {
+    this.turn++;
     cancelAnimationFrame(this.frame);
     this.observer.disconnect();
     this.controls.dispose();

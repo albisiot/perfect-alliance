@@ -108,10 +108,12 @@ const TONES = new THREE.DataTexture(new Uint8Array([90, 170, 255]), 3, 1, THREE.
 TONES.minFilter = TONES.magFilter = THREE.NearestFilter;
 TONES.needsUpdate = true;
 
-type Uniforms = { uFlash: { value: THREE.Color }; uFlashAmount: { value: number }; uRim: { value: THREE.Color } };
+type Uniforms = { uHit: { value: THREE.Color }; uHitAmount: { value: number }; uRim: { value: THREE.Color } };
 
 /** `sheen`: il cielo che si riflette sui personaggi con la grafica Cinema (D-107); senza, sono a campiture come nei ritratti. */
-function bodyMaterial(uniforms: Uniforms, sheen: THREE.Texture | null = null) {
+/** Ritocchi al materiale di Cinema 2.0: luce delle lampade vicine e foschia del luogo (`cinema2/rig.ts`). */
+export type BodyPatch = (shader: THREE.WebGLProgramParametersWithUniforms) => void;
+function bodyMaterial(uniforms: Uniforms, sheen: THREE.Texture | null = null, patch?: BodyPatch) {
   const m = sheen
     ? new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, envMap: sheen, envMapIntensity: 0.7 })
     : new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: TONES, side: THREE.DoubleSide });
@@ -121,14 +123,14 @@ function bodyMaterial(uniforms: Uniforms, sheen: THREE.Texture | null = null) {
       .replace('#include <common>', '#include <common>\nattribute float aGlow;\nvarying float vGlow;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow = aGlow;');
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying float vGlow;\nuniform vec3 uFlash;\nuniform float uFlashAmount;\nuniform vec3 uRim;')
+      .replace('#include <common>', '#include <common>\nvarying float vGlow;\nuniform vec3 uHit;\nuniform float uHitAmount;\nuniform vec3 uRim;')
       .replace(
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
         float rim = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 2.5);
         totalEmissiveRadiance += vColor.rgb * vGlow + uRim * smoothstep(0.35, 0.6, rim) * 0.75;`,
       )
-      .replace('#include <opaque_fragment>', '#include <opaque_fragment>\ngl_FragColor.rgb = mix(gl_FragColor.rgb, uFlash, uFlashAmount);');
+      .replace('#include <opaque_fragment>', '#include <opaque_fragment>\ngl_FragColor.rgb = mix(gl_FragColor.rgb, uHit, uHitAmount);');
     if (!sheen) return;
     // Ogni pezzo del costume ha la sua superficie: stoffa, cuoio, metallo… (`surfaces.ts`).
     shader.vertexShader = shader.vertexShader
@@ -140,7 +142,10 @@ function bodyMaterial(uniforms: Uniforms, sheen: THREE.Texture | null = null) {
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vSurf.y;')
       // Il cielo dà solo riflessi: la luce diffusa la fanno già le lampade della scena, e i colori restano quelli.
       .replace('#include <lights_fragment_maps>', 'radiance += getIBLRadiance(geometryViewDir, geometryNormal, material.roughness);');
+    patch?.(shader);
   };
+  // Il programma si riconosce dal testo della funzione qui sopra, che è sempre lo stesso: la variante va detta.
+  if (patch) m.customProgramCacheKey = () => 'cinema2';
   return m;
 }
 
@@ -205,7 +210,7 @@ export class Figure {
       geometries.set(key, (geometry = costume.geometry()));
     }
     this.rim = new THREE.Color(look.rim);
-    this.uniforms = { uFlash: { value: new THREE.Color(0xffffff) }, uFlashAmount: { value: 0 }, uRim: { value: this.rim.clone() } };
+    this.uniforms = { uHit: { value: new THREE.Color(0xffffff) }, uHitAmount: { value: 0 }, uRim: { value: this.rim.clone() } };
     this.mesh = new THREE.SkinnedMesh(geometry, bodyMaterial(this.uniforms));
     this.outline = new THREE.SkinnedMesh(geometry, OUTLINE);
     for (const m of [this.mesh, this.outline]) {
@@ -281,12 +286,12 @@ export class Figure {
   }
 
   /** Passa alla grafica Cinema, con il riflesso `sheen` e le ombre addosso se `shaded`, o torna alla Classica (`null`). */
-  setCinema(sheen: THREE.Texture | null, shaded = true) {
+  setCinema(sheen: THREE.Texture | null, shaded = true, patch?: BodyPatch) {
     this.mesh.receiveShadow = !!sheen && shaded;
     if (sheen === this.sheen) return;
     this.sheen = sheen;
     const old = this.mesh.material as THREE.Material;
-    const next = bodyMaterial(this.uniforms, sheen);
+    const next = bodyMaterial(this.uniforms, sheen, patch);
     next.opacity = old.opacity;
     next.transparent = old.transparent;
     this.mesh.material = next;
@@ -311,8 +316,8 @@ export class Figure {
     this.flight?.apply(dt, speed, air, busy, this.group.rotation.y);
     this.flash = Math.max(0, this.flash - dt * 7);
     const veiled = this.veil && this.veiled > this.flash;
-    this.uniforms.uFlash.value.copy(veiled ? this.veil! : this.flashColor);
-    this.uniforms.uFlashAmount.value = Math.max(this.flash, this.veiled);
+    this.uniforms.uHit.value.copy(veiled ? this.veil! : this.flashColor);
+    this.uniforms.uHitAmount.value = Math.max(this.flash, this.veiled);
     this.clock += dt;
     this.lean += (Math.min(1, speed / 7) - this.lean) * Math.min(1, dt * 6);
     const t = this.clock;

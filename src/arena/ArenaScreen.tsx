@@ -19,10 +19,11 @@ import { useGame } from '../ui/context';
 import { clock, roleName, tagLabel } from '../ui/format';
 import './arena.css';
 import { describeCard, type Card } from './boons';
+import { gearUp, type Gear } from './cinema2/gear';
 import type { CastSlot, Controls } from './controls';
 import { disposeFigures, loadAssets, type Assets } from './figures';
 import { ArenaGame, type Hud } from './game';
-import { GRAPHICS, GRAPHICS_NAMES, loadGraphics, saveGraphics, type Graphics } from './graphics';
+import { GRAPHICS, GRAPHICS_NAMES, isCinema2, loadGraphics, loadOptions, saveGraphics, type Graphics } from './graphics';
 import { arenaHero, BOSS_ID, DEMO_TEAM, fearedOf, type ArenaHero } from './kits';
 import { labelOf, loadKeys, saveKeys, signalsOf, type Action, type Keys } from './keys';
 import { PadSetup } from './PadSetup';
@@ -385,12 +386,13 @@ type FightProps = {
 };
 
 function Fight({ assets, team, mission, bossName, mode, twist, seed, exitLabel, start, calm, touch, keys, onKeys, onError, onEnd, onAgain, onChoose, onExit }: FightProps) {
-  const canvas = useRef<HTMLCanvasElement>(null);
+  const host = useRef<HTMLDivElement>(null);
   const numbers = useRef<HTMLDivElement>(null);
   const game = useRef<ArenaGame | null>(null);
   const [hud, setHud] = useState<Hud | null>(null);
   /** Cinema o Classica, ricordata su questo dispositivo (D-107): si cambia anche a metà partita. */
   const [graphics, setGraphics] = useState(() => loadGraphics(browserStorage()));
+  const [tweaks] = useState(() => loadOptions(browserStorage()));
   const [paused, setPaused] = useState(false);
   const [setup, setSetup] = useState(false);
   const over = hud?.phase === 'won' || hud?.phase === 'lost';
@@ -409,35 +411,45 @@ function Fight({ assets, team, mission, bossName, mode, twist, seed, exitLabel, 
   useEffect(() => {
     // La scelta può essere stata scorsa: da qui la pagina sta ferma in cima.
     window.scrollTo(0, 0);
-    let g: ArenaGame;
-    try {
-      g = new ArenaGame({
-        canvas: canvas.current!,
-        numbers: numbers.current!,
-        assets,
-        team: team.map(({ hero, kit, feared }) => ({ kit, stats: hero.stats, edge: feared.length > 0 })),
-        start,
-        mission: mission.id,
-        twist,
-        seed: seed ?? String(Date.now()),
-        calm,
-        keys,
-        graphics,
-        onHud: setHud,
-        onPause: () => setPaused((p) => !p),
-      });
-    } catch {
-      onError('Questo dispositivo o browser non riesce a mostrare la grafica 3D (WebGL).');
-      return;
-    }
-    game.current = g;
-    // Solo in sviluppo: per provare e misurare l'arena dalla console.
-    if (import.meta.env.DEV) (window as unknown as { arena?: ArenaGame }).arena = g;
+    let gone = false;
+    let g: ArenaGame | undefined;
+    const open = (gear: Gear | null) => {
+      if (gone) return;
+      try {
+        g = new ArenaGame({
+          host: host.current!,
+          numbers: numbers.current!,
+          assets,
+          team: team.map(({ hero, kit, feared }) => ({ kit, stats: hero.stats, edge: feared.length > 0 })),
+          start,
+          mission: mission.id,
+          twist,
+          seed: seed ?? String(Date.now()),
+          calm,
+          keys,
+          graphics,
+          tweaks,
+          gear,
+          onHud: setHud,
+          onPause: () => setPaused((p) => !p),
+        });
+      } catch {
+        onError('Questo dispositivo o browser non riesce a mostrare la grafica 3D (WebGL).');
+        return;
+      }
+      game.current = g;
+      // Solo in sviluppo: per provare e misurare l'arena dalla console.
+      if (import.meta.env.DEV) (window as unknown as { arena?: ArenaGame }).arena = g;
+    };
+    // Il luogo di Cinema 2.0 si scarica solo qui, e solo quello della missione.
+    if (isCinema2(graphics)) void gearUp(graphics, tweaks, mission.id).then(open);
+    else open(null);
     const hide = () => document.hidden && setPaused(true);
     document.addEventListener('visibilitychange', hide);
     return () => {
+      gone = true;
       document.removeEventListener('visibilitychange', hide);
-      g.dispose();
+      g?.dispose();
       game.current = null;
     };
     // La partita nasce una volta sola: per ricominciare cambia la chiave del componente.
@@ -459,7 +471,7 @@ function Fight({ assets, team, mission, bossName, mode, twist, seed, exitLabel, 
   const changeGraphics = (next: Graphics) => {
     setGraphics(next);
     saveGraphics(browserStorage(), next);
-    game.current?.setGraphics(next);
+    void game.current?.setGraphics(next, tweaks);
   };
 
   const controls = () => game.current?.controls;
@@ -470,8 +482,8 @@ function Fight({ assets, team, mission, bossName, mode, twist, seed, exitLabel, 
   return (
     <main className={`arena${touch ? ' is-touch' : ''}`} id="main" onContextMenu={(e) => e.preventDefault()}>
       <h1 className="sr-only">Arena</h1>
-      <canvas
-        ref={canvas}
+      <div
+        ref={host}
         className="arena-canvas"
         onPointerDown={(e) => {
           if (e.pointerType === 'mouse' && e.button === 0) controls()?.pressAttack();

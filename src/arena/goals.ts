@@ -4,6 +4,7 @@
  * nasce prima di cominciare; durante il combattimento si sposta e basta.
  */
 import * as THREE from 'three';
+import type { Props } from './cinema2/props';
 import { ARROW, beam, cover, DANGER, Dial, flat, GOAL_PARTS, SAFE, type Flat, type Frame, type GoalPart } from './goal-views';
 import { GATE_RADIUS, MISSIONS } from './missions';
 import { goalTarget, hunting, threatened } from './objectives';
@@ -13,13 +14,13 @@ import { carried, CROWD, wardOf, type Vec, type World } from './world';
 
 export const CRYSTAL = 0x5ff2e0;
 
-type Crystal = { group: THREE.Group; gem: THREE.Mesh; signal: THREE.Group };
+type Crystal = { group: THREE.Group; gem: THREE.Object3D; signal: THREE.Group };
 
 export class GoalView {
   readonly root = new THREE.Group();
   private readonly crystals: Crystal[] = [];
-  private readonly gate?: { swirl: Flat; ring: Flat };
-  private readonly posts: { screen: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>; at: Vec }[] = [];
+  private readonly gate?: { swirl: THREE.Object3D; ring: Flat };
+  private readonly posts: { screen: { material: { color: THREE.Color } }; at: Vec }[] = [];
   private readonly dial?: Dial;
   private readonly mark?: { ring: Flat; gem: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial> };
   private readonly arrow = new THREE.Group();
@@ -29,7 +30,8 @@ export class GoalView {
   /** Ciò che può coprire qualcuno quando la telecamera è bassa (D-107). */
   readonly covers: Cover[] = [];
 
-  constructor(scene: THREE.Scene, w: World) {
+  /** `skin`: gli oggetti di Cinema 2.0 al posto di quelli a campiture (D-108). */
+  constructor(scene: THREE.Scene, w: World, private readonly skin?: Props) {
     scene.add(this.root);
     const { map, waves } = MISSIONS[w.mission];
     if (map.gate) {
@@ -46,8 +48,9 @@ export class GoalView {
       };
       this.root.add(this.dial.group, this.mark.ring, this.mark.gem);
     }
-    this.part = GOAL_PARTS[w.goal.kind]?.(this.root, w);
+    this.part = GOAL_PARTS[w.goal.kind]?.(this.root, w, skin);
     this.covers.push(...(this.part?.covers ?? []));
+    if (skin) this.covers.splice(0, Infinity, ...skin.covers);
     if (wardOf(w)) {
       const alarm = new THREE.SpriteMaterial({
         depthTest: false,
@@ -85,6 +88,15 @@ export class GoalView {
 
   /** Arco di pietra con un vortice di luce, e a terra il cerchio in cui consegnare. */
   private buildGate(at: Vec) {
+    const ring = flat(new THREE.RingGeometry(GATE_RADIUS - 0.18, GATE_RADIUS, 56), CRYSTAL, 0.8, 0.1);
+    ring.position.x = at.x;
+    ring.position.z = at.z;
+    this.root.add(ring);
+    if (this.skin) {
+      const swirl = this.skin.gate(at);
+      this.root.add(swirl);
+      return { swirl, ring };
+    }
     const stone = new THREE.MeshToonMaterial({ color: 0x8a9488 });
     const arch = new THREE.Mesh(new THREE.TorusGeometry(2.1, 0.32, 7, 22), stone);
     arch.position.set(at.x, 2.1, at.z - 1.2);
@@ -116,10 +128,7 @@ export class GoalView {
       }),
     );
     swirl.position.set(at.x, 2.1, at.z - 1.2);
-    const ring = flat(new THREE.RingGeometry(GATE_RADIUS - 0.18, GATE_RADIUS, 56), CRYSTAL, 0.8, 0.1);
-    ring.position.x = at.x;
-    ring.position.z = at.z;
-    this.root.add(arch, step, swirl, ring);
+    this.root.add(arch, step, swirl);
     const light = new THREE.MeshBasicMaterial({ color: CRYSTAL });
     const runes = new THREE.Group();
     for (let i = 0; i < 7; i++) {
@@ -137,17 +146,18 @@ export class GoalView {
 
   /** Cristallo con la colonna di luce che lo fa trovare da lontano. */
   private buildCrystal(): Crystal {
-    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.5, 0).scale(0.75, 1.35, 0.75), new THREE.MeshToonMaterial({ color: CRYSTAL, emissive: 0x1f9c90 }));
+    const gem = this.skin?.crystal() ?? new THREE.Mesh(new THREE.OctahedronGeometry(0.5, 0).scale(0.75, 1.35, 0.75), new THREE.MeshToonMaterial({ color: CRYSTAL, emissive: 0x1f9c90 }));
     const signal = new THREE.Group();
     signal.add(beam(CRYSTAL, 0.42, 7), flat(new THREE.RingGeometry(1.1, 1.25, 40), CRYSTAL, 0.8, 0.06));
     const group = new THREE.Group();
-    group.add(gem, signal);
+    group.add(gem.parent ?? gem, signal);
     this.root.add(group);
     return { group, gem, signal };
   }
 
   /** Quadro di comando con lo schermo inclinato. */
-  private buildPost(at: Vec) {
+  private buildPost(at: Vec): { material: { color: THREE.Color } } {
+    if (this.skin) return this.skin.post(at);
     const post = new THREE.Group();
     const steel = new THREE.MeshToonMaterial({ color: 0x4a586c });
     const base = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.66, 1.1, 8), steel);

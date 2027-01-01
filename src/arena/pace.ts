@@ -25,7 +25,10 @@ export class Pace {
   private now = 0;
   private fixed = false;
 
-  constructor(private readonly last: number, private readonly urgent: number) {}
+  /** `start`: da che livello si comincia, se non dal migliore. */
+  constructor(private readonly last: number, private readonly urgent: number, private readonly start = 0) {
+    this.level = start;
+  }
 
   /** Da chiamare a ogni fotogramma, lungo `dt` secondi. Dice se il livello è cambiato. */
   tick(dt: number): boolean {
@@ -50,12 +53,12 @@ export class Pace {
 
   private down(): boolean {
     this.late = 0;
-    if (this.level === 0) this.best = this.now;
+    if (this.level <= this.start) this.best = this.now;
     if (this.level === this.last) {
       // Disegnare molto meno non è servito: il limite è altrove, per esempio il risparmio energetico di un telefono.
       this.fixed = true;
       if (this.now < this.best * 0.92) return false;
-      this.level = 0;
+      this.level = this.start;
       return true;
     }
     // Il livello appena riprovato non regge: la prossima volta si aspetta il doppio.

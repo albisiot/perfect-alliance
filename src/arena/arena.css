@@ -298,6 +298,11 @@ html:has(.arena) body {
   height: 100%;
   display: block;
 }
+.arena-canvas canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
 .arena-loading {
   position: absolute;
   inset: 0;
