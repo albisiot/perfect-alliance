@@ -221,6 +221,71 @@ export function smoke(shared: Shared, s: Smoke): THREE.Mesh {
 export const plume = (at: Triple, { n = 7, size = 1, rise = 5, time = 6, tint = 0xffffff, spread = 0.25, seed = 1 } = {}): Puff[] =>
   Array.from({ length: n }, (_, i) => ({ at: [at[0] + (chance(i, seed) - 0.5) * spread, at[1], at[2] + (chance(i, seed + 3) - 0.5) * spread] as Triple, size: size * (0.75 + chance(i, seed + 5) * 0.5), rise, time, phase: i / n + chance(i, seed + 7) * 0.05, tint }));
 
+/**
+ * Zampillo senza fine: lapilli, scintille, schizzi, fontane. Ogni granello parte da `at`, vola e ricade; il conto lo fa la
+ * scheda grafica. `speed`: metri al secondo in su; `spread`: di lato; `beat`: secondi fra una raffica e l'altra (0: continuo).
+ */
+export type Jet = { at: Triple; count: number; speed: [number, number]; spread: number; gravity?: number; life: number; size: [number, number]; colors: [number, number]; glow?: number; opacity?: number; beat?: number; wide?: number };
+export function jet(shared: Shared, jets: Jet[]): THREE.Points {
+  const list = { position: [] as number[], aGo: [] as number[], aLife: [] as number[], aA: [] as number[], aB: [] as number[] };
+  let n = 0;
+  for (const j of jets) {
+    const [a, b] = j.colors.map((c) => new THREE.Color(c).multiplyScalar(j.glow ?? 1));
+    for (let i = 0; i < j.count; i++, n++) {
+      const turn = chance(n, 1) * Math.PI * 2;
+      const out = Math.sqrt(chance(n, 2));
+      const wide = (j.wide ?? 0) * Math.sqrt(chance(n, 6));
+      list.position.push(j.at[0] + Math.sin(turn) * wide, j.at[1], j.at[2] + Math.cos(turn) * wide);
+      list.aGo.push(Math.sin(turn) * out * j.spread, j.speed[0] + (j.speed[1] - j.speed[0]) * chance(n, 3), Math.cos(turn) * out * j.spread, j.gravity ?? 9.8);
+      // In raffica partono quasi insieme, altrimenti uno dopo l'altro.
+      list.aLife.push(j.life * (0.7 + chance(n, 4) * 0.3), j.beat ? chance(n, 5) * 0.16 : chance(n, 5), j.beat ?? 0, j.size[0] + (j.size[1] - j.size[0]) * chance(n, 7) ** 2);
+      list.aA.push(a.r, a.g, a.b, j.opacity ?? 1);
+      list.aB.push(b.r, b.g, b.b, chance(j.at[0] * 7 + j.at[2], 8));
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  for (const [name, size] of [['position', 3], ['aGo', 4], ['aLife', 4], ['aA', 4], ['aB', 4]] as const) g.setAttribute(name, new THREE.Float32BufferAttribute(list[name], size));
+  const bright = jets.some((j) => (j.glow ?? 1) > 1);
+  const points = new THREE.Points(g, new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: bright ? THREE.AdditiveBlending : THREE.NormalBlending,
+    uniforms: { ...shared },
+    vertexShader: /* glsl */ `
+      ${UNIFORMS}
+      uniform float uTall;
+      attribute vec4 aGo, aLife, aA, aB;
+      varying vec4 vColor;
+      varying vec3 vWorld;
+      void main() {
+        float round = max(aLife.x, aLife.z);
+        float t = aLife.z > 0. ? mod(uTime + aB.w * round * 5. - aLife.y * aLife.x, round) : fract(uTime / aLife.x + aLife.y) * aLife.x;
+        float k = t / aLife.x;
+        vec3 p = position + aGo.xyz * t + vec3(uWind.x, 0., uWind.y) * (uWind.z * t * t * .12) - vec3(0., aGo.w * .5 * t * t, 0.);
+        vWorld = p;
+        vec4 view = viewMatrix * vec4(p, 1.);
+        gl_Position = k > 1. ? vec4(2., 2., 2., 1.) : projectionMatrix * view;
+        float px = aLife.w * projectionMatrix[1][1] * uTall * .5 / max(.1, -view.z);
+        gl_PointSize = clamp(px, 1.3, 80.);
+        vColor = vec4(mix(aA.rgb, aB.rgb, k), aA.a * smoothstep(1., .7, k) * min(1., px) * smoothstep(.6, 1.6, -view.z));
+      }`,
+    fragmentShader: /* glsl */ `
+      ${UNIFORMS}
+      ${AIR}
+      varying vec4 vColor;
+      varying vec3 vWorld;
+      void main() {
+        float a = smoothstep(1., .1, length(gl_PointCoord * 2. - 1.)) * vColor.a;
+        vec3 haze;
+        a *= 1. - airOf(vWorld, haze) * .7;
+        if (a < .01) discard;
+        gl_FragColor = vec4(vColor.rgb${bright ? '' : ' * (uSkyColor + uSunColor * .3)'}, a);
+      }`,
+  }));
+  points.frustumCulled = false;
+  points.renderOrder = 13;
+  points.userData.own = true;
+  return points;
+}
+
 /** Sbuffi a richiesta: neve, polvere e schizzi sollevati da chi corre. Una riserva fissa che gira: niente crescita. */
 const KICKS = 96;
 export class Kicks {

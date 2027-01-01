@@ -46,6 +46,7 @@ export type Kit = { place: PlaceKit; images: Images };
 const PLACES: Partial<Record<Mission['place'], () => Promise<{ place: PlaceKit }>>> = {
   rift: () => import('./places/rift'),
   eclipse: () => import('./places/eclipse'),
+  volcano: () => import('./places/volcano'),
 };
 /** La vernice serve sempre: vetro, gomma e luci sono vernice trattata in un altro modo. */
 const texturesOf = (place: PlaceKit, { id }: Mission) => [...new Set<TexName>(['vernice', ...place.textures, ...(GOAL_TEXTURES[id] ?? [])])];
@@ -175,6 +176,8 @@ export class Cinema2 {
     s.uGroundColor.value.set(m.ground).multiplyScalar(m.ambient);
     s.uHaze.value.set(m.haze);
     s.uHazeSun.value.set(m.hazeSun);
+    s.uUnder.value.set(m.under?.color ?? 0).multiplyScalar(m.under?.power ?? 0);
+    s.uUnderAt.value.set(m.under?.y ?? 0, 1 / (m.under?.tall ?? 1));
     s.uAir.value.set(1 / m.clear, m.floor, 1 / m.thick, 0.97);
     this.scene.background = s.uHaze.value.clone();
     this.sun.color.set(m.sun.color);

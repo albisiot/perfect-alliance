@@ -30,8 +30,8 @@ const MAGMA = /* glsl */ `
     float slow = texture2D(uNoise, p * .011 - flow * t * .006).r;
     float deep = texture2D(uNoise, p * .034 + warp * .1 + t * .004).g;
     float cold = smoothstep(.05, .34, plates) * (.55 + .45 * smoothstep(.02, .3, small));
-    cold = clamp(cold * smoothstep(.72, .3, slow) * 1.15, 0., 1.);
-    float temp = mix(.62 + deep * .42, .02 + deep * .18, cold) - small * .06;
+    cold = clamp(cold * (.35 + .65 * smoothstep(.84, .5, slow)) * 1.3, 0., 1.);
+    float temp = mix(.5 + deep * .44, .02 + deep * .18, cold) - small * .06;
     return vec3(clamp(temp, 0., 1.), cold, plates + small * .4);
   }`;
 
@@ -105,9 +105,10 @@ export function lavaFall(shared: Shared, geometry: THREE.BufferGeometry, { speed
       void main() {
         vec2 p = vec2(vUv.x * .5, vUv.y * uGo.z * .25 + uTime * uGo.x * .1);
         float w = texture2D(uNoise, p * vec2(1.4, .5)).r;
-        float a = texture2D(uNoise, p * vec2(2., .8) + w * .12).b, b = texture2D(uNoise, p * vec2(5., 1.7) + w * .2).g;
+        // Fili tirati dalla corrente: la crosta si strappa per il lungo.
+        float a = texture2D(uNoise, p * vec2(3.4, .42) + w * .1).g, b = texture2D(uNoise, p * vec2(7., .9) + w * .2).g, c = texture2D(uNoise, p * vec2(2.2, .5) + w * .25 + .3).b;
         float mid = 1. - pow(abs(vUv.x * 2. - 1.), 2.);
-        float t = mid * .85 + b * .35 - smoothstep(.05, .4, a) * .48;
+        float t = mid * .62 + b * .34 - smoothstep(.5, .78, a) * .5 - smoothstep(.2, .5, c) * .14;
         if (mid < .12 + b * .2) discard;
         gl_FragColor = vec4(throughAir(heat(clamp(t, 0., 1.)) * uGo.y, vWorld), 1.);
       }`,

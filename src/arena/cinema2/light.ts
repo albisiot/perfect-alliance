@@ -23,6 +23,8 @@ export type Mood = {
   floor: number;
   thick: number;
   exposure: number;
+  /** Luce che sale da ciò che sta sotto il campo (magma, acqua illuminata): colore, forza, quota e metri in cui svanisce. */
+  under?: { color: number; power: number; y: number; tall: number };
   grade: Grade;
 };
 /** Correzione del colore: tinta di ombre e luci, saturazione, contrasto. */
@@ -43,6 +45,8 @@ export function createShared() {
     uFillColor: { value: new THREE.Color() },
     uSkyColor: { value: new THREE.Color() },
     uGroundColor: { value: new THREE.Color() },
+    uUnder: { value: new THREE.Color(0, 0, 0) },
+    uUnderAt: { value: new THREE.Vector2(0, 1) },
     uHaze: { value: new THREE.Color() },
     uHazeSun: { value: new THREE.Color() },
     /** 1 / metri, quota, 1 / spessore, quanto può coprire. */
@@ -187,7 +191,8 @@ export function bounceTexture(lamps: Lamp[], area: { x: number; z: number; size:
 export const UNIFORMS = /* glsl */ `
   uniform float uTime;
   uniform vec4 uWind, uAir, uHero, uFlash, uBounceArea, uEnvInfo;
-  uniform vec3 uSunDir, uSunView, uSunColor, uFillDir, uFillColor, uSkyColor, uGroundColor, uHaze, uHazeSun, uFlashColor;
+  uniform vec3 uSunDir, uSunView, uSunColor, uFillDir, uFillColor, uSkyColor, uGroundColor, uHaze, uHazeSun, uFlashColor, uUnder;
+  uniform vec2 uUnderAt;
   uniform sampler2D uNoise, uBounce;
   uniform samplerCube uEnv;`;
 
@@ -235,6 +240,7 @@ export const LIGHT = /* glsl */ `
     vec3 c = uSunColor * (lit * nl) * (diffuse * .31831 + f * (min(spec * .31831, 24.) * min(s.shine, 1.)));
     c += uFillColor * max(dot(s.n, uFillDir) * .7 + .3, 0.) * diffuse * s.ao;
     vec3 around = mix(uGroundColor, uSkyColor, s.n.y * .5 + .5) + bounceAt(P, s.n);
+    around += uUnder * (exp(min(0., (uUnderAt.x - P.y) * uUnderAt.y)) * (.62 - .38 * s.n.y));
     vec3 toFlash = uFlash.xyz - P;
     float gap = length(toFlash);
     float near = max(0., 1. - gap / uFlash.w);

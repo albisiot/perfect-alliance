@@ -321,6 +321,8 @@ export type FloorLook = {
   over: MatterName;
   baseTint?: number;
   overTint?: number;
+  /** Quanto schiarire le due texture, prima della tinta: pietre laviche e asfalti sono quasi neri. */
+  gain?: [base: number, over: number];
   /** Bagnato o ghiaccio: quanto è ruvido, quanto scurisce (tinta), quanto toglie il rilievo, quanto riflette; `ripple`: si muove. */
   wet?: { rough: number; tint: number; flat?: number; shine?: number; ripple?: true };
   glow?: number;
@@ -331,7 +333,7 @@ export function floorMaterial(shared: Shared, layers: Layers, look: FloorLook, a
     const m = MATTER[name];
     return new THREE.Vector4(layers.of(m.tex), 1 / m.size, m.metal ?? 0, m.rough ?? 1);
   };
-  const tint = (name: MatterName, own?: number) => new THREE.Color(own ?? MATTER[name].tint ?? 0xffffff);
+  const tint = (name: MatterName, own?: number, gain = 1) => new THREE.Color(own ?? MATTER[name].tint ?? 0xffffff).multiplyScalar(gain);
   const { wet } = look;
   return new THREE.ShaderMaterial({
     vertexShader: FLOOR_VERTEX,
@@ -347,8 +349,8 @@ export function floorMaterial(shared: Shared, layers: Layers, look: FloorLook, a
       uArea: { value: new THREE.Vector4(area.x, area.z, 1 / area.w, 1 / area.d) },
       uBase: { value: spec(look.base) },
       uOver: { value: spec(look.over) },
-      uBaseTint: { value: tint(look.base, look.baseTint) },
-      uOverTint: { value: tint(look.over, look.overTint) },
+      uBaseTint: { value: tint(look.base, look.baseTint, look.gain?.[0]) },
+      uOverTint: { value: tint(look.over, look.overTint, look.gain?.[1]) },
       uWet: { value: new THREE.Vector4(wet ? 1 : 0, wet?.rough ?? 0.1, wet?.flat ?? 0.9, wet?.shine ?? 1) },
       uWetTint: { value: new THREE.Color(wet?.tint ?? 0xffffff) },
       uShine: { value: new THREE.Vector2(MATTER[look.base].shine ?? 1, MATTER[look.over].shine ?? 1) },
