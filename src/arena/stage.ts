@@ -1,17 +1,21 @@
 /**
- * Scena 3D dell'arena (D-091, D-094…D-096, D-101, D-105, D-106): disegna il mondo di `world.ts` senza cambiarlo. Telecamera dall'alto che segue
- * l'eroe da sola, effetti delle mosse e numeri dei danni. Il campo è in `scenery.ts`, gli obiettivi in `goals.ts`.
+ * Scena 3D dell'arena (D-091, D-094…D-096, D-101, D-105…D-107): disegna il mondo di `world.ts` senza cambiarlo. Telecamera che segue
+ * l'eroe da sola, dall'alto o dietro le spalle secondo la grafica scelta, effetti delle mosse e numeri dei danni. Il campo è in
+ * `scenery.ts`, gli obiettivi in `goals.ts`, luci e materiali della grafica Cinema in `cinema.ts`.
  */
 import * as THREE from 'three';
 import { Badges } from './badges';
+import { CinemaRig, crisp, type Quality } from './cinema';
 import { Figure, lookOf, type Assets } from './figures';
 import { STYLES } from './flight';
 import { CRYSTAL, GoalView } from './goals';
+import type { Graphics } from './graphics';
 import { BASICS, type Flight } from './kits';
 import { MISSIONS } from './missions';
 import { ELECTRIC } from './moves';
 import { threatened } from './objectives';
-import { additive, bright, canvasTexture, uncover, type Cover } from './scene-kit';
+import { Pace } from './pace';
+import { additive, bright, canvasTexture, fade, uncover, type Cover } from './scene-kit';
 import { buildScenery } from './scenery';
 import { foesEach, Sideshow } from './sideshow';
 import { overVoid, under } from './terrain';
@@ -63,7 +67,32 @@ class Spring {
 }
 const MAX_PULL = 5;
 
+const COARSE = matchMedia('(pointer: coarse)').matches;
+/**
+ * Livelli della grafica Cinema, dal più bello al più leggero (D-107): quota dei pixel per lato, lato
+ * dell'immagine delle ombre e ogni quanti fotogrammi si rifà, ombre anche sui personaggi e non solo a terra.
+ */
+const LEVELS: (Quality & { sharp: number; shaded?: true })[] = [
+  { sharp: 1, shadow: COARSE ? 512 : 1024, beat: 1, shaded: true },
+  { sharp: 0.87, shadow: COARSE ? 512 : 1024, beat: 1, shaded: true },
+  { sharp: 0.75, shadow: COARSE ? 512 : 1024, beat: 1 },
+  { sharp: 0.64, shadow: 512, beat: 2 },
+  { sharp: 0.5, shadow: 512, beat: 0 },
+];
+/** Pixel disegnati per pixel dello schermo: sotto `soft` si va solo per restare sopra i 30 fotogrammi, sotto `blurry` mai. */
+const SHARP = { soft: 0.85, blurry: 0.62 };
+/** Con la telecamera bassa conta solo chi è a portata: dietro ogni colonna lontana c'è sempre qualcuno. */
+const NEARBY = 13;
+const ramp = (from: number, to: number, v: number) => { const k = Math.min(1, Math.max(0, (v - from) / (to - from))); return k * k * (3 - 2 * k); };
+
 export class Stage {
+  private readonly rig: CinemaRig;
+  private cinema: boolean;
+  /** Di quanto si alza la telecamera Cinema, da 0 a 1: `x` per chi è alle spalle e per le zone rosse, `z` per lo schermo stretto. */
+  private readonly rise = new Spring();
+  /** Tutte le figure create, anche quelle di riserva. */
+  private readonly made = new Set<Figure>();
+
   private readonly renderer: THREE.WebGLRenderer;
   /** Portale e cristalli, o quadri da riparare, e la freccia che indica dove andare. */
   private readonly goals: GoalView;
@@ -107,13 +136,18 @@ export class Stage {
   /** Contro un superboss la telecamera si allontana piano: è più alto e i suoi attacchi coprono mezza arena. */
   private far = 1;
   /** Pixel disegnati per ogni pixel della pagina: scende se la scheda grafica non tiene il passo. */
-  private sharpness = Math.min(devicePixelRatio, matchMedia('(pointer: coarse)').matches ? 1.75 : 2);
+  private readonly finest = Math.min(devicePixelRatio, COARSE ? 1.75 : 2);
+  private sharpness = this.finest;
+  /** Senza ombre o poco nitido si disegna solo per restare sopra i 30 fotogrammi: su uno schermo fitto c'è più margine. */
+  private readonly pace = new Pace(LEVELS.length - 1, LEVELS.findIndex((l) => !l.beat || this.finest * l.sharp < SHARP.soft));
   private late = 0;
 
   /** `numbers`: livello HTML sopra la scena in cui compaiono i danni. */
-  constructor(private readonly canvas: HTMLCanvasElement, private readonly numbers: HTMLElement, private readonly assets: Assets, private readonly calm: boolean, world: World) {
+  constructor(private readonly canvas: HTMLCanvasElement, private readonly numbers: HTMLElement, private readonly assets: Assets, private readonly calm: boolean, world: World, graphics: Graphics = 'classic') {
+    this.cinema = graphics === 'cinema';
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     this.covers = buildScenery(this.scene, MISSIONS[world.mission]);
+    this.rig = new CinemaRig(this.scene, this.renderer, MISSIONS[world.mission], this.covers);
     this.goals = new GoalView(this.scene, world);
     this.shadowTexture = canvasTexture(64, (g, n) => {
       const r = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2);
@@ -136,13 +170,37 @@ export class Stage {
       burst: (p, y, color, count, speed, floor) => this.burst(p, y, color, count, speed, 1, floor),
     });
     if (world.twist === 'blackout') this.scene.add((this.gloom = darkness()));
+    this.light();
     this.resize();
+    this.rise.jump(0, this.narrow());
+  }
+
+  /** Cambia grafica anche a metà partita: la scena resta la stessa. */
+  setGraphics(graphics: Graphics) {
+    this.cinema = graphics === 'cinema';
+    this.light();
+    this.resize();
+    this.place();
+  }
+
+  /** Luci, materiali e segnali della grafica scelta. */
+  private light() {
+    this.rig.set(this.cinema);
+    this.rig.quality(LEVELS[this.pace.level]);
+    for (const f of this.made) this.polish(f);
+    for (const o of [this.goals.root, this.particles, this.keep, ...this.helpers, ...this.fx.map((f) => f.object), ...[...this.zones.values(), ...this.clouds.values()].map((z) => z.group)]) crisp(o, this.cinema);
+    // La telecamera alta non ha bisogno di vedere attraverso portale, frane e bandiere.
+    if (!this.cinema) for (const c of this.goals.covers) fade(c, 1);
+  }
+
+  private polish(figure: Figure) {
+    figure.setCinema(this.cinema ? this.rig.sheen : null, !!LEVELS[this.pace.level].shaded);
   }
 
   resize() {
     const { clientWidth: w, clientHeight: h } = this.canvas;
     if (!w || !h) return;
-    this.renderer.setPixelRatio(this.sharpness);
+    this.renderer.setPixelRatio(this.cinema ? Math.max(Math.min(SHARP.blurry, this.finest), this.finest * LEVELS[this.pace.level].sharp) : this.sharpness);
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     // In verticale la telecamera si alza, così si vede abbastanza arena anche ai lati.
@@ -150,8 +208,22 @@ export class Stage {
     this.camera.updateProjectionMatrix();
   }
 
+  /** Schermo stretto: quanto si alza la telecamera Cinema per far vedere i lati. */
+  private narrow() {
+    return Math.min(1, (this.zoom - 1) * 1.45);
+  }
+
   /** Un fotogramma in ritardo può capitare; se lo sono quasi tutti si alleggerisce lo sfondo, poi si disegna meno nitido. */
   private keepPace(dt: number) {
+    if (this.cinema) {
+      if (!this.pace.tick(dt)) return;
+      const { level } = this.pace;
+      if (level) this.sideshow.lighten(false);
+      if (level === LEVELS.length - 1) this.sideshow.lighten(true);
+      this.rig.quality(LEVELS[level]);
+      for (const f of this.made) this.polish(f);
+      return this.resize();
+    }
     this.late = Math.max(0, this.late + (dt > 0.021 ? 1 : -0.25));
     if (this.late < 20) return;
     this.late = 0;
@@ -181,8 +253,15 @@ export class Stage {
 
   /** Una figura pronta, o nuova se non ce ne sono più. */
   private take(id: string, flies?: Flight): Figure {
-    const figure = this.spare.get(id)?.pop() ?? new Figure(id, this.assets, flies);
+    const figure = this.spare.get(id)?.pop() ?? this.create(id, flies);
     figure.reset();
+    return figure;
+  }
+
+  private create(id: string, flies?: Flight): Figure {
+    const figure = new Figure(id, this.assets, flies);
+    this.made.add(figure);
+    this.polish(figure);
     return figure;
   }
 
@@ -199,8 +278,8 @@ export class Stage {
    */
   prepare(w: World) {
     const { waves } = MISSIONS[w.mission];
-    const squad = w.team.map(({ kit }) => new Figure(kit.heroId, this.assets, kit.flies));
-    const others = [...(waves.some((v) => v.boss) ? [w.foe.figure] : []), ...(w.goal.kind === 'protect' ? ['zik'] : []), ...Array<string>(CROWD + (w.team.length - 1) * foesEach()).fill(w.foe.minion), ...Array<string>(maxChiefs(w)).fill(w.foe.chief)].map((id) => new Figure(id, this.assets));
+    const squad = w.team.map(({ kit }) => this.create(kit.heroId, kit.flies));
+    const others = [...(waves.some((v) => v.boss) ? [w.foe.figure] : []), ...(w.goal.kind === 'protect' ? ['zik'] : []), ...Array<string>(CROWD + (w.team.length - 1) * foesEach()).fill(w.foe.minion), ...Array<string>(maxChiefs(w)).fill(w.foe.chief)].map((id) => this.create(id));
     const all = [...squad, ...others];
     const p = activeHero(w).pos;
     all.forEach((f, i) => {
@@ -223,6 +302,7 @@ export class Stage {
     signs.position.set(p.x, 0, p.z);
     this.badges.prepare(w.crew, MAX_SPECIALISTS, signs);
     this.scene.add(signs);
+    crisp(signs, this.cinema);
     this.snap(p);
     this.place();
     // Anche ciò che da qui non si vede: le isole e le stanze lontane si preparano adesso, non quando ci si arriva.
@@ -381,7 +461,7 @@ export class Stage {
     this.syncZones(w);
     this.syncClouds(w.fields);
     this.syncHelpers(w, k);
-    this.goals.sync(w, this.between(hero, k), 1.9 * lookOf(figureId(w, hero)).scale + this.up(w), this.clock, (f) => this.between(f, k));
+    this.goals.sync(w, this.between(hero, k), 1.9 * lookOf(figureId(w, hero)).scale + this.up(w), this.clock, (f) => this.between(f, k), this.cinema ? this.camera.position : undefined);
     this.goals.markHunters(w, (f) => this.between(f, k), this.clock);
     if (!paused) {
       this.stepFx(dt);
@@ -395,8 +475,34 @@ export class Stage {
       const at = this.between(hero, k);
       this.gloom.position.set(at.x, 0.6 + this.up(w), at.z);
     }
-    uncover(this.covers, [activeHero(w), ...w.enemies.filter((f) => !f.dead), ...(wardOf(w) ? [wardOf(w)!] : [])].map((f) => f.pos), this.camera.position, dt);
+    const people = [hero, ...w.enemies.filter((f) => !f.dead), ...(wardOf(w) ? [wardOf(w)!] : [])].map((f) => f.pos);
+    if (this.cinema) {
+      const near = people.filter((p) => Math.hypot(p.x - hero.pos.x, p.z - hero.pos.z) < NEARBY);
+      uncover(this.covers, near, this.camera.position, dt, true);
+      uncover(this.goals.covers, [hero.pos], this.camera.position, dt);
+      this.rig.frame();
+    } else uncover(this.covers, people, this.camera.position, dt);
     this.renderer.render(this.scene, this.camera);
+  }
+
+  /**
+   * Quanto serve vedere dall'alto con la telecamera bassa, da 0 a 1: di più quanto più i nemici sono alle spalle e vicini,
+   * e a mezza altezza quando un attacco largo sta per cadere addosso all'eroe.
+   */
+  private danger(w: World, at: Vec): number {
+    let clear = 1;
+    for (const f of w.enemies) {
+      if (f.dead || f.kind === 'object') continue;
+      const gap = Math.hypot(f.pos.x - at.x, f.pos.z - at.z);
+      clear *= 1 - ramp(0.4, 2.2, f.pos.z - at.z) * (1 - ramp(7.5, 11, gap));
+    }
+    for (const z of w.zones) {
+      if (z.time < 0 || (z.shape === 'line' ? z.length : z.radius) < 2.5) continue;
+      const along = z.shape === 'line' ? Math.max(0, Math.min(z.length, (at.x - z.pos.x) * Math.sin(z.facing) + (at.z - z.pos.z) * Math.cos(z.facing))) : 0;
+      const gap = Math.hypot(at.x - z.pos.x - Math.sin(z.facing) * along, at.z - z.pos.z - Math.cos(z.facing) * along) - z.radius;
+      clear = Math.min(clear, 1 - 0.5 * (1 - ramp(0.5, 3, gap)));
+    }
+    return 1 - clear;
   }
 
   /**
@@ -416,6 +522,9 @@ export class Stage {
       z += dz * weight;
       sum += weight;
     }
+    // Su è pronta, giù con calma: fra un nemico e l'altro non deve andare avanti e indietro.
+    const danger = this.cinema ? this.danger(w, at) : 0;
+    this.rise.to(danger, this.narrow(), danger > this.rise.x ? 0.5 : 1.7, dt);
     const size = Math.hypot(x, z) / sum;
     const reach = size > 0.01 ? (4.5 * Math.tanh((size * 0.42) / 4.5)) / (size * sum) : 0;
     this.lead.to(x * reach, z * reach, 0.55, dt);
@@ -432,6 +541,21 @@ export class Stage {
   private place() {
     const dip = this.calm ? 0 : this.shake ** 2 * 0.07 * Math.sin(this.clock * 28);
     const away = this.zoom * this.far;
+    if (this.cinema) {
+      this.rig.follow(this.focus);
+      const lift = Math.min(1, Math.max(0, this.rise.x, this.rise.z));
+      if (this.camera.fov !== 53) {
+        this.camera.fov = 53;
+        this.camera.updateProjectionMatrix();
+      }
+      this.camera.position.set(this.focus.x, (3.3 + 4.7 * lift) * away + dip, this.focus.z + (6.6 + 1.6 * lift) * away);
+      this.camera.lookAt(this.focus.x, this.focus.y + dip, this.focus.z - (1 - lift) * 2.3);
+      return;
+    }
+    if (this.camera.fov !== 40) {
+      this.camera.fov = 40;
+      this.camera.updateProjectionMatrix();
+    }
     this.camera.position.set(this.focus.x, 11.5 * away + dip, this.focus.z + 9.5 * away);
     this.camera.lookAt(this.focus.x, this.focus.y + dip, this.focus.z);
   }
@@ -477,6 +601,7 @@ export class Stage {
         group.add(flat(0.28, 0.04), fill);
         group.position.set(z.pos.x, 0, z.pos.z);
         group.rotation.y = z.facing;
+        crisp(group, this.cinema);
         this.scene.add(group);
         this.zones.set(z.id, (shown = { fill, group }));
       }
@@ -513,6 +638,7 @@ export class Stage {
         c.group.add(c.disc, c.edge);
         c.group.rotation.x = -Math.PI / 2;
         c.group.position.set(f.pos.x, 0.07, f.pos.z);
+        crisp(c.group, this.cinema);
         this.scene.add(c.group);
         this.clouds.set(f.id, c);
       }
@@ -546,6 +672,7 @@ export class Stage {
 
   private add(object: THREE.Object3D, life: number, update: (k: number) => void) {
     update(0);
+    crisp(object, this.cinema);
     this.scene.add(object);
     this.fx.push({ object, age: 0, life, update });
   }
@@ -997,12 +1124,14 @@ export class Stage {
     this.scene.traverse((o) => {
       if (!(o instanceof THREE.Mesh || o instanceof THREE.Points)) return;
       o.geometry.dispose();
+      if (o instanceof THREE.InstancedMesh) o.dispose();
       const m = o.material as THREE.MeshBasicMaterial;
       m.map?.dispose();
       m.dispose();
     });
     this.badges.dispose();
     this.shadowTexture.dispose();
+    this.rig.dispose();
     this.renderer.dispose();
     this.numbers.replaceChildren();
   }

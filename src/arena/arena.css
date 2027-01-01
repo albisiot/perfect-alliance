@@ -1,4 +1,4 @@
-/* Arena 3D (D-091, D-093…D-105). Si carica insieme alla schermata, non con il resto del gioco. */
+/* Arena 3D (D-091, D-093…D-107). Si carica insieme alla schermata, non con il resto del gioco. */
 
 /* --- Scelta della missione e dell'eroe --- */
 /* Sul telefono i pulsanti stanno in fila sotto il titolo. */
@@ -790,6 +790,19 @@ html:has(.arena) body {
 .arena-panel .arena-help {
   text-align: left;
 }
+/* Cinema o Classica: due pulsanti affiancati, quello scelto è acceso. */
+.arena-graphics {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.arena-graphics .btn[aria-pressed='true'] {
+  color: var(--accent-2-ink);
+  background: var(--accent-2);
+  border-color: var(--accent-2);
+}
 /* In pausa il pulsante «Configura controller» è già lì sotto. */
 .arena-panel .arena-pad-help {
   display: none;
@@ -918,10 +931,12 @@ html:has(.arena) body {
   .arena-panel .arena-help {
     padding: 0.4rem 0.75rem;
   }
-  .arena-panel .actions {
+  .arena-panel .actions,
+  .arena-graphics {
     margin-top: 0.5rem;
     gap: 0.4rem;
   }
+  .arena-graphics .btn,
   .arena-panel .actions .btn {
     min-height: 44px;
     padding: 0.25rem 0.8rem;

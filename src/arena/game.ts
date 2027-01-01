@@ -3,6 +3,7 @@ import type { TwistId } from '../application/field';
 import type { Card } from './boons';
 import { Controls } from './controls';
 import type { Assets } from './figures';
+import type { Graphics } from './graphics';
 import type { Keys } from './keys';
 import { MISSIONS, type MissionId } from './missions';
 import { Stage } from './stage';
@@ -83,6 +84,7 @@ type Options = {
   calm: boolean;
   /** Tasti scelti dal giocatore. */
   keys: Keys;
+  graphics: Graphics;
   onHud: (hud: Hud) => void;
   onPause: () => void;
 };
@@ -101,7 +103,7 @@ export class ArenaGame {
   constructor(private readonly o: Options) {
     this.controls = new Controls(o.onPause, o.keys);
     this.world = createWorld(o.team, o.seed, o.start, o.mission, { twist: o.twist });
-    this.stage = new Stage(o.canvas, o.numbers, o.assets, o.calm, this.world);
+    this.stage = new Stage(o.canvas, o.numbers, o.assets, o.calm, this.world, o.graphics);
     this.stage.prepare(this.world);
     // Le strade dell'arena si calcolano adesso, non quando arriva il primo nemico o il boss.
     pathsOf(this.world.map);
@@ -111,6 +113,10 @@ export class ArenaGame {
     this.observer.observe(o.canvas);
     o.onHud(hudOf(this.world));
     this.frame = requestAnimationFrame(this.tick);
+  }
+
+  setGraphics(graphics: Graphics) {
+    this.stage.setGraphics(graphics);
   }
 
   setPaused(paused: boolean) {

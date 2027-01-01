@@ -3,6 +3,7 @@
  * superficie. Qui ci sono gli attrezzi e i costumi scritti a mano; quelli degli altri eroi stanno in `parts.ts`.
  */
 import * as THREE from 'three';
+import { surface, type Kind, type Surface } from './surfaces';
 
 export type Bodies = Record<'m' | 'f', THREE.BufferGeometry>;
 
@@ -28,21 +29,30 @@ export class Costume {
   private readonly out: number[] = [];
   private readonly col: number[] = [];
   private readonly glow: number[] = [];
+  private readonly surf: number[] = [];
+  /** Di che cosa sono fatti i pezzi aggiunti da qui in poi (D-107). */
+  made: Surface = surface('plain');
   private readonly bone: number[] = [];
   private readonly wei: number[] = [];
   private readonly idx: number[] = [];
   constructor(private readonly bones: string[]) {}
 
+  of(kind: Kind) {
+    this.made = surface(kind);
+    return this;
+  }
+
   /**
    * Corpo base colorato per parti. `skip` toglie la testa o le gambe a chi le ha diverse, `half` dà un altro colore alla
-   * metà destra (chi è mezzo umano e mezzo altro), `glow` accende tutta la pelle.
+   * metà destra (chi è mezzo umano e mezzo altro), `glow` accende tutta la pelle, `bare` sono le parti di pelle nuda.
    */
-  body(geo: THREE.BufferGeometry, colors: Colors, { skip, half, glow = 0 }: { skip?: ReadonlySet<number>; half?: { color: number; glow: number }; glow?: number } = {}) {
+  body(geo: THREE.BufferGeometry, colors: Colors, { skip, half, glow = 0, bare = ['head'] }: { skip?: ReadonlySet<number>; half?: { color: number; glow: number }; glow?: number; bare?: (keyof typeof PART)[] } = {}) {
     const other = half && new THREE.Color(half.color);
     const at = (name: string) => geo.getAttribute(name);
     const [P, N, J, W, part] = [at('position'), at('normal'), at('skinIndex'), at('skinWeight'), at('_part')];
     const table = Object.entries(PART).reduce<THREE.Color[]>((t, [k, i]) => ((t[i] = new THREE.Color(colors[k as keyof typeof PART])), t), []);
     const joints = new THREE.Color(colors.joints);
+    const skin = new Set<number>(bare.map((k) => PART[k]));
     for (let i = 0; i < P.count; i++) {
       const p = part.getX(i);
       // La testa ha anche lei giunture (collo): restano del colore della pelle.
@@ -55,6 +65,7 @@ export class Costume {
       const col = changed ? other : c;
       this.col.push(col.r, col.g, col.b);
       this.glow.push(changed ? half.glow : joint && colors.jointGlow ? colors.jointGlow : glow);
+      this.surf.push(...(!joint && skin.has(p % 16) ? surface('skin') : this.made));
       this.bone.push(J.getX(i), J.getY(i), J.getZ(i), J.getW(i));
       this.wei.push(W.getX(i), W.getY(i), W.getZ(i), W.getW(i));
     }
@@ -92,6 +103,7 @@ export class Costume {
       this.out.push(...(soft ? [0, 0, 0] : [o.x, o.y, o.z]));
       this.col.push(c.r, c.g, c.b);
       this.glow.push(glow);
+      this.surf.push(...this.made);
       const joints = bend?.(P.getX(i), P.getY(i), P.getZ(i));
       for (let k = 0; k < 4; k++) {
         this.bone.push(joints ? (joints[k] ? this.bone4(joints[k][0]) : 0) : k ? 0 : index);
@@ -122,6 +134,7 @@ export class Costume {
     g.setAttribute('aOut', new THREE.Float32BufferAttribute(this.out, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
     g.setAttribute('aGlow', new THREE.Float32BufferAttribute(this.glow, 1));
+    g.setAttribute('aSurf', new THREE.BufferAttribute(Uint8Array.from(this.surf, (v) => Math.round(v * 255)), 2, true));
     g.setAttribute('skinIndex', new THREE.Uint8BufferAttribute(this.bone, 4));
     g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(this.wei, 4));
     g.setIndex(this.idx);
@@ -162,10 +175,11 @@ export function face(c: Costume, body: 'm' | 'f', brow: number, iris: number, gl
   const z = FRONT[body];
   const tilt = { calm: 0, smile: -0.12, grim: 0.22 }[mood];
   for (const s of [-1, 1]) {
-    c.piece(ball(), 'Head', 0xf7f3ff, { at: [s * 0.036, 1.705, z - 0.002], turn: [0, s * 0.25, 0], size: [0.019, 0.012, 0.008] });
+    c.of('glass').piece(ball(), 'Head', 0xf7f3ff, { at: [s * 0.036, 1.705, z - 0.002], turn: [0, s * 0.25, 0], size: [0.019, 0.012, 0.008] });
     c.piece(ball(), 'Head', iris, { at: [s * 0.034, 1.705, z + 0.005], size: [0.009, 0.011, 0.005], glow });
-    c.piece(box(0.038, 0.007, 0.014), 'Head', brow, { at: [s * 0.036, mood === 'grim' ? 1.727 : 1.737, z], turn: [0, s * 0.25, s * tilt] });
+    c.of('hair').piece(box(0.038, 0.007, 0.014), 'Head', brow, { at: [s * 0.036, mood === 'grim' ? 1.727 : 1.737, z], turn: [0, s * 0.25, s * tilt] });
   }
+  c.of('skin');
   if (mood !== 'smile') return c.piece(box(0.036, 0.007, 0.012), 'Head', 0x7a3a36, { at: [0, 1.642, z - 0.002] });
   // Arco con le punte in su.
   return c.piece(new THREE.TorusGeometry(0.03, 0.006, 5, 10, 1.9), 'Head', 0x7a3a36, { at: [0, 1.672, z + 0.001], turn: [0.12, 0, -Math.PI / 2 - 0.95] });
@@ -176,10 +190,11 @@ const SKIN_DARK = 0x6b4030;
 
 /** Sgherro del Cartello Cromo: tuta scura, maschera con la visiera accesa, sfollagente. */
 function trooper(c: Costume, bodies: Bodies, visor: number) {
-  c.body(bodies.m, {
+  c.of('leather').body(bodies.m, {
     head: 0x9aa0b4, neck: 0x2b2440, chest: 0x3d3358, hips: 0x2b2440, upperArm: 0x3d3358, forearm: 0x9aa0b4, hand: 0x201a30,
     thigh: 0x2b2440, shin: 0x9aa0b4, foot: 0x201a30, joints: 0x5b4a86, jointGlow: 0,
-  });
+  }, { bare: [] });
+  c.of('metal');
   c.piece(new THREE.CylinderGeometry(0.108, 0.108, 0.032, 16, 1, true, -1.15, 2.3), 'Head', visor, { at: [0, 1.71, 0.014], glow: 1.2 });
   c.piece(new THREE.CylinderGeometry(0.022, 0.022, 0.78, 8), 'hand_r', 0x9aa0b4, { at: [-0.8, 1.415, 0.22], turn: [Math.PI / 2, 0, 0] });
   c.piece(new THREE.CylinderGeometry(0.045, 0.045, 0.14, 8), 'hand_r', visor, { at: [-0.8, 1.415, 0.58], turn: [Math.PI / 2, 0, 0], glow: 0.5 });
@@ -189,12 +204,13 @@ function trooper(c: Costume, bodies: Bodies, visor: number) {
 export const HAND_COSTUMES: Record<string, (c: Costume, bodies: Bodies) => void> = {
   // Tuta verde petrolio e bianca, bordi arancio, ricci rossi: come nel ritratto.
   'voltaria-overload': (c, bodies) => {
-    c.body(bodies.f, {
+    c.of('leather').body(bodies.f, {
       head: SKIN_LIGHT, neck: 0x0f6170, chest: 0x0f6170, hips: 0x0c4d5a, upperArm: 0xf0f3f7, forearm: 0x0f6170, hand: 0xf0f3f7,
       thigh: 0x0c4d5a, shin: 0xf0f3f7, foot: 0xf0f3f7, joints: 0xff9a3c, jointGlow: 0.55,
     });
     face(c, 'f', 0x8c2f10, 0x2f8f5a, 0, 'smile');
     // Ricci: una nuvola di palline intorno alla testa, più lunghi in alto e dietro.
+    c.of('hair');
     for (let i = 0; i < 46; i++) {
       const a1 = noise(i) * Math.PI * 2;
       const up = 0.15 + noise(i + 60) * 0.85;
@@ -212,11 +228,12 @@ export const HAND_COSTUMES: Record<string, (c: Costume, bodies: Bodies) => void>
 
   // Cranio rasato, occhio cibernetico, armatura nera con giunture magenta; la spada è al neon.
   'lama-neon': (c, bodies) => {
-    c.body(bodies.f, {
+    c.of('leather').body(bodies.f, {
       head: SKIN_DARK, neck: 0x171522, chest: 0x1d1a2b, hips: 0x171522, upperArm: 0x262238, forearm: 0x171522, hand: 0x262238,
       thigh: 0x1d1a2b, shin: 0x262238, foot: 0x100e1a, joints: 0xff3ea5, jointGlow: 0.7,
     });
     face(c, 'f', 0x2a1712, 0x3a1f16);
+    c.of('metal');
     c.piece(new THREE.CylinderGeometry(0.022, 0.026, 0.02, 12), 'Head', 0x8fa3b8, { at: [0.036, 1.705, 0.128], turn: [Math.PI / 2, 0, 0] });
     c.piece(ball(), 'Head', 0x2ee6ff, { at: [0.036, 1.705, 0.141], size: [0.014, 0.014, 0.008], glow: 1.6 });
     c.piece(box(0.006, 0.05, 0.05), 'Head', 0x2ee6ff, { at: [0.086, 1.69, 0.03], glow: 0.8 });
@@ -233,6 +250,7 @@ export const HAND_COSTUMES: Record<string, (c: Costume, bodies: Bodies) => void>
   // Solo roccia: nessun corpo sotto. Occhi e rune verdi, muschio sulle spalle e un filo d'acqua, come nel ritratto.
   'golem-di-fonte': (c) => {
     const stone = [0x7d7f86, 0x6c6e76, 0x8b8c92];
+    c.of('stone');
     let seed = 1;
     const block = (bone: string, at: [number, number, number], size: [number, number, number], turn: [number, number, number] = [0, 0, 0]) =>
       c.piece(rock(++seed), bone, stone[seed % 3], { at, size, turn, vary: 0.16 });
@@ -288,10 +306,11 @@ export const HAND_COSTUMES: Record<string, (c: Costume, bodies: Bodies) => void>
   // Zik, il tecnico della stazione: alieno con la testa a bulbo, tre occhi, antenne e un secondo paio di braccia per gli attrezzi.
   zik: (c, bodies) => {
     const skin = 0x63d9a8, suit = 0xf08a24;
-    c.body(bodies.m, {
+    c.of('cloth').body(bodies.m, {
       head: skin, neck: skin, chest: suit, hips: 0x3a4152, upperArm: suit, forearm: 0xf4efe2, hand: skin,
       thigh: suit, shin: 0x3a4152, foot: 0x232838, joints: 0xf4efe2, jointGlow: 0,
-    }, { skip: new Set([PART.head]) });
+    }, { skip: new Set([PART.head]), bare: ['neck', 'hand'] });
+    c.of('wet');
     c.piece(ball(1, 3), 'Head', skin, { at: [0, 1.8, -0.02], size: [0.2, 0.185, 0.2] });
     c.piece(ball(1, 2), 'Head', skin, { at: [0, 1.65, 0.03], size: [0.11, 0.09, 0.11] });
     for (const [x, y, r] of [[-0.09, 1.78, 0.05], [0.09, 1.78, 0.05], [0, 1.875, 0.042]]) {
@@ -305,30 +324,31 @@ export const HAND_COSTUMES: Record<string, (c: Costume, bodies: Bodies) => void>
       c.piece(new THREE.CylinderGeometry(0.028, 0.034, 0.24, 7), 'spine_02', skin, { at: [s * 0.21, 1.18, 0.06], turn: [0.5, 0, s * 1.05] });
       c.piece(new THREE.CylinderGeometry(0.024, 0.028, 0.24, 7), 'spine_02', skin, { at: [s * 0.3, 1.15, 0.2], turn: [1.35, 0, 0] });
     }
-    c.piece(box(0.035, 0.03, 0.24), 'spine_02', 0xb9c4d2, { at: [0.3, 1.18, 0.38] });
+    c.of('metal').piece(box(0.035, 0.03, 0.24), 'spine_02', 0xb9c4d2, { at: [0.3, 1.18, 0.38] });
     c.piece(new THREE.TorusGeometry(0.05, 0.018, 6, 10, Math.PI * 1.5), 'spine_02', 0xb9c4d2, { at: [0.3, 1.18, 0.53], turn: [Math.PI / 2, 0, 0] });
     c.piece(new THREE.CylinderGeometry(0.035, 0.022, 0.15, 8), 'spine_02', 0x3a4152, { at: [-0.3, 1.18, 0.36], turn: [Math.PI / 2, 0, 0] });
     c.piece(ball(1, 1), 'spine_02', 0x9fe8ff, { at: [-0.3, 1.18, 0.45], size: [0.035, 0.035, 0.02], glow: 1.6 });
     // Bande chiare e zaino degli attrezzi.
-    c.piece(box(0.3, 0.035, 0.27), 'spine_03', 0xf4efe2, { at: [0, 1.3, 0], glow: 0.35 });
+    c.of('cloth').piece(box(0.3, 0.035, 0.27), 'spine_03', 0xf4efe2, { at: [0, 1.3, 0], glow: 0.35 });
     c.piece(box(0.24, 0.32, 0.13), 'spine_03', 0x3a4152, { at: [0, 1.34, -0.17] });
     c.piece(box(0.16, 0.03, 0.02), 'spine_03', 0x7dffb0, { at: [0, 1.42, -0.24], glow: 1.2 });
   },
 
   // Martello: rasato, salopette da fonderia, spalla e braccio destro di ferro con la fornace accesa nelle fessure.
   martello: (c, bodies) => {
-    c.body(bodies.m, {
+    c.of('leather').body(bodies.m, {
       head: 0xc98d70, neck: 0xc98d70, chest: 0xc98d70, hips: 0x4a3324, upperArm: 0xc98d70, forearm: 0xb87b60, hand: 0x3a3440,
       thigh: 0x4a3324, shin: 0x3b2a20, foot: 0x1c1820, joints: 0x8a5a45, jointGlow: 0,
-    });
+    }, { bare: ['head', 'neck', 'chest', 'upperArm', 'forearm'] });
     face(c, 'm', 0x33241f, 0xff8a2a, 0.8, 'grim');
-    c.piece(ball(1, 2), 'Head', 0x2e2522, { at: [0, 1.755, -0.012], size: [0.099, 0.09, 0.112] });
-    c.piece(box(0.07, 0.07, 0.07), 'Head', 0x3a3440, { at: [-0.055, 1.635, 0.065], vary: 0.1 });
+    c.of('hair').piece(ball(1, 2), 'Head', 0x2e2522, { at: [0, 1.755, -0.012], size: [0.099, 0.09, 0.112] });
+    c.of('metal').piece(box(0.07, 0.07, 0.07), 'Head', 0x3a3440, { at: [-0.055, 1.635, 0.065], vary: 0.1 });
     c.piece(box(0.012, 0.05, 0.075), 'Head', 0xff7a1a, { at: [-0.093, 1.64, 0.06], glow: 1.6 });
     // Pettorina.
-    c.piece(box(0.27, 0.24, 0.05), 'spine_03', 0x4a3324, { at: [0, 1.29, 0.13], turn: [-0.08, 0, 0] });
+    c.of('leather').piece(box(0.27, 0.24, 0.05), 'spine_03', 0x4a3324, { at: [0, 1.29, 0.13], turn: [-0.08, 0, 0] });
     c.piece(box(0.05, 0.3, 0.03), 'spine_03', 0x4a3324, { at: [0.11, 1.4, 0.115], turn: [-0.3, 0, 0] });
     const iron = 0x4a4656;
+    c.of('metal');
     c.piece(ball(1, 1), 'clavicle_r', iron, { at: [-0.24, 1.5, -0.05], size: [0.17, 0.14, 0.17], vary: 0.12 });
     c.piece(ball(1, 1), 'upperarm_r', iron, { at: [-0.35, 1.44, -0.065], size: [0.13, 0.1, 0.11], vary: 0.12 });
     c.piece(new THREE.CylinderGeometry(0.09, 0.075, 0.24, 8), 'lowerarm_r', iron, { at: [-0.6, 1.44, -0.07], turn: [0, 0, Math.PI / 2], vary: 0.12 });

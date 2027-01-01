@@ -8,6 +8,7 @@
  */
 import * as THREE from 'three';
 import { ball, box, Costume, face, noise, PART, rock, type Bodies, type Colors, type Mood } from './costume';
+import { surfaceOf } from './surfaces';
 
 type V3 = [number, number, number];
 type Sides = readonly (readonly ['l' | 'r', 1 | -1])[];
@@ -619,26 +620,34 @@ export function dress(c: Costume, bodies: Bodies, line: string) {
   for (const { word, args } of rest) {
     if (!(word in OUTFITS)) continue;
     const [a, b, t] = colors(args);
-    hands.push(OUTFITS[word](l, a, b ?? shade(a, 0.7), t));
+    const more = OUTFITS[word](l, a, b ?? shade(a, 0.7), t);
+    c.made = surfaceOf(word);
+    const { made } = c;
+    hands.push(() => { c.made = made; more(); });
   }
   const whole = rest.find((t) => t.word in BODIES);
   if (l.sex !== 'x') {
     if (!l.head) l.skip.add(PART.head);
     if (!l.legs) for (const p of [PART.thigh, PART.shin, PART.foot]) l.skip.add(p);
-    c.body(bodies[l.sex], l.colors, { skip: l.skip, half: l.half, glow: l.glow });
+    // Nude sono le parti rimaste del colore della pelle.
+    const bare = (Object.keys(PART) as (keyof typeof PART)[]).filter((k) => l.colors[k] === l.skin);
+    c.body(bodies[l.sex], l.colors, { skip: l.skip, half: l.half, glow: l.glow, bare });
     if (l.head) face(c, l.sex, l.brow, l.iris, 0, l.mood);
   }
   if (whole) {
     const [a, b, t] = colors(whole.args);
+    c.made = surfaceOf(whole.word);
     BODIES[whole.word](l, a, b ?? a, t ?? b ?? a);
     hands = [];
   }
   for (const h of hands) h();
   for (const { word, args } of rest) {
     const list = colors(args);
+    c.made = surfaceOf(word, args[0]);
     const [a, b, t] = [list[0], list[1] ?? list[0], list[2] ?? list[1] ?? list[0]];
     if (word === 'wisp') wisp(l, a, b);
     else if (word === 'head') HEADS[args[0]](l, a, b, t);
     else if (word in PARTS) PARTS[word](l, a, b, t, args.filter((x) => !/^[0-9a-f]{3}$/.test(x)));
   }
+  c.of('plain');
 }

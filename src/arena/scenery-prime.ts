@@ -470,7 +470,8 @@ export function funfair(scene: THREE.Scene, map: ArenaMap, covers: Cover[]) {
   many(scene, cylinder(0.07, 0.09, 0.8, 6), toon(0xf0e2d0), rim.length, (i) => ({ at: [rim[i].x, 0.4, rim[i].z], size: [1, 1, 1] }));
   many(scene, cube(1.32, 0.08, 0.08), toon(0xf0e2d0), rim.length, (i) => ({ at: [rim[i].x, 0.62, rim[i].z], turn: rim[i].a, size: [1, 1, 1] }));
   many(scene, new THREE.IcosahedronGeometry(0.13, 1), glow(0xffffff), rim.length, (i) => ({ at: [rim[i].x, 0.92, rim[i].z], size: [1, 1, 1], color: CANDY[i % 4] }));
-  for (const b of links(map)) many(scene, cube(0.1, 0.45, 1), toon(0xf0e2d0), 2, (i) => ({ at: [b.x + cos(b.turn!) * (i ? 1 : -1) * b.w * 0.5, 0.22, b.z - sin(b.turn!) * (i ? 1 : -1) * b.w * 0.5], turn: b.turn!, size: [1, 1, b.d - 3.6] }));
+  const gangways = links(map);
+  many(scene, cube(0.1, 0.45, 1), toon(0xf0e2d0), gangways.length * 2, (n) => { const [b, i] = [gangways[n >> 1], n % 2]; return { at: [b.x + cos(b.turn!) * (i ? 1 : -1) * b.w * 0.5, 0.22, b.z - sin(b.turn!) * (i ? 1 : -1) * b.w * 0.5], turn: b.turn!, size: [1, 1, b.d - 3.6] }; });
 
   /** Tetto a spicchi alternati. */
   const canopy = (add: ReturnType<typeof prop>, r: number, h: number, y: number, a: number, b: number, n = 12) => {

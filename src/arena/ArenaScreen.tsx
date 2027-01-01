@@ -1,5 +1,5 @@
 /**
- * Schermata dell'arena (D-091…D-106): la squadra dell'ultima partita finita, o una di prova; scelta della missione e
+ * Schermata dell'arena (D-091…D-107): la squadra dell'ultima partita finita, o una di prova; scelta della missione e
  * dell'eroe con cui iniziare, combattimento, potenziamenti fra una tappa e l'altra, pausa e risultato.
  * Dai risultati ci si arriva per affrontare di persona un superboss della partita: allora al posto delle missioni ci sono
  * i superboss di quella partita, e chi vince lo ritrova scritto nei risultati. Appena finito il draft invece la missione
@@ -22,6 +22,7 @@ import { describeCard, type Card } from './boons';
 import type { CastSlot, Controls } from './controls';
 import { disposeFigures, loadAssets, type Assets } from './figures';
 import { ArenaGame, type Hud } from './game';
+import { GRAPHICS, GRAPHICS_NAMES, loadGraphics, saveGraphics, type Graphics } from './graphics';
 import { arenaHero, BOSS_ID, DEMO_TEAM, fearedOf, type ArenaHero } from './kits';
 import { labelOf, loadKeys, saveKeys, signalsOf, type Action, type Keys } from './keys';
 import { PadSetup } from './PadSetup';
@@ -388,6 +389,8 @@ function Fight({ assets, team, mission, bossName, mode, twist, seed, exitLabel, 
   const numbers = useRef<HTMLDivElement>(null);
   const game = useRef<ArenaGame | null>(null);
   const [hud, setHud] = useState<Hud | null>(null);
+  /** Cinema o Classica, ricordata su questo dispositivo (D-107): si cambia anche a metà partita. */
+  const [graphics, setGraphics] = useState(() => loadGraphics(browserStorage()));
   const [paused, setPaused] = useState(false);
   const [setup, setSetup] = useState(false);
   const over = hud?.phase === 'won' || hud?.phase === 'lost';
@@ -419,6 +422,7 @@ function Fight({ assets, team, mission, bossName, mode, twist, seed, exitLabel, 
         seed: seed ?? String(Date.now()),
         calm,
         keys,
+        graphics,
         onHud: setHud,
         onPause: () => setPaused((p) => !p),
       });
@@ -451,6 +455,12 @@ function Fight({ assets, team, mission, bossName, mode, twist, seed, exitLabel, 
     // Chiusa la finestra dei tasti il focus torna al riquadro della pausa, non al pulsante che l'ha aperta.
     if (!setup) focusPanel(document.querySelector('.arena-panel'));
   }, [keys, setup]);
+
+  const changeGraphics = (next: Graphics) => {
+    setGraphics(next);
+    saveGraphics(browserStorage(), next);
+    game.current?.setGraphics(next);
+  };
 
   const controls = () => game.current?.controls;
   const { kit } = team[hud?.active ?? start];
@@ -610,6 +620,16 @@ function Fight({ assets, team, mission, bossName, mode, twist, seed, exitLabel, 
                       })}
                     </ul>
                   </section>
+                )}
+                {!over && (
+                  <div className="arena-graphics" role="group" aria-labelledby="arena-graphics">
+                    <span id="arena-graphics">Grafica</span>
+                    {GRAPHICS.map((g) => (
+                      <button key={g} type="button" className="btn" aria-pressed={g === graphics} onClick={() => changeGraphics(g)}>
+                        {GRAPHICS_NAMES[g]}
+                      </button>
+                    ))}
+                  </div>
                 )}
                 <div className="actions">
                   {!over && (

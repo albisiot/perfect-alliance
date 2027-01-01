@@ -300,17 +300,23 @@ function rift(scene: THREE.Scene, map: ArenaMap, covers: Cover[]) {
   // Ponti di assi con le corde. Le assi stanno a filo del prato: ombre e avvisi a terra devono vedersi anche qui sopra.
   const plank = new THREE.MeshToonMaterial({ color: 0xffffff });
   const rope = new THREE.MeshToonMaterial({ color: 0x6b4f30 });
+  type Piece = NonNullable<ReturnType<Parameters<typeof many>[4]>>;
+  const [planks, poles, ropes]: Piece[][] = [[], [], []];
+  const add = (list: Piece[], count: number, place: (i: number) => Piece) => { for (let i = 0; i < count; i++) list.push(place(i)); };
   for (const [k, b] of crossings.entries()) {
     const [ux, uz] = [Math.sin(b.turn!), Math.cos(b.turn!)];
     // Le assi coprono solo il vuoto, più un passo per parte.
     const long = b.d - 2.6;
     const count = Math.round(long / 0.48);
     const at = (t: number, aside: number, y: number): [number, number, number] => [b.x + ux * t + uz * aside, y, b.z + uz * t - ux * aside];
-    many(scene, cube(1, 0.14, 1), plank, count, (i) => ({ at: at((i / (count - 1) - 0.5) * long, (chance(i, 50 + k) - 0.5) * 0.12, -0.052 + chance(i, 51) * 0.01), turn: b.turn! + (chance(i, 52 + k) - 0.5) * 0.07, size: [b.w - 0.1 - chance(i, 53) * 0.25, 1, 0.43], color: [0x9a6b3e, 0x8a5e36, 0xa87a4a][Math.floor(chance(i, 54 + k) * 3)] }));
+    add(planks, count, (i) => ({ at: at((i / (count - 1) - 0.5) * long, (chance(i, 50 + k) - 0.5) * 0.12, -0.052 + chance(i, 51) * 0.01), turn: b.turn! + (chance(i, 52 + k) - 0.5) * 0.07, size: [b.w - 0.1 - chance(i, 53) * 0.25, 1, 0.43], color: [0x9a6b3e, 0x8a5e36, 0xa87a4a][Math.floor(chance(i, 54 + k) * 3)] }));
     const posts = Math.max(2, Math.round(long / 1.9)) + 1;
-    many(scene, cube(0.16, 0.75, 0.16), rope, posts * 2, (i) => ({ at: at((Math.floor(i / 2) / (posts - 1) - 0.5) * long, (i % 2 ? 1 : -1) * (b.w / 2), 0.36), turn: b.turn!, size: [1, 1, 1] }));
-    many(scene, cube(0.07, 0.07, 1), rope, 4, (i) => ({ at: at(0, (i % 2 ? 1 : -1) * (b.w / 2), i < 2 ? 0.66 : 0.36), turn: b.turn!, size: [1, 1, long] }));
+    add(poles, posts * 2, (i) => ({ at: at((Math.floor(i / 2) / (posts - 1) - 0.5) * long, (i % 2 ? 1 : -1) * (b.w / 2), 0.36), turn: b.turn!, size: [1, 1, 1] }));
+    add(ropes, 4, (i) => ({ at: at(0, (i % 2 ? 1 : -1) * (b.w / 2), i < 2 ? 0.66 : 0.36), turn: b.turn!, size: [1, 1, long] }));
   }
+  many(scene, cube(1, 0.14, 1), plank, planks.length, (i) => planks[i]).userData.walk = true;
+  many(scene, cube(0.16, 0.75, 0.16), rope, poles.length, (i) => poles[i]);
+  many(scene, cube(0.07, 0.07, 1), rope, ropes.length, (i) => ropes[i]);
 
   map.blocks.forEach((b, i) => {
     const add = prop(scene, covers, b, b.r, b.h);
@@ -384,7 +390,7 @@ function rift(scene: THREE.Scene, map: ArenaMap, covers: Cover[]) {
     for (let k = 1; k < 7; k++) side(k, 1);
     shape.lineTo(0, h / 2);
     for (let k = 6; k > 0; k--) side(k, -1);
-    const mesh = new THREE.Mesh(new THREE.ShapeGeometry(shape), new THREE.MeshBasicMaterial({ color: i % 2 ? 0xff9ad5 : 0x8dfff0, side: THREE.DoubleSide, fog: false, transparent: true, opacity: 0.75 }));
+    const mesh = new THREE.Mesh(new THREE.ShapeGeometry(shape), new THREE.MeshBasicMaterial({ color: i % 2 ? 0xff9ad5 : 0x8dfff0, side: THREE.DoubleSide, forceSinglePass: true, fog: false, transparent: true, opacity: 0.75 }));
     mesh.position.set(Math.sin(a) * 52, -9 + chance(i, 72) * 5, Math.cos(a) * 52);
     mesh.rotation.y = a + Math.PI;
     scene.add(mesh);

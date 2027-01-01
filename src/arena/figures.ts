@@ -110,8 +110,11 @@ TONES.needsUpdate = true;
 
 type Uniforms = { uFlash: { value: THREE.Color }; uFlashAmount: { value: number }; uRim: { value: THREE.Color } };
 
-function bodyMaterial(uniforms: Uniforms): THREE.MeshToonMaterial {
-  const m = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: TONES, side: THREE.DoubleSide });
+/** `sheen`: il cielo che si riflette sui personaggi con la grafica Cinema (D-107); senza, sono a campiture come nei ritratti. */
+function bodyMaterial(uniforms: Uniforms, sheen: THREE.Texture | null = null) {
+  const m = sheen
+    ? new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, envMap: sheen, envMapIntensity: 0.7 })
+    : new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: TONES, side: THREE.DoubleSide });
   m.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = shader.vertexShader
@@ -126,6 +129,17 @@ function bodyMaterial(uniforms: Uniforms): THREE.MeshToonMaterial {
         totalEmissiveRadiance += vColor.rgb * vGlow + uRim * smoothstep(0.35, 0.6, rim) * 0.75;`,
       )
       .replace('#include <opaque_fragment>', '#include <opaque_fragment>\ngl_FragColor.rgb = mix(gl_FragColor.rgb, uFlash, uFlashAmount);');
+    if (!sheen) return;
+    // Ogni pezzo del costume ha la sua superficie: stoffa, cuoio, metallo… (`surfaces.ts`).
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute vec2 aSurf;\nvarying vec2 vSurf;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSurf = aSurf;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec2 vSurf;')
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vSurf.x;')
+      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vSurf.y;')
+      // Il cielo dà solo riflessi: la luce diffusa la fanno già le lampade della scena, e i colori restano quelli.
+      .replace('#include <lights_fragment_maps>', 'radiance += getIBLRadiance(geometryViewDir, geometryNormal, material.roughness);');
   };
   return m;
 }
@@ -164,6 +178,8 @@ export class Figure {
   /** Colore che copre un po' chi sta sullo sfondo, e quanto. */
   private veil?: THREE.Color;
   private veiled = 0;
+  /** Il riflesso del cielo, con la grafica Cinema. */
+  private sheen: THREE.Texture | null = null;
 
   constructor(readonly id: string, private readonly assets: Assets, flies?: Flight) {
     const look = lookOf(id);
@@ -257,9 +273,26 @@ export class Figure {
       m.opacity = opacity;
       m.needsUpdate = true;
     }
-    this.outline.visible = opacity === 1 && !plain;
+    this.outline.visible = !this.sheen && opacity === 1 && !plain;
+    // Chi combatte sullo sfondo sta più in basso del campo: la sua ombra non si vedrebbe.
+    this.mesh.castShadow = !!this.sheen && opacity === 1 && !veil;
     if (rim === undefined) this.uniforms.uRim.value.copy(this.rim);
     else this.uniforms.uRim.value.set(rim).multiplyScalar(2.2);
+  }
+
+  /** Passa alla grafica Cinema, con il riflesso `sheen` e le ombre addosso se `shaded`, o torna alla Classica (`null`). */
+  setCinema(sheen: THREE.Texture | null, shaded = true) {
+    this.mesh.receiveShadow = !!sheen && shaded;
+    if (sheen === this.sheen) return;
+    this.sheen = sheen;
+    const old = this.mesh.material as THREE.Material;
+    const next = bodyMaterial(this.uniforms, sheen);
+    next.opacity = old.opacity;
+    next.transparent = old.transparent;
+    this.mesh.material = next;
+    old.dispose();
+    this.outline.visible = !sheen && next.opacity === 1;
+    this.mesh.castShadow = false;
   }
 
   /** Torna come nuova: le figure degli sgherri si riusano da un'ondata all'altra. */

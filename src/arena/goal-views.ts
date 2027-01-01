@@ -8,7 +8,7 @@ import { rock } from './costume';
 import type { Box } from './maps';
 import { MISSIONS } from './missions';
 import { alongRoad, LAVA, MACHINE, RIDE, SHELTER_RADIUS, SLIDE, ZONE_RADIUS } from './objectives';
-import { additive, canvasTexture, chance, cube, cylinder, fuse, write } from './scene-kit';
+import { additive, canvasTexture, chance, cube, cylinder, fuse, hides, merge, write, type Cover } from './scene-kit';
 import type { Fighter, Goal, Vec, World } from './world';
 
 export const ARROW = 0xffd24a;
@@ -59,9 +59,11 @@ export function beam(color: number, radius: number, height: number, opacity = 0.
   return light;
 }
 
-/** `look`: dove si disegna adesso un personaggio. */
-export type Frame = { clock: number; pulse: number; look: (f: Fighter) => Vec & { facing: number } };
+/** `look`: dove si disegna adesso un personaggio; `eye`: dov'è la telecamera, se è quella bassa della grafica Cinema. */
+export type Frame = { clock: number; pulse: number; look: (f: Fighter) => Vec & { facing: number }; eye?: THREE.Vector3 };
 export type GoalPart = {
+  /** Ciò che può coprire qualcuno quando la telecamera è bassa (D-107). */
+  covers?: Cover[];
   /** Tutto in vista accanto a `p`, per preparare la scheda grafica. */
   showAll: (p: Vec) => void;
   sync: (w: World, f: Frame) => void;
@@ -71,6 +73,7 @@ type Of<K extends Goal['kind']> = Extract<Goal, { kind: K }>;
 const toon = (color: number, glow = 0) => new THREE.MeshToonMaterial({ color, emissive: color, emissiveIntensity: glow });
 const mostOf = (w: World) => max(...MISSIONS[w.mission].waves.map((v) => v.count ?? 0));
 const place = (o: THREE.Object3D, p: Vec) => o.position.set(p.x, o.position.y, p.z);
+export const cover = (at: Vec, half: number, h: number, ...parts: THREE.Material[]): Cover => ({ at, half, h, parts: new Set(parts), shown: 1, solid: true });
 
 // --- Fuga ------------------------------------------------------------------------------------------------------------
 
@@ -96,24 +99,25 @@ function lavaSheet(w: World) {
         gl_FragColor = vec4(color, 0.96);
       }`,
   });
-  const group = new THREE.Group();
-  for (const f of w.map.floors) {
+  const sheets = w.map.floors.map((f) => {
     const shape = 'r' in f ? new THREE.RingGeometry(0.01, f.r, 44, 9) : new THREE.PlaneGeometry(f.w, f.d, 5, Math.ceil(f.d));
     shape.rotateX(-PI / 2).rotateY((f as Box).turn ?? 0).translate(f.x, 0, f.z);
     const at = shape.getAttribute('position');
     shape.setAttribute('road', new THREE.Float32BufferAttribute(Array.from({ length: at.count }, (_, i) => alongRoad(w.map, { x: at.getX(i), z: at.getZ(i) })), 1));
-    group.add(new THREE.Mesh(shape, material));
-  }
-  group.position.y = 0.035;
-  return { group, uniforms: material.uniforms };
+    return shape;
+  });
+  const sheet = new THREE.Mesh(merge(sheets, ['position', 'road']), material);
+  sheet.position.y = 0.035;
+  return { sheet, uniforms: material.uniforms };
 }
 
 function escape(root: THREE.Group, w: World): GoalPart {
   const lava = lavaSheet(w);
-  root.add(lava.group);
-  const stones = [toon(0x7a665c), toon(0x5c4b46), toon(0x94806f)];
+  root.add(lava.sheet);
+  const covers: Cover[] = [];
   const slides = w.map.slides!.map((at, k) => {
     const pile = new THREE.Group();
+    const stones = [toon(0x7a665c), toon(0x5c4b46), toon(0x94806f)];
     for (let i = 0; i < 17; i++) {
       const a = i * 2.4;
       const far = Math.sqrt(i / 17) * SLIDE.radius * 0.95;
@@ -126,6 +130,7 @@ function escape(root: THREE.Group, w: World): GoalPart {
     }
     pile.position.set(at.x, 0, at.z);
     root.add(fuse(pile));
+    covers.push(cover(at, SLIDE.radius * 0.8, 1.9, ...stones));
     return pile;
   });
   const dial = new Dial(SLIDE.radius + 0.35, SLIDE.radius + 0.6);
@@ -139,15 +144,17 @@ function escape(root: THREE.Group, w: World): GoalPart {
     pole.position.set(0, 1.3, -1.2);
     const flag = new THREE.Mesh(cube(0.95, 0.55, 0.05), toon(0x2fd07a, 0.35));
     flag.position.set(0.5, 2.3, -1.2);
-    const cairn = new THREE.Mesh(rock(51), stones[2]);
+    const cairn = new THREE.Mesh(rock(51), toon(0x94806f));
     cairn.position.set(0, 0.15, -1.2);
     cairn.scale.set(0.5, 0.35, 0.5);
     group.add(ring, light, pole, flag, cairn);
     group.position.set(at.x, 0, at.z);
     root.add(group);
+    covers.push(cover({ x: at.x + 0.35, z: at.z - 1.2 }, 0.8, 2.6, pole.material, flag.material, cairn.material));
     return { ring, light, flag };
   });
   return {
+    covers,
     showAll: () => { lava.uniforms.front.value = 999; },
     sync: (now, { clock, pulse }) => {
       const goal = now.goal as Of<'escape'>;
@@ -191,9 +198,10 @@ function capture(root: THREE.Group, w: World): GoalPart {
     flag.position.x = 0.58;
     group.add(dial.group, floor, light, pole, flag);
     root.add(group);
-    return { group, dial, floor, light, flag, cloth };
+    return { group, dial, floor, light, flag, cloth, cover: cover(group.position, 0.9, 3.4, cloth, pole.material) };
   });
   return {
+    covers: zones.map((z) => z.cover),
     showAll: (p) => { for (const z of zones) { z.group.visible = true; place(z.group, p); } },
     sync: (now, { clock, pulse }) => {
       const goal = now.goal as Of<'capture'>;
@@ -257,9 +265,10 @@ function sabotage(root: THREE.Group, w: World): GoalPart {
     const light = beam(ALIEN, 0.55, 7, 0.28);
     group.add(base, whole, scorch, dial.group, light);
     root.add(group);
-    return { group, whole, heart, halo, core, scorch, dial, light, base };
+    return { group, whole, heart, halo, core, scorch, dial, light, base, cover: cover(group.position, 0.8, 2.1, shell, core) };
   });
   return {
+    covers: machines.map((m) => m.cover),
     showAll: (p) => { for (const m of machines) { m.group.visible = m.scorch.visible = true; place(m.group, p); } },
     sync: (now, { clock, pulse }) => {
       const goal = now.goal as Of<'sabotage'>;
@@ -351,7 +360,7 @@ function escort(root: THREE.Group, w: World): GoalPart {
   let shown = 1;
   return {
     showAll: () => {},
-    sync: (now, { clock, pulse, look }) => {
+    sync: (now, { clock, pulse, look, eye }) => {
       const goal = now.goal as Of<'escort'>;
       const at = look(goal.ward);
       const goes = goal.state === 'go' && now.phase === 'fight';
@@ -360,8 +369,11 @@ function escort(root: THREE.Group, w: World): GoalPart {
       bus.rotation.set(0, at.facing, sin(clock * 7) * 0.012 * roll);
       // Alto com'è, nasconderebbe l'eroe che gli passa dietro: allora diventa trasparente.
       const hero = look(now.heroes[now.active]);
-      const hides = hero.z < at.z - 0.6 && hero.z > at.z - 4.2 && Math.abs(hero.x - at.x) < RIDE.half + RIDE.side + 0.3;
-      shown += ((hides ? 0.35 : 1) - shown) * 0.15;
+      // Dalla telecamera bassa lo si guarda come tre colonne in fila, dalla coda al muso.
+      const behind = eye
+        ? [-1, 0, 1].some((k) => hides({ at: { x: at.x + sin(at.facing) * RIDE.half * k, z: at.z + cos(at.facing) * RIDE.half * k }, half: RIDE.side, h: 2.6 }, hero, eye))
+        : hero.z < at.z - 0.6 && hero.z > at.z - 4.2 && Math.abs(hero.x - at.x) < RIDE.half + RIDE.side + 0.3;
+      shown += ((behind ? 0.35 : 1) - shown) * 0.15;
       for (const m of paints) {
         m.opacity = shown;
         m.depthWrite = shown > 0.9;

@@ -4,10 +4,10 @@
  * nasce prima di cominciare; durante il combattimento si sposta e basta.
  */
 import * as THREE from 'three';
-import { ARROW, beam, DANGER, Dial, flat, GOAL_PARTS, SAFE, type Flat, type Frame, type GoalPart } from './goal-views';
+import { ARROW, beam, cover, DANGER, Dial, flat, GOAL_PARTS, SAFE, type Flat, type Frame, type GoalPart } from './goal-views';
 import { GATE_RADIUS, MISSIONS } from './missions';
 import { goalTarget, hunting, threatened } from './objectives';
-import { canvasTexture } from './scene-kit';
+import { canvasTexture, fuse, type Cover } from './scene-kit';
 import { pathsOf } from './terrain';
 import { carried, CROWD, wardOf, type Vec, type World } from './world';
 
@@ -16,7 +16,7 @@ export const CRYSTAL = 0x5ff2e0;
 type Crystal = { group: THREE.Group; gem: THREE.Mesh; signal: THREE.Group };
 
 export class GoalView {
-  private readonly root = new THREE.Group();
+  readonly root = new THREE.Group();
   private readonly crystals: Crystal[] = [];
   private readonly gate?: { swirl: Flat; ring: Flat };
   private readonly posts: { screen: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>; at: Vec }[] = [];
@@ -26,6 +26,8 @@ export class GoalView {
   /** Segno sopra chi sta andando da chi va protetto. */
   private readonly hunters: THREE.Sprite[] = [];
   private readonly part?: GoalPart;
+  /** Ciò che può coprire qualcuno quando la telecamera è bassa (D-107). */
+  readonly covers: Cover[] = [];
 
   constructor(scene: THREE.Scene, w: World) {
     scene.add(this.root);
@@ -45,6 +47,7 @@ export class GoalView {
       this.root.add(this.dial.group, this.mark.ring, this.mark.gem);
     }
     this.part = GOAL_PARTS[w.goal.kind]?.(this.root, w);
+    this.covers.push(...(this.part?.covers ?? []));
     if (wardOf(w)) {
       const alarm = new THREE.SpriteMaterial({
         depthTest: false,
@@ -90,7 +93,7 @@ export class GoalView {
     const swirl: Flat = new THREE.Mesh(
       new THREE.CircleGeometry(1.95, 40),
       new THREE.MeshBasicMaterial({
-        color: 0xffffff, transparent: true, side: THREE.DoubleSide, depthWrite: false,
+        color: 0xffffff, transparent: true, side: THREE.DoubleSide, forceSinglePass: true, depthWrite: false,
         map: canvasTexture(256, (g, n) => {
           const c = n / 2;
           const bg = g.createRadialGradient(c, c, 0, c, c, c);
@@ -117,13 +120,18 @@ export class GoalView {
     ring.position.x = at.x;
     ring.position.z = at.z;
     this.root.add(arch, step, swirl, ring);
+    const light = new THREE.MeshBasicMaterial({ color: CRYSTAL });
+    const runes = new THREE.Group();
     for (let i = 0; i < 7; i++) {
       const a = (i / 6 - 0.5) * Math.PI * 1.3;
-      const rune = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.34, 0.1), new THREE.MeshBasicMaterial({ color: CRYSTAL }));
+      const rune = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.34, 0.1), light);
       rune.position.set(at.x + Math.sin(a) * 2.1, 2.1 + Math.cos(a) * 2.1, at.z - 0.88);
       rune.rotation.z = -a;
-      this.root.add(rune);
+      runes.add(rune);
     }
+    this.root.add(fuse(runes));
+    const behind = { x: at.x, z: at.z - 1.2 };
+    this.covers.push(cover(behind, 2.3, 4.5, stone, light), { ...cover(behind, 2.3, 4.5, swirl.material), solid: undefined });
     return { swirl, ring };
   }
 
@@ -153,6 +161,7 @@ export class GoalView {
     post.add(base, head, screen);
     post.position.set(at.x, 0, at.z);
     this.root.add(post);
+    this.covers.push(cover(post.position, 0.6, 1.9, steel, screen.material));
     return screen;
   }
 
@@ -181,10 +190,10 @@ export class GoalView {
   }
 
   /** `at` e `height`: dove si disegna l'eroe in campo e quanto è alto; `look`: dove si disegnano gli altri. */
-  sync(w: World, at: Vec, height: number, clock: number, look: Frame['look']) {
+  sync(w: World, at: Vec, height: number, clock: number, look: Frame['look'], eye?: Frame['eye']) {
     const { goal } = w;
     const pulse = 0.5 + 0.5 * Math.sin(clock * 5);
-    this.part?.sync(w, { clock, pulse, look });
+    this.part?.sync(w, { clock, pulse, look, eye });
     if (goal.kind === 'deliver') {
       const hand = carried(w);
       const gate = w.map.gate!;

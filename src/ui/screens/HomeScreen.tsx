@@ -1,8 +1,9 @@
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
-import { bestKey, dailyAttemptNumber, dailyAttemptsLeft, dailyDay } from '../../application/persistence';
+import { bestKey, browserStorage, dailyAttemptNumber, dailyAttemptsLeft, dailyDay } from '../../application/persistence';
 import { streakNow } from '../../application/progress';
 import { dayLabel } from '../../application/selectors';
+import { GRAPHICS, GRAPHICS_NAMES, loadGraphics, saveGraphics, type Graphics } from '../../arena/graphics';
 import { getHero } from '../../domain/catalog';
 import { dailyDayOfSeed, dailyMode, utcDay, type GameModeDefinition } from '../../domain/modes';
 import { Modal } from '../components/Modal';
@@ -348,6 +349,7 @@ function DailyHistory({ mode }: { mode: GameModeDefinition }) {
 function Settings() {
   const { data, save, resetAll, reducedMotion, setReducedMotion } = useGame();
   const [confirmReset, setConfirmReset] = useState(false);
+  const [graphics, setGraphics] = useState(() => loadGraphics(browserStorage()));
   return (
     <div className="settings">
       <div className="field">
@@ -358,6 +360,26 @@ function Settings() {
           <option value="off">Animazioni complete</option>
         </select>
       </div>
+      {FEATURES.arena && (
+        <div className="field">
+          <label htmlFor="graphics-select">Grafica dell'arena</label>
+          <select
+            id="graphics-select"
+            value={graphics}
+            onChange={(e) => {
+              const next = e.currentTarget.value as Graphics;
+              saveGraphics(browserStorage(), next);
+              setGraphics(next);
+            }}
+          >
+            {GRAPHICS.map((g) => (
+              <option key={g} value={g}>
+                {GRAPHICS_NAMES[g]}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
       {!confirmReset ? (
         <button type="button" className="btn btn-danger" onClick={() => setConfirmReset(true)}>
           {T.resetData}
