@@ -2,14 +2,15 @@
  * Scena 3D dell'arena (D-091, D-094…D-096, D-101, D-105…D-109): disegna il mondo di `world.ts` senza cambiarlo. Telecamera che segue
  * l'eroe da sola, dall'alto o dietro le spalle secondo la grafica scelta, effetti delle mosse e numeri dei danni. Il campo è in
  * `scenery.ts`, gli obiettivi in `goals.ts`, luci e materiali della prima Cinema in `cinema.ts`. Con Cinema 2.0 luogo, luci e
- * passaggio finale sullo schermo li fa `cinema2/rig.ts`; personaggi, effetti e segnali restano questi.
+ * passaggio finale sullo schermo li fa `cinema2/rig.ts`, e i personaggi sono quelli di `cinema3/`; effetti e segnali restano questi.
  */
 import * as THREE from 'three';
 import { Badges } from './badges';
 import { CinemaRig, crisp, type Quality } from './cinema';
 import { auto, stepDetail, type Gear } from './cinema2/gear';
 import type { Cinema2 } from './cinema2/rig';
-import { Figure, lookOf, type Assets } from './figures';
+import type { Troupe } from './cinema3/cast';
+import { Figure, lookOf, type Assets, type Person } from './figures';
 import { STYLES } from './flight';
 import { CRYSTAL, GoalView } from './goals';
 import { LADDER, URGENT, type Detail, type Graphics } from './graphics';
@@ -120,7 +121,9 @@ export class Stage {
   /** Di quanto si alza la telecamera Cinema, da 0 a 1: `x` per chi è alle spalle e per le zone rosse, `z` per lo schermo stretto. */
   private readonly rise = new Spring();
   /** Tutte le figure create, anche quelle di riserva. */
-  private readonly made = new Set<Figure>();
+  private readonly made = new Set<Person>();
+  /** I personaggi di Cinema 3.0; senza, si vedono quelli di prima. */
+  private readonly troupe?: Troupe;
 
   private readonly renderer: THREE.WebGLRenderer;
   /** Portale e cristalli, o quadri da riparare, e la freccia che indica dove andare. */
@@ -134,7 +137,7 @@ export class Stage {
   /** Stringe un attimo l'inquadratura sui colpi grossi, e piano quando la partita è finita. */
   private punch = 0;
   private ending = 0;
-  private readonly figures = new Map<number, Figure>();
+  private readonly figures = new Map<number, Person>();
   private readonly shadows = new Map<number, Shadow>();
   /** Quota di chi vola, che cambia con dolcezza. */
   private readonly heights = new Map<number, number>();
@@ -161,7 +164,7 @@ export class Stage {
   /** Dov'era ognuno al passo precedente: si disegna una posizione intermedia, così il movimento è fluido a ogni frequenza. */
   private readonly past = new Map<number, Vec & { facing: number }>();
   /** Figure pronte da riusare: crearle durante il combattimento fermava l'immagine per un decimo di secondo. */
-  private readonly spare = new Map<string, Figure[]>();
+  private readonly spare = new Map<string, Person[]>();
   /** Un esemplare di ogni effetto, invisibile: finché esiste la scheda grafica non deve ripreparare quel tipo di materiale. */
   private readonly keep = new THREE.Group();
   private zoom = 1;
@@ -187,10 +190,13 @@ export class Stage {
       this.detail = gear.detail;
       this.renderer.info.autoReset = false;
       this.camera.far = 420;
+      // Prima dei luoghi: la scheda grafica prepara i programmi dei personaggi mentre si costruisce il resto.
+      if (gear.people) this.troupe = new gear.people.Troupe(this.renderer, gear.people, gear.detail);
       this.two = new gear.kit.Cinema2(this.scene, this.renderer, mission, gear.kit, gear.detail);
       this.covers = this.two.covers;
       this.goals = new GoalView(this.scene, world, this.two.props);
-      this.two.open();
+      this.two.open(this.troupe && ((sheen, patch) => this.troupe!.doubles(sheen, patch)));
+      gear.people?.Troupe.wind(...(this.two.scenery.wind ?? [0.8, 0.3, 1]));
     } else {
       this.covers = buildScenery(this.scene, mission);
       this.rig = new CinemaRig(this.scene, this.renderer, mission, this.covers);
@@ -233,6 +239,7 @@ export class Stage {
   private tune(detail: Detail) {
     this.detail = detail;
     this.two?.quality(detail);
+    this.troupe?.quality(detail, this.made);
     this.resize();
   }
 
@@ -254,7 +261,7 @@ export class Stage {
     });
   }
 
-  private polish(figure: Figure) {
+  private polish(figure: Person) {
     if (this.two) figure.setCinema(this.two.sheen, true, this.two.body);
     else figure.setCinema(this.cinema ? this.rig!.sheen : null, !!LEVELS[this.pace.level].shaded);
   }
@@ -345,7 +352,7 @@ export class Stage {
 
   // --- Personaggi ---
 
-  private figureFor(w: World, f: Fighter): Figure {
+  private figureFor(w: World, f: Fighter): Person {
     let figure = this.figures.get(f.id);
     if (!figure) {
       figure = this.take(figureId(w, f), flightOf(w, f));
@@ -362,20 +369,20 @@ export class Stage {
   }
 
   /** Una figura pronta, o nuova se non ce ne sono più. */
-  private take(id: string, flies?: Flight): Figure {
+  private take(id: string, flies?: Flight): Person {
     const figure = this.spare.get(id)?.pop() ?? this.create(id, flies);
     figure.reset();
     return figure;
   }
 
-  private create(id: string, flies?: Flight): Figure {
-    const figure = new Figure(id, this.assets, flies);
+  private create(id: string, flies?: Flight): Person {
+    const figure = this.troupe?.make(id, this.assets, flies) ?? new Figure(id, this.assets, flies);
     this.made.add(figure);
     this.polish(figure);
     return figure;
   }
 
-  private store(figure: Figure) {
+  private store(figure: Person) {
     figure.group.removeFromParent();
     const list = this.spare.get(figure.id);
     if (list) list.push(figure);
@@ -422,6 +429,7 @@ export class Stage {
     });
     for (const o of far) o.frustumCulled = false;
     this.two?.warm();
+    this.troupe?.paint();
     for (const hidden of [true, false]) {
       all.forEach((f, i) => f.setState({ hidden: (i % 2 === 1) === hidden }));
       this.draw();
@@ -501,7 +509,7 @@ export class Stage {
     return far < 1 ? 1.5 * Math.sqrt(1 - far * far) * (0.45 + 0.55 * (slide.hp / slide.maxHp)) : 0;
   }
 
-  private pose(w: World, f: Fighter, figure: Figure, flying: boolean) {
+  private pose(w: World, f: Fighter, figure: Person, flying: boolean) {
     const look = lookOf(figure.id);
     if (f.dead) return figure.play('Death01', { loop: false, rate: 1.6, key: 'morto' });
     if (w.phase === 'won' && (f.kind === 'hero' || f.kind === 'ward')) return figure.play('Dance_Loop', { fade: 0.25 });
@@ -516,7 +524,7 @@ export class Stage {
     if (f.moving && !flying) return figure.play('Jog_Fwd_Loop', { rate: ((f.speed / 4.6) * slow) / look.scale });
     // Al quadro, con le mani avanti.
     if (f.kind === 'ward' && w.phase === 'fight' && !threatened(w)) return figure.play('Spell_Simple_Shoot', { rate: 0.6, fade: 0.2, key: 'ripara' });
-    figure.play(look.idle, { rate: slow, fade: 0.18 });
+    figure.play(figure.idle, { rate: slow, fade: 0.18 });
   }
 
   /** Allinea la scena al mondo e disegna. `dt` è il tempo vero, `paused` ferma le animazioni. */
@@ -541,7 +549,7 @@ export class Stage {
       const height = paused ? (this.heights.get(f.id) ?? 0) : this.lift(w, f, at, dt);
       const air = Math.min(1, Math.max(0, height) / 0.6);
       const dash = !!f.action?.dash && air > 0;
-      if (dash) figure.play(lookOf(figure.id).idle);
+      if (dash) figure.play(figure.idle);
       else this.pose(w, f, figure, air > 0 || !!lookOf(figure.id).hover);
       // I caduti sprofondano prima di sparire.
       const sink = f.dead && f.kind !== 'hero' && f.kind !== 'ward' ? Math.max(0, f.deadFor - 1.8) * 1.2 : 0;
@@ -602,7 +610,16 @@ export class Stage {
       this.ending += ((w.phase === 'won' || w.phase === 'lost' ? 1 : 0) - this.ending) * Math.min(1, dt * 1.2);
       if (this.ending < 0.01) this.ending = 0;
     }
+    this.fit(hero);
     this.draw(paused ? 0 : dt);
+  }
+
+  /** Con i personaggi di Cinema 3.0: a ognuno il dettaglio che si vede da qui. */
+  private fit(hero: Fighter) {
+    if (!this.troupe) return;
+    const main = this.figures.get(hero.id);
+    const sharp = this.two!.drawn.height / (2 * Math.tan((this.camera.fov / 2) * (Math.PI / 180)));
+    for (const f of this.made) if (f.group.parent && f.group.visible) this.troupe.fit(f, sharp / Math.max(0.5, this.camera.position.distanceTo(f.group.position)), f === main);
   }
 
   /**
@@ -1288,6 +1305,7 @@ export class Stage {
     this.badges.dispose();
     this.shadowTexture.dispose();
     this.rig?.dispose();
+    this.troupe?.dispose();
     this.two?.dispose();
     this.renderer.dispose();
     // Il canvas non si riusa: la scheda grafica può riprendersi subito la memoria.

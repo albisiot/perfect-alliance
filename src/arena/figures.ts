@@ -52,6 +52,9 @@ const plain = (id: string) => (id.endsWith(CHIEF.mark) ? id.slice(0, -1) : id);
 const known = (id: string) => (id in HAND_COSTUMES || id in LOOKS ? id : (SAME[id] ?? plain(id)));
 const lineOf = (key: string) => FOE_LOOKS[key]?.line ?? LOOKS[key];
 
+/** Un personaggio in scena, com'era prima o quello di Cinema 3.0 (`cinema3/figure3.ts`): si comandano allo stesso modo. */
+export type Person = Pick<Figure, 'id' | 'idle' | 'group' | 'play' | 'hitFlash' | 'setState' | 'setCinema' | 'reset' | 'update' | 'size' | 'dispose'>;
+
 export function lookOf(id: string): Look {
   const key = known(id);
   if (id in HAND_LOOKS || key in HAND_LOOKS) return HAND_LOOKS[id] ?? HAND_LOOKS[key];
@@ -163,6 +166,8 @@ const geometries = new Map<string, THREE.BufferGeometry>();
 
 export class Figure {
   readonly group = new THREE.Group();
+  /** Animazione da fermo. */
+  readonly idle: string;
   private readonly mixer: THREE.AnimationMixer;
   private readonly mesh: THREE.SkinnedMesh;
   private readonly outline: THREE.SkinnedMesh;
@@ -197,6 +202,7 @@ export class Figure {
     const { skeleton, extra } = addBones(skins[0].skeleton);
     this.extra = extra;
     this.alpha = look.alpha ?? 1;
+    this.idle = look.idle;
     for (const s of skins) s.removeFromParent();
 
     let geometry = geometries.get(key);

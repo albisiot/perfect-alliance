@@ -10,7 +10,7 @@ import { useGame } from '../ui/context';
 import './arena.css';
 import './lab.css';
 import CharacterLab from './CharacterLab';
-import { gearUp, type Gear } from './cinema2/gear';
+import { dismissPeople, gearUp, type Gear } from './cinema2/gear';
 import type { CastSlot } from './controls';
 import { disposeFigures, loadAssets, type Assets } from './figures';
 import { ArenaGame } from './game';
@@ -73,6 +73,7 @@ function PlacesLab({ onPeople }: { onPeople: () => void }) {
     return () => {
       gone = true;
       disposeFigures();
+      dismissPeople();
     };
   }, []);
 
@@ -98,7 +99,7 @@ function PlacesLab({ onPeople }: { onPeople: () => void }) {
         setError('Questo dispositivo o browser non riesce a mostrare la grafica 3D (WebGL).');
       }
     };
-    void gearUp(graphics, options, mission).then(open);
+    void gearUp(graphics, options, mission, team.map((t) => t.kit.heroId)).then(open);
     return () => {
       gone = true;
       g?.dispose();

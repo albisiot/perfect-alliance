@@ -4,9 +4,11 @@
  */
 import { detailOf, firstStep, isCinema2, LADDER, type Detail, type Graphics, type Options } from '../graphics';
 import { MISSIONS, type MissionId } from '../missions';
+import type { People, Roles } from '../cinema3/cast';
 import type { Kit } from './rig';
 
-export type Gear = { graphics: Graphics; options: Options; detail: Detail; kit: Kit };
+/** `people`: i personaggi di Cinema 3.0 (D-110); senza, si vedono quelli di prima. */
+export type Gear = { graphics: Graphics; options: Options; detail: Detail; kit: Kit; people?: People };
 
 let gpu: string | undefined;
 /** Nome della scheda grafica: serve solo a scegliere da dove cominciare. */
@@ -39,25 +41,42 @@ export function stepDetail(step: number, options: Options): Detail {
   return { ...detail, scale: options.scale ? detail.scale : scale };
 }
 
-/** Comincia a scaricare il luogo mentre si sceglie con chi giocare; se non ci riesce ci si riprova all'inizio della partita. */
-export async function warm(graphics: Graphics, options: Options, mission: MissionId) {
+/** Chi si vedrà nella missione con questi eroi. */
+export function rolesOf(mission: MissionId, heroes: readonly string[]): Roles {
+  const { foe, waves } = MISSIONS[mission];
+  return { heroes, few: [foe.chief, ...(waves.some((w) => w.boss) ? [foe.figure] : []), ...(mission === 'protect' ? ['zik'] : [])], many: [foe.minion] };
+}
+/** Il codice e i modelli dei personaggi nuovi si scaricano solo se servono. */
+let cast: Promise<typeof import('../cinema3/cast')> | undefined;
+const castOf = () => (cast ??= import('../cinema3/cast').catch((e: unknown) => {
+  cast = undefined;
+  throw e;
+}));
+/** Uscendo dall'arena: libera i personaggi montati. */
+export const dismissPeople = () => void cast?.then((c) => c.dismiss(), () => undefined);
+
+/** Comincia a scaricare luogo e personaggi mentre si sceglie con chi giocare; se non ci riesce ci si riprova all'inizio della partita. */
+export async function warm(graphics: Graphics, options: Options, mission: MissionId, heroes: readonly string[] = []) {
   if (!isCinema2(graphics)) return;
+  const detail = detailFor(graphics, options);
   try {
-    await (await import('./rig')).warmKit(MISSIONS[mission], detailFor(graphics, options).textures);
+    await (await import('./rig')).warmKit(MISSIONS[mission], detail.textures);
+    if (detail.people && heroes.length) await (await castOf()).warmPeople(rolesOf(mission, heroes));
   } catch {
     /* ci si riprova */
   }
 }
 
 /** Scarica ciò che serve, o riusa ciò che c'è in `now`. `null`: si disegna senza Cinema 2.0. */
-export async function gearUp(graphics: Graphics, options: Options, mission: MissionId, now?: Gear | null): Promise<Gear | null> {
+export async function gearUp(graphics: Graphics, options: Options, mission: MissionId, heroes: readonly string[] = [], now?: Gear | null): Promise<Gear | null> {
   if (!isCinema2(graphics)) return null;
   const detail = detailFor(graphics, options);
-  if (now && now.detail.textures === detail.textures) return { ...now, graphics, options, detail };
+  const place = async () => (now && now.detail.textures === detail.textures ? now.kit : (await import('./rig')).loadKit(MISSIONS[mission], detail.textures));
+  // Se i personaggi nuovi non arrivano si gioca con quelli di prima, nello stesso luogo.
+  const people = async () => (detail.people && heroes.length ? (await castOf()).callUp(rolesOf(mission, heroes), detail).catch(() => undefined) : undefined);
   try {
-    const { loadKit } = await import('./rig');
-    const kit = await loadKit(MISSIONS[mission], detail.textures);
-    return kit && { graphics, options, detail, kit };
+    const [kit, who] = await Promise.all([place(), people().catch(() => undefined)]);
+    return kit && { graphics, options, detail, kit, people: who };
   } catch {
     return null;
   }

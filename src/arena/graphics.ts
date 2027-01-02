@@ -49,13 +49,19 @@ export type Detail = {
   meter: boolean;
   /** Milioni di pixel al massimo, per gli schermi molto fitti. */
   most: number;
+  /** Personaggi di Cinema 3.0 (D-110), o quelli di prima. */
+  people: boolean;
+  /** Quanto si muovono mantelli, capelli e code: niente, da soli, senza attraversare il corpo. */
+  cloth: 0 | 1 | 2;
+  /** Quanto dettaglio hanno i personaggi, a parità di grandezza sullo schermo. */
+  lod: number;
 };
 export type Quality = 'ultra' | 'high' | 'medium' | 'low';
 export const QUALITY: Record<Quality, Detail> = {
-  ultra: { scale: 1, textures: 1024, samples: 4, shadow: 2048, beat: 1, far: 70, green: 1, dust: 1, bloom: true, ao: true, mirror: 2, air: true, blur: false, shake: true, fps: 0, meter: false, most: 8.5 },
-  high: { scale: 1, textures: 1024, samples: 4, shadow: 1024, beat: 1, far: 44, green: 0.75, dust: 0.8, bloom: true, ao: true, mirror: 2, air: true, blur: false, shake: true, fps: 0, meter: false, most: 3.7 },
-  medium: { scale: 0.85, textures: 512, samples: 2, shadow: 1024, beat: 2, far: 30, green: 0.45, dust: 0.55, bloom: true, ao: false, mirror: 1, air: true, blur: false, shake: true, fps: 0, meter: false, most: 2.1 },
-  low: { scale: 0.7, textures: 512, samples: 0, shadow: 512, beat: 2, far: 20, green: 0.18, dust: 0.25, bloom: true, ao: false, mirror: 1, air: false, blur: false, shake: true, fps: 0, meter: false, most: 1.2 },
+  ultra: { scale: 1, textures: 1024, samples: 4, shadow: 2048, beat: 1, far: 70, green: 1, dust: 1, bloom: true, ao: true, mirror: 2, air: true, blur: false, shake: true, fps: 0, meter: false, most: 8.5, people: true, cloth: 2, lod: 1.3 },
+  high: { scale: 1, textures: 1024, samples: 4, shadow: 1024, beat: 1, far: 44, green: 0.75, dust: 0.8, bloom: true, ao: true, mirror: 2, air: true, blur: false, shake: true, fps: 0, meter: false, most: 3.7, people: true, cloth: 2, lod: 0.9 },
+  medium: { scale: 0.85, textures: 512, samples: 2, shadow: 1024, beat: 2, far: 30, green: 0.45, dust: 0.55, bloom: true, ao: false, mirror: 1, air: true, blur: false, shake: true, fps: 0, meter: false, most: 2.1, people: true, cloth: 1, lod: 0.7 },
+  low: { scale: 0.7, textures: 512, samples: 0, shadow: 512, beat: 2, far: 20, green: 0.18, dust: 0.25, bloom: true, ao: false, mirror: 1, air: false, blur: false, shake: true, fps: 0, meter: false, most: 1.2, people: true, cloth: 0, lod: 0.5 },
 };
 
 /** Le voci che si possono forzare una per una: senza, vale ciò che dice la qualità scelta. */
@@ -76,6 +82,8 @@ export const OPTIONS = {
   shake: { name: 'Vibrazione della telecamera', choices: onOff },
   fps: { name: 'Limite di fotogrammi', choices: [['30', '30 al secondo', 30], ['60', '60 al secondo', 60]] },
   meter: { name: 'Mostra i fotogrammi', choices: [['on', 'Sì', true]] },
+  people: { name: 'Personaggi', choices: [['new', 'Cinema 3.0', true], ['old', 'Di prima', false]] },
+  cloth: { name: 'Mantelli e capelli', choices: [['full', 'Completi', 2], ['plain', 'Semplici', 1], ['off', 'Fermi', 0]] },
 } satisfies { [K in keyof Detail]?: Choice<Detail[K]> };
 export type OptionId = keyof typeof OPTIONS;
 export const OPTION_IDS = Object.keys(OPTIONS) as OptionId[];

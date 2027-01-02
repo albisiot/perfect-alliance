@@ -1,32 +1,32 @@
-/** Biblioteca dei pezzi di Cinema 3.0 (D-110): si scaricano solo quelli dei personaggi che servono. */
+/**
+ * Biblioteca dei pezzi di Cinema 3.0 (D-110): si scaricano solo quelli dei personaggi che servono. È una sola per tutta la
+ * pagina (partita, scheda dell'eroe, Character Lab) e non dipende dalla scheda grafica: dipingere è compito di `paint.ts`.
+ */
 import * as THREE from 'three';
 import weaveUrl from '../assets/p3/trame.webp?url';
 import { BodyLibrary } from './body';
 import { parsePiece, type Piece } from './glb';
 import { WEAVES } from './matter';
-import { Painter } from './paint';
 
 const URLS = import.meta.glob<string>('../assets/p3/*.glb', { query: '?url', import: 'default', eager: true });
 const urlOf = (name: string) => URLS[`../assets/p3/${name}.glb`];
 export const pieceNames = (): string[] => Object.keys(URLS).map((k) => k.slice(k.lastIndexOf('/') + 1, -4)).filter((n) => n !== 'corpo');
 export const hasPiece = (name: string) => !!urlOf(name);
 
+export type Pieces = Map<string, Piece>;
+
 export class Library {
   /** Byte scaricati fin qui. */
   bytes = 0;
   private readonly pieces = new Map<string, Piece>();
-  private readonly coming = new Map<string, Promise<void>>();
-  readonly painter: Painter;
-  private constructor(readonly renderer: THREE.WebGLRenderer, readonly body: BodyLibrary, readonly weave: THREE.DataArrayTexture) {
-    this.painter = new Painter(renderer, body);
-  }
+  private readonly coming = new Map<string, Promise<Piece>>();
+  private constructor(readonly body: BodyLibrary, readonly weave: THREE.DataArrayTexture) {}
 
-  static async open(renderer: THREE.WebGLRenderer): Promise<Library> {
+  static async open(): Promise<Library> {
     const [file, weave] = await Promise.all([fetchPiece('corpo'), loadWeaves()]);
-    const lib = new Library(renderer, new BodyLibrary(file), weave.texture);
+    const lib = new Library(new BodyLibrary(file), weave.texture);
     lib.bodyBytes = file.bytes;
     lib.bytes = file.bytes + weave.bytes;
-    await lib.painter.ready();
     return lib;
   }
 
@@ -36,33 +36,38 @@ export class Library {
   }
   private bodyBytes = 0;
 
-  get(name: string): Piece | undefined {
-    return this.pieces.get(name);
-  }
-
-  /** Scarica i pezzi che mancano; uno sconosciuto è un errore. */
-  async load(names: Iterable<string>): Promise<void> {
-    await Promise.all([...new Set(names)].map((name) => {
-      if (this.pieces.has(name)) return undefined;
-      let job = this.coming.get(name);
-      if (!job) {
-        job = fetchPiece(name).then((p) => { this.pieces.set(name, p); this.bytes += p.bytes; }).finally(() => this.coming.delete(name));
-        this.coming.set(name, job);
+  /** Scarica i pezzi che mancano e li dà tutti; uno sconosciuto è un errore. */
+  async load(names: Iterable<string>): Promise<Pieces> {
+    const out: Pieces = new Map();
+    await Promise.all([...new Set(names)].map(async (name) => {
+      let piece = this.pieces.get(name);
+      if (!piece) {
+        let job = this.coming.get(name);
+        if (!job) this.coming.set(name, (job = fetchPiece(name).finally(() => this.coming.delete(name))));
+        piece = await job;
+        if (!this.pieces.has(name)) this.bytes += piece.bytes;
+        this.pieces.set(name, piece);
       }
-      return job;
+      out.set(name, piece);
     }));
+    return out;
   }
 
-  /** Lascia andare i pezzi che nessuno usa più. */
-  keep(names: Set<string>) {
-    for (const name of [...this.pieces.keys()]) if (!names.has(name)) this.pieces.delete(name);
-  }
-
-  dispose() {
-    this.painter.dispose();
-    this.weave.dispose();
+  /** Lascia andare i pezzi: un personaggio montato non ne ha più bisogno, e per un altro si riprendono dal browser. */
+  forget() {
     this.pieces.clear();
   }
+}
+
+let shared: Promise<Library> | undefined;
+export const openLibrary = (): Promise<Library> => (shared ??= Library.open().catch((e: unknown) => {
+  shared = undefined;
+  throw e;
+}));
+/** Uscendo dall'arena si libera tutto. */
+export function closeLibrary() {
+  void shared?.then((lib) => lib.weave.dispose(), () => undefined);
+  shared = undefined;
 }
 
 async function fetchPiece(name: string): Promise<Piece> {

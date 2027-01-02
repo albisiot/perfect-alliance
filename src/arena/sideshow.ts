@@ -4,7 +4,7 @@
  * nient'altro, non fa danni e non cambia il combattimento. Chi entra in campo lascia il posto a chi ne esce.
  */
 import * as THREE from 'three';
-import { lookOf, type Figure } from './figures';
+import { lookOf, type Person } from './figures';
 import { STYLES } from './flight';
 import { BASICS, type ArenaHero, type Move } from './kits';
 import type { Aside } from './maps';
@@ -14,10 +14,10 @@ import type { Vec, World } from './world';
 /** Ciò che serve dalla scena: figure pronte ed effetti. */
 export type Backstage = {
   /** La figura di un eroe della squadra. */
-  hero: (slot: number) => Figure;
+  hero: (slot: number) => Person;
   /** Uno sgherro fra quelli già pronti. */
-  take: () => Figure;
-  give: (figure: Figure) => void;
+  take: () => Person;
+  give(figure: Person): void;
   ring: (p: Vec, radius: number, color: number, life: number, y: number) => void;
   trail: (from: Vec, to: Vec, color: number, width: number, life: number, y: number, end: number) => void;
   burst: (p: Vec, y: number, color: number, count: number, speed: number, floor: number) => void;
@@ -31,7 +31,7 @@ const FOES: Record<Level, number> = { full: 2, light: 1, off: 0 };
 export const foesEach = () => FOES[firstLevel()];
 
 type Actor = {
-  figure: Figure;
+  figure: Person;
   shadow: THREE.Mesh;
   /** Posizione rispetto al centro della piattaforma; `y` sopra il suo pavimento. */
   x: number;
@@ -160,7 +160,7 @@ export class Sideshow {
     }
   }
 
-  private actor(figure: Figure): Actor {
+  private actor(figure: Person): Actor {
     const shadow = this.shadows.pop() ?? this.shadow.clone();
     this.scene.add(figure.group, shadow);
     return { figure, shadow, x: 0, z: 0, y: 0, facing: Math.random() * 6, busy: 0, hit: 0, strike: null, wait: between(0, 0.6), life: LIFE, gone: -1, side: 1, landing: false };
@@ -225,12 +225,12 @@ export class Sideshow {
   private lead(b: Bout, dt: number) {
     const { hero, kit } = b;
     const foe = b.foes.filter((f) => f.gone < 0 && !f.landing).sort((a, c) => gapOf(hero, a) - gapOf(hero, c))[0];
-    if (!foe) return this.act(hero, lookOf(hero.figure.id).idle, { loop: true });
+    if (!foe) return this.act(hero, hero.figure.idle, { loop: true });
     const strikes = BASICS[kit.role];
     const reach = strikes[0].ranged ? 2.5 : 1.25;
     hero.facing = turnTo(hero.facing, Math.atan2(foe.x - hero.x, foe.z - hero.z), dt * 9);
     if (gapOf(hero, foe) > reach + 0.3) return this.walk(b, hero, hero.facing, PACE.hero, dt);
-    if (hero.wait > 0) return this.act(hero, lookOf(hero.figure.id).idle, { loop: true });
+    if (hero.wait > 0) return this.act(hero, hero.figure.idle, { loop: true });
     if (++b.combo % 5 === 0) return this.cast(b, kit.moves[Math.floor(Math.random() * 3)], foe);
     const s = strikes[(b.combo - 1) % strikes.length];
     const last = s === strikes.at(-1);
@@ -314,7 +314,7 @@ export class Sideshow {
   private walk(b: Bout, a: Actor, towards: number, speed: number, dt: number) {
     Object.assign(a, this.inside(b, a.x + Math.sin(towards) * speed * dt, a.z + Math.cos(towards) * speed * dt));
     a.figure.group.userData.speed = speed;
-    if (a === b.hero && b.kit.flies) return this.act(a, lookOf(a.figure.id).idle, { loop: true }, speed);
+    if (a === b.hero && b.kit.flies) return this.act(a, a.figure.idle, { loop: true }, speed);
     this.act(a, 'Jog_Fwd_Loop', { loop: true, rate: Math.max(0.45, speed / 4.6) / lookOf(a.figure.id).scale }, speed);
   }
 

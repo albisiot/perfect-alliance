@@ -162,13 +162,22 @@ export class Cinema2 {
     this.post = new Post(renderer, shared, detail.samples);
   }
 
-  /** Da chiamare quando ci sono anche gli oggetti degli obiettivi: unisce i pezzi, calcola la luce delle lampade e riprende i riflessi. */
-  open() {
+  /**
+   * Da chiamare quando ci sono anche gli oggetti degli obiettivi: unisce i pezzi, calcola la luce delle lampade e riprende i riflessi.
+   * `guests`: controfigure dei personaggi, perché anche i loro materiali si preparino insieme a tutti gli altri.
+   */
+  open(guests?: (sheen: THREE.Texture, patch: BodyPatch) => THREE.Object3D[]) {
     this.props.w.finish();
     this.shared.uBounce.value = bounceTexture([...this.work.lamps, ...this.props.w.lamps], this.plan);
     this.quality(this.detail);
+    // Un riflesso vuoto, fatto come quello vero che ancora non c'è.
+    const blank = guests && this.pmrem.fromCubemap(this.cube.texture);
+    const extra = blank ? guests(blank.texture, this.body) : [];
+    if (extra.length) this.scene.add(...extra);
     this.warm();
+    for (const o of extra) o.removeFromParent();
     this.mirror = this.capture();
+    blank?.dispose();
   }
 
   /** Luci, foschia e colori del luogo; nel Graphics Lab si cambiano mentre si guarda. */

@@ -124,6 +124,44 @@ Mantelli, falde, sciarpe, capelli lunghi, code, colli dell'Idra, nervi e ciò ch
 
 Costano meno di un decimo di millisecondo per personaggio sul computer di prova.
 
+### In partita
+
+Con una delle qualità Cinema 2.0 l'arena usa i personaggi nuovi; **Personaggi: di prima** nelle impostazioni grafiche riporta quelli di Cinema 2.0, e Classica e Cinema 1.0 usano sempre i loro. Anche la scheda dell'eroe mostra il modello nuovo, con la stessa regola. Se qualcosa non si scarica o non si monta, si gioca con le figure di prima.
+
+- **Chi serve** (`cast.ts`): squadra, boss, capi, servitori e personaggi della missione. Si scaricano solo i loro pezzi, e comincia già la schermata della missione; la schermata principale e il draft non scaricano nulla. I personaggi già montati restano pronti per la partita dopo (16, 9 sui telefoni), i meno recenti se ne vanno.
+- **Disegni**: pelle, tute e volti si dipingono sulla scheda grafica una volta sola, mentre si prepara il luogo (`paint.ts`). Ogni motivo ha un programma suo e si preparano solo quelli richiesti. Su Windows si scrive un'immagine per volta: con quattro insieme il browser rifà i programmi al primo disegno e ferma tutto per secondi.
+- **Livello di dettaglio**: lo decide quanto è alto il personaggio sullo schermo (`STEPS`), con un margine perché non vada avanti e indietro. Chi è in campo ne riceve di più; gli altri passano al secondo livello solo da molto vicino, tranne in qualità ultra. La qualità del dispositivo abbassa tutte le soglie.
+- **Mantelli e capelli** (impostazione): completi, semplici, fermi. Il quarto livello di dettaglio li ferma comunque.
+- **Chi è fuori dall'inquadratura** non si disegna; le copie dello stesso personaggio hanno in comune forme e disegni.
+
+| Livello | Uso | Triangoli tipici | Dal decimo al novantesimo su cento | Richiesti |
+|---|---|---|---|---|
+| 0 | Character Lab, primi piani | 65.000 | 47.000–82.000 | 40.000–70.000 |
+| 1 | eroe in campo | 26.000 | 20.000–37.000 | 15.000–30.000 |
+| 2 | compagni, nemici, boss | 8.200 | 6.600–10.800 | 5.000–12.000 |
+| 3 | lontani | 2.000 | 1.700–2.800 | 1.000–4.000 |
+
+Il più pesante è la Matrona (119.000, 58.000, 17.000, 4.200): otto zampe, ali, addome e falci.
+
+Tempo di un fotogramma in millisecondi, aspettando ogni volta che la scheda grafica finisca, sul portatile di prova (scheda integrata) a 1600×900 in qualità alta, con il bot che gioca la stessa partita:
+
+| Luogo | Personaggi di prima | Cinema 3.0 | Personaggi in scena |
+|---|---|---|---|
+| Isole del Rift | 45,4 | 48,0 | 19 |
+| Tetto di Eclipse | 39,8 | 44,3 | 21 |
+| Vulcano | 55,3 | 57,6 | 15 |
+| Ponte ghiacciato | 50,5 | 51,5 | 12 |
+| Luna park | 45,8 | 45,5 | 10 |
+| Astronave | 41,6 | 44,5 | 17 |
+| Telefono emulato, qualità media | 22,5 | 23,2 | 14 |
+| Telefono emulato, qualità bassa | 15,2 | 15,3 | 14 |
+
+Aspettare la scheda grafica a ogni fotogramma allunga i tempi: servono a confrontare, non dicono i fotogrammi al secondo. La qualità automatica resta quella che tiene fluido il gioco.
+
+- **Preparazione**: la prima partita aspetta circa 8 secondi invece di 4,5; dalla seconda 3–5. Memoria grafica dei personaggi: 170–195 MB in qualità alta, 54 MB sui telefoni.
+- **Cambi di eroe**: trenta secondi cambiando eroe ogni secondo e mezzo, nessuno scatto e nessun programma preparato a metà partita.
+- **Dopo la partita** non restano forme né texture in memoria (otto partite di fila, quattro squadre diverse).
+
 ## Character Lab
 
 Con `?dev`: home → **Graphics Lab** → **Personaggi**. Fuori dalle partite, non tocca salvataggi né progressi.

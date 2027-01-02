@@ -123,11 +123,13 @@ def grinze(p, forza=1., seme=0):
     return p.sposta((d + .0016 * r2) * forza)
 
 class Capo(Pezzo):
-    def __init__(self, nome, **k): super().__init__(nome, **k); self.fino = []; self.copre = None
-    def volume(self, colore, f, lo, hi, passo=.004, specchio=False, fino=3, **k):
+    def __init__(self, nome, **k): super().__init__(nome, **k); self.fino = []; self.da = {}; self.copre = None
+    def volume(self, colore, f, lo, hi, passo=.004, specchio=False, fino=3, da=0, **k):
+        """`da`, `fino`: primo e ultimo livello di dettaglio in cui la parte si vede."""
         if specchio:
             P, t = superficie(doppio(f), lo, hi, passo); super().aggiungi(colore, P, t, **k)
         else: P, t = superficie(f, lo, hi, passo); super().aggiungi(colore, P, t, **k)
+        if da: self.da[len(self.fino)] = da
         self.fino.append(fino); return self
     def copri(self, f, margine=.02):
         """Punti del corpo che restano nascosti sotto il pezzo."""
@@ -141,7 +143,7 @@ class Capo(Pezzo):
         self.copre = m if self.copre is None else self.copre | m; return self
     def salva(self, tri=(6000, 2400, 800, 220), **k):
         if self.copre is not None: self.extra['_copre'] = np.flatnonzero(self.copre)
-        salva(self, tri=tri, fino=self.fino, raggi=k.pop('raggi', 24), con_corpo=True, medie=k.pop('medie', 5), **k)
+        salva(self, tri=tri, fino=self.fino, da=[self.da.get(i, 0) for i in range(len(self.fino))], raggi=k.pop('raggi', 24), con_corpo=True, medie=k.pop('medie', 5), **k)
 
 def appeso(c, da, a, salta=0):
     """Ciò che pende dal corpo ha un osso suo e dondola; le prime `salta` parti (la tracolla) restano ferme."""

@@ -5,16 +5,16 @@
 import * as THREE from 'three';
 import { normalsOf, type Body } from './body';
 import type { Piece } from './glb';
-import type { Library } from './library';
+import type { Library, Pieces } from './library';
 import { MATTER3, weaveAt, type Matter } from './matter';
-import { IRIS, type BodyMaps } from './paint';
+import { IRIS, type BodyMaps, type Painter } from './paint';
 import { calm, TWIST } from './skeleton';
 import { SLOTS, type Spec, type Tone, type Use } from './spec';
 
 /** Osso in più di un pezzo mobile: mantello, capelli lunghi, code, ali. */
 type Three = [number, number, number];
 export type Link = { name: string; parent: string; at: THREE.Vector3; along?: THREE.Vector3; kind: string };
-export type Model = {
+export type Shape = {
   spec: Spec;
   /** Dal più ricco al più semplice; `glass` è la parte trasparente. */
   lods: THREE.BufferGeometry[];
@@ -24,13 +24,14 @@ export type Model = {
   joints: Record<string, THREE.Vector3>;
   names: string[];
   links: Link[];
-  maps: BodyMaps;
+  /** Memoria della scheda grafica, in byte. */
   bytes: number;
   /** Altezza della figura senza oggetti, in metri. */
   top: number;
   /** Nomi delle espressioni pronte nella superficie. */
   moods: string[];
 };
+export type Model = Shape & { maps: BodyMaps };
 
 /** Espressioni pronte: nel gioco servono le palpebre e il dolore, nel Character Lab tutte. */
 export const MOODS: Record<string, Record<string, number>> = {
@@ -41,9 +42,9 @@ export const MOODS: Record<string, Record<string, number>> = {
   sorriso: { sorriso: 0.9, occhiStretti: 0.15 },
   sorpresa: { cigliaSu: 1, occhiSpalancati: 0.9, boccaAperta: 0.5 },
 };
-/** Libera memoria e scheda grafica: il modello non si può più usare. */
+/** Libera la scheda grafica; la superficie resta in memoria e si può rimettere in scena, i disegni vanno rifatti. */
 export function disposeModel(m: Model) {
-  for (const g of [...m.lods, ...m.glass]) g.dispose();
+  for (const g of new Set([...m.lods, ...m.glass])) g.dispose();
   m.maps.dispose();
 }
 const PLAIN: Tone = { color: 0x888888, matter: 'plastica' };
@@ -64,7 +65,11 @@ function ink(t: Tone) {
   return { r: COLOR.r, g: COLOR.g, b: COLOR.b, glow: (t.glow ?? 0) + (m.glow ?? 0), rough: m.rough, metal: m.metal, weave: weaveAt(m), tile: m.tile, solid: m.solid ?? 1 };
 }
 
-export function build(lib: Library, spec: Spec, { page = 1024, moods = ['occhiChiusi', 'dolore'] }: { page?: number; moods?: string[] } = {}): Model {
+/**
+ * Monta la superficie di un personaggio. `from`: il livello più ricco che serve; in partita nessuno si vede abbastanza da
+ * vicino per il primo, e senza i suoi punti il personaggio pesa meno della metà.
+ */
+export function assemble(lib: Library, stock: Pieces, spec: Spec, { from = 0, moods = ['occhiChiusi', 'dolore'] }: { from?: number; moods?: string[] } = {}): Shape {
   const L = lib.body;
   const body = L.make(spec.body);
   const mood = L.expression(spec.mood, body.scale);
@@ -73,7 +78,7 @@ export function build(lib: Library, spec: Spec, { page = 1024, moods = ['occhiCh
 
   const links: Link[] = [];
   const names = [...L.bones];
-  const pieces = spec.uses.map((use) => ({ use, piece: lib.get(use.piece) })).filter((x): x is { use: Use; piece: Piece } => !!x.piece);
+  const pieces = spec.uses.map((use) => ({ use, piece: stock.get(use.piece) })).filter((x): x is { use: Use; piece: Piece } => !!x.piece);
   // Due pezzi possono avere catene con lo stesso nome (due mantelli, due cose che girano intorno): ognuna ha le sue ossa.
   const renamed = pieces.map(({ use, piece }) => {
     const own = new Map<string, string>();
@@ -112,22 +117,35 @@ export function build(lib: Library, spec: Spec, { page = 1024, moods = ['occhiCh
   const bald = pieces.some(({ piece }) => piece.extras.calvo);
   pieces.forEach(({ use, piece }, i) => { if (!bald || !use.piece.startsWith('capelli')) addPiece(lib, pile, body, use, piece, names, renamed[i], untwist, flat, under[i], band); });
 
-  // Tutto in una superficie.
-  const n = pile.count;
+  // Tutto in una superficie. Restano solo i punti che servono ai livelli di dettaglio tenuti.
+  const keep = [0, 1, 2, 3].map((l) => Math.max(l, from));
+  const lodOf = (p: Pile['parts'][number], l: number) => p.lods[Math.min(l, p.lods.length - 1)];
+  let n = 0;
+  const places = pile.parts.map((p) => {
+    const used = new Uint8Array(p.n);
+    for (const l of new Set(keep)) for (const v of lodOf(p, l)) used[v] = 1;
+    const to = new Int32Array(p.n).fill(-1);
+    for (let v = 0; v < p.n; v++) if (used[v]) to[v] = n++;
+    return to;
+  });
   const pos = new Float32Array(n * 3), nor = new Int8Array(n * 4), uv = new Float32Array(n * 2), tint = new Uint8Array(n * 4), surf = new Uint8Array(n * 4), si = new Uint8Array(n * 4), sw = new Uint8Array(n * 4);
   const index: [number[], number[]][] = [[[], []], [[], []], [[], []], [[], []]];
-  let at = 0;
-  for (const p of pile.parts) {
-    pos.set(p.pos, at * 3);
-    for (let i = 0; i < p.n; i++) for (let k = 0; k < 3; k++) nor[(at + i) * 4 + k] = Math.round(p.nor[i * 3 + k] * 127);
-    uv.set(p.uv, at * 2); tint.set(p.tint, at * 4); surf.set(p.surf, at * 4); si.set(p.si, at * 4); sw.set(p.sw, at * 4);
-    for (let l = 0; l < 4; l++) {
-      const list = p.lods[Math.min(l, p.lods.length - 1)];
-      const [solid, glass] = index[l];
-      for (let t = 0; t < list.length; t += 3) (p.glass?.[list[t]] ? glass : solid).push(list[t] + at, list[t + 1] + at, list[t + 2] + at);
+  pile.parts.forEach((p, at) => {
+    const to = places[at];
+    for (let v = 0; v < p.n; v++) {
+      const i = to[v];
+      if (i < 0) continue;
+      for (let k = 0; k < 3; k++) { pos[i * 3 + k] = p.pos[v * 3 + k]; nor[i * 4 + k] = Math.round(p.nor[v * 3 + k] * 127); }
+      for (let k = 0; k < 2; k++) uv[i * 2 + k] = p.uv[v * 2 + k];
+      for (let k = 0; k < 4; k++) { tint[i * 4 + k] = p.tint[v * 4 + k]; surf[i * 4 + k] = p.surf[v * 4 + k]; si[i * 4 + k] = p.si[v * 4 + k]; sw[i * 4 + k] = p.sw[v * 4 + k]; }
     }
-    at += p.n;
-  }
+    for (let l = from; l < 4; l++) {
+      const list = lodOf(p, l);
+      const [solid, glass] = index[l];
+      for (let t = 0; t < list.length; t += 3) (p.glass?.[list[t]] ? glass : solid).push(to[list[t]], to[list[t + 1]], to[list[t + 2]]);
+    }
+  });
+  for (let l = 0; l < from; l++) index[l] = index[from];
   const attrs: Record<string, THREE.BufferAttribute> = {
     position: new THREE.BufferAttribute(pos, 3), normal: new THREE.BufferAttribute(nor, 4, true), aUv: new THREE.BufferAttribute(uv, 2), aTint: new THREE.BufferAttribute(tint, 4, true), aSurf: new THREE.BufferAttribute(surf, 4),
     skinIndex: new THREE.BufferAttribute(si, 4), skinWeight: new THREE.BufferAttribute(sw, 4, true),
@@ -144,23 +162,32 @@ export function build(lib: Library, spec: Spec, { page = 1024, moods = ['occhiCh
     return g;
   };
   // Le espressioni muovono solo la pelle del viso, che è la prima parte.
-  const face = spec.bare.includes('testa') ? [] : moods;
+  const face = spec.bare.includes('testa') || from > 1 ? [] : moods;
   const morphs = face.map((name) => {
     const d = L.expression(MOODS[name], body.scale);
     const out = new Float32Array(n * 3);
-    const skin = pile.parts[0].n;
-    for (let v = 0; v < skin; v++) { const a = L.base[v] * 3; out[v * 3] = d[a]; out[v * 3 + 1] = d[a + 1]; out[v * 3 + 2] = d[a + 2]; }
+    places[0].forEach((i, v) => { if (i >= 0) { const a = L.base[v] * 3; out[i * 3] = d[a]; out[i * 3 + 1] = d[a + 1]; out[i * 3 + 2] = d[a + 2]; } });
     return Object.assign(new THREE.BufferAttribute(out, 3), { name });
   });
   const rich = morphs.length ? morphs : null;
-  const lods = index.map(([list], i) => make(list, i < 2 ? rich : null));
-  const glass = index.map(([, list]) => list).filter((l) => l.length).length ? index.map(([, list]) => make(list, null)) : [];
-  const maps = lib.painter.paint(spec.paint, page);
-  let bytes = maps.bytes + n * (12 + 4 + 8 + 4 + 4 + 4 + 4);
-  for (const g of [...lods, ...glass]) bytes += g.index!.array.byteLength;
+  /** Un livello che non c'è è lo stesso del primo che c'è. */
+  const levels = (lists: number[][], morphed: boolean) => {
+    const own = lists.map((list, l) => (l < from ? null : make(list, morphed && l < 2 ? rich : null)));
+    return own.map((g) => g ?? own[from]!);
+  };
+  const lods = levels(index.map(([list]) => list), true);
+  const glass = index.some(([, list]) => list.length) ? levels(index.map(([, list]) => list), false) : [];
+  let bytes = n * (12 + 4 + 8 + 4 + 4 + 4 + 4) + (rich ? n * 16 * rich.length * (2 - from) : 0);
+  for (const g of new Set([...lods, ...glass])) bytes += g.index!.array.byteLength;
   let top = 0;
   for (let i = 1; i < L.skin * 3; i += 3) top = Math.max(top, body.points[i]);
-  return { spec, lods, glass, triangles: index.map(([a, b]) => (a.length + b.length) / 3), vertices: n, joints: body.joints, names, links, maps, bytes, top, moods: face };
+  return { spec, lods, glass, triangles: index.map(([a, b]) => (a.length + b.length) / 3), vertices: n, joints: body.joints, names, links, bytes, top, moods: face };
+}
+
+/** Il personaggio con i suoi disegni: la superficie si può riusare, le immagini sono di una scheda grafica sola. */
+export function paintModel(shape: Shape, painter: Painter, page: number): Model {
+  const maps = painter.paint(shape.spec.paint, page);
+  return { ...shape, maps, bytes: shape.bytes + maps.bytes };
 }
 
 // --- Torsione -----------------------------------------------------------------------------------------------------------

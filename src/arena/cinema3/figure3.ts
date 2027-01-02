@@ -65,7 +65,8 @@ export class Figure3 {
     }
     for (const m of parts) {
       m.bind(this.rig.skeleton, new THREE.Matrix4());
-      m.frustumCulled = false;
+      // Un volume largo, che contiene il personaggio anche disteso in volo o a terra: fuori dall'inquadratura non si disegna.
+      m.boundingSphere = new THREE.Sphere(model.lods[1].boundingSphere!.center, model.lods[1].boundingSphere!.radius * 1.35);
       this.rig.root.add(m);
     }
     for (const [bone, s] of Object.entries(spec.bones ?? {})) this.rig.skeleton.getBoneByName(bone)?.scale.setScalar(s);
@@ -88,6 +89,8 @@ export class Figure3 {
     this.calm();
   }
   get detail() { return this.level; }
+  /** Animazione da fermo: chi ha un'arma in mano la tiene. */
+  get idle() { return this.model.spec.idle; }
   /** Quanto si muovono mantelli, capelli e code: lo decide la scena, secondo la potenza del dispositivo. */
   set liveliness(value: Liveliness) { this.wanted = value; this.calm(); }
   private wanted: Liveliness = 2;
@@ -162,6 +165,8 @@ export class Figure3 {
 
   update(dt: number, speed = 0, air = 0, busy = false) {
     this.flight?.restore();
+    // Chi non ha ancora un movimento sta arrivando dall'alto: mai la posa a braccia aperte in cui è costruito.
+    if (!this.current) this.play('NinjaJump_Land', { hold: 0.02, key: 'in-arrivo' });
     this.mixer.update(dt);
     this.flight?.apply(dt, speed, air, busy, this.group.rotation.y);
     this.untwist.update();

@@ -109,6 +109,13 @@ function levels(index: Uint32Array, points: Float32Array, base: Uint32Array, ton
     if (uv) for (let k = 0; k < 2; k++) attrs[i * width + 3 + k] = uv[i * 2 + k];
     if (tone) attrs[i * width + width - 1] = tone[i * 4 + 1] / 255;
   }
+  // Dove due colori si toccano il confine va tenuto (2 = `Protect`): altrimenti spariscono rune, occhi e bordi luminosi.
+  const edge = new Uint8Array(n);
+  if (tone) {
+    const first = new Int16Array(points.length / 3).fill(-1), mixed = new Set<number>();
+    for (let i = 0; i < n; i++) { const t = tone[i * 4]; if (first[base[i]] < 0) first[base[i]] = t; else if (first[base[i]] !== t) mixed.add(base[i]); }
+    for (let i = 0; i < n; i++) if (mixed.has(base[i])) edge[i] = 2;
+  }
   const weights = [0.5, 0.5, 0.5, ...(uv ? [0.2, 0.2] : []), ...(tone ? [0.1] : [])];
   /** Semplificazione a maglie, un colore per volta: altrimenti il muschio finisce sul viso. */
   const coarse = (list: Uint32Array, target: number) => {
@@ -138,8 +145,11 @@ function levels(index: Uint32Array, points: Float32Array, base: Uint32Array, ton
       if (whole.length <= quota * room) return [...whole];
       const tidy = MeshoptSimplifier.simplifyWithAttributes(p, pos, 3, attrs, width, weights, null, quota, 1, ['Prune'])[0];
       if (tidy.length <= quota * room && area(tidy) > area(p) * 0.8) return [...tidy];
-      // Dove le cuciture della trama fermano la semplificazione si usa quella a maglie: da lontano la sagoma basta.
-      return level > 1 ? [...coarse(p, quota)] : [...whole];
+      // Dove le cuciture della trama fermano la semplificazione si scavalcano; se non basta, da lontano, si usa quella a maglie.
+      const over = MeshoptSimplifier.simplifyWithAttributes(p, pos, 3, attrs, width, weights, edge, Math.floor((quota * (level < 2 ? 1.4 : 1)) / 3) * 3, 1, ['Permissive'])[0];
+      const holds = area(over) > area(p) * (level < 3 ? 0.9 : 0.75);
+      if (level < 2) return over.length < whole.length && holds ? [...over] : [...whole];
+      return over.length <= quota * 1.3 && holds ? [...over] : [...coarse(p, quota)];
     }));
   };
   return targets.map((n, level) => {

@@ -105,6 +105,7 @@ export class ArenaGame {
   readonly world: World;
   stage: Stage;
   private gear: Gear | null;
+  private readonly heroes: string[];
   /** Fotogrammi al secondo al massimo (0: nessun limite), e quanto dura in media un fotogramma. */
   private limit: number;
   private pace = 1 / 60;
@@ -125,6 +126,7 @@ export class ArenaGame {
     this.world = createWorld(o.team, o.seed, o.start, o.mission, { twist: o.twist });
     this.graphics = o.graphics;
     this.gear = o.gear ?? null;
+    this.heroes = o.team.map((t) => t.kit.heroId);
     this.limit = detailFor(o.graphics, o.tweaks ?? {}).fps;
     this.observer = new ResizeObserver(() => this.stage.resize());
     this.observer.observe(o.host);
@@ -162,7 +164,7 @@ export class ArenaGame {
     const turn = ++this.turn;
     if (this.graphics === 'auto') auto.step = Math.min(LADDER.length - 1, Math.max(0, auto.step) + 2);
     // Le immagini erano sulla scheda grafica: si riaprono da quelle già scaricate.
-    const gear = this.gear && (await gearUp(this.graphics, this.gear.options, this.world.mission));
+    const gear = this.gear && (await gearUp(this.graphics, this.gear.options, this.world.mission, this.heroes));
     if (turn !== this.turn) return;
     this.gear = gear;
     this.stage.dispose();
@@ -173,11 +175,11 @@ export class ArenaGame {
   async setGraphics(graphics: Graphics, tweaks: Tweaks = {}) {
     const turn = ++this.turn;
     const before = this.gear;
-    const gear = await gearUp(graphics, tweaks, this.world.mission, before);
+    const gear = await gearUp(graphics, tweaks, this.world.mission, this.heroes, before);
     if (turn !== this.turn) return;
     this.gear = gear;
     this.limit = detailFor(graphics, tweaks).fps;
-    if (gear && before && gear.kit === before.kit) {
+    if (gear && before && gear.kit === before.kit && gear.people === before.people) {
       this.graphics = graphics;
       return this.stage.regear(gear);
     }

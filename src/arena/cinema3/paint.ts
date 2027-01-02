@@ -76,10 +76,13 @@ export const IRIS = { at: [[0.415, 0.35], [0.415, 0.6]] as const, r: [0.05, 0.1]
 const NOISE = /* glsl */ `
   float h1(vec3 p) { p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
   vec3 h3(vec3 p) { p = fract(p * vec3(.1031, .103, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }
+  // Otto angoli del cubo, quattro per volta: lo stesso conto di h1, ma la scheda grafica lo prepara in metà tempo.
+  vec4 h4(vec4 x, vec4 y, float z) { vec4 d = x * (z + 31.32) + y * (y + 31.32) + z * (x + 31.32); return fract((x + y + d * 2.) * (z + d)); }
   float vn(vec3 p) {
     vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
-    return mix(mix(mix(h1(i), h1(i + vec3(1,0,0)), f.x), mix(h1(i + vec3(0,1,0)), h1(i + vec3(1,1,0)), f.x), f.y),
-      mix(mix(h1(i + vec3(0,0,1)), h1(i + vec3(1,0,1)), f.x), mix(h1(i + vec3(0,1,1)), h1(i + vec3(1,1,1)), f.x), f.y), f.z);
+    vec4 x = fract((i.x + vec4(0., 1., 0., 1.)) * .1031), y = fract((i.y + vec4(0., 0., 1., 1.)) * .1031);
+    vec4 m = mix(h4(x, y, fract(i.z * .1031)), h4(x, y, fract((i.z + 1.) * .1031)), f.z);
+    vec2 l = mix(m.xy, m.zw, f.y); return mix(l.x, l.y, f.x);
   }
   float fbm(vec3 p) { return vn(p) * .5 + vn(p * 2.03 + 7.) * .25 + vn(p * 4.1 + 3.) * .125 + vn(p * 8.2 + 11.) * .0625 + .03; }
   // Celle: distanza dal centro, distanza dal bordo, numero della cella.
@@ -102,14 +105,32 @@ const VERTEX = /* glsl */ `
   void main() { vP = position; vN = normal; vC = aCampi; vU = uv; gl_Position = vec4(uv.x * 2. - 1., uv.y * 2. - 1., 0., 1.); }
 `;
 
-/** Ogni passaggio scrive colore, superficie, rilievo e trama; il quarto numero dice quanto copre ciò che c'era. */
+/**
+ * Ogni passaggio scrive colore, superficie, rilievo e trama; il quarto numero dice quanto copre ciò che c'era. Con `OUT` ne
+ * scrive una sola: vedi `split` in `Painter`.
+ */
 const HEAD = /* glsl */ `
   precision highp float;
   precision highp int;
-  layout(location = 0) out vec4 oColor;
-  layout(location = 1) out vec4 oSurf;
-  layout(location = 2) out vec4 oHeight;
-  layout(location = 3) out vec4 oWeave;
+  #ifdef OUT
+    layout(location = 0) out vec4 oOnly;
+    vec4 oColor, oSurf, oHeight, oWeave;
+    #if OUT == 0
+      #define DONE oOnly = oColor;
+    #elif OUT == 1
+      #define DONE oOnly = oSurf;
+    #elif OUT == 2
+      #define DONE oOnly = oHeight;
+    #else
+      #define DONE oOnly = oWeave;
+    #endif
+  #else
+    layout(location = 0) out vec4 oColor;
+    layout(location = 1) out vec4 oSurf;
+    layout(location = 2) out vec4 oHeight;
+    layout(location = 3) out vec4 oWeave;
+    #define DONE
+  #endif
   varying vec3 vP, vN, vC;
   varying vec2 vU;
   uniform float uSeed;
@@ -198,6 +219,7 @@ const SKIN = /* glsl */ `
     vec3 px = dFdx(p), py = dFdy(p); vec2 ux = dFdx(vU), uy = dFdy(vU);
     oColor = vec4(c, 1.); oSurf = vec4(rough, metal, glow, 1.); oWeave = vec4(weave, 0., 0., 1.);
     oHeight = vec4(h, length(px) / max(length(ux), 1e-6), length(py) / max(length(uy), 1e-6), 1.);
+    DONE
   }
 `;
 
@@ -258,45 +280,47 @@ const LAYER = /* glsl */ `
   }
 
   // Disegno dello strato: quanto copre (x), rilievo (y), sfumatura del colore (z), luce (w).
-  vec4 design(int kind, vec3 p, vec3 n, vec3 c, vec4 q) {
+  // Il motivo è deciso quando si prepara il programma: tutti insieme ci mettevano secondi, uno per volta un attimo.
+  const int motif = MOTIF;
+  vec4 design(vec3 p, vec3 n, vec3 c, vec4 q) {
     vec2 u = flat2(p, n, c);
     float f = q.x, t = q.y, sd = q.z + uSeed;
-    vec3 fa = kind == 3 ? p * f * 1.7 + sd : kind == 6 ? p * f : kind == 9 ? vec3(p.x * 9., p.y * 5. - 3., p.z * 9.) + sd : kind == 10 ? p * 11. + sd : kind == 12 || kind == 17 ? p * f + sd : vec3(p.x * f, 1., p.z * f) + sd;
-    if (kind == 11 || kind == 16) fa = p * f + (vn(p * f * 3. + sd) - .5) * (kind == 11 ? .9 : .35) + sd;
+    vec3 fa = motif == 3 ? p * f * 1.7 + sd : motif == 6 ? p * f : motif == 9 ? vec3(p.x * 9., p.y * 5. - 3., p.z * 9.) + sd : motif == 10 ? p * 11. + sd : motif == 12 || motif == 17 ? p * f + sd : vec3(p.x * f, 1., p.z * f) + sd;
+    if (motif == 11 || motif == 16) fa = p * f + (vn(p * f * 3. + sd) - .5) * (motif == 11 ? .9 : .35) + sd;
     float F = fbm(fa);
     vec3 k = vec3(0.);
-    if (kind == 1 || kind == 3 || kind == 6 || kind == 7 || kind == 8) k = cells(p * f + sd + (kind == 3 ? (F - .5) * 1.4 : kind == 6 ? (F - .5) * .8 : 0.));
-    if (kind == 1) return vec4(1., smoothstep(0., .1, k.y), .86 + k.z * .28, 1.);
-    if (kind == 3) { float m = (1. - smoothstep(t * .5, t, k.y)) * smoothstep(.25, .5, vn(p * f * .45 + sd + 4.) + q.w); return vec4(m, -m, 1., m); }
-    if (kind == 6) { float m = smoothstep(t + .05, t - .05, k.x); return vec4(m, m * .4, .85 + k.z * .3, m); }
-    if (kind == 7) { float a = k.x, star = smoothstep(.1 * (1. + k.z * t), .03, a) + .25 * smoothstep(.3, .05, a) * k.z; return vec4(clamp(star, 0., 1.), 0., 1., 1.); }
-    if (kind == 8) { float m = smoothstep(t * (.5 + k.z * .8), t * (.3 + k.z * .5), k.x) * step(.25, k.z); return vec4(m * .9, 0., 1., m); }
-    if (kind == 2 || kind == 13) {
+    if (motif == 1 || motif == 3 || motif == 6 || motif == 7 || motif == 8) k = cells(p * f + sd + (motif == 3 ? (F - .5) * 1.4 : motif == 6 ? (F - .5) * .8 : 0.));
+    if (motif == 1) return vec4(1., smoothstep(0., .1, k.y), .86 + k.z * .28, 1.);
+    if (motif == 3) { float m = (1. - smoothstep(t * .5, t, k.y)) * smoothstep(.25, .5, vn(p * f * .45 + sd + 4.) + q.w); return vec4(m, -m, 1., m); }
+    if (motif == 6) { float m = smoothstep(t + .05, t - .05, k.x); return vec4(m, m * .4, .85 + k.z * .3, m); }
+    if (motif == 7) { float a = k.x, star = smoothstep(.1 * (1. + k.z * t), .03, a) + .25 * smoothstep(.3, .05, a) * k.z; return vec4(clamp(star, 0., 1.), 0., 1., 1.); }
+    if (motif == 8) { float m = smoothstep(t * (.5 + k.z * .8), t * (.3 + k.z * .5), k.x) * step(.25, k.z); return vec4(m * .9, 0., 1., m); }
+    if (motif == 2 || motif == 13) {
       // Scaglie e piume: file sfalsate, ognuna sopra quella più in basso.
-      bool feather = kind == 13; vec2 w = u * vec2(f, feather ? f * .55 : f); float row = floor(w.y), sh = 0., tone = .8;
+      bool feather = motif == 13; vec2 w = u * vec2(f, feather ? f * .55 : f); float row = floor(w.y), sh = 0., tone = .8;
       for (int r = 0; r < 3; r++) {
         float y = row + float(r); vec2 g = vec2(fract(w.x + mod(y, 2.) * .5) - .5, w.y - y); float d = length(g * (feather ? vec2(1.35, .68) : vec2(1.1, .72)));
         if (d < .7 && sh == 0.) { sh = 1. - d; tone = .75 + sh * .45; if (feather) { sh += .12 * sin((g.y * 7. - abs(g.x) * 9.) * 6.28) + .4 * exp(-pow(g.x / .04, 2.)); tone = .8 + .35 * h1(vec3(floor(w.x + mod(y, 2.) * .5), y, sd)) + (1. - d) * .1; } }
       }
       return vec4(1., sh * 1.3, tone, 1.);
     }
-    if (kind == 4) { float m = max(circuits(u * f, t, sd), circuits(u * f * .5 + 7.3, t * .6, sd + 3.)); return vec4(m, -m, 1., m); }
-    if (kind == 5) { float m = runes(u * vec2(f, f * .7) + vec2(.5, 0.), t); return vec4(m, -m, 1., m); }
-    if (kind == 9) { float h = (p.y - t) * f, w = F * 1.7 - .55; float m = smoothstep(-.05, .05, w - h); return vec4(m, m * .5, mix(1.25, .7, smoothstep(0., .7, w - h)), m); }
-    if (kind == 10) { float w = sin((u.y * f + (F - .5) * 5.) * 6.28) + sin(u.x * 30. + sd) * .25; float m = smoothstep(1. - t - .12, 1. - t + .12, w); return vec4(m, 0., 1., m); }
-    if (kind == 11 || kind == 16) {
+    if (motif == 4) { float m = max(circuits(u * f, t, sd), circuits(u * f * .5 + 7.3, t * .6, sd + 3.)); return vec4(m, -m, 1., m); }
+    if (motif == 5) { float m = runes(u * vec2(f, f * .7) + vec2(.5, 0.), t); return vec4(m, -m, 1., m); }
+    if (motif == 9) { float h = (p.y - t) * f, w = F * 1.7 - .55; float m = smoothstep(-.05, .05, w - h); return vec4(m, m * .5, mix(1.25, .7, smoothstep(0., .7, w - h)), m); }
+    if (motif == 10) { float w = sin((u.y * f + (F - .5) * 5.) * 6.28) + sin(u.x * 30. + sd) * .25; float m = smoothstep(1. - t - .12, 1. - t + .12, w); return vec4(m, 0., 1., m); }
+    if (motif == 11 || motif == 16) {
       // Saette e vene: linee dove il rumore cambia segno, che si diramano.
       float a = abs(F - .48), b = abs(fbm(fa * 2.3 + 9.) - .48);
       float m = max(smoothstep(t, t * .25, a), .8 * smoothstep(t * .7, t * .1, b) * smoothstep(t * 7., t * 1.5, a)); float halo = smoothstep(t * 6., 0., a) * .22;
       return vec4(max(m, halo), m * .6, 1. + m * .5, m + halo * .5);
     }
-    if (kind == 12) { float a = sin(fa.x * 2. + 2.5 * sin(fa.y * 1.3 + F * 3.)) * cos(fa.y * 2.2 + 2. * cos(fa.x * 1.1 + fa.z)); float m = smoothstep(t + .05, t - .05, abs(a - .25)); return vec4(m, 0., 1., m); }
-    if (kind == 14) { float m = smoothstep(t, t + 1. / max(f, .01), p.y); if (q.w < 0.) m = 1. - m; return vec4(m, 0., 1., m); }
-    if (kind == 15) { vec2 w = u * f; vec2 r = vec2(1., 1.732), h = r * .5, a = mod(w, r) - h, b = mod(w - h, r) - h; vec2 g = dot(a, a) < dot(b, b) ? a : b; vec2 id = w - g; g = abs(g); float e = .5 - max(g.x, dot(g, normalize(r))); float on = h1(vec3(floor(id * 3.), sd)); float m = smoothstep(t * .4, t, e); return vec4(q.w > .5 ? (1. - m) : m, m, .75 + on * .45, q.w > .5 ? 1. - m : on); }
-    if (kind == 17) { float m = smoothstep(t - .02, t + .02, F); return vec4(m, 0., 1., m); }
-    if (kind == 18) { vec2 w = vec2(u.x + u.y * .5, u.x - u.y * .5) * f; vec2 g0 = floor(w); float m = mod(g0.x + g0.y, 2.); vec2 g = abs(fract(w) - .5); return vec4(m, min(.5 - g.x, .5 - g.y) * 2., 1., m); }
-    if (kind == 19) { float m = smoothstep(-.004, .004, p.y - q.w + F * t); return vec4(m, m, 1., m); }
-    if (kind == 22) {
+    if (motif == 12) { float a = sin(fa.x * 2. + 2.5 * sin(fa.y * 1.3 + F * 3.)) * cos(fa.y * 2.2 + 2. * cos(fa.x * 1.1 + fa.z)); float m = smoothstep(t + .05, t - .05, abs(a - .25)); return vec4(m, 0., 1., m); }
+    if (motif == 14) { float m = smoothstep(t, t + 1. / max(f, .01), p.y); if (q.w < 0.) m = 1. - m; return vec4(m, 0., 1., m); }
+    if (motif == 15) { vec2 w = u * f; vec2 r = vec2(1., 1.732), h = r * .5, a = mod(w, r) - h, b = mod(w - h, r) - h; vec2 g = dot(a, a) < dot(b, b) ? a : b; vec2 id = w - g; g = abs(g); float e = .5 - max(g.x, dot(g, normalize(r))); float on = h1(vec3(floor(id * 3.), sd)); float m = smoothstep(t * .4, t, e); return vec4(q.w > .5 ? (1. - m) : m, m, .75 + on * .45, q.w > .5 ? 1. - m : on); }
+    if (motif == 17) { float m = smoothstep(t - .02, t + .02, F); return vec4(m, 0., 1., m); }
+    if (motif == 18) { vec2 w = vec2(u.x + u.y * .5, u.x - u.y * .5) * f; vec2 g0 = floor(w); float m = mod(g0.x + g0.y, 2.); vec2 g = abs(fract(w) - .5); return vec4(m, min(.5 - g.x, .5 - g.y) * 2., 1., m); }
+    if (motif == 19) { float m = smoothstep(-.004, .004, p.y - q.w + F * t); return vec4(m, m, 1., m); }
+    if (motif == 22) {
       // Fulmine che si dirama: un tronco spezzato che scende dal centro (q.x altezza, q.w centro di lato) e rami ai lati.
       vec2 w = vec2(p.x - q.w, (f - p.y)) / .05; float m = 0., halo = 0., along = w.y; float z0 = (vn(vec3(floor(along * 5.), sd, 1.)) - .5), z1 = (vn(vec3(floor(along * 5.) + 1., sd, 1.)) - .5); float x0 = mix(z0, z1, fract(along * 5.)) * .55;
       float d0 = abs(w.x - x0), on = smoothstep(-1.15, -.95, along) * smoothstep(1.15, .9, along); m = smoothstep(t * (1.25 - .5 * abs(along)), 0., d0) * on; halo = smoothstep(.55, 0., d0) * on;
@@ -306,8 +330,8 @@ const LAYER = /* glsl */ `
       }
       return vec4(max(m, halo * .32), m * .7, 1. + m * .3, m + halo * .12);
     }
-    if (kind == 20) { float w = (t > 1.5 ? (u.x + u.y) : t > .5 ? u.x : u.y) * f; float m = smoothstep(.02, -.02, abs(fract(w) - .5) - .25); return vec4(m, 0., 1., m); }
-    if (kind == 21) { float w = (t > .5 ? u.x : u.y) * f; float g = abs(fract(w) - .5) * 2.; return vec4(1., smoothstep(0., .5, g), .8 + .2 * smoothstep(0., .4, g), 1.); }
+    if (motif == 20) { float w = (t > 1.5 ? (u.x + u.y) : t > .5 ? u.x : u.y) * f; float m = smoothstep(.02, -.02, abs(fract(w) - .5) - .25); return vec4(m, 0., 1., m); }
+    if (motif == 21) { float w = (t > .5 ? u.x : u.y) * f; float g = abs(fract(w) - .5) * 2.; return vec4(1., smoothstep(0., .5, g), .8 + .2 * smoothstep(0., .4, g), 1.); }
     return vec4(1., 0., 1., 1.);
   }
 
@@ -325,7 +349,7 @@ const LAYER = /* glsl */ `
     d /= clamp(length(g), .2, 3.);
     if (d < -.012) discard;
     float m = smoothstep(-.0008, .0008, d);
-    vec4 w = design(int(a.y), p, n, vC, q);
+    vec4 w = design(p, n, vC, q);
     float cover = m * w.x, glow = col.a * w.w, rough = su.x, h = a.w * (a.y > .5 ? w.y * m : smoothstep(-.001, .003, d));
     vec3 c = col.rgb * w.z;
     if (ed.w >= 0. && su.w > 0.) {
@@ -333,6 +357,7 @@ const LAYER = /* glsl */ `
       h += e * .9 * sqrt(max(0., 1. - pow(d / su.w, 2.)));
     } else if (a.y < .5 && a.w > 0.) { float e = smoothstep(.0013, .0004, abs(d - .006)); h -= e * .35; c *= 1. - e * .22; }
     oColor = vec4(c, 1.) * cover; oSurf = vec4(rough, su.y, glow, 1.) * cover; oHeight = vec4(h, 0., 0., 0.); oWeave = vec4(su.z, 0., 0., 1.) * step(.5, cover);
+    DONE
   }
 `;
 
@@ -363,6 +388,7 @@ const EYES = /* glsl */ `
     c *= 1. - .42 * smoothstep(.05, .62, q.y);
     float spot = smoothstep(.13, .07, length(q - vec2(-.13, .15))) + .5 * smoothstep(.07, .03, length(q - vec2(.14, -.12))); if (kind != 3.) { c = mix(c, vec3(1.), spot * .85); glow = max(glow, spot * .55); }
     oColor = vec4(c, 1.); oSurf = vec4(uTone.y, 0., glow, 1.); oHeight = vec4(0., 1., 1., 1.); oWeave = vec4(0., 0., 0., 1.);
+    DONE
   }
   void main() { iris(vC.z > 15. ? 1 : 0); }
 `;
@@ -387,7 +413,7 @@ const PACK = /* glsl */ `
   }
 `;
 
-export type BodyMaps = { color: THREE.Texture; surf: THREE.Texture; weave: THREE.Texture; bytes: number; dispose(): void };
+export type BodyMaps = { color: THREE.Texture; surf: THREE.Texture; weave: THREE.Texture; target: THREE.WebGLRenderTarget; size: number; bytes: number; dispose(): void };
 
 type Pass = THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
 const value = <T,>(v: T) => ({ value: v });
@@ -395,82 +421,120 @@ const value = <T,>(v: T) => ({ value: v });
 export class Painter {
   private readonly scene = new THREE.Scene();
   private readonly camera = new THREE.Camera();
-  private readonly passes: Record<'skin' | 'layer' | 'eyes' | 'pack', Pass>;
-  private work?: THREE.WebGLRenderTarget;
+  private readonly passes: Record<'skin' | 'eyes' | 'pack', Pass[]>;
+  /** Un programma per motivo, solo per quelli che servono. */
+  private readonly motifs = new Map<number, Pass[]>();
+  /** I valori sono comuni a tutti i programmi dello stesso passaggio. */
+  private readonly skinU: Record<string, THREE.IUniform>;
+  private readonly eyesU: Record<string, THREE.IUniform>;
+  private readonly layer = { uSeed: value(0), uLayer: value(Array.from({ length: 7 }, () => new THREE.Vector4())) };
+  private readonly newMotif: (motif: number) => Pass[];
+  /**
+   * Su Windows i browser preparano in anticipo solo i programmi che scrivono un'immagine: quelli che ne scrivono quattro li
+   * rifanno al primo disegno, fermando tutto per secondi. Lì se ne scrive una per volta; altrove tutte insieme.
+   */
+  private readonly split: boolean;
+  private work: THREE.WebGLRenderTarget[] = [];
 
   constructor(private readonly renderer: THREE.WebGLRenderer, body: BodyLibrary) {
+    const gl = renderer.getContext(), info = gl.getExtension('WEBGL_debug_renderer_info');
+    this.split = /direct3d|d3d1/i.test(String((info && gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) ?? ''));
     const color = () => value(new THREE.Color());
     const vec = () => value(new THREE.Vector4());
     const pair = () => value([new THREE.Color(), new THREE.Color()]);
-    const seed = value(0);
+    const seed = this.layer.uSeed;
     const { doll, irises } = paperDoll(body);
-    const pass = (geometry: THREE.BufferGeometry, fragmentShader: string, uniforms: Record<string, THREE.IUniform>, more: THREE.ShaderMaterialParameters = {}): Pass => {
-      const m = new THREE.Mesh(geometry, new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, depthTest: false, depthWrite: false, blending: THREE.NoBlending, vertexShader: VERTEX, fragmentShader, uniforms, ...more }));
+    const pass = (geometry: THREE.BufferGeometry, fragmentShader: string, uniforms: Record<string, THREE.IUniform>, more: THREE.ShaderMaterialParameters = {}): Pass[] => (this.split && fragmentShader !== PACK ? [{ OUT: 0 }, { OUT: 1 }, { OUT: 2 }, { OUT: 3 }] : [{}]).map((out) => {
+      const m = new THREE.Mesh(geometry, new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, depthTest: false, depthWrite: false, blending: THREE.NoBlending, vertexShader: VERTEX, fragmentShader, uniforms, ...more, defines: { ...more.defines, ...out } }));
       m.frustumCulled = false;
       return m;
-    };
+    });
     const triangle = new THREE.BufferGeometry();
     triangle.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
+    // Colori già moltiplicati per quanto coprono: il rilievo ha copertura zero, quindi si somma.
+    this.newMotif = (motif) => pass(doll, LAYER, this.layer, {
+      defines: { MOTIF: motif }, transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
+    });
+    this.skinU = { uSeed: seed, uSkin: color(), uLips: color(), uBrow: color(), uFreckle: color(), uStubble: color(), uScalp: color(), uShadow: color(), uSkinSurf: vec(), uFaceA: vec(), uFaceB: vec(), uFaceC: vec(), uFaceD: vec() };
+    this.eyesU = { uSeed: seed, uTone: vec(), uIris: pair(), uRing: pair(), uWhite: pair(), uPupil: pair(), uEye: value([new THREE.Vector4(), new THREE.Vector4()]) };
     this.passes = {
-      skin: pass(doll, SKIN, { uSeed: seed, uSkin: color(), uLips: color(), uBrow: color(), uFreckle: color(), uStubble: color(), uScalp: color(), uShadow: color(), uSkinSurf: vec(), uFaceA: vec(), uFaceB: vec(), uFaceC: vec(), uFaceD: vec() }),
-      // Colori già moltiplicati per quanto coprono: il rilievo ha copertura zero, quindi si somma.
-      layer: pass(doll, LAYER, { uSeed: seed, uLayer: value(Array.from({ length: 7 }, () => new THREE.Vector4())) }, { transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor }),
-      eyes: pass(irises, EYES, { uSeed: seed, uTone: vec(), uIris: pair(), uRing: pair(), uWhite: pair(), uPupil: pair(), uEye: value([new THREE.Vector4(), new THREE.Vector4()]) }),
+      skin: pass(doll, SKIN, this.skinU),
+      eyes: pass(irises, EYES, this.eyesU),
       pack: pass(triangle, PACK, { tColor: value(null), tSurf: value(null), tHeight: value(null), tWeave: value(null) }, { vertexShader: 'varying vec2 vU; void main() { vU = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }' }),
     };
   }
 
-  /** Prepara i programmi della scheda grafica senza fermare la pagina. */
-  async ready() {
-    const s = new THREE.Scene();
-    const p = Object.values(this.passes);
-    s.add(...p);
-    await this.renderer.compileAsync(s, this.camera).catch(() => undefined);
-    s.remove(...p);
+  private motif(l: Layer): Pass[] {
+    const n = PATTERNS.indexOf(l.pattern ?? 'pieno');
+    let p = this.motifs.get(n);
+    if (!p) this.motifs.set(n, (p = this.newMotif(n)));
+    return p;
   }
 
-  private target(size: number): THREE.WebGLRenderTarget {
-    if (this.work?.height !== size) {
-      this.work?.dispose();
-      this.work = new THREE.WebGLRenderTarget(size * 2, size, { count: 4, type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+  /** Chiede alla scheda grafica di preparare i programmi che servono a questi personaggi, senza aspettare. */
+  start(paints: Iterable<Paint>) {
+    const s = new THREE.Scene();
+    for (const p of paints) for (const l of p.layers) this.motif(l);
+    for (const { geometry, material } of [...Object.values(this.passes), ...this.motifs.values()].flat()) s.add(new THREE.Mesh(geometry, material));
+    // Un programma vale solo per il tipo di immagine su cui si disegna: va scelta prima.
+    const before = this.renderer.getRenderTarget();
+    this.renderer.setRenderTarget(this.targets(256)[0]);
+    this.renderer.compile(s, this.camera);
+    this.renderer.setRenderTarget(before);
+  }
+
+  /** I fogli di lavoro: uno con quattro immagini, o quattro con una. */
+  private targets(size: number): THREE.WebGLRenderTarget[] {
+    if (this.work[0]?.height !== size) {
+      for (const t of this.work) t.dispose();
+      this.work = Array.from({ length: this.split ? 4 : 1 }, () => new THREE.WebGLRenderTarget(size * 2, size, { count: this.split ? 1 : 4, type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }));
     }
     return this.work;
   }
 
   /** `size`: lato di ogni pagina, in punti. */
   paint(p: Paint, size: number): BodyMaps {
-    const { renderer, passes } = this;
-    const work = this.target(size);
-    const out = new THREE.WebGLRenderTarget(size * 2, size, { count: 3, depthBuffer: false, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true });
-    const [color, surf, weave] = out.textures;
+    const maps = this.reserve(size);
+    this.fill(maps, p);
+    return maps;
+  }
+
+  /** Immagini ancora vuote: si possono già dare a un materiale, e dipingere dopo. */
+  reserve(size: number): BodyMaps {
+    const { renderer } = this;
+    const target = new THREE.WebGLRenderTarget(size * 2, size, { count: 3, depthBuffer: false, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true });
+    const [color, surf, weave] = target.textures;
     for (const t of [color, surf]) t.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
     weave.generateMipmaps = false;
     weave.minFilter = weave.magFilter = THREE.NearestFilter;
+    return { color, surf, weave, target, size, bytes: size * size * 2 * 4 * 3.66, dispose: () => target.dispose() };
+  }
+
+  fill({ target, size }: BodyMaps, p: Paint) {
+    const { renderer, passes } = this;
+    const work = this.targets(size);
     const before = { target: renderer.getRenderTarget(), auto: renderer.autoClear, color: renderer.getClearColor(new THREE.Color()), alpha: renderer.getClearAlpha(), shade: renderer.shadowMap.autoUpdate, need: renderer.shadowMap.needsUpdate };
     renderer.shadowMap.autoUpdate = renderer.shadowMap.needsUpdate = false;
     renderer.autoClear = false;
-    const draw = (m: Pass) => { this.scene.add(m); renderer.render(this.scene, this.camera); this.scene.remove(m); };
-    renderer.setRenderTarget(work);
+    const draw = (list: Pass[], on: THREE.WebGLRenderTarget[]) => list.forEach((m, i) => { renderer.setRenderTarget(on[i]); this.scene.add(m); renderer.render(this.scene, this.camera); this.scene.remove(m); });
     renderer.setClearColor(new THREE.Color(p.face.skin), 1);
-    renderer.clear();
+    for (const t of work) { renderer.setRenderTarget(t); renderer.clear(); }
     this.fillSkin(p);
-    draw(passes.skin);
-    for (const l of p.layers) { this.fillLayer(l); draw(passes.layer); }
-    draw(passes.eyes);
-    const u = passes.pack.material.uniforms;
-    [u.tColor.value, u.tSurf.value, u.tHeight.value, u.tWeave.value] = work.textures;
-    renderer.setRenderTarget(out);
-    draw(passes.pack);
+    draw(passes.skin, work);
+    for (const l of p.layers) { this.fillLayer(l); draw(this.motif(l), work); }
+    draw(passes.eyes, work);
+    const u = passes.pack[0].material.uniforms;
+    [u.tColor.value, u.tSurf.value, u.tHeight.value, u.tWeave.value] = work.flatMap((t) => t.textures);
+    draw(passes.pack, [target]);
     renderer.setRenderTarget(before.target);
     renderer.autoClear = before.auto;
     renderer.shadowMap.autoUpdate = before.shade;
     renderer.shadowMap.needsUpdate = before.need;
     renderer.setClearColor(before.color, before.alpha);
-    return { color, surf, weave, bytes: size * size * 2 * 4 * 3.66, dispose: () => out.dispose() };
   }
 
   private fillSkin({ face: f, eyes, seed }: Paint) {
-    const u = this.passes.skin.material.uniforms;
+    const u = this.skinU;
     u.uSeed.value = (seed % 97) * 1.37;
     u.uSkin.value.set(f.skin);
     u.uLips.value.set(f.lips ?? f.skin);
@@ -485,7 +549,7 @@ export class Painter {
     u.uFaceB.value.set(f.browThick, f.browLift, f.browTilt, f.stubble);
     u.uFaceC.value.set(f.scalp, f.glow, f.shadow, f.liner);
     u.uFaceD.value.set(f.lips === undefined ? 0 : (f.lipstick ?? 0.7), 0, 0, f.freckleGlow ?? 0);
-    const e3 = this.passes.eyes.material.uniforms;
+    const e3 = this.eyesU;
     e3.uTone.value.set(f.human, MATTER3.occhio.rough, 0, 0);
     eyes.forEach((e, i) => {
       e3.uIris.value[i].set(e.iris);
@@ -497,7 +561,7 @@ export class Painter {
   }
 
   private fillLayer(l: Layer) {
-    const L = this.passes.layer.material.uniforms.uLayer.value as THREE.Vector4[];
+    const L = this.layer.uLayer.value;
     const mat: Matter = MATTER3[l.matter ?? 'elastico'];
     const [y0, y1] = l.y ?? [-1, 3];
     const [a0, a1] = l.arm ?? [-9, 9];
@@ -513,8 +577,8 @@ export class Painter {
   }
 
   dispose() {
-    this.work?.dispose();
-    for (const m of Object.values(this.passes)) { m.geometry.dispose(); m.material.dispose(); }
+    for (const t of this.work) t.dispose();
+    for (const m of [...Object.values(this.passes), ...this.motifs.values()].flat()) { m.geometry.dispose(); m.material.dispose(); }
   }
 }
 

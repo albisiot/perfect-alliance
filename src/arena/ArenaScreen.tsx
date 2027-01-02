@@ -19,7 +19,7 @@ import { useGame } from '../ui/context';
 import { clock, roleName, tagLabel } from '../ui/format';
 import './arena.css';
 import { describeCard, type Card } from './boons';
-import { gearUp, warm, type Gear } from './cinema2/gear';
+import { dismissPeople, gearUp, warm, type Gear } from './cinema2/gear';
 import type { CastSlot } from './controls';
 import { disposeFigures, loadAssets, type Assets } from './figures';
 import { ArenaGame, type Hud } from './game';
@@ -95,11 +95,12 @@ export default function ArenaScreen() {
     return () => {
       gone = true;
       disposeFigures();
+      dismissPeople();
     };
   }, []);
 
-  // Il luogo della missione scelta arriva mentre si guardano gli eroi.
-  useEffect(() => void warm(loadGraphics(browserStorage()), loadOptions(browserStorage()), mission), [mission]);
+  // Il luogo della missione scelta e chi ci combatterà arrivano mentre si guardano gli eroi.
+  useEffect(() => void warm(loadGraphics(browserStorage()), loadOptions(browserStorage()), mission, team.map(({ hero }) => hero.id)), [mission, team]);
 
   if (match && assets) {
     return (
@@ -434,7 +435,7 @@ function Fight({ assets, team, mission, bossName, mode, twist, seed, exitLabel, 
       if (import.meta.env.DEV) (window as unknown as { arena?: ArenaGame }).arena = g;
     };
     // Il luogo di Cinema 2.0 si scarica solo qui, e solo quello della missione.
-    if (isCinema2(graphics)) void gearUp(graphics, tweaks, mission.id).then(open);
+    if (isCinema2(graphics)) void gearUp(graphics, tweaks, mission.id, team.map(({ hero }) => hero.id)).then(open);
     else open(null);
     const hide = () => document.hidden && setPaused(true);
     document.addEventListener('visibilitychange', hide);

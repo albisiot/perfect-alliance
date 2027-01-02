@@ -101,7 +101,7 @@ const empty = () => (blank ??= Object.assign(new THREE.DataTexture(new Uint8Arra
 
 /** `glass`: la parte trasparente del personaggio (vetri, veli, ologrammi). */
 export function bodyMaterial3(uniforms: BodyUniforms, maps: Maps, sheen: THREE.Texture | null, patch?: BodyPatch, glass = false): THREE.MeshStandardMaterial {
-  const m = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, envMap: sheen, envMapIntensity: 0.8, transparent: glass, depthWrite: !glass });
+  const m = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, envMap: sheen, envMapIntensity: 0.8, transparent: glass, depthWrite: !glass, forceSinglePass: !glass });
   m.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms, {
       uMapA: { value: maps.body?.color ?? empty() }, uMapB: { value: maps.body?.surf ?? empty() }, uMapC: { value: maps.body?.weave ?? empty() }, uWeave: { value: maps.weave },

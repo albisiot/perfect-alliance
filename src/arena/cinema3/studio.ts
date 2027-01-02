@@ -7,10 +7,12 @@ import { disposeFigures, Figure, loadAssets, lookOf, type Assets } from '../figu
 import { createShared, noiseTexture, type Mood } from '../cinema2/light';
 import { Sky, type SkyLook } from '../cinema2/sky';
 import type { Flight } from '../kits';
-import { build, disposeModel, MOODS, type Model } from './build';
+import { assemble, disposeModel, MOODS, paintModel, type Model } from './build';
 import { Figure3 } from './figure3';
-import { Library } from './library';
+import { closeLibrary, openLibrary, type Library } from './library';
+import { Painter } from './paint';
 import type { Spec } from './spec';
+import { STUDIO, studioSheen } from './studio-light';
 
 export const LIGHTS = { studio: 'Studio', rift: 'Rift', eclipse: 'Eclipse', volcano: 'Vulcano', bridge: 'Ponte ghiacciato', ship: 'Astronave', park: 'Luna park' } as const;
 export type LightName = keyof typeof LIGHTS;
@@ -24,10 +26,6 @@ export type ViewName = keyof typeof VIEWS;
 const PLACES: Record<Exclude<LightName, 'studio'>, () => Promise<{ daily: { mood: Mood; sky: SkyLook } }>> = {
   rift: () => import('../cinema2/places/rift'), eclipse: () => import('../cinema2/places/eclipse'), volcano: () => import('../cinema2/places/volcano'),
   bridge: () => import('../cinema2/places/bridge'), ship: () => import('../cinema2/places/ship'), park: () => import('../cinema2/places/park'),
-};
-const STUDIO: Mood = {
-  sun: { from: [2.2, 3.6, 3.4], color: 0xfff0dd, power: 2.9 }, fill: { from: [-3, 3, -3.5], color: 0x9fc0ff, power: 1.8 }, sky: 0xcfdcff, ground: 0x4a3a30, ambient: 0.36,
-  haze: 0, hazeSun: 0, clear: 1, floor: 0, thick: 1, exposure: 0.95, grade: { shadow: [0, 0, 0], light: [1, 1, 1], saturation: 1, contrast: 1 },
 };
 export type Facts = { triangles: number; vertices: number; bones: number; materials: number; calls: number; files: number; memory: number; built: number; level: number };
 export type Settings = { light: LightName; back: BackName; surface: SurfaceName; wire: boolean; bones: boolean; level: 'auto' | 0 | 1 | 2 | 3; clip: string; speed: number; paused: boolean; fly: boolean; spin: boolean; compare: boolean; mood: string };
@@ -49,6 +47,7 @@ export class Studio {
   private readonly observer: ResizeObserver;
   private readonly lights = new Map<LightName, { mood: Mood; env: THREE.WebGLRenderTarget; sky?: Sky }>();
   private lib?: Library;
+  private painter?: Painter;
   private assets?: Assets;
   private model?: Model;
   now?: Figure3;
@@ -96,7 +95,8 @@ export class Studio {
 
   async open() {
     this.assets = await loadAssets();
-    this.lib = await Library.open(this.renderer);
+    this.lib = await openLibrary();
+    this.painter = new Painter(this.renderer, this.lib.body);
     await this.relight();
     this.request = requestAnimationFrame(this.tick);
   }
@@ -105,14 +105,14 @@ export class Studio {
 
   /** Cambia personaggio, o la sua scheda mentre la si modifica. */
   async show(spec: Spec, flies: Flight | undefined, keep = false): Promise<void> {
-    const { lib, assets } = this;
-    if (!lib || !assets) return;
+    const { lib, assets, painter } = this;
+    if (!lib || !assets || !painter) return;
     const turn = ++this.turnNo;
-    await lib.load(spec.uses.map((u) => u.piece));
+    const pieces = await lib.load(spec.uses.map((u) => u.piece));
     if (turn !== this.turnNo) return;
     const time = this.now?.mixer.time ?? 0;
     const start = performance.now();
-    const model = build(lib, spec, { page: 1024, moods: Object.keys(MOODS) });
+    const model = paintModel(assemble(lib, pieces, spec, { moods: Object.keys(MOODS) }), painter, 1024);
     this.built = performance.now() - start;
     this.clear(!keep);
     this.model = model;
@@ -168,13 +168,9 @@ export class Studio {
     const turn = ++this.lastLight;
     let kit = this.lights.get(light);
     if (!kit) {
-      const pmrem = new THREE.PMREMGenerator(this.renderer);
-      if (light === 'studio') {
-        const { RoomEnvironment } = await import('three/examples/jsm/environments/RoomEnvironment.js');
-        const room = new RoomEnvironment();
-        kit = { mood: STUDIO, env: pmrem.fromScene(room, 0.04) };
-        room.dispose();
-      } else {
+      if (light === 'studio') kit = { mood: STUDIO, env: studioSheen(this.renderer) };
+      else {
+        const pmrem = new THREE.PMREMGenerator(this.renderer);
         const { daily } = await PLACES[light]();
         const shared = createShared();
         shared.uNoise.value = noiseTexture();
@@ -191,8 +187,8 @@ export class Studio {
         this.renderer.toneMapping = THREE.NoToneMapping;
         kit = { mood: daily.mood, env: pmrem.fromScene(only, 0.02, 0.1, 100), sky };
         this.renderer.toneMapping = was;
+        pmrem.dispose();
       }
-      pmrem.dispose();
       this.lights.set(light, kit);
     }
     if (turn !== this.lastLight) return;
@@ -335,7 +331,8 @@ export class Studio {
     this.observer.disconnect();
     this.clear();
     for (const { env, sky } of this.lights.values()) { env.dispose(); sky?.mesh.geometry.dispose(); sky?.mesh.material.dispose(); }
-    this.lib?.dispose();
+    this.painter?.dispose();
+    closeLibrary();
     this.clay.dispose();
     this.normals.dispose();
     this.floor.geometry.dispose();
