@@ -89,7 +89,10 @@ export function build(lib: Library, spec: Spec, { page = 1024, moods = ['occhiCh
   }
   bodyPart(lib, pile, body, spec, covered, untwist);
   if (!spec.bare.includes('testa')) eyesPart(lib, pile, body, spec, names);
-  for (const { use, piece } of pieces) addPiece(lib, pile, body, use, piece, names, untwist);
+  const flat = Math.max(0, ...pieces.map(({ piece }) => (piece.extras.schiaccia as number | undefined) ?? 0));
+  // Un elmo chiuso toglie i capelli.
+  const bald = pieces.some(({ piece }) => piece.extras.calvo);
+  for (const { use, piece } of pieces) if (!bald || !use.piece.startsWith('capelli')) addPiece(lib, pile, body, use, piece, names, untwist, flat);
 
   // Tutto in una superficie.
   const n = pile.count;
@@ -210,7 +213,7 @@ function bodyPart(lib: Library, pile: Pile, body: Body, spec: Spec, covered: Uin
     // Le ciglia di sotto sono disegnate: in rilievo appesantiscono lo sguardo.
     const low = i >= L.teeth[1] && y < L.rest.occhio_l.y - 0.001;
     gone[i] = low || covered[i] || bare.has('corpo') && i < L.skin && y < 1.545 && !(bare.has('mani') ? false : onArm && arm > 0.5)
-      || bare.has('testa') && (y > 1.56 && !onArm || i >= L.skin) || bare.has('mani') && onArm && arm > 0.53 || bare.has('piedi') && y < 0.1 || bare.has('gambe') && y < 0.9 && !onArm ? 1 : 0;
+      || bare.has('testa') && (y > 1.522 && !onArm || i >= L.skin) || bare.has('mani') && onArm && arm > 0.53 || bare.has('piedi') && y < 0.1 || bare.has('gambe') && y < 0.9 && !onArm ? 1 : 0;
   }
   const lods = L.lods.map((list, l) => {
     const out: number[] = [];
@@ -272,7 +275,7 @@ function eyesPart(lib: Library, pile: Pile, body: Body, spec: Spec, names: strin
 
 // --- Pezzi ----------------------------------------------------------------------------------------------------------------
 
-function addPiece(lib: Library, pile: Pile, body: Body, use: Use, piece: Piece, names: string[], untwist: Twister) {
+function addPiece(lib: Library, pile: Pile, body: Body, use: Use, piece: Piece, names: string[], untwist: Twister, flat: number) {
   const L = lib.body;
   const { punti, pelle } = piece.parts;
   const src = punti.attrs.POSITION.data as Float32Array;
@@ -281,13 +284,26 @@ function addPiece(lib: Library, pile: Pile, body: Body, use: Use, piece: Piece, 
   const x = piece.extras as { ossa: string[]; segui?: string; osso?: string; morbido?: boolean };
   const tie = punti.attrs._LEGA?.data, how = punti.attrs._QUANTO?.data;
   if (tie && how) {
-    const delta = x.morbido ? body.soft : body.delta;
+    // Le stoffe larghe seguono una versione ammorbidita del corpo, ma non ci entrano mai dentro.
+    const { delta, soft } = body;
+    const normal = lib.body.neutralNormals;
     const push = use.push ?? 0;
-    const normal = push ? lib.body.neutralNormals : null;
-    for (let i = 0; i < m; i++) for (let k = 0; k < 3; k++) {
-      let d = 0;
-      for (let c = 0; c < 3; c++) { const a = tie[i * 3 + c] * 3 + k, w = how[i * 3 + c] / 255; d += delta[a] * w; if (normal) d += normal[a] * push * w; }
-      P[i * 3 + k] = (src[i * 3 + k] + d) * body.scale + (k === 1 ? body.ground : 0);
+    for (let i = 0; i < m; i++) {
+      let [sx, sy, sz, nx, ny, nz, rise] = [0, 0, 0, 0, 0, 0, 0];
+      for (let c = 0; c < 3; c++) {
+        const a = tie[i * 3 + c] * 3, w = how[i * 3 + c] / 255;
+        if (!w) continue;
+        const [ux, uy, uz] = [normal[a], normal[a + 1], normal[a + 2]];
+        if (x.morbido) {
+          sx += soft[a] * w; sy += soft[a + 1] * w; sz += soft[a + 2] * w;
+          rise += ((delta[a] - soft[a]) * ux + (delta[a + 1] - soft[a + 1]) * uy + (delta[a + 2] - soft[a + 2]) * uz) * w;
+        } else { sx += delta[a] * w; sy += delta[a + 1] * w; sz += delta[a + 2] * w; }
+        nx += ux * w; ny += uy * w; nz += uz * w;
+      }
+      const d = Math.max(0, rise) + push;
+      P[i * 3] = (src[i * 3] + sx + nx * d) * body.scale;
+      P[i * 3 + 1] = (src[i * 3 + 1] + sy + ny * d) * body.scale + body.ground;
+      P[i * 3 + 2] = (src[i * 3 + 2] + sz + nz * d) * body.scale;
     }
   } else {
     // Oggetti e teste intere: seguono un osso, grandi in proporzione al personaggio.
@@ -297,6 +313,15 @@ function addPiece(lib: Library, pile: Pile, body: Body, use: Use, piece: Piece, 
     const k = (head ? headScale(lib, body) : body.scale) * (use.size ?? 1);
     const at = use.at ?? [0, 0, 0];
     for (let i = 0; i < m; i++) { P[i * 3] = (src[i * 3] - from.x + at[0]) * k + to.x; P[i * 3 + 1] = (src[i * 3 + 1] - from.y + at[1]) * k + to.y; P[i * 3 + 2] = (src[i * 3 + 2] - from.z + at[2]) * k + to.z; }
+  }
+  // Sotto un cappello i capelli si schiacciano contro la testa.
+  if (flat && use.piece.startsWith('capelli')) {
+    for (let i = 0; i < m; i++) {
+      const [x0, y0, z0] = [src[i * 3], src[i * 3 + 1] - 1.72, src[i * 3 + 2] - 0.032];
+      const over = Math.hypot(x0 / 0.092, y0 / 0.1, z0 / 0.114);
+      const k = Math.min(1, Math.max(0, (src[i * 3 + 1] - flat + 0.045) / 0.04)) * (over > 1 ? 1 - 1 / over : 0) * body.scale;
+      P[i * 3] -= x0 * k; P[i * 3 + 1] -= y0 * k; P[i * 3 + 2] -= z0 * k;
+    }
   }
   const base = pelle.attrs._BASE.data, tone = pelle.attrs._TONO.data, uv0 = pelle.attrs.TEXCOORD_0?.data;
   const tri = Uint32Array.from(pelle.lods[0], (i) => base[i]);

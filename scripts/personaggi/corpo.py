@@ -101,7 +101,7 @@ def spiana():
     for s in (1, -1): zone.append((np.linalg.norm(f - cima * [s, 1, 1], axis=1) < .036, True))
     cavallo = f[(np.abs(f[:, 0]) < .004) & (f[:, 1] > .6) & (f[:, 1] < 1) & i]; fondo = cavallo[np.argmin(cavallo[:, 1])]
     basso = (np.abs(f[:, 0]) < .05) & (f[:, 1] < fondo[1] + .1) & (f[:, 1] > fondo[1] - .012) & (f[:, 2] > fondo[2] - .02)
-    zone.append((basso | (np.abs(f[:, 0]) < .03) & (f[:, 1] < fondo[1] + .16) & (f[:, 1] > fondo[1] - .004) & (f[:, 2] < fondo[2]), False))
+    zone.append((basso | (np.abs(f[:, 0]) < .062 - .030 * np.clip((f[:, 1] - fondo[1] - .09) / .1, 0, 1)) & (f[:, 1] < fondo[1] + .19) & (f[:, 1] > fondo[1] - .004) & (f[:, 2] < fondo[2]), False))
     ombelico = f[(np.abs(f[:, 0]) < .004) & (f[:, 1] > 1) & (f[:, 1] < 1.1) & (f[:, 2] > 0) & i]
     zone.append((np.linalg.norm(f - ombelico[np.argmin(ombelico[:, 2])], axis=1) < .022, True))
     return f, [(np.flatnonzero(z & i), calotta) for z, calotta in zone]

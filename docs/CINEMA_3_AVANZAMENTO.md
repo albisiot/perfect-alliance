@@ -8,8 +8,8 @@ Documento per riprendere il lavoro da qualunque punto. Branch `cinematic-charact
 | B. Catena di modellazione | fatta: corpo, trame, montaggio, pittura, materiale, molle |
 | C. Anatomia e corpi base | fatta: 14 corporature, pose provate (fermo, corsa, affondo di spada) |
 | D. Volti, capelli | fatta: 22 volti, 44 acconciature, 11 barbe; guardati uno per uno in fotografia |
-| E. Costumi e accessori | in corso: guardaroba in `vestiti.py`, armature e cappelli in `armature.py` |
-| F. Materiali | da fare |
+| E. Costumi e accessori | fatta: 45 indumenti (`vestiti.py`), armature, cappelli e maschere (`armature.py`), 45 teste non umane (`teste.py`), corpi di pietra, metallo, legno e rivestimenti (`natura.py`), ornamenti di testa (`ornamenti.py`), armi, ali, code e oggetti orbitanti (`oggetti.py`) |
+| F. Materiali | fatta: 45 materiali in `matter.ts` su 20 trame (`trame.py`), provati sui pezzi in fotografia |
 | G. Character Lab | da fare |
 | H. Cinque piloti | da fare |
 | I. Verifica e miglioramento | da fare |

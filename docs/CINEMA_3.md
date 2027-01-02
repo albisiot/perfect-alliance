@@ -52,3 +52,19 @@ Una sola superficie di 27.316 triangoli (12.292, 4.370 e 1.364 negli altri livel
 ### Le corporature
 
 Quattordici tipi in `corpi.ts`, ognuno per uomini, donne e figure né l'uno né l'altra: atletico, velocista, muscoloso, massiccio, gigante, snello, marziale, corazzato, acrobata, guerriero, androide, creatura, robusto, minuto. Un tipo decide muscoli, peso, slancio, statura e proporzioni; il personaggio ne corregge i particolari per nome. Hitbox, velocità e portata non leggono questi valori.
+
+### I pezzi
+
+Ogni personaggio è un corpo dipinto più un elenco di pezzi. I nomi dei file sono `<famiglia>-<nome>.glb`.
+
+| Script | Pezzi | Che cosa contiene |
+|---|---|---|
+| `capelli.py` | `capelli-*`, `barba-*` | 44 acconciature a ciocche, 11 barbe |
+| `vestiti.py` | `veste-*` | giacche, cappotti, tuniche, pantaloni, stivali, guanti, cinture, mantelli, sciarpe, borse: tessuto cucito sul corpo, i mantelli sono caduti davvero con il simulatore di Blender |
+| `armature.py` | `arma-*`, `copri-*`, `volto-*` | corazze a strati, spallacci, schinieri, propulsori; elmi e cappelli; occhiali, visori, maschere |
+| `teste.py` | `testa-*` | 45 teste non umane: bestie, macchine, pietre, piante |
+| `natura.py` | `corpo-*`, `sparsi-*` | corpi che sostituiscono la pelle (massi, macchina, corteccia, cristalli, sciame, palla) e cose seminate sopra (piume, foglie, muschio, cristalli, spine, cavi…) |
+| `ornamenti.py` | `orna-*` | corna, antenne, tentacoli, pinne, creste, aureole, placche ossee: ciò che toglie l'aria umana a un volto umano |
+| `oggetti.py` | `mano-*`, `mani-*`, `ali-*`, `coda-*`, `orbita-*` | armi e attrezzi nel pugno, artigli e pugni speciali, ali, code, oggetti che girano intorno |
+
+Ogni pezzo segue la pelle che ha sotto: se la corporatura cambia, il vestito cambia con lei. Le parti coperte del corpo non si disegnano.
