@@ -84,7 +84,10 @@ def gufo():
     conca = lambda p: .108 + .020 * np.clip(np.abs(p[..., 0]) / .03, 0, 1) * 0 - .9 * (np.abs(p[..., 0]) - .047) ** 2 / .047 - 1.6 * (p[..., 1] - 1.712) ** 2 + .016 * np.exp(-(p[..., 0] / .011) ** 2)
     f = togli(cranio, lambda p: np.maximum(disco(p), conca(p) - p[..., 2]), k=.006); vol(c, 'a', f); vol(c, 'b', lambda p: np.maximum(np.maximum(disco(p) + .002, p[..., 2] - conca(p) - .0035), conca(p) - .012 - p[..., 2]) * .8, (-.15, 1.58, .0), (.15, 1.85, .18), .0052)
     orlo_ = lambda p: np.maximum(np.abs(disco(p)) - .0075, np.abs(p[..., 2] - np.minimum(conca(p), .115) - .006 + .3 * np.maximum(np.abs(p[..., 0]) - .07, 0)) - .010) * .8; vol(c, 'c', orlo_, (-.15, 1.58, -.02), (.15, 1.86, .18), .0052)
-    becco = tubo([(0, 1.712, .116), (0, 1.694, .144), (0, 1.668, .152), (0, 1.644, .139)], [.011, .0145, .0115, .0025]); vol(c, 'osso', becco, (-.03, 1.63, .08), (.03, 1.73, .17), .0032); occhi(c, .0455, 1.718, .0975, .0205, .86, verso=(.15, 0, 1), palpebra=('b', .2, .3))
+    becco = gonfia(tubo(curva([(0, 1.722, .112), (0, 1.700, .136), (0, 1.672, .149), (0, 1.648, .146), (0, 1.630, .134)], 5), interpola([.006, .0100, .0105, .0075, .0014], 21)), .0); vol(c, 'osso', becco, (-.03, 1.63, .08), (.03, 1.73, .17), .0032); occhi(c, .0475, 1.716, .0935, .0265, .90, verso=(.18, 0, 1), palpebra=('b', .30, -.55))
+    for s in (1, -1):  # sopracciglia di piume: dal becco salgono verso i ciuffi
+        B = curva([(s * .008, 1.728, .124), (s * .040, 1.758, .122), (s * .084, 1.800, .088), (s * .118, 1.838, .040)], 9); N_ = np.array([unit(b - V(0, 1.72, .0)) for b in B]); D = unit(B[-1] - B[0]) + V(s * .15, .12, -.05); rb = np.random.default_rng(3)
+        for col, al, q in (('a', .0, 3), ('c', .008, 2), ('b', -.007, 2)): W_ = np.repeat(B + V(0, al, 0), q, 0) + rb.normal(size=(len(B) * q, 3)) * .003; ciuffi(c, col, W_, np.repeat(N_, q, 0), len(W_), (.040, .062), .017, rb, da_corpo=False, giu=-.1, verso=lambda x, D=D: D * 2.2, spess=.28, curva_=.15, punta=3.2, sparso=.10, fino=3)
     P, t = superficie(cranio, LO, HI, .0125); n = normali(P, t); m = ~((disco(P) < .012) & (P[:, 2] > 0)) & (P[:, 1] > 1.49); r = np.random.default_rng(6); q = P[m]; col = (np.sin(q[:, 1] * 90 + 4 * np.sin(q[:, 0] * 40)) + r.normal(size=len(q)) * .6) > .5
     for k, C, qn in ((~col, 'a', 560), (col, 'c', 240)): ciuffi(c, C, q[k], n[m][k], qn, (.028, .042), .021, r, da_corpo=False, giu=1.3, verso=lambda x: V(0, 0, -1.2), spess=.12, curva_=.2, punta=4., sparso=.12)
     for s in (1, -1): ciuffi(c, 'c', np.array([[s * (.088 + .004 * i), 1.835 - .006 * i, .02 - .008 * i] for i in range(7)]), np.array([[s * .7, 1, -.1]] * 7), 7, (.045, .07), .024, r, da_corpo=False, giu=-.1, spess=.15, curva_=-.2, punta=3., sparso=.1)
@@ -277,6 +280,32 @@ def golem():
         return z
     vol(c, 'luce', unisci(*[capsula((a[0], a[1], zf(*a) + .0005), (b[0], b[1], zf(*b) + .0005), .0034) for l in rune for a, b in zip(l[:-1], l[1:])], due(ellisse((.037, 1.724, .101), (.0125, .007, .009))), k=0), (-.07, 1.70, .03), (.07, 1.87, .15), .0026); macchia = lambda p: 1.822 - p[..., 1] + .075 * rumore3(p, 6, 3) + .25 * np.maximum(p[..., 2] - .04, 0); vol(c, 'b', lambda p: np.maximum(f(p) - .012 - .004 * rumore3(p, 26, 5), macchia(p) * .6), (-.14, 1.74, -.13), (.14, 1.90, .16), .0052); return c
 @testa
+def monolito():
+    """Golem di Fonte: testa scolpita a grandi piani, sopracciglia a blocco, naso a prisma, rune incise, muschio a zolle."""
+    c = T('monolito', ricco=2); r = np.random.default_rng(11)
+    teschio = interseca(scatola((0, 1.752, .008), (.100, .132, .108), .016), *[lambda p, n=unit(V(*n)), d=d: (p - V(0, 1.752, .008)) @ n - d for n, d in (((.8, 0, .62), .118), ((-.8, 0, .62), .118), ((.75, .66, 0), .140), ((-.75, .66, 0), .140), ((0, .78, .62), .146), ((.8, 0, -.6), .122), ((-.8, 0, -.6), .122), ((0, .7, -.7), .145), ((.5, .7, .5), .146), ((-.5, .7, .5), .146))], k=.004)
+    muso = interseca(scatola((0, 1.662, .040), (.084, .082, .078), .012), *[lambda p, n=unit(V(*n)), d=d: (p - V(0, 1.662, .040)) @ n - d for n, d in (((.72, -.25, .64), .088), ((-.72, -.25, .64), .088), ((.8, -.6, 0), .088), ((-.8, -.6, 0), .088))], k=.004)
+    fronte = scatola((0, 1.806, .098), (.066, .038, .020), .009, (-.16, 0, 0))
+    ciglia = due(scatola((.0480, 1.7585, .108), (.038, .0135, .024), .005, (.1, .30, .20))); naso = lambda p: np.maximum(np.maximum(np.abs(p[..., 0]) - np.interp(p[..., 1], [1.668, 1.69, 1.765], [.0235, .0185, .0115]), np.maximum(1.667 - p[..., 1], p[..., 1] - 1.768)), np.maximum(p[..., 2] - np.interp(p[..., 1], [1.667, 1.68, 1.765], [.146, .153, .126]), .07 - p[..., 2])) * .9
+    zigomi = due(scatola((.064, 1.690, .078), (.026, .020, .032), .007, (.15, .55, -.25))); mento = scatola((0, 1.598, .100), (.041, .021, .024), .008, (-.12, 0, 0)); labbra = unisci(scatola((0, 1.6475, .114), (.037, .0062, .017), .003, (.2, 0, 0)), scatola((0, 1.630, .111), (.031, .0068, .018), .003, (-.15, 0, 0)), k=.0005)
+    bocca = lambda p: np.maximum(np.abs(p[..., 1] - 1.6392 + 1.6 * p[..., 0] ** 2) - .0018, np.maximum(.1 - p[..., 2], np.abs(p[..., 0]) - .043)); cava = due(ellisse((.0455, 1.7245, .118), (.0310, .0160, .032)))
+    collo_ = unisci(scatola((0, 1.545, -.008), (.092, .085, .080), .02), scatola((0, 1.47, -.01), (.125, .05, .095), .022), k=.012); corpo = unisci(unisci(teschio, muso, k=.010), fronte, ciglia, naso, zigomi, mento, labbra, collo_, k=.003); f = togli(corpo, cava, bocca, k=.003)
+    S = r.normal(size=(46, 3)); S = S / np.linalg.norm(S, axis=1)[:, None] * [.112, .15, .125] + [0, 1.70, .02]; S = S[~((np.abs(S[:, 0]) < .062) & (S[:, 2] > .07) & (S[:, 1] < 1.77))]; G = unit(r.normal(size=(len(S), 3)))
+    def spacco(p):
+        d = np.stack([np.linalg.norm(p - s, axis=-1) for s in S], -1); i = d.argmin(-1); q = np.sort(d, -1); return q[..., 1] - q[..., 0], ((p - S[i]) * G[i]).sum(-1), np.exp(-((p[..., 0] / .088) ** 6)) * sm(.02, .07, p[..., 2]) * sm(1.57, 1.60, p[..., 1])
+    def roccia(p): e, g, viso = spacco(p); return f(p) + (.045 * g * sm(0, .010, e) + .0060 * np.exp(-(e / .0030) ** 2)) * (1 - .80 * viso) + .0007 * rumore3(p, 60, 4) + .0014 * rumore3(p, 19, 8)
+    def zf(x, y):
+        z = .2
+        while f(np.array([[x, y, z]]))[0] > 0 and z > -.1: z -= .0015
+        return z
+    L = [[(0, 1.787), (0, 1.852), (.019, 1.836), (.001, 1.820)], [(-.041, 1.800), (-.045, 1.845)], [(-.056, 1.838), (-.034, 1.846)], [(.036, 1.797), (.042, 1.848)], [(.056, 1.850), (.040, 1.824), (.058, 1.803)]]; rune = lambda q, d: unisci(*[capsula((a[0], a[1], zf(*a) + d), (b[0], b[1], zf(*b) + d), .0036) for l in L for a, b in zip(l[:-1], l[1:])], k=0)
+    vol(c, 'a', togli(roccia, rune(L, .001), k=.0015), (-.15, 1.41, -.14), (.15, 1.90, .18), .0050); vol(c, 'luce', rune(L, -.0016), (-.07, 1.77, .05), (.07, 1.87, .15), .0024, fino=3)
+    for s in (1, -1):
+        o = V(s * .0455, 1.7235, .0945); vol(c, 'scuro', ellisse(o - V(0, 0, .003), (.026, .0125, .016)), o - .03, o + .03, .0034); vol(c, 'luce', ellisse(o + V(s * .001, -.0005, .010), (.0125, .0112, .0085)), o - .02, o + .025, .0021); vol(c, 'pupilla', ellisse(o + V(s * .001, -.0005, .0185), (.0036, .0036, .0016)), o - .02, o + .025, .0012, fino=2)
+    zolle = [((.045, 1.885, -.02), .075), ((.095, 1.85, .03), .05), ((.100, 1.77, .035), .034), ((-.105, 1.82, .02), .03), ((.092, 1.66, -.035), .045), ((.07, 1.60, .05), .022), ((-.10, 1.56, -.02), .05), ((.02, 1.80, -.11), .07), ((.11, 1.50, .02), .045)]
+    macchia = lambda p: np.min([np.linalg.norm((p - V(*q)) * [1, 1, 1], axis=-1) - R for q, R in zolle], 0) + .020 * rumore3(p, 24, 3); verde = lambda p: np.maximum(f(p) - .0085 - .0035 * rumore3(p, 48, 5), macchia(p) * .7)
+    vol(c, 'b', verde, (-.16, 1.44, -.16), (.17, 1.92, .16), .0064); P, t = superficie(verde, (-.16, 1.44, -.16), (.17, 1.92, .16), .011); n = normali(P, t); fuori_ = f(P) > .004; ciuffi(c, 'b', P[fuori_], n[fuori_], min(330, int(fuori_.sum())), (.008, .018), .007, r, da_corpo=False, giu=-.35, spess=.3, curva_=.5, punta=2.5, sparso=.5, fino=2); return c
+@testa
 def sassi():
     """Morena: pila di massi con due occhi di ghiaccio nella fessura."""
     c = T('sassi'); r = np.random.default_rng(8); m = [((0, 1.865, .0), (.15, .055, .12)), ((.0, 1.775, -.05), (.12, .05, .07)), ((.105, 1.70, .02), (.070, .062, .085)), ((-.10, 1.685, .03), (.078, .066, .085)), ((.01, 1.625, .065), (.085, .052, .075)), ((.10, 1.60, -.02), (.08, .06, .08)), ((-.095, 1.59, -.03), (.085, .06, .08)), ((0, 1.53, .03), (.12, .06, .10)), ((.06, 1.925, -.02), (.05, .026, .045)), ((-.07, 1.925, .02), (.036, .022, .034))]
@@ -362,4 +391,4 @@ if __name__ == '__main__':
     voglio = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     for n, f in TESTE.items():
         if voglio and n not in voglio: continue
-        c = f(); salva(c, tri={0: (9000, 3600, 1100, 320), 1: (14000, 5000, 1300, 340), 2: (20000, 7500, 1900, 420)}[c.extra.get('ricco', 0)], segui='testa', fino=c.fino, raggi=24, medie=5)
+        c = f(); salva(c, tri={0: (9000, 3600, 1300, 420), 1: (14000, 5000, 1600, 460), 2: (20000, 7500, 2400, 560)}[c.extra.get('ricco', 0)], segui='testa', fino=c.fino, raggi=24, medie=5)

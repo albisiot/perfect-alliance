@@ -110,6 +110,12 @@ function levels(index: Uint32Array, points: Float32Array, base: Uint32Array, ton
     if (tone) attrs[i * width + width - 1] = tone[i * 4 + 1] / 255;
   }
   const weights = [0.5, 0.5, 0.5, ...(uv ? [0.2, 0.2] : []), ...(tone ? [0.1] : [])];
+  /** Semplificazione a maglie, un colore per volta: altrimenti il muschio finisce sul viso. */
+  const coarse = (list: Uint32Array, target: number) => {
+    const groups = new Map<number, number[]>();
+    for (let i = 0; i < list.length; i += 3) { const key = tone ? tone[list[i] * 4] : 0; (groups.get(key) ?? groups.set(key, []).get(key)!).push(list[i], list[i + 1], list[i + 2]); }
+    return Uint32Array.from([...groups.values()].flatMap((g) => [...MeshoptSimplifier.simplifySloppy(Uint32Array.from(g), pos, 3, null, Math.max(24, Math.floor((target * g.length) / list.length / 3) * 3), 1)[0]]));
+  };
   return targets.map((n, level) => {
     const target = Math.max(3, Math.floor(n) * 3);
     // Le parti minute si vedono solo fino a un certo livello.
@@ -125,7 +131,7 @@ function levels(index: Uint32Array, points: Float32Array, base: Uint32Array, ton
     const tidy = MeshoptSimplifier.simplifyWithAttributes(list, pos, 3, attrs, width, weights, null, target, 1, ['Prune'])[0];
     const fine = tidy.length > target * 0.6 ? tidy : MeshoptSimplifier.simplifyWithAttributes(list, pos, 3, attrs, width, weights, null, target, 1)[0];
     // Da lontano la sagoma basta: dove le cuciture della trama fermano la semplificazione si usa quella a maglie.
-    return level > 1 && fine.length > target * 1.4 ? MeshoptSimplifier.simplifySloppy(list, pos, 3, null, target, 1)[0] : fine;
+    return level > 1 && fine.length > target * 1.4 ? coarse(list, target) : fine;
   });
 }
 
@@ -166,6 +172,7 @@ for (const file of readdirSync(SRC).filter((f) => f.endsWith('.glb'))) {
     lods.splice(0, lods.length, ...turned);
     pelle = pick(pelle, Uint32Array.from(skins.keys()));
     const points = order(first(find('_BASE')!));
+    if (points.size > 65535) throw new Error(`${name}: ${points.size} punti, più dei 65535 che stanno negli indici corti. Usa un passo più largo.`);
     punti = pick(punti, Uint32Array.from(points.keys()));
     const base = find('_BASE')!;
     base.data = first(base).map((i) => points.get(i)!);

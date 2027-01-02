@@ -80,6 +80,32 @@ def respingenti():
 def braccia():
     """Un secondo paio di braccia, sotto le prime: si muovono con loro."""
     c = Capo('corpo-braccia'); p = dal_corpo(np.minimum(np.where(sul > .5, .1, -.1), brac - .012)); s = np.sign(p.P[:, 0]); k = sm(.10, .0, p.c['brac']); p.P[:, 0] -= s * (.028 + .06 * k); p.P[:, 1] -= .175 + .01 * k; p.P[:, 2] -= .012; p.metti(c, 'a'); c.extra['ricco'] = 1; return c
+@acc
+def ghianda():
+    """Spilla a ghianda che chiude un mantello sul petto, con due lembi annodati."""
+    c = Capo('veste-ghianda', morbido=True); o = V(0, 1.425, .152)
+    c.volume('a', ellisse(o - V(0, .014, 0), (.0165, .024, .0165)), o - .05, o + .05, .0032); c.volume('a', capsula(o - V(0, .034, 0), o - V(0, .046, 0), .004, .001), o - .06, o + .03, .0026, fino=2)
+    c.volume('b', lambda p: interseca(ellisse(o + V(0, .006, 0), (.0215, .018, .0215)), lambda q: o[1] - .002 - q[..., 1], k=.002)(p) + .0012 * np.sin(p[..., 0] * 900) * np.sin(p[..., 1] * 900), o - .05, o + .05, .0028); c.volume('b', capsula(o + V(0, .022, 0), o + V(.004, .034, -.002), .0035, .0028), o - .05, o + .05, .0026, fino=2)
+    for s in (1, -1): C = curva([o + V(s * .010, .008, -.012), o + V(s * .045, .018, -.014), o + V(s * .085, .045, -.040)], 7); c.volume('c', tubo(C, interpola([.011, .014, .010], len(C))), C.min(0) - .03, C.max(0) + .03, .0045); D = curva([o + V(s * .008, -.004, -.014), o + V(s * .022, -.06, -.016), o + V(s * .018, -.125, -.020)], 7); c.volume('c', tubo(D, interpola([.009, .014, .016], len(D))), D.min(0) - .03, D.max(0) + .03, .0048, fino=2)
+    return c
+@acc
+def zampe():
+    """Zampe d'uccello al posto dei piedi: tre dita davanti e una dietro, con gli artigli."""
+    c = Capo('corpo-zampe', morbido=True)
+    for s in (1, -1):
+        q = V(s * .190, .075, .012); g = unisci(capsula(V(s * .183, .20, -.004), q, .030, .024), ellisse(q - V(0, .022, -.012), (.034, .026, .038)), k=.02); un = []
+        for a, l in ((.0, .135), (.52, .118), (-.52, .118), (math.pi, .075)):
+            d = V(s * .10 + math.sin(a), 0, math.cos(a)); d = d / np.linalg.norm(d); D = curva([q - V(0, .025, 0) + d * .01, q + d * l * .45 + V(0, -.022, 0), q + d * l * .8 + V(0, -.048, 0), q + d * l + V(0, -.060, 0)], 6); g = unisci(g, tubo(D, interpola([.021, .0175, .0165, .0125], len(D))), k=.012); e = D[-1]; un.append(tubo(curva([e - d * .004, e + d * .022 + V(0, .006, 0), e + d * .044 + V(0, -.010, 0)], 5), interpola([.0095, .0065, .0012], 11)))
+        c.volume('a', lambda p, g=g: g(p) + .0014 * np.sin(p[..., 1] * 420 + p[..., 2] * 260), (min(s * .03, s * .37), -.02, -.14), (max(s * .03, s * .37), .22, .20), .0062); c.volume('b', unisci(*un, k=0), (min(s * .0, s * .40), -.02, -.17), (max(s * .0, s * .40), .09, .24), .0050)
+    c.copri(.105 - Y, .0); c.extra['ricco'] = 1; return c
+@acc
+def rivolo():
+    """Acqua viva che scende dalla spalla sinistra lungo il petto, con la schiuma."""
+    c = Capo('sparsi-rivolo', morbido=True); su = albero(dal_corpo(np.where(Y > .8, .1, -.1)).sposta(.030)); L = curva([(.165, 1.52, -.075), (.155, 1.50, .01), (.120, 1.42, .11), (.085, 1.33, .16), (.090, 1.24, .17), (.060, 1.14, .16), (.065, 1.02, .15), (.085, .92, .14)], 9); r = np.random.default_rng(4); Q = sulla(su, L, .006); w = interpola([.016, .024, .028, .024, .030, .026, .024, .010], len(Q))
+    c.volume('a', lambda p: tubo(Q, w * .62)(p) + .0035 * np.sin(p[..., 1] * 210 + 30 * p[..., 0]) * np.sin(p[..., 0] * 330), Q.min(0) - .05, Q.max(0) + .05, .0060)
+    for k in range(5): o = (k - 2) * .0075; F = np.array([q + V(o * (1 + .3 * math.sin(i * .35 + k)), 0, .0035 + w[i] * .55 * (1 - (k - 2) ** 2 / 9.)) for i, q in enumerate(Q)]); F = F[k * 2:len(F) - (k * 7) % 9]; c.volume('b', tubo(F, .0026 + .0012 * np.abs(np.sin(np.arange(len(F)) * .9 + k))), F.min(0) - .01, F.max(0) + .01, .0036, fino=2)
+    for i in range(26): q = Q[r.integers(8, len(Q))] + r.normal(size=3) * [.022, .02, .006] + [0, 0, .016]; c.volume('b', ellisse(q, (.0035, .0048, .0035)), q - .012, q + .012, .0026, fino=1)
+    return c
 if __name__ == '__main__':
     voglio = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     for n, f in ACC.items():

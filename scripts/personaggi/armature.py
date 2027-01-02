@@ -221,6 +221,17 @@ def impianto():
     for dy in (.012, -.010): c.volume('luce', interseca(guscio(gonfia(g, .005), .003), lambda p, dy=dy: np.abs(p[..., 1] - 1.705 - dy) - .003, lambda p: np.abs(p[..., 2] - .056) - .022, lambda p: .03 - p[..., 0], k=.002), (.04, 1.66, .0), (.11, 1.75, .12), .003, fino=2)
     return c
 @pezzo
+def innesti():
+    """Innesti sottili: un nervo di metallo dalla tempia alla mandibola a destra, lente accesa sull'occhio sinistro."""
+    c = testa('volto-innesti'); su = albero(dal_corpo(np.where((sul > .45) | (Y < 1.52), -.1, .1)))
+    def a_pelle(x, y, z, alto=.001): h = su.find_nearest(Vector((x, y, z))); return np.array(h[0]) + np.array(h[1]) * alto
+    for s in (-1, 1):
+        linea = [(.076, 1.735, .062), (.079, 1.712, .060), (.0785, 1.690, .048), (.075, 1.672, .052), (.073, 1.655, .062), (.066, 1.640, .078), (.058, 1.618, .096), (.052, 1.600, .104)]; Q = np.array([a_pelle(s * x, y, z, .0004) for x, y, z in linea]); c.volume('a', tubo(Q, [.0032, .0040, .0052, .0044, .0036, .0042, .0032, .0022]), Q.min(0) - .012, Q.max(0) + .012, .0021)
+        T_ = np.array([a_pelle(s * x, y, z, .0005) for x, y, z in ((.070, 1.700, .085), (.060, 1.690, .104))]); c.volume('a', tubo(T_, [.0024, .0014]), T_.min(0) - .01, T_.max(0) + .01, .0017, fino=2)
+        K = np.array([a_pelle(s * x, y, z, .0010) for x, y, z in ((.0785, 1.690, .048), (.073, 1.655, .062))]); c.volume('luce', tubo(K, [.0022, .0018]), K.min(0) - .01, K.max(0) + .01, .0016, fino=2)
+    o = V(.034, 1.687, .150); n = unit(V(.22, 0, 1)); c.volume('b', interseca(ellisse(o - n * .012, (.030, .026, .020)), lambda p: np.abs(((p - o) * n).sum(-1) + .001) - .0042, k=.002), o - .04, o + .04, .0026); c.volume('luce', cilindro(o + n * .001, o + n * .006, .0095, .0078, .0015), o - .03, o + .03, .0021, fino=2)
+    A = np.linspace(0, 2 * math.pi, 7)[:-1] + .3; w = unit(np.cross([0, 1, 0], n)); u = np.cross(n, w); c.volume('a', tubo([o + (w * math.cos(a) * 1.05 + u * math.sin(a) * .95) * .026 for a in A], .0024, chiuso=True), o - .04, o + .04, .0022); B = np.array([o + w * .025, o + w * .034 - n * .026, a_pelle(.0745, 1.694, .07, .002), a_pelle(.078, 1.690, .048, .002)]); c.volume('a', tubo(curva(B, 6), .0030), B.min(0) - .012, B.max(0) + .012, .0024); return c
+@pezzo
 def benda():
     """Benda su un occhio."""
     c = testa('volto-benda'); g = ellisse((0, 1.70, .037), (.0825, .12, .117)); c.volume('a', interseca(guscio(ellisse((0, 1.70, .034), (.090, .125, .121)), .0035), lambda p: np.abs(p[..., 1] - 1.70 - .32 * p[..., 0]) - .006, lambda p: p[..., 2] - .125, k=.002), (-.12, 1.64, -.1), (.12, 1.77, .17), .0045, fino=2); c.volume('a', unisci(interseca(guscio(g, .004), lambda p: np.hypot((p[..., 0] + .033) / 1.1, p[..., 1] - 1.686) - .024, lambda p: .07 - p[..., 2], k=.003), interseca(guscio(g, .0032), lambda p: np.abs(p[..., 1] - 1.70 - .32 * p[..., 0]) - .0045, k=.002), k=.003), (-.11, 1.65, -.1), (.11, 1.76, .17), .004); return c

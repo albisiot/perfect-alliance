@@ -81,6 +81,13 @@ Il risultato è una scheda (`spec.ts`): corpo, viso, disegni sulla pelle, elenco
 
 Parole di `ritratti.ts`, separate da spazi: `corpo:muscoloso`, `volto:duro`, `eta:.6`, `origine:africa`, `pelle:c98f6c`, `capelli:corti,543`, `barba:corta,543`, `ombra:.4` (barba di un giorno), `forma:spalle=.3,pancia=.4`, `umore:sorriso=.5`, `occhi:iride,luce,tipo`, `efelidi:.6`, `labbra:a33,.5`, `trucco:.6,546`, `+pezzo:colore/materiale/luce,…` per aggiungere o rifare un pezzo, `-pezzo` per toglierlo, `~disegno:colore` per cicatrici, circuiti e rune.
 
+Altre parole, quando quelle sopra non bastano:
+
+- `-parola` toglie una parola della riga di `looks.ts`; `=parola:colori` ne aggiunge o sostituisce una (`-coat =jacket:1c2430,2a3444`).
+- `scelta:nome=numero,…` fissa ciò che altrimenti esce a caso ma sempre uguale: taglio della tuta (`taglio=6` è liscia, senza pannelli), `collo`, `cinta`, `gin` (ginocchiere), `giacca` (0 tecnica, 1 tessuto, 2 cuoio), `aperta`, `felpa`, `cappotto`, `chiuso`, `veste`.
+- `occhio:iride,luce` per l'occhio destro diverso dall'altro; `ciglia:spessore,altezza,inclinazione` per le sopracciglia.
+- un disegno per intero, in JSON e senza spazi, dipinto sopra la tuta: `{"y":[1.25,1.5],"shape":"scollo","s":[1.3,0.9],"color":"e6f1fa","matter":"kevlar","relief":1.2,"edge":[0.004,"163763"]}`. I campi sono quelli di `Layer` in `paint.ts`: `y` e `arm` in metri, forma, trama, colore, materiale, rilievo in millimetri, bordo. Il collo finisce a 1,5: più in alto si dipinge il mento.
+
 ## Character Lab
 
 Con `?dev`: home → **Graphics Lab** → **Personaggi**. Fuori dalle partite, non tocca salvataggi né progressi.

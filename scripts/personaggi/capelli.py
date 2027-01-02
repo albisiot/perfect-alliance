@@ -27,7 +27,7 @@ def pelle(q, orecchie=False):
 def attaccatura(p):
     """Positiva dentro il cuoio capelluto (la stessa linea che `paint.ts` usa per i capelli rasati)."""
     a = np.abs(np.degrees(np.arctan2(p[:, 0], p[:, 2] - .045)))
-    y = 1.763 + (1.748 - 1.763) * sm(0, 42, a); y = y + (1.706 - y) * sm(44, 66, a); y = y + (1.668 - y) * sm(66, 84, a); y = y + (1.625 - y) * sm(112, 128, a); y = y + (1.598 - y) * sm(128, 176, a)
+    y = 1.756 + (1.742 - 1.756) * sm(0, 42, a); y = y + (1.706 - y) * sm(44, 66, a); y = y + (1.668 - y) * sm(66, 84, a); y = y + (1.625 - y) * sm(112, 128, a); y = y + (1.598 - y) * sm(128, 176, a)
     return p[:, 1] - y
 
 def radici(quante, dove, seme=0, distanza=None):
@@ -96,7 +96,7 @@ class Capo:
             P, t = superficie(campo, lo, hi, passo); P = liscia(P, vicini(len(P), t), 3, .5)
             P = P - normali(P, t) * self.extra.get('dentro', .0125); l = np.arctan2(P[:, 0], P[:, 2] - .03)
             # La trama scende lungo la massa: in orizzontale gira intorno alla testa.
-            self.parti.append(dict(P=P, tri=t, uv=np.stack([l * .1, -P[:, 1] * .22], 1), tinta=np.full(len(P), .62), colore='a', radice=None, t=np.ones(len(P)), fino=3, punte=None, da=massa_da))
+            self.parti.append(dict(P=P, tri=t, uv=np.stack([l * .1, -P[:, 1] * .22], 1), tinta=np.full(len(P), .78), colore='a', radice=None, t=np.ones(len(P)), fino=3, punte=None, da=massa_da))
         nomi, punti = [], []
         for c in self.catene:
             for i, q in enumerate(c['punti'][:-1]): nomi.append(f"{c['nome']}{i + 1}"); punti.append(q)
@@ -256,6 +256,19 @@ def ricci_lunghi():
 @stile
 def mossi_corti(): return testa(Capo('capelli-mossi-corti'), 210, lambda z: .115 + .035 * z['dietro'] + .03 * z['lato'] + .01 * z['davanti'], lambda p: V(.75 if p[0] > -.028 else -.8, .7 * sm(.07, .13, p[2]) * sm(.05, .0, abs(p[0] + .01)) - .9 * sm(1.78, 1.69, p[1]), -.6 + .15 * sm(1.7, 1.64, p[1])), largo=.022, spess=.0075, alza=(.012, .034), caos=.12, su=.9, peso=.3, rigido=.7, riccio=(.01, 8.5, .45, .12), punta=2.4, passi=16, viso=True, orecchie=True)
 @stile
+def ricci_ariosi():
+    """Caschetto di ricci larghi e leggeri, lungo fino alla mandibola, con le punte che scappano."""
+    c = testa(Capo('capelli-ricci-ariosi'), 175, lambda z: .064 + .024 * z['lato'] + .016 * z['dietro'] + .020 * z['sopra'] - .020 * z['davanti'], dalla_riga(.02, .1), largo=.019, spess=.0070, alza=(.014, .042), caos=.42, su=1.15, peso=.34, rigido=.6, riccio=(.0125, 12, .8, 1), punta=4, passi=18, seme=3)
+    return testa(c, 40, lambda z: .070 + .02 * z['lato'], dalla_riga(.02, .1), largo=.008, spess=.0036, alza=(.030, .052), caos=.7, su=1.1, peso=.2, rigido=.6, riccio=(.017, 15, .9, 1), punta=5, passi=18, seme=21)
+@stile
+def mossi_alti():
+    """Chioma corta e gonfia: sale dalla fronte, si apre ai lati e finisce in ricci morbidi sopra le orecchie e sulla nuca."""
+    def verso(p):
+        d = unit(p - TESTA); s = 1. if p[0] > -.018 else -1.; su = sm(1.755, 1.80, p[1]); av = sm(.05, .12, p[2])
+        return V(s * (.55 + .35 * su) + d[0] * .5, .95 * av * su + .35 * su - .75 * (1 - su), -.55 * av - .25 * su - .25 * sm(.02, -.06, p[2]))
+    c = testa(Capo('capelli-mossi-alti'), 225, lambda z: .060 + .060 * z['sopra'] + .030 * z['davanti'] - .012 * z['basso'], verso, largo=.025, spess=.0080, alza=(.010, .034), caos=.24, su=1.15, peso=.22, rigido=.74, riccio=(.0080, 9, .8, .8), punta=3, passi=14, seme=5)
+    return testa(c, 22, lambda z: .062, lambda p: V(1.1 if p[0] > 0 else -1.1, -.1, .45), dove=lambda p: np.minimum(attaccatura(p), np.minimum(np.abs(p[:, 0]) - .05, p[:, 2] - .03)), largo=.012, spess=.005, alza=(.016, .030), caos=.3, su=.9, peso=.6, riccio=(.011, 19, .9, 1), punta=4, passi=16, seme=9)
+@stile
 def caschetto(): return testa(Capo('capelli-caschetto'), 210, lambda z: .165 + .05 * z['lato'] + .03 * z['dietro'] - .035 * z['davanti'] - .05 * z['basso'], dalla_riga(-.022, .12), largo=.022, spess=.0062, alza=(.008, .026), caos=.08, su=.7, peso=.5, rigido=.66, punta=4, viso=True, orecchie=True, riccio=(.003, 7, .3, .2), passi=14)
 @stile
 def caschetto_frangia():
@@ -279,10 +292,11 @@ def lunghissimi():
 def lunghi_indietro():
     c = testa(Capo('capelli-lunghi-indietro'), 190, lambda z: .33 + .06 * z['davanti'] - .04 * z['dietro'], indietro, largo=.025, spess=.0065, alza=(.005, .022), caos=.1, su=.7, peso=.5, rigido=.68, riccio=(.008, 6, .4, .2), punta=2.6, passi=18); lunghi(c, .9); return c
 def raccolti(c, g, quante=170, **k):
-    """Capelli tirati verso un punto."""
-    g = V(*g); r = np.random.default_rng(4)
+    """Capelli raccolti verso un punto, morbidi sulla fronte, con qualche ciocca sciolta ai lati del viso."""
+    g = V(*g); r = np.random.default_rng(4); sciolte = k.pop('sciolte', 1)
+    if sciolte: testa(c, 5 * sciolte, lambda z: .125, lambda p: V(.75 if p[0] > 0 else -.75, -1, .55), dove=lambda p: np.minimum(attaccatura(p), np.minimum(np.minimum(np.abs(p[:, 0]) - .050, .074 - np.abs(p[:, 0])), p[:, 2] - .065)), largo=.008, spess=.0036, alza=(.006, .014), caos=.15, su=.7, peso=.6, rigido=.7, riccio=(.006, 7, .6, 1), punta=1.5, passi=14, viso=True, seme=12)
     for p in radici(quante, attaccatura, 4):
-        L = np.linalg.norm(g - p) * 1.28; P, N = c.cresci(p, L, verso_punto(g), alza=r.uniform(.003, .009), peso=0, presa=.9, passi=9, su=.25, rigido=.5); q = np.linalg.norm(P - g, axis=1); i = max(3, int(q.argmin()) + 1); c.ciocca(P[:i], N[:i], .021 * r.uniform(.8, 1.2), .0045, 8, rng=r, riccio=None, **k)
+        L = np.linalg.norm(g - p) * 1.34; P, N = c.cresci(p, L, verso_punto(g), alza=r.uniform(.005, .012) + r.uniform(.004, .014) * sm(.03, .10, p[2]), peso=0, presa=.9, passi=9, su=.25, rigido=.5); q = np.linalg.norm(P - g, axis=1); i = max(3, int(q.argmin()) + 1); c.ciocca(P[:i], N[:i], .021 * r.uniform(.8, 1.2), .0045, 8, rng=r, riccio=None, **k)
 @stile
 def coda_alta():
     c = Capo('capelli-coda-alta'); g = (0, 1.815, -.03); raccolti(c, (0, 1.79, -.02)); c.volume('b', toro((0, 1.818, -.04), .0165, .0065, (0, .55, -.8), 1.3), (-.04, 1.78, -.08), (.04, 1.86, 0), .0032); codata(c, (0, 1.822, -.045), (0, .5, -1), .42, 22, .017, .026, .009, .62, catena='coda', riccio=(.006, 6, .4)); return c
@@ -329,6 +343,22 @@ def trecce():
 @stile
 def treccia_lunga():
     c = Capo('capelli-treccia'); raccolti(c, (0, 1.64, -.045)); treccia(c, [(0, 1.655, -.055), (0, 1.6, -.072), (.01, 1.5, -.1), (.018, 1.38, -.135), (.014, 1.24, -.14), (.01, 1.1, -.12)], .0155, 20, catena='treccia'); return c
+@stile
+def treccia_davanti():
+    """Treccia grossa che scende sul petto dalla spalla sinistra."""
+    c = Capo('capelli-treccia-davanti'); raccolti(c, (.012, 1.648, -.050), sciolte=2); treccia(c, [(.012, 1.652, -.058), (.050, 1.608, -.060), (.086, 1.556, -.022), (.104, 1.500, .050), (.100, 1.425, .140), (.094, 1.330, .168), (.090, 1.215, .165)], .0165, 20, catena='treccia'); return c
+@stile
+def corti_mossi():
+    """Corti e mossi, con volume sopra e qualche ciocca sulla fronte."""
+    return testa(Capo('capelli-corti-mossi'), 240, lambda z: .046 + .044 * z['sopra'] + .024 * z['davanti'], lambda p: V(.7 if p[0] > -.028 else -.7, .75 * sm(.06, .12, p[2]) - .85 * sm(1.78, 1.69, p[1]), -.45 + .35 * sm(.08, .13, p[2])), largo=.021, spess=.0065, alza=(.005, .026), caos=.22, su=1., peso=.20, rigido=.72, riccio=(.0062, 8.5, .6, .5), punta=2, passi=14)
+@stile
+def corti_sciolti():
+    """Corti a ciocche morbide, spettinati, con un po' di frangia di lato."""
+    return testa(Capo('capelli-corti-sciolti'), 250, lambda z: .042 + .028 * z['sopra'] + .016 * z['davanti'] + .012 * z['dietro'], lambda p: V(.55, .30 * sm(.06, .11, p[2]) - .85 * sm(1.78, 1.69, p[1]), .55 * sm(.03, .10, p[2]) - .6 * sm(.03, -.04, p[2])), largo=.018, spess=.0060, alza=(.004, .022), caos=.30, su=.9, peso=.22, rigido=.72, riccio=(.0035, 9, .5, 1), punta=2.6, passi=10, seme=6)
+@stile
+def medi_sciolti():
+    """Medi e spettinati, portati indietro dal viso, lunghi fino alla mandibola."""
+    return testa(Capo('capelli-medi-sciolti'), 215, lambda z: .105 + .020 * z['sopra'] + .015 * z['dietro'], lambda p: V(.75 if p[0] > .012 else -.75, .8 * sm(.06, .12, p[2]) * sm(.06, .0, abs(p[0])) - .95 * sm(1.79, 1.70, p[1]), -.45), largo=.021, spess=.0066, alza=(.006, .026), caos=.24, su=.95, peso=.34, rigido=.7, riccio=(.0060, 8, .5, .8), punta=3, passi=14, viso=True, orecchie=True, seme=8)
 @stile
 def treccia_alta():
     c = Capo('capelli-treccia-alta'); raccolti(c, (0, 1.8, -.02)); c.volume('b', toro((0, 1.822, -.03), .017, .007, (0, .7, -.7), 1.3), (-.04, 1.78, -.08), (.04, 1.86, .02), .0032); treccia(c, [(0, 1.82, -.03), (0, 1.845, -.065), (.0, 1.81, -.115), (0, 1.7, -.135), (0, 1.52, -.15), (.0, 1.36, -.165), (0, 1.2, -.15)], .0165, 19, catena='treccia'); return c
@@ -382,9 +412,9 @@ BAFFI = lambda p: V(np.sign(p[0]) * 1., -.5, -.25)
 def baffi_su(c, L=.03, verso=BAFFI, **k): return barbone(c, 34, L, verso, labbro, **{**dict(largo=.009, spess=.004, alza=(.002, .006), caos=.08, su=.35, seme=5), **k})
 def barba(f): STILI['barba-' + f.__name__.replace('_', '-')] = f; return f
 @barba
-def corta(): return baffi_su(barbone(Capo('barba-corta'), 190, .021, largo=.011, spess=.0032, alza=(.0008, .0035)), .02)
+def corta(): return baffi_su(barbone(Capo('barba-corta', dentro=.0088), 430, .024, largo=.0085, spess=.0022, alza=(.0008, .0028), su=.22, caos=.14, punta=1.7), .02, spess=.0035)
 @barba
-def piena(): return baffi_su(barbone(Capo('barba-piena'), 190, lambda z: .045 + .02 * sm(.04, .0, abs(z['x']))), .034)
+def piena(): return baffi_su(barbone(Capo('barba-piena', dentro=.0085), 330, lambda z: .045 + .02 * sm(.04, .0, abs(z['x']))), .034)
 @barba
 def lunga():
     c = baffi_su(barbone(Capo('barba-lunga'), 170, lambda z: .1 + .09 * sm(.5, .0, abs(z['x'])), lambda p: V(-p[0] * 5, -1, .3), largo=.018, spess=.006, riccio=(.006, 11, .4, .3), passi=14), .05); c.catena('barba', [(0, 1.57, .13), (0, 1.5, .15), (0, 1.42, .16)], dove=lambda P: sm(1.575, 1.53, P[:, 1])); return c
@@ -393,7 +423,7 @@ def vichinga():
     c = baffi_su(barbone(Capo('barba-vichinga'), 170, lambda z: .07 + .05 * sm(.5, .0, abs(z['x'])), lambda p: V(-p[0] * 5, -1, .3), largo=.018, spess=.006), .055)
     treccia(c, [(0, 1.57, .145), (0, 1.53, .165), (0, 1.46, .172), (0, 1.38, .172)], .0125, 24, catena='barba', radice=(0, 1.585, .14)); return c
 @barba
-def pizzetto(): return baffi_su(barbone(Capo('barba-pizzetto'), 62, .035, lambda p: V(-p[0] * 8, -1, .35), mento, largo=.011, spess=.0045), .022)
+def pizzetto(): return baffi_su(barbone(Capo('barba-pizzetto', dentro=.0085), 150, .026, lambda p: V(-p[0] * 8, -1, .35), mento, largo=.011, spess=.0045), .022)
 @barba
 def punta():
     c = barbone(Capo('barba-punta'), 60, .075, lambda p: V(-p[0] * 14, -1, .3), mento, largo=.013, spess=.006, passi=10); return c

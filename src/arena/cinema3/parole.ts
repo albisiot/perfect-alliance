@@ -105,7 +105,7 @@ const ODD: Record<string, { matter?: MatterName; add: (t: Tailor, a: number, b: 
 type Draw = (t: Tailor, a: number, b: number) => Layer[];
 /** Disegni sulla pelle o sulla tuta, da richiamare con `~nome:colore,colore`. */
 export const DISEGNI: Record<string, Draw> = {
-  saetta: (_t, a) => [{ y: [1.48, 1.66], side: 1, shape: 'guancia', s: [0.055, 1.6, 0.05], pattern: 'saetta', q: [26, 0.035, 2], color: a, matter: 'energia', glow: 1.6, relief: 0.2 }],
+  saetta: (_t, a) => [{ y: [1.57, 1.70], side: 1, front: 1, pattern: 'ramo', q: [1.632, 0.075, 2, 0.050], color: a, matter: 'energia', glow: 1.5, relief: 0.2 }, { y: [1.512, 1.60], side: 1, pattern: 'ramo', q: [1.56, 0.07, 6, 0.045], color: a, matter: 'energia', glow: 1.3, relief: 0.2 }],
   'saetta-petto': (_t, a) => [{ shape: 'zigzag', s: [-0.0, 7, 1.3, 0.016], y: [1.12, 1.42], front: 1, color: a, matter: 'energia', glow: 1.3, relief: 0.6 }],
   'vene-braccia': (_t, a) => [{ arm: [0.05, 0.7], pattern: 'saetta', q: [15, 0.03, 4], color: a, matter: 'energia', glow: 1.3, relief: 0.2 }],
   'circuiti-viso': (_t, a) => [{ y: [1.5, 1.8], side: 1, pattern: 'circuiti', q: [62, 0.07, 3], color: a, matter: 'energia', glow: 1.5, relief: 0.25 }],
@@ -113,9 +113,9 @@ export const DISEGNI: Record<string, Draw> = {
   'rune-fronte': (_t, a) => [{ y: [1.715, 1.755], shape: 'centro', s: [0.045, 0, 1.7], front: 1, pattern: 'rune', q: [44, 0.06, 2], color: a, matter: 'energia', glow: 1.5, relief: 0.4 }],
   'strisce-guerra': (_t, a) => [{ y: [1.63, 1.662], front: 1, pattern: 'righe', q: [70, 0], color: a, relief: 0.05 }],
   lacrime: (_t, a) => [{ y: [1.6, 1.68], shape: 'zigzag', s: [0.033, 0.1, 1.6, 0.004], front: 1, color: a, relief: 0.05 }],
-  lentiggini: (_t, a) => [{ pattern: 'puntini', q: [64, 0.3, 5], color: a, matter: 'pelle', glow: 1.4, relief: 0 }],
+  lentiggini: (_t, a) => [{ pattern: 'puntini', q: [125, 0.17, 5], color: a, matter: 'pelle', glow: 1.4, relief: 0 }],
   domino: (_t, a) => [{ shape: 'domino', s: [0.03], color: a, matter: 'cuoio', relief: 0.6, edge: [0.0015, shade(a, 0.6)] }],
-  cicatrice: (_t, a) => [{ y: [1.62, 1.74], shape: 'zigzag', s: [-0.042, 3, 1.68, 0.0022], color: a, relief: 0.5, matter: 'pelle' }],
+  cicatrice: (_t, a) => [{ y: [1.62, 1.74], shape: 'zigzag', s: [-0.040, 2, 1.69, 0.0009], front: 1, color: a, relief: -0.6, matter: 'pelle' }],
 };
 /** Dove cade un disegno della tuta; sceglie il personaggio fra sei tagli diversi. */
 function suitLayers(cut: number, a: number, b: number, t: number | undefined, cloth: MatterName): Layer[] {
@@ -130,6 +130,8 @@ function suitLayers(cut: number, a: number, b: number, t: number | undefined, cl
     [{ shape: 'muscoli', s: [0.032], y: [0.15, 1.46], color: b, matter: second, relief: 1.1, edge: [0.002, shade(b, 0.6)] }, { shape: 'fascia', s: [0, 0.012, 1.335], y: [1.2, 1.5], arm: [-1, 0.3], color: t ?? shade(a, 1.4), glow: t ? 1.2 : 0, relief: 0.8 }],
     [{ y: [1.0, 1.5], arm: [-1, 0.3], shape: 'spalle', s: [1.38, 0.14], color: b, matter: second, relief: 1.1, edge: line }, { y: [-1, 0.95], arm: [-1, 0], shape: 'esterno', s: [0.55], color: b, matter: second, relief: 0.8, edge: line }],
     [{ shape: 'fascia', s: [0.55, 0.055, 1.27], y: [0.95, 1.46], arm: [-1, 0.02], color: b, matter: second, relief: 1, edge: line }, { arm: [0.2, 0.36], color: b, relief: 0.8, edge: line }, { y: [0.45, 0.62], arm: [-1, 0], color: b, relief: 0.9, edge: line }],
+    // Liscia: i pannelli li aggiunge la riga del ritratto.
+    [],
   ];
   return [all, ...cuts[cut % cuts.length], { y: [0.96, 1.48], shape: 'centro', s: [0.0022, 0, 1], front: -1, color: shade(a, 0.6), relief: -0.8 }];
 }
@@ -172,7 +174,9 @@ export class Tailor {
   legs = false;
   constructor(readonly id: string) {}
   /** Numero da 0 a n−1, sempre lo stesso per questo personaggio e questa scelta. */
-  pick(n: number, what = '') { return hash(this.id + what) % n; }
+  /** Scelte fissate dalla riga del ritratto, per nome. */
+  forced: Record<string, number> = {};
+  pick(n: number, what = '') { return this.forced[what] ?? hash(this.id + what) % n; }
   has(piece: string) { return this.uses.some((u) => u.piece.startsWith(piece)); }
   wear(piece: string, a: Tone, b?: Tone, c?: Tone, more: Partial<Use> & { tones?: Use['tones'] } = {}) {
     const tones: Use['tones'] = { a, b: b ?? { ...a, color: shade(a.color, 0.7) }, c: c ?? b ?? a, metallo: this.hardware, scuro: tone(0x1c1816, 'gomma'), luce: tone(this.rim, 'energia'), osso: tone(0xe0d6bc, 'osso'), occhi: tone(this.iris ?? this.rim, 'occhio', 0.9), pupilla: tone(0x060606, 'occhio'), ...more.tones };
@@ -356,7 +360,7 @@ const PARTS: Record<string, Word> = {
   sleeves: (t, a) => { t.late.push({ arm: [0.26, 0.56], pattern: 'esagoni', q: [34, 0.07, 1, 1], color: a, matter: 'energia', glow: 1.1, relief: 0.4 }); t.wear('arma-bracciali-tecno', tone(0x3a3f48, 'satinato'), tone(0x22262c, 'gomma'), metal(a), { tones: { luce: tone(a, 'energia') } }); },
   // Sulla pelle e sui vestiti
   tattoo: (t, a) => t.late.push({ arm: [0.06, 0.5], pattern: 'tatuaggio', q: [13, 0.16, 2], color: a, relief: 0, matter: t.matter, glow: light(a) > 0.45 ? 0.9 : 0 }, { y: [1.46, 1.57], pattern: 'tatuaggio', q: [22, 0.16, 3], color: a, relief: 0, matter: t.matter, glow: light(a) > 0.45 ? 0.9 : 0 }),
-  spots: (t, a) => t.late.push({ pattern: 'puntini', q: [24, 0.34, 3], color: a, matter: 'umida', glow: 1.2, relief: 0.3 }), cracks: (t, a) => t.late.push({ pattern: 'crepe', q: [7, 0.1, 2, 0.12], color: a, matter: 'lava', glow: 1.5, relief: 1.2 }),
+  spots: (t, a) => t.late.push({ pattern: 'puntini', q: [24, 0.34, 3], color: a, matter: 'umida', glow: 1.2, relief: 0.3 }), cracks: (t, a) => t.late.push({ pattern: 'crepe', q: [9, 0.05, 2, 0.12], color: a, matter: 'lava', glow: 1.5, relief: 1.2 }),
   stars: (t, a) => t.late.push({ pattern: 'stelle', q: [34, 1, 2], color: blend(a, 0xffffff, 0.3), glow: 1.6, relief: 0, matter: t.matter }), runes: (t, a) => t.late.push({ y: [1.08, 1.43], arm: [-1, 0.5], front: 1, pattern: 'rune', q: [20, 0.035, 2], color: a, matter: 'energia', glow: 0.8, relief: 0.6 }),
   scanlines: (t, a) => t.late.push({ pattern: 'righe', q: [46, 0], color: a, glow: 0.5, relief: 0, matter: 'fantasma' }), scales: (t, a, b) => { t.wear('sparsi-scaglie', tone(a, 'squame'), tone(b, 'squame')); t.scaly = true; },
   double: (t, a, _b, _c, args) => { t.echo = { color: a, two: args[0] === 'two' }; },
@@ -425,8 +429,11 @@ const ORIGINS: Record<string, [number, number, number]> = { africa: [1, 0, 0], a
 /** Mette insieme la scheda di un personaggio dalla sua riga di `looks.ts` e da quella di `ritratti.ts`. */
 export function sew(id: string, look: string, portrait = '', fixed: { scale?: number; rim?: number; idle?: string; hover?: number; bones?: Record<string, number> } = {}): Spec {
   const t = new Tailor(id);
-  const mine = tokens(portrait), cut = new Set(mine.filter((x) => /^-[a-z0-9]+$/.test(x.word)).map((x) => x.word.slice(1)));
-  const list = tokens(look).filter((x) => !cut.has(x.word));
+  const own = portrait.match(/\{\S+\}/g) ?? [], mine = tokens(portrait.replace(/\{\S+\}/g, ' ')), cut = new Set(mine.filter((x) => /^-[a-z0-9]+$/.test(x.word)).map((x) => x.word.slice(1)));
+  // `=parola:…` riscrive una parola di `looks.ts`; `scelta:taglio=2` decide ciò che altrimenti esce a sorte.
+  const again = mine.filter((x) => x.word.startsWith('=')).map((x) => ({ ...x, word: x.word.slice(1) }));
+  const list = [...tokens(look).filter((x) => !cut.has(x.word) && !again.some((y) => y.word === x.word)), ...again];
+  Object.assign(t.forced, pairs(mine.find((x) => x.word === 'scelta')?.args ?? []));
   t.words = new Set(list.map((x) => x.word));
   const get = (w: string) => list.find((x) => x.word === w)?.args;
   const [first] = list;
@@ -451,7 +458,8 @@ export function sew(id: string, look: string, portrait = '', fixed: { scale?: nu
     else if (word === 'nohead') t.nohead = true;
     else if (word === 'half') t.late.push({ shape: 'meta', s: [0, 1], color: hex(args[0]), matter: t.matter, glow: args[1] ? 0.7 : 0, relief: 0 });
     else if (word === 'head') {
-      const [name, ...rest] = args, [a = t.skin, b = shade(a, 0.7), c = b, d = t.rim] = rest.filter(isHex).map(hex);
+      // Il terzo colore è quello degli occhi, come in `parts.ts`; l'interno di bocca e orecchie viene dai primi due.
+      const [name, ...rest] = args, [a = t.skin, b = shade(a, 0.7), d = t.rim, e] = rest.filter(isHex).map(hex), c = e ?? (/pelo|umida|squame/.test(HEADS[name]?.[3] ?? '') ? blend(shade(b, 0.55), 0x7a4038, 0.35) : shade(b, 0.75));
       const whole = HEADS[name];
       if (whole) { t.hasHead = true; t.bare.add('testa'); t.wear(`testa-${whole[0]}`, tone(a, whole[1]), tone(b, whole[2]), tone(c, whole[3]), { tones: { occhi: tone(d, 'occhio', 0.8), luce: tone(d, 'energia') } }); }
       else if (ODD[name]) { const o = ODD[name]; t.skin = a; t.human = false; t.matter = o.matter ?? 'pelle'; t.iris = d; t.eyeGlow = 0.7; o.add(t, a, b, c); }
@@ -468,6 +476,7 @@ export function sew(id: string, look: string, portrait = '', fixed: { scale?: nu
   // Le parole del ritratto hanno l'ultima parola.
   for (const x of mine) {
     const { word, args } = x;
+    if (word.startsWith('=') || word === 'scelta') continue;
     if (word.startsWith('+')) explicit(t, args.length ? `${word}:${args.join(',')}` : word);
     else if (word.startsWith('-')) t.drop(word.slice(1));
     else if (word.startsWith('~')) { const d = DISEGNI[word.slice(1)]; if (!d) throw new Error(`Disegno sconosciuto: ${word}`); const [a = t.rim, b = a] = colors(x); t.late.push(...d(t, a, b)); }
@@ -475,7 +484,7 @@ export function sew(id: string, look: string, portrait = '', fixed: { scale?: nu
     else if (word === 'volto') t.face = args[0] as FaceName;
     else if (word === 'eta') t.age = Number(args[0]);
     else if (word === 'origine') t.origin = ORIGINS[args[0]];
-    else if (word === 'pelle') { t.skin = hex(args[0]); if (args[1]) t.matter = args[1] as MatterName; if (args[2]) t.human = args[2] === 'umana'; }
+    else if (word === 'pelle') { const c = hex(args[0]), l = light(c); t.skin = l < 0.5 && args[2] !== 'no' ? shade(c, 1 + (0.5 - l) * 0.9) : c; if (args[1]) t.matter = args[1] as MatterName; if (args[2]) t.human = args[2] === 'umana'; }
     else if (word === 'forma') Object.assign(t.shape, pairs(args));
     else if (word === 'umore') t.mood = pairs(args);
     else if (word === 'capelli') { if (args[0] === 'rasati') { t.hairPieces = t.hairPieces.filter((u) => !u.piece.startsWith('capelli')); t.hair = hex(args[1]); } else if (args[0] === 'nessuno') { t.hairPieces = t.hairPieces.filter((u) => !u.piece.startsWith('capelli')); t.hair = undefined; } else { t.comb(args[0], args[1] ? hex(args[1]) : t.hair ?? 0x2a1a14, args[2] ? hex(args[2]) : undefined); if (args[2]) t.hair2 = hex(args[2]); } }
@@ -489,7 +498,15 @@ export function sew(id: string, look: string, portrait = '', fixed: { scale?: nu
     else if (word === 'ciglia') t.browFix = [Number(args[0]), Number(args[1] ?? 0), Number(args[2] ?? 0)];
     else throw new Error(`Parola sconosciuta in ritratti.ts: ${word} (${id})`);
   }
+  for (const text of own) t.late.push(layerOf(text, id));
   return finish(t, fixed);
+}
+/** Un disegno scritto per intero, `{"y":[1,1.4],"color":"c87a3a",…}`, con i colori in esadecimale. */
+function layerOf(text: string, id: string): Layer {
+  try {
+    const l = JSON.parse(text) as Omit<Layer, 'color' | 'edge'> & { color: string; edge?: [number, string, number?] };
+    return { ...l, color: hex(l.color), ...(l.edge ? { edge: [l.edge[0], hex(l.edge[1]), l.edge[2] ?? 0] } : {}) } as Layer;
+  } catch { throw new Error(`Disegno scritto male in ritratti.ts (${id}): ${text}`); }
 }
 const rank = (w: string) => ['nude', 'suit', 'bare', 'overall', 'vest', 'gilet', 'fancy', 'jacket', 'dress', 'robe', 'coat', 'armor'].indexOf(w);
 
@@ -541,12 +558,15 @@ function finish(t: Tailor, fixed: { scale?: number; idle?: string; hover?: numbe
     t.wear('veste-cintura', tone(shade(t.skin, 0.35), 'cuoio'));
   }
   spacing(t);
-  const scalp = t.hairPieces.some((u) => u.piece.startsWith('capelli')) ? 1.15 : t.hair !== undefined && !t.hasHead ? 0.95 : 0;
+  // Sotto un cappuccio alzato restano solo i capelli lunghi, e il cappuccio si allarga per contenerli.
+  const hood = t.uses.find((u) => u.piece === 'veste-cappuccio');
+  if (hood) { const kept = t.hairPieces.filter((u) => !u.piece.startsWith('capelli') || /lunghi|medi|trecc|caschetto|ariosi/.test(u.piece)); if (kept.some((u) => u.piece.startsWith('capelli'))) { hood.size ??= 1.07; } t.hairPieces = kept; }
+  const scalp = t.hairPieces.some((u) => u.piece.startsWith('capelli')) ? 1.5 : t.hair !== undefined && !t.hasHead ? 0.95 : 0;
   const [thick, lift, tilt] = face.brow;
   const f = t.sex === 'f';
   const paint: FacePaint = {
     skin: t.skin, human: t.human ? 1 : 0.25, blush: 0.55, age: age * 0.9, freckles: 0, brow: blend(hair, 0x1a100c, 0.4), browThick: thick * (f ? 1 : 1.3) * t.browFix[0], browLift: lift + (f ? 0.001 : 0) + t.browFix[1] * 0.004, browTilt: tilt + t.browFix[2],
-    stubble: !f && t.human && !t.hairPieces.some((u) => u.piece.startsWith('barba')) && t.pick(3, 'barba') === 0 ? 0.55 : t.hairPieces.some((u) => /^barba-(corta|piena|lunga|vichinga|punta)/.test(u.piece)) ? 0.6 : 0, stubbleColor: hair, scalp, scalpColor: shade(hair, 0.62),
+    stubble: !f && t.human && !t.hairPieces.some((u) => u.piece.startsWith('barba')) && t.pick(3, 'barba') === 0 ? 0.55 : t.hairPieces.some((u) => /^barba-(corta|piena|lunga|vichinga|punta)/.test(u.piece)) ? 1.5 : 0, stubbleColor: hair, scalp, scalpColor: shade(hair, light(hair) > 0.45 ? 0.82 : 0.62),
     shadow: f && t.human ? 0.3 : 0, shadowColor: 0x553322, liner: f ? 0.55 : 0.2, glow: t.glow * 0.8, ...(t.matter === 'pelle' ? {} : { matter: t.matter }), ...t.paintFace,
   };
   const iris = t.iris ?? IRIDES[dark < 0.4 ? t.pick(2, 'iride') : t.pick(IRIDES.length, 'iride')];

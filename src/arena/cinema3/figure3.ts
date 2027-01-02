@@ -15,6 +15,8 @@ export class Figure3 {
   readonly group = new THREE.Group();
   readonly mesh: THREE.SkinnedMesh;
   readonly glass?: THREE.SkinnedMesh;
+  /** Solo profondità, per chi è trasparente: del corpo si vede la superficie davanti e non i denti dietro al viso. */
+  private readonly depths: { mesh: THREE.SkinnedMesh; of: (level: number) => THREE.BufferGeometry }[] = [];
   /** Copie trasparenti di fianco, per chi si sdoppia: stesso scheletro, pochi triangoli. */
   private readonly echoes: THREE.SkinnedMesh[] = [];
   readonly mixer: THREE.AnimationMixer;
@@ -50,6 +52,11 @@ export class Figure3 {
     this.mesh = new THREE.SkinnedMesh(model.lods[1], bodyMaterial3(this.uniforms, this.maps, null));
     const parts = [this.mesh];
     if (model.glass.length) { this.glass = new THREE.SkinnedMesh(model.glass[1], bodyMaterial3(this.uniforms, this.maps, null, undefined, true)); this.glass.renderOrder = 1; parts.push(this.glass); }
+    if (spec.alpha < 1) for (const of of [(l: number) => model.lods[l], ...(model.glass.length ? [(l: number) => model.glass[l]] : [])]) {
+      const mesh = new THREE.SkinnedMesh(of(1), new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 }));
+      this.depths.push({ mesh, of });
+      parts.push(mesh);
+    }
     if (spec.echo) for (const side of spec.echo.two ? [1, -1] : [1]) {
       const copy = new THREE.SkinnedMesh(model.lods[3], echoMaterial(spec.echo.color, side));
       copy.renderOrder = 2;
@@ -77,6 +84,7 @@ export class Figure3 {
     this.mesh.geometry = this.model.lods[level];
     if (this.glass) this.glass.geometry = this.model.glass[level];
     this.mesh.updateMorphTargets();
+    for (const d of this.depths) { d.mesh.geometry = d.of(level); d.mesh.updateMorphTargets(); }
     this.springs.active = level < 3;
   }
   get detail() { return this.level; }
@@ -117,7 +125,7 @@ export class Figure3 {
       m.opacity = opacity;
       m.needsUpdate = true;
     }
-    for (const m of [this.glass, ...this.echoes]) if (m) m.visible = !hidden;
+    for (const m of [this.glass, ...this.depths.map((d) => d.mesh), ...this.echoes]) if (m) m.visible = !hidden;
     this.mesh.castShadow = !!this.sheen && opacity === 1 && !veil;
     if (rim === undefined) this.uniforms.uRim.value.copy(this.rim);
     else this.uniforms.uRim.value.set(rim).multiplyScalar(2.6);
@@ -173,6 +181,7 @@ export class Figure3 {
     this.model.moods.forEach((name, i) => {
       w[i] = this.face ? (this.face[name] ?? 0) : name === 'occhiChiusi' ? Math.max(shut, this.hurt > 0.1 ? 0.25 : 0) : name === 'dolore' ? Math.min(1, this.hurt * 3) : 0;
     });
+    for (const d of this.depths) if (d.mesh.morphTargetInfluences?.length === w.length) d.mesh.morphTargetInfluences = w;
   }
 
   size(): { top: number; bottom: number; reach: number } {
@@ -191,7 +200,7 @@ export class Figure3 {
 
   dispose() {
     this.mixer.stopAllAction();
-    for (const m of [this.mesh, this.glass, ...this.echoes]) (m?.material as THREE.Material | undefined)?.dispose();
+    for (const m of [this.mesh, this.glass, ...this.depths.map((d) => d.mesh), ...this.echoes]) (m?.material as THREE.Material | undefined)?.dispose();
     this.rig.skeleton.dispose();
     this.group.removeFromParent();
   }

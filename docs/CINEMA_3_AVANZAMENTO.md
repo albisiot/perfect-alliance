@@ -12,9 +12,9 @@ Documento per riprendere il lavoro da qualunque punto. Branch `cinematic-charact
 | F. Materiali | fatta: 45 materiali in `matter.ts` su 20 trame (`trame.py`), provati sui pezzi in fotografia |
 | G. Character Lab | fatta: laboratorio, confronto, editor, esportazioni, registro (`CharacterLab.tsx`, `CharacterEditor.tsx`, `studio.ts`); tutti i 364 personaggi si montano in automatico dalle parole di `looks.ts` |
 | G bis. Personaggi in partita | da fare: `stage.ts` e `viewer.ts` usano ancora `Figure`; si fa con la fase M |
-| H. Cinque piloti | in corso: righe su misura in `ritratti.ts` |
-| I. Verifica e miglioramento | da fare |
-| J. Tutto il catalogo | da fare |
+| H. Cinque piloti | fatta: Voltaria (due varianti), Golem di Fonte, Lama Neon, Barbagianni e Lucerna hanno una riga su misura in `ritratti.ts`; guardati accanto al ritratto da sei vedute e ai quattro livelli di dettaglio. Confronto in `docs/cinema-3/piloti.jpg` |
+| I. Verifica e miglioramento | fatta sui piloti: testa scolpita del golem, colletti, mantelline, zampe d'uccello, cicatrici a fulmine, rughe solo agli adulti, semplificazione un colore per volta, orli cuciti dritti, cappotti in un pezzo solo, barbe piene, corpi trasparenti senza interni a vista |
+| J. Tutto il catalogo | in corso: un gruppo di ritratti per volta, nell'ordine di `heroes.json` |
 | K. Nemici e boss | da fare |
 | L. Movimenti secondari | da fare |
 | M. Ottimizzazione | da fare |

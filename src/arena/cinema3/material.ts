@@ -125,7 +125,9 @@ export function bodyMaterial3(uniforms: BodyUniforms, maps: Maps, sheen: THREE.T
       .replace('#include <opaque_fragment>', /* glsl */ `
         // Peluria della stoffa controluce, e riflesso lungo le ciocche.
         outgoingLight += paint * (clothK * .22 * side3 * side3 + hairK * .12 * side3);
-        ${glass ? 'diffuseColor.a = mix(vSurf.w / 255., 1., side3 * side3 * .8);' : ''}
+        ${glass ? `diffuseColor.a = mix(vSurf.w / 255., 1., side3 * side3 * .8);
+        // Velo iridescente: il colore gira con l'angolo, come una bolla di sapone.
+        float film = step(.3, metalK) * step(metalK, .4); outgoingLight += film * (.5 + .5 * cos(6.283 * (side3 * 1.3 + normal.y * .35 + vec3(.0, .33, .62)))) * (.10 + .55 * side3) * paint * 1.6;` : ''}
         #include <opaque_fragment>
         gl_FragColor.rgb = mix(gl_FragColor.rgb, uHit, uHitAmount);`);
     patch?.(shader);

@@ -13,7 +13,7 @@ import { MATTER3, weaveAt, type Matter, type MatterName } from './matter';
 export const SHAPES = ['tutto', 'fianchi', 'centro', 'scollo', 'fascia', 'esterno', 'disco', 'zigzag', 'anelli', 'meta', 'spalle', 'domino', 'bavaglio', 'calotta', 'interno', 'punta', 'guancia', 'quadri', 'rombo', 'muscoli'] as const;
 export type Shape = (typeof SHAPES)[number];
 /** Disegni che riempiono uno strato. */
-export const PATTERNS = ['pieno', 'piastre', 'squame', 'crepe', 'circuiti', 'rune', 'macchie', 'stelle', 'puntini', 'fiamme', 'tigre', 'saetta', 'tatuaggio', 'piume', 'sfuma', 'esagoni', 'vene', 'mimetica', 'rombi', 'gocce', 'righe', 'scanalature'] as const;
+export const PATTERNS = ['pieno', 'piastre', 'squame', 'crepe', 'circuiti', 'rune', 'macchie', 'stelle', 'puntini', 'fiamme', 'tigre', 'saetta', 'tatuaggio', 'piume', 'sfuma', 'esagoni', 'vene', 'mimetica', 'rombi', 'gocce', 'righe', 'scanalature', 'ramo'] as const;
 export type Pattern = (typeof PATTERNS)[number];
 
 /** Uno strato di pittura: dove, che disegno, che materiale. Le misure sono in metri sul corpo neutro. */
@@ -119,7 +119,7 @@ const HEAD = /* glsl */ `
   // Attaccatura dei capelli: positivo dentro il cuoio capelluto.
   float hairline(vec3 p) {
     float a = abs(atan(p.x, p.z - .045)) * 57.2958;
-    float y = mix(1.763, 1.748, smoothstep(0., 42., a));
+    float y = mix(1.756, 1.742, smoothstep(0., 42., a));
     y = mix(y, 1.706, smoothstep(44., 66., a));
     y = mix(y, 1.668, smoothstep(66., 84., a));
     y = mix(y, 1.625, smoothstep(112., 128., a));
@@ -163,7 +163,7 @@ const SKIN = /* glsl */ `
       w += smoothstep(.0014, .0, abs(fract(atan(e.y, e.x - .012) * 5.) - .5) * .012) * smoothstep(.018, .024, e.x) * smoothstep(.042, .03, e.x) * smoothstep(.014, .004, abs(e.y)) * .8;
       w += smoothstep(.0016, .0, abs(length(e * vec2(1., 1.5) + vec2(0., .004)) - .0262)) * step(e.y, -.006) * .8;
       w += smoothstep(.0015, 0., abs(ax - .007)) * smoothstep(1.698, 1.703, p.y) * smoothstep(1.718, 1.712, p.y) * .8;
-      w *= uFaceA.y * front * human; h -= w * 1.1; c *= 1. - w * .32;
+      w *= smoothstep(.12, .9, uFaceA.y) * front * human; h -= w * 1.1; c *= 1. - w * .32;
     }
     // Occhi: ombretto, riga, attaccatura delle ciglia.
     float lid = length(e * vec2(1., 1.35)) - .0165;
@@ -182,7 +182,7 @@ const SKIN = /* glsl */ `
     float beard = smoothstep(1.666, 1.622, p.y - .024 * smoothstep(.03, .068, ax)) * smoothstep(1.545, 1.566, p.y) * smoothstep(-.005, .03, p.z) * (1. - lip) * (1. - exp(-pow(length(vec2(ax, (p.y - 1.5985) * 1.6)) / .009, 2.)) * .8);
     beard = max(beard * smoothstep(1.652, 1.636, p.y - .026 * smoothstep(.028, .056, ax)), smoothstep(.0055, .002, abs(p.y - 1.632 + ax * .18)) * smoothstep(.03, .022, ax) * front);
     float grain = smoothstep(.62, .2, cells(p * 820.).x) * (.5 + .5 * vn(p * 300.));
-    c = mix(c, uStubble, clamp(beard * uFaceB.w * (.42 + .5 * grain) * (.75 + .5 * vn(p * 60.)), 0., 1.));
+    c = mix(c, uStubble, clamp(beard * (min(uFaceB.w, 1.) * (.42 + .5 * grain) * (.75 + .5 * vn(p * 60.)) + max(uFaceB.w - 1., 0.) * 2.4), 0., .96));
     float crown = smoothstep(-.002, .01, hairline(p)) * head; c = mix(c, uScalp, crown * min(1., uFaceC.x * (.86 + .28 * grain))); h += crown * uFaceC.x * grain * .25; rough = mix(rough, .7, crown * uFaceC.x * .7);
     return c;
   }
@@ -296,6 +296,16 @@ const LAYER = /* glsl */ `
     if (kind == 17) { float m = smoothstep(t - .02, t + .02, F); return vec4(m, 0., 1., m); }
     if (kind == 18) { vec2 w = vec2(u.x + u.y * .5, u.x - u.y * .5) * f; vec2 g0 = floor(w); float m = mod(g0.x + g0.y, 2.); vec2 g = abs(fract(w) - .5); return vec4(m, min(.5 - g.x, .5 - g.y) * 2., 1., m); }
     if (kind == 19) { float m = smoothstep(-.004, .004, p.y - q.w + F * t); return vec4(m, m, 1., m); }
+    if (kind == 22) {
+      // Fulmine che si dirama: un tronco spezzato che scende dal centro (q.x altezza, q.w centro di lato) e rami ai lati.
+      vec2 w = vec2(p.x - q.w, (f - p.y)) / .05; float m = 0., halo = 0., along = w.y; float z0 = (vn(vec3(floor(along * 5.), sd, 1.)) - .5), z1 = (vn(vec3(floor(along * 5.) + 1., sd, 1.)) - .5); float x0 = mix(z0, z1, fract(along * 5.)) * .55;
+      float d0 = abs(w.x - x0), on = smoothstep(-1.15, -.95, along) * smoothstep(1.15, .9, along); m = smoothstep(t * (1.25 - .5 * abs(along)), 0., d0) * on; halo = smoothstep(.55, 0., d0) * on;
+      for (int i = 0; i < 6; i++) {
+        float h = -.8 + float(i) * .32, si = mod(float(i), 2.) * 2. - 1., a = fract(h * 5.), xs = mix(vn(vec3(floor(h * 5.), sd, 1.)) - .5, vn(vec3(floor(h * 5.) + 1., sd, 1.)) - .5, a) * .55; vec2 r = vec2((w.x - xs) * si, along - h);
+        float bend = r.x * .75 + (vn(vec3(r.x * 9., float(i), sd)) - .5) * .28, len = .45 + .3 * vn(vec3(float(i), sd, 7.)); float db = abs(r.y - bend), in_ = step(0., r.x) * smoothstep(len, len * .6, r.x); m = max(m, smoothstep(t * .8 * (1. - r.x / len * .6), 0., db) * in_); halo = max(halo, .7 * smoothstep(.35, 0., db) * in_);
+      }
+      return vec4(max(m, halo * .32), m * .7, 1. + m * .3, m + halo * .12);
+    }
     if (kind == 20) { float w = (t > 1.5 ? (u.x + u.y) : t > .5 ? u.x : u.y) * f; float m = smoothstep(.02, -.02, abs(fract(w) - .5) - .25); return vec4(m, 0., 1., m); }
     if (kind == 21) { float w = (t > .5 ? u.x : u.y) * f; float g = abs(fract(w) - .5) * 2.; return vec4(1., smoothstep(0., .5, g), .8 + .2 * smoothstep(0., .4, g), 1.); }
     return vec4(1., 0., 1., 1.);

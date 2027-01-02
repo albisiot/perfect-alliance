@@ -26,7 +26,22 @@ class Panno:
     """Un pezzo di superficie che ricorda dove sta sul corpo."""
     def __init__(self, P, tri, base=None, tc=None, **campi): self.P, self.tri, self.base, self.c, self.tc = P, tri, P.copy() if base is None else base, campi, np.zeros(len(tri), int) if tc is None else tc
     def copia(self): return Panno(self.P.copy(), self.tri.copy(), self.base.copy(), self.tc.copy(), **{k: v.copy() for k, v in self.c.items()})
-    def n(self): return normali(self.P, self.tri)
+    def n(self):
+        """Normali. Sul bordo i triangolini del taglio ne darebbero di storte: lì contano quelle vicine, e cambiano piano lungo il filo."""
+        N = normali(self.P, self.tri); e = self.bordo()
+        if not len(e): return N
+        b = np.unique(e); f = np.zeros(len(self.P), bool); f[b] = True; t = self.tri; q = np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]]); q = np.concatenate([q, q[:, ::-1]]); q = q[f[q[:, 0]]]
+        M = N[b] * .05; m = np.full(len(f), -1); m[b] = np.arange(len(b)); np.add.at(M, m[q[:, 0]], N[q[:, 1]] * np.where(f[q[:, 1]], .1, 1)[:, None]); M = unit(M); a, c = m[e[:, 0]], m[e[:, 1]]
+        for _ in range(8): Q = M * .8; np.add.at(Q, a, M[c]); np.add.at(Q, c, M[a]); M = unit(Q)
+        N[b] = M; return N
+    def filo(self, giri=6):
+        """Distende il bordo lungo sé stesso, senza accorciarlo: niente orli sfrangiati."""
+        e = self.bordo()
+        if not len(e): return self
+        b = np.unique(e); m = np.full(len(self.P), -1); m[b] = np.arange(len(b)); a, c = m[e[:, 0]], m[e[:, 1]]; n = np.zeros(len(b)); np.add.at(n, a, 1); np.add.at(n, c, 1); P = self.P[b]; vivo = n == 2
+        for g in range(giri * 2):
+            S = np.zeros_like(P); np.add.at(S, a, P[c]); np.add.at(S, c, P[a]); P = P + (S / np.maximum(n, 1)[:, None] - P) * (vivo * (.55 if g % 2 == 0 else -.5))[:, None]
+        self.P = self.P.copy(); self.P[b] = P; return self
     def vic(self): return vicini(len(self.P), self.tri)
     def bordo(self):
         """Spigoli con un solo triangolo, nel verso del triangolo."""
@@ -82,7 +97,7 @@ class Panno:
         nb = unit(self.c['nb']); k = ((self.P - self.base) * nb).sum(1); self.P = self.P + nb * np.maximum(d - k, 0)[:, None]; return self
     def orlo(self, dentro=.004, risvolto=0.):
         """Chiude il bordo verso il corpo, così la stoffa ha uno spessore."""
-        e = self.bordo(); n = self.n(); v = np.unique(e); m = {a: len(self.P) + i for i, a in enumerate(v)}; d = np.broadcast_to(dentro, (len(self.P),))
+        self.filo(); e = self.bordo(); n = self.n(); v = np.unique(e); m = {a: len(self.P) + i for i, a in enumerate(v)}; d = np.broadcast_to(dentro, (len(self.P),))
         P = [self.P, self.P[v] - n[v] * d[v][:, None]]; t = [self.tri, np.array([[b, a, m[a]] for a, b in e] + [[b, m[a], m[b]] for a, b in e]).reshape(-1, 3)]; ids = [np.arange(len(self.P)), v]
         if risvolto:
             # risalita interna, per i bordi che si vedono da sotto
@@ -138,6 +153,7 @@ def appoggia(pz, colore, contorno, su, spess=.004, vista='z', passo=.008, tondo=
     for u in uv:
         o, d = {'z': ((u[0], u[1], .6), (0, 0, -1)), '-z': ((u[0], u[1], -.6), (0, 0, 1)), 'x': ((.8 * segno, u[1], u[0]), (-segno, 0, 0))}[vista]; h = su.ray_cast(Vector(o), Vector(d)); buono = h[0] is not None and h[1].dot(Vector(d)) < -.05; ok.append(buono); P.append(np.array(h[0]) if buono else np.array(o) * 0)
     P, ok = np.array(P), np.array(ok); t = p2.tri[ok[p2.tri].all(1)]
+    if len(t): t = t[np.max([np.linalg.norm(P[t[:, i]] - P[t[:, i - 1]], axis=1) for i in range(3)], 0) < passo * 5]  # un raggio che manca la gamba e prende l'altra non deve tendere un ponte
     if not len(t): return None
     usa = np.unique(t); m = np.full(len(P), -1); m[usa] = np.arange(len(usa)); P, t = P[usa], m[t]; verso = V(*{'z': (0, 0, 1), '-z': (0, 0, -1), 'x': (segno, 0, 0)}[vista])
     if (np.cross(P[t[:, 1]] - P[t[:, 0]], P[t[:, 2]] - P[t[:, 0]]) @ verso).sum() < 0: t = t[:, ::-1]
@@ -204,7 +220,7 @@ def gonna(y0, y1, svaso=.1, margine=.012, pieghe=9, onda=.012, righe=34, giri=12
         y = y0 + (y1 - y0) * k
         if apre: c, a0, a1 = apre; m = a0 + (a1 - a0) * k; A = np.radians(np.linspace(c + m, c + 360 - m, giri))
         else: A = np.radians(np.linspace(0, 360, giri + 1)[:-1])
-        R = sagoma(y, A) + margine
+        R = sagoma(y, A) + (margine(y) if callable(margine) else margine)
         if k > 0: R = np.maximum(R, R0 + svaso * k ** .9 * (.75 + .25 * np.abs(np.sin(A))))
         else: R0 = R
         w = np.sin(A * pieghe + f0[0] + np.sin(A * 2 + f0[1]) * 1.4) * .6 + np.sin(A * (pieghe * 1.7) + f0[2] + k * 1.2) * .4; R = R + onda * k ** .8 * w * (1 + svaso * 3)

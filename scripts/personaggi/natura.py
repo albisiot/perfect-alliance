@@ -258,4 +258,4 @@ if __name__ == '__main__':
     voglio = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     for n, f in PEZZI.items():
         if voglio and n not in voglio: continue
-        c = f(); c.salva(tri=(20000, 7500, 2200, 600) if n in ('corpo-macchina', 'corpo-corteccia', 'corpo-sciame') else (14000, 5600, 1700, 480) if n.startswith('corpo') else (9000, 3200, 900, 240), raggi=20)
+        c = f(); c.salva(tri=(20000, 7500, 2600, 1300) if n in ('corpo-macchina', 'corpo-corteccia', 'corpo-sciame') else (14000, 5600, 2400, 1200) if n.startswith('corpo') else (9000, 3200, 900, 240), raggi=20)

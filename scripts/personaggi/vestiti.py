@@ -65,8 +65,8 @@ def colletto(pz, colore='a', alto=.045, apre=18, largo=.012, punta=.0, y=1.522, 
     for i in range(n):
         t = i / (n - 1); R = []
         for a in A:
-            d = V(math.sin(a), 0, math.cos(a)); c = V(0, 0, .0); yy = y - k * (.055 * math.cos(a)) + t * (alto + dietro * (1 - math.cos(a)) / 2); h = CORPO.ray_cast(Vector(V(0, yy, .012 if yy < 1.56 else .03)), Vector(d)); r = h[3] if h[0] else .07; r = min(r, .088)
-            R.append(V(d[0] * (r + largo + pende * t), yy, (.012 if yy < 1.56 else .03) + d[2] * (r + largo + pende * t)))
+            d = V(math.sin(a), 0, math.cos(a)); c = V(0, 0, .0); yy = y - k * (.055 * math.cos(a)) + t * (alto + dietro * (1 - math.cos(a)) / 2); h = CORPO.ray_cast(Vector(V(0, min(yy, 1.552), .012)), Vector(d)); r = h[3] if h[0] else .07; r = min(r, .088)  # più su c'è la mandibola: il collo resta largo come sotto
+            R.append(V(d[0] * (r + largo + pende * t), yy, .012 + d[2] * (r + largo + pende * t)))
         P.append(R)
     P = np.array(P); P[:, :, :] = sum(np.roll(P, s, 1) for s in (-1, 0, 1)) / 3 if False else P
     for _ in range(4): P[:, 1:-1] = (P[:, :-2] + 2 * P[:, 1:-1] + P[:, 2:]) / 4
@@ -102,6 +102,7 @@ def giacca():
 def giacca_aperta():
     """Giacca portata aperta: sotto si vede ciò che il corpo ha dipinto o la camicia."""
     c = Capo('veste-giacca-aperta', morbido=True); v = lambda x, y: np.abs(x) - (.022 + .034 * sm(1.0, 1.42, y)); p = busto(c, giu=.925, largo=.015, ampio=.016, maniche=.014, apre=v, morbida=.005, bande=[polsi(.478)]); risvolti(c, p, 'b', 1.497, 1.17, .05, .028); colletto(c, 'b', .03, 46, .016, pende=.012, punta=-.006); tasche(c, p, 'a', 1.04); return c
+esce = lambda y0, fuori: lambda y: .004 + fuori * sm(y0, y0 - .055, y)  # la gonna nasce sotto il busto e ne esce in vita, senza scalino
 def falde(c, p0, y0, y1, svaso, apre, colore='a', fodera='b', pieghe=7, onda=.01, margine=.016, catene=True, seme=2, righe=30, segue=.97, spess=.005, sim=0, bande=()):
     """Parte bassa di un cappotto o di una tunica, attaccata a `y0`, con le sue ossa mobili."""
     g = gonna(y0, y1, svaso, margine, pieghe, onda, righe, 110, apre, seme); g.liscia(2, .4)
@@ -110,7 +111,7 @@ def falde(c, p0, y0, y1, svaso, apre, colore='a', fodera='b', pieghe=7, onda=.01
     def rifai(g):
         W = pesi_gonna(g, y0, segue=segue); nomi.clear()
         if not catene: return W
-        x, y, z = g.P.T; u = sm(.12, .6, g.c['v']); lati = {'falda_d': (V(0, y0 - .05, -.14), sm(-.02, -.13, z)), 'falda_l': (V(.16, y0 - .05, .0), sm(.06, .15, x) * sm(-.13, -.02, z)), 'falda_r': (V(-.16, y0 - .05, .0), sm(.06, .15, -x) * sm(-.13, -.02, z))}; T = W; extra = []
+        x, y, z = g.P.T; u = sm(.12, .6, g.c['v']); lati = {'falda_d': (V(0, y0 - .05, -.14), sm(-.02, -.13, z)), 'falda_l': (V(.16, y0 - .05, .0), sm(.06, .15, x) * sm(-.13, -.02, z) * sm(.09, .02, z)), 'falda_r': (V(-.16, y0 - .05, .0), sm(.06, .15, -x) * sm(-.13, -.02, z) * sm(.09, .02, z))}; T = W; extra = []
         for n, (s, quanto) in lati.items():
             f = V(s[0] * (1 + svaso * 2.2), y1, s[2] * (1 + svaso * 2) if s[2] else 0); C = [s, s * .5 + f * .5, f]; k = (quanto * u * .34)[:, None]; T = T * (1 - k); extra = [e * (1 - k) for e in extra] + [pesi_catena(g.P, C) * k]; nomi.extend(catena_lungo(n, C, 'falda'))
         return np.concatenate([T] + extra, 1)
@@ -125,16 +126,16 @@ def sotto_gonna(c, y0, y1, giu=.03):
 @capo
 def cappotto():
     """Cappotto lungo, aperto, con baveri."""
-    c = Capo('veste-cappotto', morbido=True); v = lambda x, y: np.abs(x) - (.016 + .036 * sm(1.0, 1.42, y)); p = busto(c, giu=.985, largo=.017, ampio=.012, maniche=.017, apre=v, morbida=.006, bordo=.006, bande=[polsi(.455, 'c', .005)]); falde(c, p, 1.015, .40, .12, (0, 9, 15), margine=.019); risvolti(c, p, 'b', 1.5, 1.14, .05, .026, .07)
+    c = Capo('veste-cappotto', morbido=True); v = lambda x, y: np.abs(x) - (.016 + .036 * sm(1.0, 1.42, y)); p = busto(c, giu=.985, largo=.017, ampio=.012, maniche=.017, apre=v, morbida=.006, bordo=.006, bande=[polsi(.455, 'c', .005)]); falde(c, p, 1.065, .40, .13, (0, 10, 15), margine=esce(1.065, .040), pieghe=9, onda=.015); risvolti(c, p, 'b', 1.5, 1.14, .05, .026, .07)
     colletto(c, 'b', .05, 44, .016, pende=.016, punta=-.008); bottoni(c, p, .052, [1.12, 1.06, 1.0]); bottoni(c, p, -.052, [1.12, 1.06, 1.0]); tasche(c, p, 'a', 1.045, .115, .045, .05); sotto_gonna(c, .97, .66); return c
 @capo
 def cappotto_chiuso():
     """Cappotto abbottonato, collo in piedi, cintura in vita."""
-    c = Capo('veste-cappotto-chiuso', morbido=True); p = busto(c, giu=.985, largo=.016, ampio=.010, maniche=.015, morbida=.006, bande=[polsi(.455, 'c', .005)]); falde(c, p, 1.015, .42, .13, (0, 1.5, 9), margine=.018); colletto(c, 'a', .05, 16, .013, pende=.006); bottoni(c, p, .034, np.arange(1.06, 1.46, .062)); bottoni(c, p, -.034, np.arange(1.06, 1.46, .062)); cinta(c, albero(p), 1.03, .04); sotto_gonna(c, .97, .6); return c
+    c = Capo('veste-cappotto-chiuso', morbido=True); p = busto(c, giu=.985, largo=.016, ampio=.010, maniche=.015, morbida=.006, bande=[polsi(.455, 'c', .005)]); g = falde(c, p, 1.065, .42, .14, (0, 1.5, 9), margine=esce(1.065, .037), pieghe=9, onda=.015); colletto(c, 'a', .05, 16, .013, pende=.006); bottoni(c, p, .034, np.arange(1.06, 1.46, .062)); bottoni(c, p, -.034, np.arange(1.06, 1.46, .062)); cinta(c, albero(p, g), 1.03, .04); sotto_gonna(c, .97, .6); return c
 @capo
 def tunica():
     """Veste lunga fino alle caviglie, maniche larghe, fascia davanti."""
-    c = Capo('veste-tunica', morbido=True); p = busto(c, giu=1.005, largo=.012, ampio=.006, maniche=.016, polso=.44, morbida=.004); falde(c, p, 1.03, .085, .17, None, 'a', 'scuro', 9, .014, .013, righe=42, segue=.95, bande=[(lambda g: .055 - np.abs(g.P[:, 0]) + np.where(g.P[:, 2] > 0, 0, -1), 'b', .003), (lambda g: .125 - g.P[:, 1], 'b', .002)]); maniche_larghe(c, .25, .53, .055); colletto(c, 'b', .016, 8, .010); cinta(c, albero(p), 1.03, .05, 'b', fibbia=None, passanti=False); sotto_gonna(c, .98, .2); return c
+    c = Capo('veste-tunica', morbido=True); p = busto(c, giu=1.005, largo=.012, ampio=.006, maniche=.016, polso=.44, morbida=.004); g = falde(c, p, 1.065, .085, .17, None, 'a', 'scuro', 10, .018, esce(1.065, .028), righe=46, segue=.95, bande=[(lambda g: .0065 - np.abs(np.abs(g.P[:, 0]) - .052 - .03 * g.c['v']) + np.where(g.P[:, 2] > 0, 0, -1), 'b', .003), (lambda g: .125 - g.P[:, 1], 'b', .002)]); maniche_larghe(c, .25, .53, .055); colletto(c, 'b', .016, 8, .010); cinta(c, albero(p, g), 1.03, .05, 'b', fibbia=None, passanti=False); sotto_gonna(c, .98, .2); return c
 def maniche_larghe(c, da, a, apre, colore='a', fodera='b', n=22):
     """Maniche a campana intorno all'avambraccio."""
     for s in (1, -1):
@@ -157,7 +158,7 @@ def pannello(c, colore, y0, y1, w0=.045, w1=.06, su_gonna=None):
 @capo
 def abito():
     """Abito con la gonna al ginocchio."""
-    c = Capo('veste-abito', morbido=True); p = busto(c, giu=1.03, largo=.008, maniche=.008, polso=.16, pieghe=.5, risvolto=.01); falde(c, p, 1.05, .47, .15, None, 'a', 'b', 11, .016, .011, righe=32, bande=[(lambda g: .495 - g.P[:, 1], 'b', .002)]); cinta(c, albero(p), 1.05, .035, 'b', fibbia=None, passanti=False); sotto_gonna(c, 1.0, .6); return c
+    c = Capo('veste-abito', morbido=True); p = busto(c, giu=1.03, largo=.008, maniche=.008, polso=.16, pieghe=.5, risvolto=.01); g = falde(c, p, 1.05, .47, .15, None, 'a', 'b', 11, .016, .011, righe=32, bande=[(lambda g: .495 - g.P[:, 1], 'b', .002)]); cinta(c, albero(p, g), 1.05, .035, 'b', fibbia=None, passanti=False); sotto_gonna(c, 1.0, .6); return c
 @capo
 def panciotto():
     """Gilet abbottonato, senza maniche, con scollo a V."""
@@ -183,7 +184,7 @@ def felpa_cappuccio():
 def cappuccio_giu_su(c, colore='a', fodera='b'):
     """Cappuccio abbassato: un anello di stoffa floscia dietro il collo."""
     f = unisci(tubo(curva([(-.075, 1.505, .07), (-.105, 1.535, .03), (-.1, 1.548, -.035), (0, 1.54, -.085), (.1, 1.548, -.035), (.105, 1.535, .03), (.075, 1.505, .07)], 8), [.012, .02, .028, .032, .028, .02, .012][0:1] * 1 or .02), ellisse((0, 1.475, -.118), (.1, .085, .036)), k=.04)
-    P = curva([(-.06, 1.495, .085), (-.1, 1.532, .035), (-.1, 1.55, -.035), (0, 1.545, -.082), (.1, 1.55, -.035), (.1, 1.532, .035), (.06, 1.495, .085)], 8); r = .013 + .019 * np.sin(np.linspace(0, math.pi, len(P))) ** .8; f = unisci(tubo(P, r), ellisse((0, 1.47, -.112), (.098, .095, .034)), k=.045); f = togli(f, ellisse((0, 1.555, -.045), (.07, .075, .05)), k=.02)
+    P = curva([(-.030, 1.432, .128), (-.062, 1.482, .100), (-.096, 1.520, .035), (-.098, 1.538, -.035), (0, 1.540, -.084), (.098, 1.538, -.035), (.096, 1.520, .035), (.062, 1.482, .100), (.030, 1.432, .128)], 8); r = .005 + .027 * np.sin(np.linspace(0, math.pi, len(P))) ** 1.5; f = unisci(tubo(P, r), ellisse((0, 1.47, -.112), (.098, .095, .034)), k=.045); f = togli(f, ellisse((0, 1.555, -.045), (.07, .075, .05)), k=.02)
     c.volume(colore, mosso(f, .004, 14, 5), (-.16, 1.34, -.19), (.16, 1.61, .13), .0062)
 
 # --- Sotto ------------------------------------------------------------------------------------------------------------------------
@@ -368,18 +369,23 @@ def mantello_corto(): c, p = mantello_('veste-mantello-corto', .62, .27, bande=[
 @capo
 def mantello_lacero(): c, p = mantello_('veste-mantello-lacero', .08, .36, sbrindellato=.34, seme=5); return c
 @capo
-def mantellina():
-    """Mantellina sulle spalle, chiusa davanti."""
-    c = Capo('veste-mantellina', morbido=True); n, m = 26, 84; A = np.radians(np.linspace(0, 360, m + 1)[:-1]); P = []; su = albero(_spalle().liscia(20).sposta(.014)); o = V(0, 0, .0)
+def scialle(): return mantellina_('veste-scialle', .42, .30, False)
+@capo
+def mantellina(): return mantellina_('veste-mantellina')
+def mantellina_(nome, cala=.30, largo=.235, chiusa=True):
+    """Mantellina sulle spalle; `chiusa` mette i fermagli, `cala` dice quanto scende."""
+    c = Capo(nome, morbido=True); n, m = 26, 84; A = np.radians(np.linspace(0, 360, m + 1)[:-1]); P = []; su = albero(_spalle().liscia(20).sposta(.014)); o = V(0, 0, .0)
     for i in range(n):
         v = i / (n - 1)
         for a in A:
-            d = V(math.sin(a), 0, math.cos(a)); lar = .075 + v * (.235 if v < 1 else .235) * (.72 + .28 * abs(d[0])); y = 1.545 - .04 * d[2] - v * .05; q = V(d[0] * lar, 1.75, d[2] * lar * (.82) - .004); h = su.ray_cast(Vector(q), Vector((0, -1, 0)), 1.); y = h[0][1] + .006 if h[0] else 1.34; y = min(y, 1.55 - .32 * .1 * d[2]); P.append((q[0], max(y, 1.47 - v * .30), q[2]))
+            d = V(math.sin(a), 0, math.cos(a)); lar = .075 + v * largo * (.72 + .28 * abs(d[0])); y = 1.545 - .04 * d[2] - v * .05; q = V(d[0] * lar, 1.75, d[2] * lar * (.82) - .004); h = su.ray_cast(Vector(q), Vector((0, -1, 0)), 1.); y = h[0][1] + .006 if h[0] else 1.34; y = min(y, 1.55 - .32 * .1 * d[2]); P.append((q[0], max(y, 1.47 - v * cala), q[2]))
     i, j = np.meshgrid(np.arange(n - 1), np.arange(m), indexing='ij'); a, b = (i * m + j).ravel(), (i * m + (j + 1) % m).ravel(); tri = np.concatenate([np.stack([a, a + m, b + m], 1), np.stack([a, b + m, b], 1)]); v = np.repeat(np.linspace(0, 1, n), m); ang = np.tile(A, n); p = Panno(np.array(P), tri, v=v); 
     if p.n()[m * 4][1] < 0: p = Panno(p.P, tri[:, ::-1], v=v)
     ob = _spalle(); ob.liscia(12); drappeggia(p, np.where(v < .05, 1., 0), 26, (ob.P, ob.tri), rigida=4., massa=.3, spess=.011); p.liscia(2, .4); p.sposta(.005 * np.sin(ang * 13) * sm(.3, 1, v)); p.colora(lambda q: q.c['v'] - .9, 'b', .002); W = lega(p.P); W3 = W[2].copy()
     for l in '_l', '_r': W3[:, io('clavicle' + l)] += W3[:, io('upperarm' + l)] * .45; W3[:, io('upperarm' + l)] *= .55
-    c.copri_sotto(p, .06, .03, Y > 1.2); e = np.unique(p.bordo()); q = p.orlo(.005); ix = np.concatenate([np.arange(len(p.P)), e]); q.metti(c, 'a', 3, lega=(W[0][ix], W[1][ix], W3[ix])); fermagli(c, 'metallo', .02, 1.49, .018); return c
+    c.copri_sotto(p, .06, .03, Y > 1.2); e = np.unique(p.bordo()); q = p.orlo(.005); ix = np.concatenate([np.arange(len(p.P)), e]); q.metti(c, 'a', 3, lega=(W[0][ix], W[1][ix], W3[ix]))
+    if chiusa: fermagli(c, 'metallo', .02, 1.49, .018)
+    return c
 @capo
 def cappuccio_giu():
     c = Capo('veste-cappuccio-giu'); cappuccio_giu_su(c, 'a', 'b'); return c

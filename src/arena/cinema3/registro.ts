@@ -13,8 +13,10 @@ export const STATI: Record<Stato, string> = {
   assemblato: 'Assemblato in automatico dalla sua descrizione',
 };
 
+const good = (ids: string) => Object.fromEntries(ids.split(/\s+/).filter(Boolean).map((id) => [id, '']));
 /** Controllati a vista uno per uno; il testo è il problema rimasto, vuoto se non ce ne sono. */
 const CHECKED: Record<string, string> = {
+  ...good('voltaria-base voltaria-overload golem-di-fonte lama-neon barbagianni lucerna'),
 };
 
 export const noteOf = (id: string) => CHECKED[id] ?? '';
