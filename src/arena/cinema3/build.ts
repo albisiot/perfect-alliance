@@ -1,0 +1,333 @@
+/**
+ * Montaggio di un personaggio di Cinema 3.0 (D-110): corpo, occhi e pezzi diventano una superficie sola, con quattro
+ * livelli di dettaglio sugli stessi punti. I pezzi sono modellati sul corpo neutro e qui seguono la corporatura.
+ */
+import * as THREE from 'three';
+import { normalsOf, type Body } from './body';
+import type { Piece } from './glb';
+import type { Library } from './library';
+import { MATTER3, weaveAt, type Matter } from './matter';
+import { IRIS, type BodyMaps } from './paint';
+import { calm, TWIST } from './skeleton';
+import { SLOTS, type Spec, type Tone, type Use } from './spec';
+
+/** Osso in più di un pezzo mobile: mantello, capelli lunghi, code, ali. */
+export type Link = { name: string; parent: string; at: THREE.Vector3; along?: THREE.Vector3; kind: string };
+export type Model = {
+  spec: Spec;
+  /** Dal più ricco al più semplice; `glass` è la parte trasparente. */
+  lods: THREE.BufferGeometry[];
+  glass: THREE.BufferGeometry[];
+  triangles: number[];
+  vertices: number;
+  joints: Record<string, THREE.Vector3>;
+  names: string[];
+  links: Link[];
+  maps: BodyMaps;
+  bytes: number;
+  /** Altezza della figura senza oggetti, in metri. */
+  top: number;
+  /** Nomi delle espressioni pronte nella superficie. */
+  moods: string[];
+};
+
+/** Espressioni pronte: nel gioco servono le palpebre e il dolore, nel Character Lab tutte. */
+export const MOODS: Record<string, Record<string, number>> = {
+  occhiChiusi: { occhiChiusi: 1 },
+  dolore: { occhiStretti: 0.8, cigliaDentroSu: 0.7, boccaAperta: 0.25, labbraTese: 0.7, nasoArricciato: 0.5 },
+  rabbia: { cigliaGiu: 1, occhiStretti: 0.35, nasoArricciato: 0.7, labbraTese: 0.5, denti: 0.35 },
+  determinazione: { cigliaGiu: 0.7, occhiStretti: 0.2, stretta: 0.4 },
+  sorriso: { sorriso: 0.9, occhiStretti: 0.15 },
+  sorpresa: { cigliaSu: 1, occhiSpalancati: 0.9, boccaAperta: 0.5 },
+};
+const PLAIN: Tone = { color: 0x888888, matter: 'plastica' };
+const byte = (x: number) => Math.round(Math.min(1, Math.max(0, x)) * 255);
+
+class Pile {
+  readonly pos: number[][] = [];
+  count = 0;
+  readonly parts: { n: number; pos: Float32Array; nor: Float32Array; uv: Float32Array; tint: Uint8Array; surf: Uint8Array; si: Uint8Array; sw: Uint8Array; glass: boolean[] | null; lods: Uint32Array[]; body?: boolean }[] = [];
+  add(p: Omit<Pile['parts'][number], 'n'>) { this.parts.push({ ...p, n: p.pos.length / 3 }); this.count += p.pos.length / 3; }
+}
+
+const COLOR = new THREE.Color();
+/** Colore, superficie e trama di una voce, pronti per i punti. */
+function ink(t: Tone) {
+  const m: Matter = MATTER3[t.matter];
+  COLOR.set(t.color);
+  return { r: COLOR.r, g: COLOR.g, b: COLOR.b, glow: (t.glow ?? 0) + (m.glow ?? 0), rough: m.rough, metal: m.metal, weave: weaveAt(m), tile: m.tile, solid: m.solid ?? 1 };
+}
+
+export function build(lib: Library, spec: Spec, { page = 1024, moods = ['occhiChiusi', 'dolore'] }: { page?: number; moods?: string[] } = {}): Model {
+  const L = lib.body;
+  const body = L.make(spec.body);
+  const mood = L.expression(spec.mood, body.scale);
+  for (let i = 0; i < mood.length; i++) body.points[i] += mood[i];
+  body.normals = L.normals(body.points);
+
+  const links: Link[] = [];
+  const names = [...L.bones];
+  const pieces = spec.uses.map((use) => ({ use, piece: lib.get(use.piece) })).filter((x): x is { use: Use; piece: Piece } => !!x.piece);
+  for (const { use, piece } of pieces) for (const c of (piece.extras.catene ?? []) as { name: string; parent: string; at: number[]; along?: number[]; kind?: string }[]) {
+    const from = L.rest[c.parent] ?? L.rest.pelvis;
+    const k = body.scale * (use.size ?? 1);
+    const base = links.find((l) => l.name === c.parent);
+    const origin = base ? base.at : body.joints[c.parent] ?? body.joints.pelvis;
+    const before = base ? new THREE.Vector3(...(piece.extras.catene as { name: string; at: number[] }[]).find((x) => x.name === c.parent)!.at as [number, number, number]) : from;
+    links.push({ name: c.name, parent: c.parent, at: new THREE.Vector3(...c.at as [number, number, number]).sub(before).multiplyScalar(k).add(origin), along: c.along ? new THREE.Vector3(...c.along as [number, number, number]) : undefined, kind: c.kind ?? 'molla' });
+    names.push(c.name);
+  }
+  const twistAt = names.length;
+  names.push(...TWIST.map(calm));
+  const untwist = twister(body, names, twistAt);
+
+  const pile = new Pile();
+  const covered = new Uint8Array(L.count);
+  for (const { piece } of pieces) {
+    const list = piece.parts.copre?.attrs._I?.data;
+    if (list) for (const i of list) covered[i] = 1;
+  }
+  bodyPart(lib, pile, body, spec, covered, untwist);
+  if (!spec.bare.includes('testa')) eyesPart(lib, pile, body, spec, names);
+  for (const { use, piece } of pieces) addPiece(lib, pile, body, use, piece, names, untwist);
+
+  // Tutto in una superficie.
+  const n = pile.count;
+  const pos = new Float32Array(n * 3), nor = new Int8Array(n * 4), uv = new Float32Array(n * 2), tint = new Uint8Array(n * 4), surf = new Uint8Array(n * 4), si = new Uint8Array(n * 4), sw = new Uint8Array(n * 4);
+  const index: [number[], number[]][] = [[[], []], [[], []], [[], []], [[], []]];
+  let at = 0;
+  for (const p of pile.parts) {
+    pos.set(p.pos, at * 3);
+    for (let i = 0; i < p.n; i++) for (let k = 0; k < 3; k++) nor[(at + i) * 4 + k] = Math.round(p.nor[i * 3 + k] * 127);
+    uv.set(p.uv, at * 2); tint.set(p.tint, at * 4); surf.set(p.surf, at * 4); si.set(p.si, at * 4); sw.set(p.sw, at * 4);
+    for (let l = 0; l < 4; l++) {
+      const list = p.lods[Math.min(l, p.lods.length - 1)];
+      const [solid, glass] = index[l];
+      for (let t = 0; t < list.length; t += 3) (p.glass?.[list[t]] ? glass : solid).push(list[t] + at, list[t + 1] + at, list[t + 2] + at);
+    }
+    at += p.n;
+  }
+  const attrs: Record<string, THREE.BufferAttribute> = {
+    position: new THREE.BufferAttribute(pos, 3), normal: new THREE.BufferAttribute(nor, 4, true), aUv: new THREE.BufferAttribute(uv, 2), aTint: new THREE.BufferAttribute(tint, 4, true), aSurf: new THREE.BufferAttribute(surf, 4),
+    skinIndex: new THREE.BufferAttribute(si, 4), skinWeight: new THREE.BufferAttribute(sw, 4, true),
+  };
+  const box = new THREE.Box3().setFromBufferAttribute(attrs.position);
+  const sphere = new THREE.Sphere(new THREE.Vector3(0, 0.95, 0), Math.max(1.6, box.max.y - 0.4, box.max.x * 1.2));
+  const make = (list: number[], morphs: THREE.BufferAttribute[] | null) => {
+    const g = new THREE.BufferGeometry();
+    for (const [k, a] of Object.entries(attrs)) g.setAttribute(k, a);
+    g.setIndex(new THREE.BufferAttribute(n > 65535 ? Uint32Array.from(list) : Uint16Array.from(list), 1));
+    g.boundingBox = box;
+    g.boundingSphere = sphere;
+    if (morphs?.length) { g.morphAttributes.position = morphs; g.morphTargetsRelative = true; }
+    return g;
+  };
+  // Le espressioni muovono solo la pelle del viso, che è la prima parte.
+  const face = spec.bare.includes('testa') ? [] : moods;
+  const morphs = face.map((name) => {
+    const d = L.expression(MOODS[name], body.scale);
+    const out = new Float32Array(n * 3);
+    const skin = pile.parts[0].n;
+    for (let v = 0; v < skin; v++) { const a = L.base[v] * 3; out[v * 3] = d[a]; out[v * 3 + 1] = d[a + 1]; out[v * 3 + 2] = d[a + 2]; }
+    return Object.assign(new THREE.BufferAttribute(out, 3), { name });
+  });
+  const rich = morphs.length ? morphs : null;
+  const lods = index.map(([list], i) => make(list, i < 2 ? rich : null));
+  const glass = index.map(([, list]) => list).filter((l) => l.length).length ? index.map(([, list]) => make(list, null)) : [];
+  const maps = lib.painter.paint(spec.paint, page);
+  let bytes = maps.bytes + n * (12 + 4 + 8 + 4 + 4 + 4 + 4);
+  for (const g of [...lods, ...glass]) bytes += g.index!.array.byteLength;
+  let top = 0;
+  for (let i = 1; i < L.skin * 3; i += 3) top = Math.max(top, body.points[i]);
+  return { spec, lods, glass, triangles: index.map(([a, b]) => (a.length + b.length) / 3), vertices: n, joints: body.joints, names, links, maps, bytes, top, moods: face };
+}
+
+// --- Torsione -----------------------------------------------------------------------------------------------------------
+
+type Twister = (x: number, y: number, z: number, si: Uint8Array, sw: Uint8Array, at: number) => void;
+/** Divide il peso degli arti fra l'osso e il suo compagno di piega, secondo quanto si è lontani dalla giuntura. */
+function twister(body: Body, names: string[], first: number): Twister {
+  const to: Record<string, string> = { upperarm: 'lowerarm', lowerarm: 'hand', thigh: 'calf' };
+  const limb = new Map(TWIST.map((name, i) => {
+    const [a, s] = name.split('_');
+    const from = body.joints[name], d = body.joints[`${to[a]}_${s}`].clone().sub(from);
+    return [names.indexOf(name), { helper: first + i, from, d: d.divideScalar(d.lengthSq()) }];
+  }));
+  const slots: [number, number][] = [];
+  return (x, y, z, si, sw, at) => {
+    let any = false;
+    for (let k = 0; k < 4; k++) if (sw[at + k] && limb.has(si[at + k])) any = true;
+    if (!any) return;
+    slots.length = 0;
+    for (let k = 0; k < 4; k++) {
+      const w = sw[at + k];
+      if (!w) continue;
+      const l = limb.get(si[at + k]);
+      if (!l) { slots.push([si[at + k], w]); continue; }
+      const t = Math.min(1, Math.max(0, (x - l.from.x) * l.d.x + (y - l.from.y) * l.d.y + (z - l.from.z) * l.d.z));
+      slots.push([si[at + k], w * t], [l.helper, w * (1 - t)]);
+    }
+    slots.sort((a, b) => b[1] - a[1]);
+    const sum = slots.slice(0, 4).reduce((s, q) => s + q[1], 0);
+    let left = 255;
+    for (let k = 3; k >= 0; k--) {
+      const q = slots[k];
+      const w = k ? (q ? Math.round((q[1] / sum) * 255) : 0) : left;
+      si[at + k] = q ? q[0] : 0;
+      sw[at + k] = w;
+      left -= w;
+    }
+  };
+}
+
+// --- Corpo e occhi -------------------------------------------------------------------------------------------------------
+
+function bodyPart(lib: Library, pile: Pile, body: Body, spec: Spec, covered: Uint8Array, untwist: Twister) {
+  const L = lib.body;
+  const n = L.base.length;
+  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), tint = new Uint8Array(n * 4), surf = new Uint8Array(n * 4), si = new Uint8Array(n * 4), sw = new Uint8Array(n * 4);
+  const lash = ink({ color: spec.lashes, matter: 'capelli' }), tooth = ink({ color: spec.teeth, matter: 'osso' });
+  for (let v = 0; v < n; v++) {
+    const a = L.base[v];
+    for (let k = 0; k < 3; k++) { pos[v * 3 + k] = body.points[a * 3 + k]; nor[v * 3 + k] = body.normals[a * 3 + k]; }
+    for (let k = 0; k < 4; k++) { si[v * 4 + k] = L.skinIndex[a * 4 + k]; sw[v * 4 + k] = L.skinWeight[a * 4 + k]; }
+    untwist(pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2], si, sw, v * 4);
+    if (a < L.skin) { tint.fill(255, v * 4, v * 4 + 3); surf.set([0, 0, 255, byte(L.fields[a * 4 + 3])], v * 4); }
+    else {
+      const t = a < L.teeth[1] ? tooth : lash;
+      tint.set([byte(Math.sqrt(t.r)), byte(Math.sqrt(t.g)), byte(Math.sqrt(t.b)), 0], v * 4);
+      // I denti stanno nell'ombra della bocca, un po' più indietro: a labbra chiuse non devono spuntare.
+      if (t === tooth) pos[v * 3 + 2] -= 0.006 * body.scale;
+      surf.set([byte(t.rough), 0, t.weave, t === tooth ? 110 : 210], v * 4);
+    }
+  }
+  // Via ciò che sta sotto i vestiti e le parti sostituite da un pezzo.
+  const gone = new Uint8Array(L.count);
+  const f = L.fields, p = L.neutral;
+  const bare = new Set(spec.bare);
+  for (let i = 0; i < L.count; i++) {
+    const y = p[i * 3 + 1], arm = f[i * 4], onArm = f[i * 4 + 2] > 0.5;
+    // Le ciglia di sotto sono disegnate: in rilievo appesantiscono lo sguardo.
+    const low = i >= L.teeth[1] && y < L.rest.occhio_l.y - 0.001;
+    gone[i] = low || covered[i] || bare.has('corpo') && i < L.skin && y < 1.545 && !(bare.has('mani') ? false : onArm && arm > 0.5)
+      || bare.has('testa') && (y > 1.56 && !onArm || i >= L.skin) || bare.has('mani') && onArm && arm > 0.53 || bare.has('piedi') && y < 0.1 || bare.has('gambe') && y < 0.9 && !onArm ? 1 : 0;
+  }
+  const lods = L.lods.map((list, l) => {
+    const out: number[] = [];
+    for (let t = 0; t < list.length; t += 3) {
+      const [a, b, c] = [L.base[list[t]], L.base[list[t + 1]], L.base[list[t + 2]]];
+      if (gone[a] && gone[b] && gone[c] || a >= L.teeth[1] && (gone[a] || gone[b] || gone[c]) || l > 1 && a >= L.skin) continue;
+      out.push(list[t], list[t + 1], list[t + 2]);
+    }
+    return Uint32Array.from(out);
+  });
+  pile.add({ pos, nor, uv: L.uv, tint, surf, si, sw, glass: null, lods, body: true });
+}
+
+/** Occhi: due sfere con l'iride dipinta nella mappa del corpo. */
+function eyesPart(lib: Library, pile: Pile, body: Body, spec: Spec, names: string[]) {
+  const L = lib.body;
+  const head = names.indexOf('Head');
+  for (const [e, side] of (['l', 'r'] as const).entries()) {
+    const at = body.joints[`occhio_${side}`];
+    // Il bulbo è grande quanto lo lasciano le palpebre di questo viso.
+    let [sum, count] = [0, 0];
+    const c = L.rest[`occhio_${side}`];
+    for (let i = 0; i < L.skin; i++) {
+      const d = Math.hypot(L.neutral[i * 3] - c.x, L.neutral[i * 3 + 1] - c.y, L.neutral[i * 3 + 2] - c.z);
+      if (d > L.eyeRadius * 1.16 || L.neutral[i * 3 + 2] < c.z) continue;
+      sum += Math.hypot(body.points[i * 3] - at.x, body.points[i * 3 + 1] - at.y, body.points[i * 3 + 2] - at.z) / d;
+      count++;
+    }
+    const r = L.eyeRadius * (count ? sum / count : body.scale) * 0.985;
+    const grid = (rings: number, turns: number) => {
+      const idx: number[] = [];
+      for (let i = 0; i < rings; i++) for (let j = 0; j < turns; j++) {
+        const [a, b, c2, d] = [i * (turns + 1) + j, i * (turns + 1) + j + 1, (i + 1) * (turns + 1) + j + 1, (i + 1) * (turns + 1) + j];
+        idx.push(a, d, b, b, d, c2);
+      }
+      return Uint32Array.from(idx);
+    };
+    const [rings, turns] = [10, 20];
+    const n = (rings + 1) * (turns + 1);
+    const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2), tint = new Uint8Array(n * 4).fill(255), surf = new Uint8Array(n * 4), si = new Uint8Array(n * 4), sw = new Uint8Array(n * 4);
+    for (let i = 0; i <= rings; i++) for (let j = 0; j <= turns; j++) {
+      const v = i * (turns + 1) + j;
+      const t = (i / rings) * 1.62, a = (j / turns) * Math.PI * 2;
+      const d = [Math.sin(t) * Math.cos(a), Math.sin(t) * Math.sin(a), Math.cos(t)];
+      // La cornea sporge appena: il riflesso si muove da solo.
+      const bulge = 1 + 0.045 * Math.max(0, 1 - (t / 0.42) ** 2);
+      pos.set([at.x + d[0] * r * bulge, at.y + d[1] * r * bulge, at.z + d[2] * r * bulge], v * 3);
+      nor.set(d, v * 3);
+      const q = Math.min(1.1, t / 1.25);
+      uv.set([IRIS.at[e][0] + Math.cos(a) * q * IRIS.r[0], IRIS.at[e][1] + Math.sin(a) * q * IRIS.r[1]], v * 2);
+      surf.set([0, 0, 255, 235], v * 4);
+      si[v * 4] = head; sw[v * 4] = 255;
+    }
+    const full = grid(rings, turns);
+    pile.add({ pos, nor, uv, tint, surf, si, sw, glass: null, lods: [full, full, full, full.slice(0, 0)] });
+  }
+  void spec;
+}
+
+// --- Pezzi ----------------------------------------------------------------------------------------------------------------
+
+function addPiece(lib: Library, pile: Pile, body: Body, use: Use, piece: Piece, names: string[], untwist: Twister) {
+  const L = lib.body;
+  const { punti, pelle } = piece.parts;
+  const src = punti.attrs.POSITION.data as Float32Array;
+  const m = src.length / 3;
+  const P = new Float32Array(m * 3);
+  const x = piece.extras as { ossa: string[]; segui?: string; osso?: string; morbido?: boolean };
+  const tie = punti.attrs._LEGA?.data, how = punti.attrs._QUANTO?.data;
+  if (tie && how) {
+    const delta = x.morbido ? body.soft : body.delta;
+    const push = use.push ?? 0;
+    const normal = push ? lib.body.neutralNormals : null;
+    for (let i = 0; i < m; i++) for (let k = 0; k < 3; k++) {
+      let d = 0;
+      for (let c = 0; c < 3; c++) { const a = tie[i * 3 + c] * 3 + k, w = how[i * 3 + c] / 255; d += delta[a] * w; if (normal) d += normal[a] * push * w; }
+      P[i * 3 + k] = (src[i * 3 + k] + d) * body.scale + (k === 1 ? body.ground : 0);
+    }
+  } else {
+    // Oggetti e teste intere: seguono un osso, grandi in proporzione al personaggio.
+    const bone = x.osso ?? (x.segui === 'testa' ? 'Head' : 'pelvis');
+    const from = L.rest[bone], to = body.joints[bone];
+    const head = x.segui === 'testa';
+    const k = (head ? headScale(lib, body) : body.scale) * (use.size ?? 1);
+    const at = use.at ?? [0, 0, 0];
+    for (let i = 0; i < m; i++) { P[i * 3] = (src[i * 3] - from.x + at[0]) * k + to.x; P[i * 3 + 1] = (src[i * 3 + 1] - from.y + at[1]) * k + to.y; P[i * 3 + 2] = (src[i * 3 + 2] - from.z + at[2]) * k + to.z; }
+  }
+  const base = pelle.attrs._BASE.data, tone = pelle.attrs._TONO.data, uv0 = pelle.attrs.TEXCOORD_0?.data;
+  const tri = Uint32Array.from(pelle.lods[0], (i) => base[i]);
+  const N = normalsOf(P, tri);
+  const n = pelle.attrs._BASE.count;
+  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2), tint = new Uint8Array(n * 4), surf = new Uint8Array(n * 4), si = new Uint8Array(n * 4), sw = new Uint8Array(n * 4);
+  const inks = SLOTS.map((s) => ink(use.tones[s] ?? use.tones.a ?? PLAIN));
+  const bones = x.ossa.map((b) => Math.max(0, names.indexOf(b)));
+  const ji = punti.attrs.JOINTS_0.data, jw = punti.attrs.WEIGHTS_0.data;
+  const glass: boolean[] = [];
+  let clear = false;
+  for (let v = 0; v < n; v++) {
+    const a = base[v];
+    for (let k = 0; k < 3; k++) { pos[v * 3 + k] = P[a * 3 + k]; nor[v * 3 + k] = N[a * 3 + k]; }
+    for (let k = 0; k < 4; k++) { si[v * 4 + k] = bones[ji[a * 4 + k]] ?? 0; sw[v * 4 + k] = jw[a * 4 + k]; }
+    untwist(pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2], si, sw, v * 4);
+    const t = inks[tone[v * 4]] ?? inks[0];
+    const vary = tone[v * 4 + 2] / 127;
+    tint[v * 4] = byte(Math.sqrt(t.r * vary)); tint[v * 4 + 1] = byte(Math.sqrt(t.g * vary)); tint[v * 4 + 2] = byte(Math.sqrt(t.b * vary)); tint[v * 4 + 3] = byte((t.glow + tone[v * 4 + 3] / 64) / 4);
+    const see = t.solid < 1;
+    if (see) clear = true;
+    glass.push(see);
+    surf[v * 4] = byte(t.rough); surf[v * 4 + 1] = byte(t.metal); surf[v * 4 + 2] = t.weave; surf[v * 4 + 3] = see ? byte(t.solid) : tone[v * 4 + 1];
+    if (uv0) { uv[v * 2] = (uv0[v * 2] as number) * t.tile; uv[v * 2 + 1] = (uv0[v * 2 + 1] as number) * t.tile; }
+  }
+  pile.add({ pos, nor, uv, tint, surf, si, sw, glass: clear ? glass : null, lods: pelle.lods });
+}
+
+/** Quanto la testa di questo corpo è più grande o più piccola di quella neutra. */
+function headScale(lib: Library, body: Body): number {
+  const r = lib.body.rest;
+  const d = (j: Record<string, THREE.Vector3>) => j.cima.distanceTo(j.Head);
+  return (d(body.joints) / d(r) + (body.joints.occhio_l.x - body.joints.occhio_r.x) / (r.occhio_l.x - r.occhio_r.x)) / 2;
+}

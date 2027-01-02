@@ -22,3 +22,6 @@ modelli-3d/
 
 # Configurazione locale dell'editor/agente
 .claude/
+
+# File che Python lascia accanto agli script
+__pycache__/

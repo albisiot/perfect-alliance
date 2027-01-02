@@ -5,8 +5,8 @@ Documento per riprendere il lavoro da qualunque punto. Branch `cinematic-charact
 | Fase | Stato |
 |---|---|
 | A. Analisi e misure | fatta |
-| B. Catena di modellazione | in corso |
-| C. Anatomia e corpi base | da fare |
+| B. Catena di modellazione | fatta: corpo, trame, montaggio, pittura, materiale, molle |
+| C. Anatomia e corpi base | in corso |
 | D. Volti, capelli | da fare |
 | E. Costumi e accessori | da fare |
 | F. Materiali | da fare |
@@ -29,5 +29,6 @@ Documento per riprendere il lavoro da qualunque punto. Branch `cinematic-charact
 ## Strumenti
 
 - Blender 5.3.1 in `C:\Program Files\Blender Foundation\Blender 5.3`. Gli script girano con `blender --background --factory-startup --python scripts/personaggi/<nome>.py`.
+- Rifare i pezzi: `npm run personaggi:genera` (vedi `CINEMA_3.md`).
 - MCP ufficiale di Blender Lab, controllato prima di installarlo: apre solo una porta locale, non manda dati fuori. L'avvio automatico è spento. Per usarlo da Claude Code basta avviare Blender con `--online-mode --command blender_mcp`.
 - Sorgenti del corpo umano in `modelli-3d/makehuman/` (fuori dal repository): cartella `src/mpfb/data` di `github.com/makehumancommunity/mpfb2`, commit `3527e72`, licenza CC0.

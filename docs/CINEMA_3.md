@@ -1,6 +1,6 @@
 # Cinema 3.0 – Character Evolution
 
-Terzo passo della grafica dell'arena (D-110, D-111), dopo [CINEMA_2.md](CINEMA_2.md): i personaggi. Qui c'è come sono fatti e come si cambiano; a che punto è ogni personaggio sta in [CINEMA_3_AVANZAMENTO.md](CINEMA_3_AVANZAMENTO.md).
+Terzo passo della grafica dell'arena (D-110), dopo [CINEMA_2.md](CINEMA_2.md): i personaggi. Qui c'è come sono fatti e come si cambiano; a che punto è ogni personaggio sta in [CINEMA_3_AVANZAMENTO.md](CINEMA_3_AVANZAMENTO.md).
 
 ## Prima
 
@@ -29,3 +29,22 @@ Non si disegnano 340 modelli separati: peserebbero centinaia di megabyte e non s
 3. `src/arena/cinema3/` monta i personaggi nel browser.
 
 Corpi e volti partono dal corpo base di MakeHuman (CC0), che ha dita, palpebre e centinaia di deformazioni, e ha ossa con gli stessi nomi di quelle del gioco: le animazioni restano quelle.
+
+### Comandi
+
+| Comando | Che cosa fa |
+|---|---|
+| `npm run personaggi:genera` | rimodella tutto con Blender e impacchetta; con un nome (`-- capelli`) rifà solo quello |
+| `npm run personaggi:impacca` | impacchetta ciò che è già modellato (`-- giacca` o `-- testa-*` solo alcuni pezzi) |
+| `python scripts/personaggi/trame.py` | ridisegna le trame dei materiali (servono numpy e Pillow) |
+
+I modelli di partenza stanno in `modelli-3d/cinema3/`, fuori dal repository; quelli del gioco in `src/arena/assets/p3/`.
+
+### Il corpo
+
+Una sola superficie di 27.316 triangoli (12.292, 4.370 e 1.364 negli altri livelli di dettaglio), con 246 deformazioni: sesso, muscoli, peso, età, origine e circa cento parametri con nome italiano, da `spalle` a `nasoGobba` (elenco in `scripts/personaggi/corpo.py`). È un manichino: petto, inguine e schiena sono lisci in ogni corporatura.
+
+- **Resta modellato a braccia a mezz'altezza.** La differenza rispetto alla posa a T delle animazioni sta nelle matrici delle ossa (`skeleton.ts`), così spalle e ascelle hanno la forma giusta dove servono di più.
+- **Le torsioni si distribuiscono.** Accanto a braccia, avambracci e cosce c'è un osso che segue solo la piega: la superficie passa dall'uno all'altro lungo l'arto e i gomiti non si strozzano.
+- **Pelle, viso e tute si dipingono.** La scheda grafica li dipinge una volta per personaggio (`paint.ts`), su due pagine: corpo e testa. Le forme sono descritte in metri sul corpo neutro, quindi una cucitura cade al posto giusto su ogni corporatura. Ogni strato ha forma, disegno, materiale, rilievo e bordino.
+- **I pezzi seguono il corpo.** Ogni punto di un vestito ricorda a quali tre punti della pelle è attaccato: cambiando corporatura, il vestito cambia taglia da solo.

@@ -37,6 +37,15 @@ L'attribuzione non è obbligatoria, ma ambientCG suggerisce questa forma, che va
 | ondulata | CorrugatedSteel009 | <https://ambientcg.com/view?id=CorrugatedSteel009> | tetti e container |
 | mandorlata | DiamondPlate009 | <https://ambientcg.com/view?id=DiamondPlate009> | passerelle di Eclipse, ponte |
 
+## Il corpo umano di Cinema 3.0
+
+| Che cosa | Da dove | Licenza | Dove si usa |
+|---|---|---|---|
+| Corpo base, deformazioni, pesi e ossa di MakeHuman | `src/mpfb/data` di <https://github.com/makehumancommunity/mpfb2>, commit `3527e72` | CC0 1.0 (`LICENSE.ASSETS.md` del progetto) | `src/arena/assets/p3/corpo.glb`, generato da `scripts/personaggi/corpo.py` |
+| meshoptimizer 1.3 | <https://github.com/zeux/meshoptimizer> | MIT | solo per preparare i file; nel gioco c'è il decodificatore che fa parte di Three.js |
+
+Tutti gli altri pezzi dei personaggi (capelli, abiti, armature, oggetti, teste di creature) e le trame dei materiali sono modellati dal progetto con `scripts/personaggi/`. Del programma MakeHuman (GPL) non si usa né si distribuisce nulla: solo i dati CC0.
+
 ## Calcolati dal progetto
 
 `vernice`, `pannelli`, `griglia` e `telo` non hanno una fonte: li calcola `scripts/arena-textures.py`. Sono calcolati dal gioco stesso, mentre si prepara il luogo, anche rumore, nuvole, insegne, facciate dei palazzi, foglie, segni a terra, lava e acqua. Nomi e disegni delle insegne sono inventati.

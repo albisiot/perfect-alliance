@@ -17,7 +17,9 @@
     "import:powers": "tsx scripts/import-powers.ts",
     "validate:data": "tsx scripts/validate-data.ts",
     "balance": "tsx scripts/balance.ts",
-    "arena:assets": "tsx scripts/arena-assets.ts"
+    "arena:assets": "tsx scripts/arena-assets.ts",
+    "personaggi:genera": "tsx scripts/personaggi-genera.ts",
+    "personaggi:impacca": "tsx scripts/personaggi-impacca.ts"
   },
   "dependencies": {
     "@fontsource/exo-2": "^5.3.1",
@@ -35,6 +37,7 @@
     "@types/three": "^0.188.0",
     "fflate": "^0.8.4",
     "happy-dom": "^21.0.4",
+    "meshoptimizer": "^1.3.0",
     "tsx": "^4.23.16",
     "typescript": "^6.0.3",
     "vite": "^8.4.2",
