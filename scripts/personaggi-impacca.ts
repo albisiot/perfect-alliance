@@ -90,7 +90,7 @@ function quantize(data: Float32Array, size: number) {
 }
 
 /** Livelli di dettaglio: elenchi di triangoli sugli stessi punti, così le deformazioni valgono per tutti. */
-function levels(index: Uint32Array, points: Float32Array, base: Uint32Array, tone: Uint8Array | undefined, uv: Float32Array | undefined, targets: number[]): Uint32Array[] {
+function levels(index: Uint32Array, points: Float32Array, base: Uint32Array, tone: Uint8Array | undefined, uv: Float32Array | undefined, targets: number[], upTo?: [number, number, number?][]): Uint32Array[] {
   const n = base.length;
   const pos = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) pos[i * 3 + k] = points[base[i] * 3 + k];
@@ -110,10 +110,22 @@ function levels(index: Uint32Array, points: Float32Array, base: Uint32Array, ton
     if (tone) attrs[i * width + width - 1] = tone[i * 4 + 1] / 255;
   }
   const weights = [0.5, 0.5, 0.5, ...(uv ? [0.2, 0.2] : []), ...(tone ? [0.1] : [])];
-  return targets.map((n) => {
+  return targets.map((n, level) => {
     const target = Math.max(3, Math.floor(n) * 3);
-    if (target >= index.length) return index;
-    return MeshoptSimplifier.simplifyWithAttributes(index, pos, 3, attrs, width, weights, null, target, 1, ['Prune'])[0];
+    // Le parti minute si vedono solo fino a un certo livello.
+    let list = index;
+    if (upTo) {
+      const keep: number[] = [];
+      let at = 0;
+      for (const [count, last, first = 0] of upTo) { if (last >= level && level >= first) for (let i = at; i < at + count * 3; i++) keep.push(index[i]); at += count * 3; }
+      if (keep.length && keep.length < index.length) list = Uint32Array.from(keep);
+    }
+    if (target >= list.length) return list;
+    // Togliere i pezzetti staccati aiuta, ma a volte ne toglie troppi: allora si rifà senza.
+    const tidy = MeshoptSimplifier.simplifyWithAttributes(list, pos, 3, attrs, width, weights, null, target, 1, ['Prune'])[0];
+    const fine = tidy.length > target * 0.6 ? tidy : MeshoptSimplifier.simplifyWithAttributes(list, pos, 3, attrs, width, weights, null, target, 1)[0];
+    // Da lontano la sagoma basta: dove le cuciture della trama fermano la semplificazione si usa quella a maglie.
+    return level > 1 && fine.length > target * 1.4 ? MeshoptSimplifier.simplifySloppy(list, pos, 3, null, target, 1)[0] : fine;
   });
 }
 
@@ -139,7 +151,7 @@ for (const file of readdirSync(SRC).filter((f) => f.endsWith('.glb'))) {
   const find = (k: string) => pelle.find((c) => c.k === k);
   const full = index.length / 3;
   const targets = (extras.tri as number[] | undefined) ?? ((extras.lod as number[] | undefined) ?? LODS).map((k) => full * k);
-  const lods = levels(index, as32(punti.find((c) => c.k === 'POSITION')!.data), first(find('_BASE')!), find('_TONO')?.data as Uint8Array | undefined, find('TEXCOORD_0') && as32(find('TEXCOORD_0')!.data), targets);
+  const lods = levels(index, as32(punti.find((c) => c.k === 'POSITION')!.data), first(find('_BASE')!), find('_TONO')?.data as Uint8Array | undefined, find('TEXCOORD_0') && as32(find('TEXCOORD_0')!.data), targets, extras.fino as [number, number][] | undefined);
   if (extras.tri) {
     // Il primo livello è già semplificato: restano solo i punti che usa.
     const pick = (list: typeof pelle, keep: Uint32Array) => list.map((c) => {
@@ -182,6 +194,7 @@ for (const file of readdirSync(SRC).filter((f) => f.endsWith('.glb'))) {
   w.meshes.push({ name: 'punti', primitives: [{ attributes: write('punti', punti), mode: 0 }] });
   for (const mesh of json.meshes) if (mesh.name !== 'pelle' && mesh.name !== 'punti') w.meshes.push({ name: mesh.name, primitives: [{ attributes: write(mesh.name, cols(mesh.name)), mode: 0 }] });
   delete extras.tri;
+  delete extras.fino;
   const path = join(OUT, file);
   w.save(path, { ...extras, scale: scales });
   const size = statSync(path).size;

@@ -59,6 +59,8 @@ const READ = /* glsl */ `
   vec2 fine = (w.xy * 2. - 1.) * FORCE[int(weave)];
   skinK = abs(weave - 1.) < .5 ? 1. : 0.; hairK = abs(weave - 12.) < .5 ? 1. : 0.;
   clothK = weave > 1.5 && weave < 3.5 || weave > 4.5 && weave < 5.5 || weave > 17.5 && weave < 18.5 ? 1. : 0.;
+  // Il rovescio di gonne e mantelli è la fodera: più scura.
+  if (!gl_FrontFacing) { paint *= .5; aoK *= .75; glowK *= .5; }
   // Nei capelli i fili si vedono anche nel colore.
   paint *= mix(1., .5 + .8 * w.z, hairK * .85);
   // Da lontano la trama si impasta: quello che perde in rilievo diventa ruvidità.

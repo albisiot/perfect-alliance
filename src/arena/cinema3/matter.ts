@@ -60,7 +60,7 @@ export const MATTER3 = list({
   umida: { rough: 0.22, metal: 0, weave: 'ruvida', tile: 8, bump: 0.45 },
   pelo: { rough: 0.85, metal: 0, weave: 'pelo', tile: 5, bump: 1 },
   piume: { rough: 0.72, metal: 0, weave: 'piume', tile: 4.5, bump: 0.9 },
-  capelli: { rough: 0.44, metal: 0, weave: 'capelli', tile: 6, bump: 0.85 },
+  capelli: { rough: 0.5, metal: 0, weave: 'capelli', tile: 30, bump: 0.6 },
   osso: { rough: 0.55, metal: 0, weave: 'ruvida', tile: 6, bump: 0.3 },
   carta: { rough: 0.9, metal: 0, weave: 'panno', tile: 5, bump: 0.25 },
   occhio: { rough: 0.07, metal: 0, weave: 'liscio', tile: 1, bump: 0 },

@@ -155,8 +155,8 @@ class Pezzo:
     def volume(self, colore, f, lo, hi, passo=.004, specchio=False, **k):
         """Parte fatta di volumi; con `specchio` se ne modella metà (x ≥ 0) e si riflette."""
         P, t = superficie(doppio(f) if specchio else f, lo, hi, passo); return self.aggiungi(colore, P, t, **k)
-    def aggiungi(self, colore, P, tri, osso=None, pesi=None, uv=None, ombra=None, tinta=None, lega=None):
-        self.parti.append(dict(colore=colore, P=np.asarray(P, float), tri=np.asarray(tri, int), osso=osso, pesi=pesi, uv=uv, ombra=ombra, tinta=tinta, lega=lega)); return self
+    def aggiungi(self, colore, P, tri, osso=None, pesi=None, uv=None, ombra=None, tinta=None, lega=None, tricol=None):
+        self.parti.append(dict(colore=colore, P=np.asarray(P, float), tri=np.asarray(tri, int), osso=osso, pesi=pesi, uv=uv, ombra=ombra, tinta=tinta, lega=lega, tricol=tricol)); return self
 
 # --- Salvataggio ------------------------------------------------------------------------------------------------------------
 
@@ -197,7 +197,7 @@ def ombre(P, n, ostacoli, raggi=40, lontano=.25):
                 h = t.ray_cast(Vector(o), Vector(q), best)
                 if h[3] is not None: best = h[3]
             k += c * (best / lontano) ** .6
-        out[i] = k / s
+        out[i] = k / s if s > 1e-6 else .7
     return out
 
 def uv_scatola(P, tri):
@@ -207,20 +207,21 @@ def uv_scatola(P, tri):
     Q = P[v]; uv = np.stack([np.where(l == 0, Q[:, 2], Q[:, 0]), np.where(l == 1, Q[:, 2], -Q[:, 1])], 1)
     return v, uv, inv.reshape(-1, 3)
 
-def salva(pz, tri=(3000, 1200, 420, 130), segui=None, con_corpo=False, lod=None):
-    """Scrive il pezzo. `segui`: «testa», «mano», «libero»; senza, ogni punto segue la pelle più vicina."""
+def salva(pz, tri=(3000, 1200, 420, 130), segui=None, con_corpo=False, lod=None, fino=None, da=None, raggi=40, medie=4, buio=0.):
+    """Scrive il pezzo. `fino`: per ogni parte, l'ultimo livello di dettaglio in cui si vede. `segui`: «testa», «mano», «libero»; senza, ogni punto segue la pelle più vicina."""
     from mathutils.bvhtree import BVHTree
     b = neutro() if (segui is None or con_corpo) else None
     ossa = list(pz.extra.get('ossa', [])) or (b['ossa'] if b else ['head'])
     PP, LL, QQ, JJ, WW, base, UV, TN, TR = [], [], [], [], [], [], [], [], []; np0 = ns0 = 0
     tutte = np.concatenate([q['P'] for q in pz.parti]); off = np.cumsum([0] + [len(q['P']) for q in pz.parti]); ttri = np.concatenate([q['tri'] + o for q, o in zip(pz.parti, off)])
     nn = normali(tutte, ttri); ost = [BVHTree.FromPolygons(tutte.tolist(), ttri.tolist())] + ([b['bvh']] if b is not None and con_corpo else [])
-    passo = max(1, len(tutte) // 9000); camp = np.arange(0, len(tutte), passo); oc = ombre(tutte[camp], nn[camp], ost)
-    if passo > 1:
+    passo = max(1, len(tutte) // 9000); camp = np.arange(0, len(tutte), passo); oc = ombre(tutte[camp], nn[camp], ost, raggi)
+    if passo > 1 or medie > 4:
         from mathutils.kdtree import KDTree
         from mathutils import Vector
         kd = KDTree(len(camp)); [kd.insert(Vector(tutte[c]), i) for i, c in enumerate(camp)]; kd.balance()
-        oc = np.array([np.mean([oc[i] for _, i, _ in kd.find_n(Vector(q), 4)]) for q in tutte])
+        oc = np.array([np.mean([oc[i] for _, i, _ in kd.find_n(Vector(q), medie)]) for q in tutte])
+    oc = buio + (1 - buio) * oc
     for q, o in zip(pz.parti, off):
         P, t = q['P'], q['tri']
         if q['lega'] is not None: quali, quanto, W = q['lega']
@@ -237,7 +238,11 @@ def salva(pz, tri=(3000, 1200, 420, 130), segui=None, con_corpo=False, lod=None)
         else: vi, uv, ts = q['uv'] if isinstance(q['uv'], tuple) else (np.arange(len(P)), q['uv'], t)
         ao = oc[o:o + len(P)] if q['ombra'] is None else q['ombra']; ti = np.ones(len(P)) if q['tinta'] is None else np.broadcast_to(q['tinta'], (len(P),))
         PP.append(P); LL.append(quali); QQ.append(np.round(quanto * 255)); JJ.append(k4); WW.append(w8); base.append(vi + np0); UV.append(uv)
-        TN.append(np.stack([np.full(len(vi), COLORI.index(q['colore'])), np.round(np.clip(ao[vi], 0, 1) * 255), np.round(np.clip(ti[vi], 0, 2) * 127), np.zeros(len(vi))], 1)); TR.append(ts + ns0); np0 += len(P); ns0 += len(vi)
+        col = np.full(len(vi), COLORI.index(q['colore']))
+        if q.get('tricol') is not None:  # più colori sulla stessa superficie: il punto si sdoppia solo nella trama
+            tc = np.repeat(np.asarray(q['tricol']), 3); ch, inv = np.unique(ts.ravel() * 16 + tc, return_inverse=True); ve = ch // 16; vi, uv, col, ts = vi[ve], uv[ve], ch % 16, inv.reshape(-1, 3); base[-1] = vi + np0; UV[-1] = uv
+        if q.get('punte'): c2, t2 = q['punte']; col[t2[vi] >= c2[1]] = COLORI.index(c2[0])
+        TN.append(np.stack([col, np.round(np.clip(ao[vi], 0, 1) * 255), np.round(np.clip(ti[vi], 0, 2) * 127), np.zeros(len(vi))], 1)); TR.append(ts + ns0); np0 += len(P); ns0 += len(vi)
     assert ns0 < 400000
     cat = lambda l: np.concatenate(l)
     dati = {'punti': {'POSITION': cat(PP), 'JOINTS_0': cat(JJ).astype('u1'), 'WEIGHTS_0': cat(WW).astype('u1')}, 'pelle': {'_BASE': cat(base).astype('u4'), 'TEXCOORD_0': cat(UV), '_TONO': cat(TN).astype('u1')}}
@@ -245,5 +250,8 @@ def salva(pz, tri=(3000, 1200, 420, 130), segui=None, con_corpo=False, lod=None)
     ex = {**pz.extra, 'ossa': ['Head' if x == 'head' else x for x in ossa], 'tri': list(tri)}
     if segui: ex['segui'] = segui
     if lod: ex['lod'] = lod
-    peso = scrivi_glb(os.path.join(LAVORO, pz.nome + '.glb'), [('pelle', dati['pelle'], cat(TR), None), ('punti', dati['punti'], None, None)], ex)
+    if fino: ex['fino'] = [[len(t), f, d] for t, f, d in zip(TR, fino, da or [0] * len(TR))]
+    copre = ex.pop('_copre', None); lista = [('pelle', dati['pelle'], cat(TR), None), ('punti', dati['punti'], None, None)]
+    if copre is not None and len(copre): lista.append(('copre', {'_I': np.asarray(copre).astype('u2')}, None, None))
+    peso = scrivi_glb(os.path.join(LAVORO, pz.nome + '.glb'), lista, ex)
     print(f'{pz.nome:22} punti {np0:6} triangoli {len(cat(TR)):6} {peso // 1024} KB', flush=True)
