@@ -1,6 +1,6 @@
 # Cinema 3.0: a che punto siamo
 
-Documento per riprendere il lavoro da qualunque punto. Branch `cinematic-characters-3`. **Non si pubblica su `main` finché l'autore non ha verificato.** Un commit per fase.
+Documento per riprendere il lavoro da qualunque punto. Branch `cinematic-characters-3`, un commit per fase. **Pubblicata su `main` il 2027-01-02, al sì dell'autore**, visibile solo con `?dev` come il resto dell'arena. Restano da provare iPhone, iPad e Android veri.
 
 | Fase | Stato |
 |---|---|
