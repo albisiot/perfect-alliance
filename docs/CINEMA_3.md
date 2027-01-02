@@ -48,3 +48,7 @@ Una sola superficie di 27.316 triangoli (12.292, 4.370 e 1.364 negli altri livel
 - **Le torsioni si distribuiscono.** Accanto a braccia, avambracci e cosce c'è un osso che segue solo la piega: la superficie passa dall'uno all'altro lungo l'arto e i gomiti non si strozzano.
 - **Pelle, viso e tute si dipingono.** La scheda grafica li dipinge una volta per personaggio (`paint.ts`), su due pagine: corpo e testa. Le forme sono descritte in metri sul corpo neutro, quindi una cucitura cade al posto giusto su ogni corporatura. Ogni strato ha forma, disegno, materiale, rilievo e bordino.
 - **I pezzi seguono il corpo.** Ogni punto di un vestito ricorda a quali tre punti della pelle è attaccato: cambiando corporatura, il vestito cambia taglia da solo.
+
+### Le corporature
+
+Quattordici tipi in `corpi.ts`, ognuno per uomini, donne e figure né l'uno né l'altra: atletico, velocista, muscoloso, massiccio, gigante, snello, marziale, corazzato, acrobata, guerriero, androide, creatura, robusto, minuto. Un tipo decide muscoli, peso, slancio, statura e proporzioni; il personaggio ne corregge i particolari per nome. Hitbox, velocità e portata non leggono questi valori.

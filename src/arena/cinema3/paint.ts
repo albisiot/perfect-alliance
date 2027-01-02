@@ -183,7 +183,7 @@ const SKIN = /* glsl */ `
     beard = max(beard * smoothstep(1.652, 1.636, p.y - .026 * smoothstep(.028, .056, ax)), smoothstep(.0055, .002, abs(p.y - 1.632 + ax * .18)) * smoothstep(.03, .022, ax) * front);
     float grain = smoothstep(.62, .2, cells(p * 820.).x) * (.5 + .5 * vn(p * 300.));
     c = mix(c, uStubble, clamp(beard * uFaceB.w * (.42 + .5 * grain) * (.75 + .5 * vn(p * 60.)), 0., 1.));
-    float crown = smoothstep(-.002, .01, hairline(p)) * head; c = mix(c, uScalp, crown * uFaceC.x * (.72 + .28 * grain)); h += crown * uFaceC.x * grain * .25; rough = mix(rough, .7, crown * uFaceC.x * .7);
+    float crown = smoothstep(-.002, .01, hairline(p)) * head; c = mix(c, uScalp, crown * min(1., uFaceC.x * (.72 + .28 * grain))); h += crown * uFaceC.x * grain * .25; rough = mix(rough, .7, crown * uFaceC.x * .7);
     return c;
   }
 

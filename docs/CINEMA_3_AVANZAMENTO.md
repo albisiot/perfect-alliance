@@ -6,8 +6,8 @@ Documento per riprendere il lavoro da qualunque punto. Branch `cinematic-charact
 |---|---|
 | A. Analisi e misure | fatta |
 | B. Catena di modellazione | fatta: corpo, trame, montaggio, pittura, materiale, molle |
-| C. Anatomia e corpi base | in corso |
-| D. Volti, capelli | da fare |
+| C. Anatomia e corpi base | fatta: 14 corporature, pose provate (fermo, corsa, affondo di spada) |
+| D. Volti, capelli | in corso |
 | E. Costumi e accessori | da fare |
 | F. Materiali | da fare |
 | G. Character Lab | da fare |

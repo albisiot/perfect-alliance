@@ -59,6 +59,8 @@ const READ = /* glsl */ `
   vec2 fine = (w.xy * 2. - 1.) * FORCE[int(weave)];
   skinK = abs(weave - 1.) < .5 ? 1. : 0.; hairK = abs(weave - 12.) < .5 ? 1. : 0.;
   clothK = weave > 1.5 && weave < 3.5 || weave > 4.5 && weave < 5.5 || weave > 17.5 && weave < 18.5 ? 1. : 0.;
+  // Nei capelli i fili si vedono anche nel colore.
+  paint *= mix(1., .5 + .8 * w.z, hairK * .85);
   // Da lontano la trama si impasta: quello che perde in rilievo diventa ruvidità.
   float blur = clamp(length(gx * tileS) * 3., 0., 1.); roughK = min(1., roughK + blur * .06 * FORCE[int(weave)]);
   aoK *= mix(1., w.z, min(1., FORCE[int(weave)]));
@@ -75,6 +77,8 @@ const NORMAL = /* glsl */ `
       T *= inversesqrt(lt) * faceDirection; B *= inversesqrt(lb) * faceDirection;
       vec2 s = relief + fine; normal = normalize(normal * sqrt(max(.1, 1. - dot(s, s) * .5)) + T * s.x + B * s.y);
     }
+    // Sul profilo la direzione interpolata può guardare altrove: senza questo i bordi si accendono di puntini bianchi.
+    float facing = dot(normal, normalize(vViewPosition)); if (facing < .06) normal = normalize(normal + normalize(vViewPosition) * (.06 - facing));
   }`;
 
 /** La luce entra nella pelle e ne esce poco più in là: l'ombra sfuma verso il rosso. */
