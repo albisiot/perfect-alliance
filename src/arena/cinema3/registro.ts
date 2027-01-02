@@ -7,7 +7,7 @@ import type { Spec } from './spec';
 
 export type Stato = 'verificato' | 'da rivedere' | 'su misura' | 'assemblato';
 export const STATI: Record<Stato, string> = {
-  verificato: 'Modellato su misura e confrontato con il ritratto',
+  verificato: 'Modellato su misura e controllato a vista (gli eroi con il ritratto, nemici e boss con la figura di prima)',
   'da rivedere': 'Controllato, ma con un difetto da correggere',
   'su misura': 'Modellato su misura, non ancora controllato',
   assemblato: 'Assemblato in automatico dalla sua descrizione',
@@ -32,7 +32,8 @@ const CHECKED: Record<string, string> = {
     fondale dormiveglia bidello cambiale necrologio esattore caveau gargolla cerino sfratto penombra prestanome ceralacca insonnia riscatto bisestile fuso almanacco polena vedetta marconista faglia
     cavallone bonaccia vischio barbagianni capolinea voce-guida coincidenza obliteratrice ultima-corsa galleria catenaria locomotiva respingente passeggero pantegana sala-d-attesa bordone eclittica
     viatico umrith othul thessik tagliola esca relitto caravella cimice doppiofondo quadrante scettro trefauci chiglia trebbiatrice chiocciola refuso solitario scaleno soriana salterio lampadina abat-jour
-    semaforo giocoliera tendone anatema sonda bussola ruspa emicrania fossile sargasso gramigna`),
+    semaforo giocoliera tendone anatema sonda bussola ruspa emicrania fossile sargasso gramigna
+    sgherro caposquadra zik boss tiranno regina-incubi sovrano idra eclissi matrona re-spettrale colosso mente tessitore automa ombra demone rettile frammento larva spettro maceria servo ingranaggio`),
   faro: 'Il collare luminoso è più basso che nel ritratto',
   mongolfiera: 'Il pallone esce dal quadro nel primo piano del volto',
   stalattite: 'Nel ritratto porta una veste di cera, qui la cera scende solo dal capo',

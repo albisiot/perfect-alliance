@@ -6,7 +6,7 @@ Scritto da `npm run personaggi:registro`: non si modifica a mano. «Controllato 
 
 | Stato | Quanti |
 |---|---|
-| Modellato su misura e confrontato con il ritratto | 337 |
+| Modellato su misura e controllato a vista (gli eroi con il ritratto, nemici e boss con la figura di prima) | 337 |
 | Controllato, ma con un difetto da correggere | 3 |
 | Modellato su misura, non ancora controllato | 0 |
 | Assemblato in automatico dalla sua descrizione | 0 |
@@ -358,34 +358,34 @@ Scritto da `npm run personaggi:registro`: non si modifica a mano. «Controllato 
 
 | Stato | Quanti |
 |---|---|
-| Modellato su misura e confrontato con il ritratto | 0 |
+| Modellato su misura e controllato a vista (gli eroi con il ritratto, nemici e boss con la figura di prima) | 24 |
 | Controllato, ma con un difetto da correggere | 0 |
 | Modellato su misura, non ancora controllato | 0 |
-| Assemblato in automatico dalla sua descrizione | 24 |
+| Assemblato in automatico dalla sua descrizione | 0 |
 
 | ID | Nome | Variante | Corpo | Volto | Costume | Accessori | Materiali | Modellazione | Controllato a vista | Problemi |
 |---|---|---|---|---|---|---|---|---|---|---|
-| sgherro | — | — | velocista | regale | stivali-tuta, guanti-lunghi, cintura-tattica, ginocchiere, panciotto, cintura | copri-elmo, mano-asta | cuoio, gomma, tessuto, satinato, legno | automatica | no | — |
-| caposquadra | — | — | muscoloso | largo | corazza-tecno, bracciali-tecno, spallacci-punte, stivali-tuta, schinieri, guanti, gonnellino, cintura-tattica | copri-elmo, mano-martello | satinato, kevlar, oro | automatica | no | — |
-| zik | — | — | velocista | testa-alieno | stivali-tuta, guanti-lunghi, cintura-tattica, zaino, corpo-braccia | orna-antenne, mano-chiave-inglese | cuoio, aliena, tecnico, pelle, corazza | automatica | no | — |
-| boss | — | — | corazzato | regale | calzoni-tattici, anfibi, cintura, corazza-tecno, bracciali-tecno, spallacci-tondi | volto-impianto, mani-braccio-gigante, mano-martello | satinato, cuoio, tecnico | automatica | no | — |
-| tiranno | — | — | corazzato | tondo | corpo-macchina, mantello-corto | — | satinato, panno | automatica | no | — |
-| regina-incubi | — | — | marziale | spigoloso | tunica, fascia, scarpe | mani-artigli, orbita-nuvole | tessuto, seta, cuoio, corazza, fantasma | automatica | no | — |
-| sovrano | — | — | velocista | regale | cintura | orna-maschera-teschio, mani-artigli, coda-lunga | osso, cuoio | automatica | no | — |
-| idra | — | — | guerriero | classico | corpo-corteccia | coda-lunga, sparsi-scaglie, mani-artigli | squame, corteccia, corazza | automatica | no | — |
-| eclissi | — | — | atletico | malinconico | cintura | mani-artigli | corazza, cuoio | automatica | no | — |
-| matrona | — | — | snello | testa-mantide | corpo-braccia, cintura | ali-insetto | aliena, fantasma, pelle, cuoio | automatica | no | — |
-| re-spettrale | — | — | velocista | largo | tunica, cintura, scarpe, mantello | mano-falce | panno, cuoio, corazza | automatica | no | — |
-| colosso | — | — | guerriero | spigoloso | corpo-pietre | — | pietra | automatica | no | — |
-| mente | — | — | snello | malinconico | cintura | — | cuoio | automatica | no | — |
-| tessitore | — | — | atletico | duro | tunica, cintura, scarpe | — | cuoio, tessuto | automatica | no | — |
-| automa | — | — | corazzato | testa-golem | corpo-macchina | — | satinato, pietra | automatica | no | — |
-| ombra | — | — | snello | eroe | tunica, fascia, scarpe | mani-artigli | panno, seta, cuoio, corazza | automatica | no | — |
-| demone | — | — | atletico | testa-gargolla | calzoni, anfibi, cintura | mani-artigli, coda-lunga | cuoio, tessuto, pietra, osso, squame | automatica | no | — |
-| rettile | — | — | snello | testa-drago | calzoni-tattici, anfibi, cintura | mani-artigli, coda-lunga | cuoio, tecnico, osso, corazza, squame | automatica | no | — |
-| frammento | — | — | snello | testa-gemma | cintura | mani-artigli | cristallo, corazza, cuoio | automatica | no | — |
-| larva | — | — | velocista | testa-mantide | corazza-tecno, bracciali-tecno, spallacci, stivali-tuta, schinieri, guanti, gonnellino, cintura-tattica | ali-insetto | corazza, kevlar, aliena, fantasma | automatica | no | — |
-| spettro | — | — | marziale | eroe | cintura | orna-maschera-teschio, mani-artigli | osso, corazza, cuoio | automatica | no | — |
-| maceria | — | — | guerriero | testa-golem | corpo-pietre | — | pietra | automatica | no | — |
-| servo | — | — | marziale | classico | stivali-tuta, guanti, cintura-tattica, collo-alto | — | cuoio, tecnico | automatica | no | — |
-| ingranaggio | — | — | corazzato | testa-prisma | corpo-macchina | — | oro, cristallo | automatica | no | — |
+| sgherro | — | — | atletico | regale | stivali-tuta, guanti-lunghi, cintura-tattica, corazza-tecno, spallacci-tondi, bracciali, schinieri, ginocchiere, collo-alto | copri-elmo, volto-respiratore, mano-bastone | acciaio, cuoio, titanio, gomma | su misura | sì | — |
+| caposquadra | — | — | muscoloso | largo | corazza-tecno, bracciali-tecno, stivali-tuta, schinieri, guanti, gonnellino, cintura-tattica, spallacci-punte, corazza, mantello-corto, collo-alto | mano-martello, copri-elmo, volto-respiratore | satinato, kevlar, acciaio, oro, titanio, panno, gomma | su misura | sì | — |
+| zik | — | — | snello | testa-zik | stivali-tuta, guanti-lunghi, cintura-tattica, zaino, corpo-braccia | mano-chiave-inglese | cuoio, tecnico, pelle, corazza, umida | su misura | sì | — |
+| boss | — | — | massiccio | largo | calzoni-tattici, anfibi, cintura, bracciali-tecno, corazza, spallacci-punte, gonnellino | mani-braccio-gigante, mano-martello, volto-impianto | cuoio, satinato, acciaio, tecnico, ferro | su misura | sì | — |
+| tiranno | — | — | gigante | testa-tiranno | mantello-corto, tiranno, corpo-macchina, mantello, gonnellino | boss-gambali | acciaio, panno, ferro, cuoio | su misura | sì | — |
+| regina-incubi | — | — | snello | testa-regina-incubi | tunica, fascia | mani-artigli, boss-raggiera, boss-costole, boss-brandelli, orbita-occhi | seta, tessuto, corazza, capelli, verniciato, umida | su misura | sì | — |
+| sovrano | — | — | creatura | testa-sovrano | sovrano, corpo-zampe | mani-artigli, coda-lunga, ali-drago, boss-perizoma | pietra, osso, squame, panno | su misura | sì | — |
+| idra | — | — | gigante | testa-idra | corpo-zampe, idra | mani-artigli, coda-idra | squame, corazza | su misura | sì | — |
+| eclissi | — | — | snello | testa-eclissi | — | mani-artigli, boss-anelli, orbita-pianeti, boss-coda-ombra | corazza, ceramica, oro, pietra, tecnico | su misura | sì | — |
+| matrona | — | — | snello | testa-mantide, testa-matrona | corpo-braccia, corazza, cosciali, schinieri, corpo-zampe | ali-insetto, boss-addome, boss-zampe, boss-falci | verniciato, aliena, fantasma, pelle | su misura | sì | — |
+| re-spettrale | — | — | snello | testa-re-spettrale | tunica, cintura, mantello | mano-falce, boss-costole, boss-brandelli | panno, cuoio, corazza, osso, fantasma | su misura | sì | — |
+| colosso | — | — | gigante | testa-colosso | corpo-pietre, colosso | — | pietra, ceramica | su misura | sì | — |
+| mente | — | — | snello | testa-mente | corpo-nervi | — | umida | su misura | sì | — |
+| tessitore | — | — | snello | testa-tessitore | tunica, cintura, scarpe | boss-clessidra, boss-ruote, boss-zampe-ragno, orbita-anelli | oro, cuoio, tessuto, verniciato, energia | su misura | sì | — |
+| automa | — | — | corazzato | testa-automa | corpo-macchina | — | satinato, acciaio | su misura | sì | — |
+| ombra | — | — | snello | testa-ombra | tunica, fascia | mani-artigli, boss-brandelli | panno, seta, corazza | su misura | sì | — |
+| demone | — | — | guerriero | testa-gargolla | corpo-zampe, bracciali | mani-artigli, coda-lunga, boss-perizoma | cuoio, pietra, osso, squame, ferro | su misura | sì | — |
+| rettile | — | — | guerriero | testa-rettile | idra, corpo-zampe, gonnellino | mani-artigli, coda-idra | squame, corazza, cuoio | su misura | sì | — |
+| frammento | — | — | snello | testa-gemma | corpo-cristalli | mani-artigli, orbita-schegge | cristallo, corazza, energia | su misura | sì | — |
+| larva | — | — | snello | testa-mantide | corazza-tecno, bracciali-tecno, spallacci, schinieri, guanti, gonnellino, cintura-tattica, corpo-zampe | ali-insetto, boss-addome | corazza, kevlar, aliena, fantasma, verniciato | su misura | sì | — |
+| spettro | — | — | snello | testa-spettro | — | mani-artigli, boss-costole, boss-coda-ombra | osso, corazza, fantasma | su misura | sì | — |
+| maceria | — | — | massiccio | testa-colosso | corpo-blocchi | — | pietra | su misura | sì | — |
+| servo | — | — | snello | testa-servo | stivali-tuta, guanti, cintura-tattica, collo-alto | — | cuoio, tecnico, umida | su misura | sì | — |
+| ingranaggio | — | — | androide | testa-ingranaggio | corpo-macchina | — | oro | su misura | sì | — |

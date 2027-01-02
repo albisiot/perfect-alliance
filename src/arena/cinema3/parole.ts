@@ -571,7 +571,7 @@ function finish(t: Tailor, fixed: { scale?: number; idle?: string; hover?: numbe
   // Un paio di scarpe a chi ha i calzoni, e niente pelle in vista dove c'è una tuta.
   const nudeSkin = !t.dressed && !t.legs && !t.bare.has('corpo');
   if (nudeSkin && (t.scaly || t.matter !== 'pelle' || !t.human)) t.layers.unshift({ shape: 'muscoli', s: [0.026], color: shade(t.skin, 0.82), matter: t.matter === 'pelle' ? 'umida' : t.matter, relief: 0.8 });
-  if (nudeSkin && !t.has('veste-') && !t.has('arma-')) {
+  if (nudeSkin && !t.has('veste-') && !t.has('arma-') && t.forced.brache !== 0) {
     t.layers.push({ y: [0.62, 1.05], arm: [-1, 0], color: shade(t.skin, 0.4), matter: 'cuoio', relief: 1.4, edge: [0.006, shade(t.rim, 0.7)] });
     t.wear('veste-cintura', tone(shade(t.skin, 0.35), 'cuoio'));
   }

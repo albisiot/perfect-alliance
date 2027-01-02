@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import type { Link } from './build';
 import type { Rig } from './skeleton';
 
-type Node = { bone: THREE.Bone; rest: THREE.Quaternion; kind: string; length: number; tip: THREE.Vector3; before: THREE.Vector3; local: THREE.Vector3; depth: number; flip: number };
+type Node = { bone: THREE.Bone; rest: THREE.Quaternion; kind: string; length: number; tip: THREE.Vector3; before: THREE.Vector3; local: THREE.Vector3; depth: number; flip: number; seed: number };
 const UP = new THREE.Vector3(0, 1, 0);
 const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), D = new THREE.Vector3();
 const Q = new THREE.Quaternion(), R = new THREE.Quaternion(), M = new THREE.Matrix4();
@@ -14,7 +14,10 @@ const E = new THREE.Euler();
 /** Rigidezza (quanto torna al suo posto), freno, peso verso il basso, quanto lo muove il vento. */
 const KIND: Record<string, [stiff: number, drag: number, weight: number, wind: number]> = {
   mantello: [26, 3.2, 5.5, 1], capelli: [60, 5, 2.5, 0.6], coda: [48, 4, 1.5, 0.5], falda: [40, 4.5, 4, 0.5], sciarpa: [18, 2.6, 4, 1.3], molla: [55, 5, 2, 0.5],
+  collo: [70, 6, 0.3, 0.4], addome: [60, 6, 0.6, 0.2], nervo: [26, 3, 1.2, 1.1],
 };
+/** Parti vive, che si muovono piano anche da ferme: ampiezza e ritmo. */
+const ALIVE: Record<string, [much: number, pace: number]> = { collo: [0.07, 1.3], addome: [0.04, 1.1], nervo: [0.09, 1.7] };
 
 export class Springs {
   active = true;
@@ -31,7 +34,7 @@ export class Springs {
       const local = child ? child.at.clone().applyMatrix4(inv) : l.along ? new THREE.Vector3(0, 0.18, 0) : new THREE.Vector3(0, -0.18, 0);
       let depth = 0;
       for (let p: Link | undefined = l; (p = links.find((x) => x.name === p!.parent)); ) depth++;
-      return { bone, rest: bone.quaternion.clone(), kind: l.kind, length: local.length(), tip: new THREE.Vector3(), before: new THREE.Vector3(), local, depth, flip: /_r/.test(l.name) ? -1 : 1 };
+      return { bone, rest: bone.quaternion.clone(), kind: l.kind, length: local.length(), tip: new THREE.Vector3(), before: new THREE.Vector3(), local, depth, flip: /_r/.test(l.name) ? -1 : 1, seed: [...l.name].reduce((a, c) => a + c.charCodeAt(0), 0) * 1.7 - depth * 0.9 };
     }).sort((a, b) => a.depth - b.depth);
   }
 
@@ -57,6 +60,8 @@ export class Springs {
       if (n.kind === 'orbita') { bone.quaternion.copy(rest).multiply(Q.setFromEuler(E.set(0, t * 0.9, 0))); continue; }
       const parent = bone.parent!;
       bone.quaternion.copy(rest);
+      const live = ALIVE[n.kind];
+      if (live) { const [much, pace] = live, w = t * pace + n.seed; bone.quaternion.multiply(Q.setFromEuler(E.set(Math.sin(w) * much, 0, Math.cos(w * 0.8) * much))); }
       if (!this.active && !this.fresh) continue;
       parent.updateWorldMatrix(true, false);
       M.multiplyMatrices(parent.matrixWorld, D.set(1, 1, 1) && new THREE.Matrix4().compose(bone.position, bone.quaternion, D));

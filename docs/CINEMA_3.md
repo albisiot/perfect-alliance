@@ -66,6 +66,7 @@ Ogni personaggio è un corpo dipinto più un elenco di pezzi. I nomi dei file so
 | `natura.py` | `corpo-*`, `sparsi-*` | corpi che sostituiscono la pelle (massi, macchina, corteccia, cristalli, sciame, palla) e cose seminate sopra (piume, foglie, muschio, cristalli, spine, cavi…) |
 | `ornamenti.py` | `orna-*` | corna, antenne, tentacoli, pinne, creste, aureole, placche ossee: ciò che toglie l'aria umana a un volto umano |
 | `oggetti.py` | `mano-*`, `mani-*`, `ali-*`, `coda-*`, `orbita-*` | armi e attrezzi nel pugno, artigli e pugni speciali, ali, code, oggetti che girano intorno |
+| `boss.py` | `boss-*`, `testa-*`, `arma-*`, `coda-idra`, `corpo-nervi`, `orbita-occhi`, `orbita-pianeti` | i dieci superboss e le teste dei loro servi |
 
 Ogni pezzo segue la pelle che ha sotto: se la corporatura cambia, il vestito cambia con lei. Le parti coperte del corpo non si disegnano.
 
@@ -89,6 +90,27 @@ Altre parole, quando quelle sopra non bastano:
 - `+testa-…` prende il posto della testa umana, `+corpo-…` del corpo (tranne `corpo-palla`, che è un busto tondo sopra un corpo vestito, e `corpo-braccia`).
 - `occhio:iride,luce` per l'occhio destro diverso dall'altro; `ciglia:spessore,altezza,inclinazione` per le sopracciglia.
 - un disegno per intero, in JSON e senza spazi, dipinto sopra la tuta: `{"y":[1.25,1.5],"shape":"scollo","s":[1.3,0.9],"color":"e6f1fa","matter":"kevlar","relief":1.2,"edge":[0.004,"163763"]}`. I campi sono quelli di `Layer` in `paint.ts`: `y` e `arm` in metri, forma, trama, colore, materiale, rilievo in millimetri, bordo. Il collo finisce a 1,5: più in alto si dipinge il mento.
+
+### Nemici e boss
+
+Stanno in `scripts/personaggi/boss.py` (qui i nomi dei pezzi si scrivono con il prefisso: `npm run personaggi:genera -- boss.py testa-idra`). Le righe sono in fondo a `ritratti.ts`; grandezza, colore del bordo e posa restano quelli di `foe-looks.ts`, così il gioco non cambia.
+
+| Boss | Che cosa lo fa riconoscere | Il suo servo |
+| --- | --- | --- |
+| Tiranno | elmo a secchio con le corna, fornace nel petto, spallacci a cupola con le punte | automa: lo stesso elmo, senza corna |
+| Regina degli Incubi | un occhio solo, incoronato, e altri sette che le girano intorno | ombra: cappuccio vuoto con tre occhi |
+| Sovrano | teschio con corna enormi e criniera di fuoco, ali, pelle di roccia e lava | demone |
+| Idra | tre colli che si muovono da soli, pancia a scudi, coda grossa | rettile: un collo solo |
+| Eclissi | disco nero con la corona di raggi, pianeti in orbita, niente gambe | frammento di cristallo |
+| Matrona | testa da mantide, addome pieno di uova, quattro zampe in più, falci | larva |
+| Re Spettrale | corona altissima sul cappuccio vuoto, costole, falce, nebbia | spettro: teschio e coda di fumo |
+| Colosso | spalle di cemento con i tondini, testa liscia con una crepa accesa | maceria |
+| Mente Prima | cervello con un occhio solo su un fascio di nervi | servo: un cervello piccolo sopra una tuta |
+| Tessitore | quadrante d'orologio, clessidra nel petto, sei zampe da ragno | ingranaggio |
+
+Il mestiere di ogni nemico (tiratore, scudiere, guaritore…) si legge come prima dal segno di `badges.ts`, che non è cambiato. I capi (`automa+`, …) sono la stessa figura, più grande e con il bordo d'oro.
+
+`scelta:brache=0` toglie i calzoncini che si mettono da soli a chi è senza vestiti: serve alle creature.
 
 ## Character Lab
 

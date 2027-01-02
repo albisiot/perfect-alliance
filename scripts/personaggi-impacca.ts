@@ -116,6 +116,31 @@ function levels(index: Uint32Array, points: Float32Array, base: Uint32Array, ton
     for (let i = 0; i < list.length; i += 3) { const key = tone ? tone[list[i] * 4] : 0; (groups.get(key) ?? groups.set(key, []).get(key)!).push(list[i], list[i + 1], list[i + 2]); }
     return Uint32Array.from([...groups.values()].flatMap((g) => [...MeshoptSimplifier.simplifySloppy(Uint32Array.from(g), pos, 3, null, Math.max(24, Math.floor((target * g.length) / list.length / 3) * 3), 1)[0]]));
   };
+  const area = (list: Uint32Array) => {
+    let sum = 0;
+    for (let t = 0; t < list.length; t += 3) {
+      const [a, b, c] = [list[t] * 3, list[t + 1] * 3, list[t + 2] * 3];
+      const [ux, uy, uz, vx, vy, vz] = [pos[b] - pos[a], pos[b + 1] - pos[a + 1], pos[b + 2] - pos[a + 2], pos[c] - pos[a], pos[c + 1] - pos[a + 1], pos[c + 2] - pos[a + 2]];
+      sum += Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx);
+    }
+    return sum;
+  };
+  /** Da lontano ogni parte ha la sua quota di triangoli, secondo la superficie: così non sparisce un occhio o una sfera intera. */
+  const apart = (level: number, target: number) => {
+    const parts: Uint32Array[] = [];
+    let at = 0;
+    for (const [count, last, first = 0] of upTo ?? [[index.length / 3, 3] as [number, number]]) { if (last >= level && level >= first) parts.push(index.slice(at, at + count * 3)); at += count * 3; }
+    const room = level === 2 ? 2 : 1.3, sizes = parts.map((p) => area(p) ** 0.8), all = sizes.reduce((a, b) => a + b, 0);
+    return Uint32Array.from(parts.flatMap((p, i) => {
+      const quota = Math.max(24, Math.floor((target * sizes[i]) / all / 3) * 3);
+      if (quota >= p.length) return [...p];
+      const whole = MeshoptSimplifier.simplifyWithAttributes(p, pos, 3, attrs, width, weights, null, quota, 1)[0];
+      if (whole.length <= quota * room) return [...whole];
+      const tidy = MeshoptSimplifier.simplifyWithAttributes(p, pos, 3, attrs, width, weights, null, quota, 1, ['Prune'])[0];
+      if (tidy.length <= quota * room && area(tidy) > area(p) * 0.5) return [...tidy];
+      return [...coarse(p, quota)];
+    }));
+  };
   return targets.map((n, level) => {
     const target = Math.max(3, Math.floor(n) * 3);
     // Le parti minute si vedono solo fino a un certo livello.
@@ -127,6 +152,7 @@ function levels(index: Uint32Array, points: Float32Array, base: Uint32Array, ton
       if (keep.length && keep.length < index.length) list = Uint32Array.from(keep);
     }
     if (target >= list.length) return list;
+    if (level > 1) return apart(level, target);
     // Togliere i pezzetti staccati aiuta, ma a volte ne toglie troppi: allora si rifà senza.
     const tidy = MeshoptSimplifier.simplifyWithAttributes(list, pos, 3, attrs, width, weights, null, target, 1, ['Prune'])[0];
     const fine = tidy.length > target * 0.6 ? tidy : MeshoptSimplifier.simplifyWithAttributes(list, pos, 3, attrs, width, weights, null, target, 1)[0];
