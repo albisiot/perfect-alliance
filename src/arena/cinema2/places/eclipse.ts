@@ -602,3 +602,5 @@ function build({ w, map, mission, shared }: Site): Scenery {
 }
 
 export const place: PlaceKit = { textures: ['rattoppi', 'cemento', 'mandorlata', 'griglia', 'ferro', 'acciaio', 'lamiera', 'ondulata', 'ruggine', 'tavolato', 'asfalto'], build };
+/** Luce e cielo di tutti i giorni, per provarci sopra un personaggio (Character Lab). */
+export const daily = { mood: DUSK, sky: DUSK_SKY };

@@ -9,6 +9,7 @@ import { ROLES } from '../domain/types';
 import { useGame } from '../ui/context';
 import './arena.css';
 import './lab.css';
+import CharacterLab from './CharacterLab';
 import { gearUp, type Gear } from './cinema2/gear';
 import type { CastSlot } from './controls';
 import { disposeFigures, loadAssets, type Assets } from './figures';
@@ -27,7 +28,13 @@ const LIGHTS = { sun: 'Luce principale', ambient: 'Luce d’ambiente', exposure:
 const MB = (bytes: number) => `${Math.round(bytes / 1048576)} MB`;
 const count = (n: number) => n.toLocaleString('it-IT');
 
+/** Due sezioni: i luoghi, con una partita di prova, e i personaggi (Character Lab, D-110). */
 export default function GraphicsLab() {
+  const [people, setPeople] = useState(false);
+  return people ? <CharacterLab onPlaces={() => setPeople(false)} /> : <PlacesLab onPeople={() => setPeople(true)} />;
+}
+
+function PlacesLab({ onPeople }: { onPeople: () => void }) {
   const { data, dispatch } = useGame();
   const touch = useTouch();
   const host = useRef<HTMLDivElement>(null);
@@ -220,6 +227,14 @@ export default function GraphicsLab() {
           <details className="lab-panel" open={!touch}>
             <summary>Graphics Lab</summary>
             <div className="lab-body">
+              <div className="lab-row">
+                <button type="button" className="btn btn-small" aria-pressed="true">
+                  Luoghi
+                </button>
+                <button type="button" className="btn btn-small" aria-pressed="false" onClick={onPeople}>
+                  Personaggi
+                </button>
+              </div>
               <label>
                 <span>Luogo e missione</span>
                 <select value={mission} onChange={(e) => setMission(e.currentTarget.value as MissionId)}>

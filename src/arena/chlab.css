@@ -1,0 +1,226 @@
+/* Character Lab (D-110): elenco a sinistra, figure al centro, comandi a destra; su schermi stretti uno sotto l'altro. */
+.chlab {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr) 20rem;
+  background: #14151c;
+  user-select: text;
+}
+.chlab-who,
+.chlab-side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: calc(0.75rem + env(safe-area-inset-top)) 0.9rem calc(0.75rem + env(safe-area-inset-bottom));
+  background: rgb(11 6 32 / 0.9);
+}
+.chlab-side {
+  display: block;
+  max-height: none;
+  overflow-y: auto;
+}
+.chlab-side h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+.chlab-who input[type='search'],
+.chlab-who select {
+  width: 100%;
+}
+.chlab-filters {
+  margin: 0.5rem 0;
+}
+.chlab-filters summary,
+.chlab-editor summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding: 0.35rem 0;
+}
+.chlab-filters label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.chlab-list {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.chlab-list button {
+  display: block;
+  width: 100%;
+  min-height: 2rem;
+  padding: 0.3rem 0.4rem;
+  border: 0;
+  border-radius: 4px;
+  color: inherit;
+  background: none;
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+}
+.chlab-list button:hover {
+  background: rgb(255 255 255 / 0.08);
+}
+.chlab-list [aria-current='true'] {
+  color: var(--accent-2-ink);
+  background: var(--accent-2);
+}
+.chlab-dot {
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-right: 0.45rem;
+  border-radius: 50%;
+  background: #6c7284;
+}
+.chlab-dot.is-verificato {
+  background: #4fd08a;
+}
+.chlab-dot.is-da-rivedere {
+  background: #ffb04a;
+}
+.chlab-dot.is-su-misura {
+  background: #5ab4ff;
+}
+.chlab-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+}
+.is-compare .chlab-stage {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+}
+.chlab-view {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.chlab-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+.chlab-view .lab-tag {
+  z-index: 1;
+  pointer-events: none;
+}
+.chlab-portrait {
+  display: grid;
+  place-content: center;
+  margin: 0;
+  position: relative;
+  min-height: 0;
+}
+.chlab-portrait img {
+  display: block;
+  width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.chlab-portrait figcaption {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  padding: 0.3rem 0.7rem;
+  background: rgb(11 6 32 / 0.8);
+  border-radius: 999px;
+  font-weight: 700;
+}
+.chlab-status {
+  position: absolute;
+  inset: auto 0 4rem;
+  margin: 0 auto;
+  width: fit-content;
+  max-width: 90%;
+  padding: 0.5rem 1rem;
+  background: rgb(11 6 32 / 0.85);
+  border-radius: 999px;
+}
+.chlab-views {
+  position: absolute;
+  inset: auto 0 calc(0.75rem + env(safe-area-inset-bottom));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+  pointer-events: none;
+}
+.chlab-views .btn {
+  pointer-events: auto;
+}
+.chlab .btn[aria-pressed='true'],
+.chlab .btn[aria-pressed='true']:is(:hover, :focus-visible) {
+  color: var(--accent-2-ink);
+  background: var(--accent-2);
+  border-color: var(--accent-2);
+}
+.chlab-row dd {
+  overflow-wrap: anywhere;
+}
+.chlab-file {
+  display: inline-flex !important;
+  margin: 0 !important;
+}
+.chlab-file input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.chlab-color {
+  display: flex !important;
+  align-items: center;
+  gap: 0.5rem;
+}
+.chlab-color input {
+  flex: none;
+  width: 2.4rem;
+  height: 1.9rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  background: none;
+}
+.chlab-piece {
+  padding-left: 0.6rem;
+  border-left: 2px solid var(--border);
+}
+.chlab-tone {
+  display: grid;
+  grid-template-columns: 1fr 7rem;
+  align-items: center;
+  gap: 0.2rem 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.chlab-tone .chlab-color {
+  margin: 0;
+}
+.chlab-tone input[type='range'] {
+  grid-column: 1 / -1;
+}
+@media (max-width: 62rem) {
+  .chlab {
+    display: block;
+    overflow-y: auto;
+  }
+  .chlab-stage {
+    height: 62dvh;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #14151c;
+  }
+  .chlab-list {
+    max-height: 30dvh;
+  }
+}

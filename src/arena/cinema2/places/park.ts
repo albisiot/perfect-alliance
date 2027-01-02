@@ -786,3 +786,5 @@ function deckFar(w: Workshop, r: number, y: number) {
 }
 
 export const place: PlaceKit = { textures: ['tavolato', 'lastre', 'assi', 'telo', 'intonaco', 'ferro', 'acciaio', 'corteccia', 'roccia', 'ruggine', 'ghiaccio'], build };
+/** Luce e cielo di tutti i giorni, per provarci sopra un personaggio (Character Lab). */
+export const daily = { mood: DUSK, sky: DUSK_SKY };

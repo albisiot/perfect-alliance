@@ -19,7 +19,8 @@
     "balance": "tsx scripts/balance.ts",
     "arena:assets": "tsx scripts/arena-assets.ts",
     "personaggi:genera": "tsx scripts/personaggi-genera.ts",
-    "personaggi:impacca": "tsx scripts/personaggi-impacca.ts"
+    "personaggi:impacca": "tsx scripts/personaggi-impacca.ts",
+    "personaggi:registro": "tsx scripts/personaggi-registro.ts"
   },
   "dependencies": {
     "@fontsource/exo-2": "^5.3.1",

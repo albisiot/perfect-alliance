@@ -38,6 +38,7 @@ const FRAGMENT_HEAD = /* glsl */ `
   uniform vec3 uHit, uRim;
   uniform float uHitAmount, uPower;
   float skinK, clothK, hairK, aoK, glowK;
+  bool back3;
   const float FORCE[${WEAVES.length}] = ${FORCE};
   const float TILE[${WEAVES.length}] = ${TILE};`;
 
@@ -59,8 +60,10 @@ const READ = /* glsl */ `
   vec2 fine = (w.xy * 2. - 1.) * FORCE[int(weave)];
   skinK = abs(weave - 1.) < .5 ? 1. : 0.; hairK = abs(weave - 12.) < .5 ? 1. : 0.;
   clothK = weave > 1.5 && weave < 3.5 || weave > 4.5 && weave < 5.5 || weave > 17.5 && weave < 18.5 ? 1. : 0.;
-  // Il rovescio di gonne e mantelli è la fodera: più scura.
-  if (!gl_FrontFacing) { paint *= .5; aoK *= .75; glowK *= .5; }
+  // Il rovescio di gonne e mantelli è la fodera: più scura. Da lontano qualche triangolo semplificato risulta girato:
+  // è rovescio solo se lo dice anche la direzione salvata nei punti.
+  back3 = !gl_FrontFacing && dot(vNormal, vViewPosition) < 0.;
+  if (back3) { paint *= .5; aoK *= .75; glowK *= .5; }
   // Nei capelli i fili si vedono anche nel colore.
   paint *= mix(1., .5 + .8 * w.z, hairK * .85);
   // Da lontano la trama si impasta: quello che perde in rilievo diventa ruvidità.
@@ -111,11 +114,12 @@ export function bodyMaterial3(uniforms: BodyUniforms, maps: Maps, sheen: THREE.T
       .replace('#include <map_fragment>', READ)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = roughK;')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metalK;')
+      .replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ?', '!back3 ?'))
       .replace('#include <normal_fragment_maps>', NORMAL)
       .replace('#include <lights_physical_pars_fragment>', LIGHTS)
       .replace('#include <emissivemap_fragment>', /* glsl */ `#include <emissivemap_fragment>
         float side3 = 1. - saturate(dot(normal, normalize(vViewPosition)));
-        totalEmissiveRadiance += paint * glowK * uPower + uRim * (side3 * side3 * side3) * .32 * aoK;`)
+        totalEmissiveRadiance += paint * glowK * uPower + uRim * (side3 * side3 * side3) * mix(.26, .05, hairK) * aoK;`)
       // Il cielo dà solo riflessi: la luce diffusa la fanno già le lampade della scena.
       .replace('#include <lights_fragment_maps>', 'radiance += getIBLRadiance(geometryViewDir, geometryNormal, material.roughness) * aoK;')
       .replace('#include <opaque_fragment>', /* glsl */ `

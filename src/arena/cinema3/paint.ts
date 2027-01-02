@@ -183,7 +183,7 @@ const SKIN = /* glsl */ `
     beard = max(beard * smoothstep(1.652, 1.636, p.y - .026 * smoothstep(.028, .056, ax)), smoothstep(.0055, .002, abs(p.y - 1.632 + ax * .18)) * smoothstep(.03, .022, ax) * front);
     float grain = smoothstep(.62, .2, cells(p * 820.).x) * (.5 + .5 * vn(p * 300.));
     c = mix(c, uStubble, clamp(beard * uFaceB.w * (.42 + .5 * grain) * (.75 + .5 * vn(p * 60.)), 0., 1.));
-    float crown = smoothstep(-.002, .01, hairline(p)) * head; c = mix(c, uScalp, crown * min(1., uFaceC.x * (.72 + .28 * grain))); h += crown * uFaceC.x * grain * .25; rough = mix(rough, .7, crown * uFaceC.x * .7);
+    float crown = smoothstep(-.002, .01, hairline(p)) * head; c = mix(c, uScalp, crown * min(1., uFaceC.x * (.86 + .28 * grain))); h += crown * uFaceC.x * grain * .25; rough = mix(rough, .7, crown * uFaceC.x * .7);
     return c;
   }
 
@@ -305,7 +305,9 @@ const LAYER = /* glsl */ `
     vec3 p = vP, n = normalize(vN);
     vec4 a = uLayer[0], q = uLayer[3], col = uLayer[4], su = uLayer[5], ed = uLayer[6];
     float fs = mod(floor(a.z), 10.) - 1., side = floor(a.z / 10.) - 1.;
-    float d = zone(int(a.x), p, n, vC, uLayer[1], uLayer[2]);
+    // Sulle gambe la distanza dal braccio non conta: lì vicino a zero lascerebbe macchie.
+    vec3 field = p.y < .93 && vC.z < .5 ? vec3(min(vC.x, -.1), vC.yz) : vC;
+    float d = zone(int(a.x), p, n, field, uLayer[1], uLayer[2]);
     if (fs != 0.) d = min(d, n.z * fs * .05);
     if (side != 0.) d = min(d, p.x * side);
     // Distanza vera lungo la superficie: sulle spalle, quasi piatte, un bordo in quota si allargherebbe.

@@ -68,3 +68,37 @@ Ogni personaggio è un corpo dipinto più un elenco di pezzi. I nomi dei file so
 | `oggetti.py` | `mano-*`, `mani-*`, `ali-*`, `coda-*`, `orbita-*` | armi e attrezzi nel pugno, artigli e pugni speciali, ali, code, oggetti che girano intorno |
 
 Ogni pezzo segue la pelle che ha sotto: se la corporatura cambia, il vestito cambia con lei. Le parti coperte del corpo non si disegnano.
+
+### L'aspetto di ogni personaggio
+
+Si cerca in quest'ordine (`specOf` in `scheda.ts`):
+
+1. una prova salvata dall'editor su quel dispositivo (solo nel Character Lab);
+2. un file `src/arena/cinema3/schede/<id>.json`, esportato dall'editor;
+3. la riga di parole di `looks.ts`, la stessa di Cinema 2.0, letta dal «sarto» (`parole.ts`) e corretta dalla riga scritta guardando il ritratto in `ritratti.ts`.
+
+Il risultato è una scheda (`spec.ts`): corpo, viso, disegni sulla pelle, elenco di pezzi con colori e materiali. Dipende solo dall'ID, quindi è uguale in ogni partita. Non contiene né tocca statistiche o poteri.
+
+Parole di `ritratti.ts`, separate da spazi: `corpo:muscoloso`, `volto:duro`, `eta:.6`, `origine:africa`, `pelle:c98f6c`, `capelli:corti,543`, `barba:corta,543`, `ombra:.4` (barba di un giorno), `forma:spalle=.3,pancia=.4`, `umore:sorriso=.5`, `occhi:iride,luce,tipo`, `efelidi:.6`, `labbra:a33,.5`, `trucco:.6,546`, `+pezzo:colore/materiale/luce,…` per aggiungere o rifare un pezzo, `-pezzo` per toglierlo, `~disegno:colore` per cicatrici, circuiti e rune.
+
+## Character Lab
+
+Con `?dev`: home → **Graphics Lab** → **Personaggi**. Fuori dalle partite, non tocca salvataggi né progressi.
+
+- **Elenco**: ricerca per nome; filtri per ruolo, identità (eroi, eroi con più versioni, nemici, boss), variante, corporatura, stato. Il pallino dice lo stato: verde verificato, giallo da rivedere, azzurro su misura, grigio automatico.
+- **Confronto**: ritratto, modello di Cinema 2.0, modello di Cinema 3.0, con la stessa luce e la stessa animazione.
+- **Camera**: si trascina per girare, con Maiusc o il tasto destro per salire e scendere, rotella o due dita per lo zoom; viste pronte di fronte, tre quarti, lato, spalle, volto, come in gioco.
+- **Luce e materiali**: studio o uno dei sei luoghi; sfondo; materiali finali o una sola componente; reticolo; scheletro; livello di dettaglio.
+- **Animazione**: tutte quelle del gioco, velocità, pausa, volo per chi vola, espressioni.
+- **Misure**: triangoli, vertici, ossa, materiali, chiamate di disegno, peso dei file, memoria, tempo di montaggio, fotogrammi al secondo.
+- **Salva immagine** ed **Esporta GLB** (modello con scheletro e mappe, per Blender o altri programmi).
+
+### Editor
+
+**Modifica aspetto** apre corpo, volto, capelli e barba, costume e accessori, tuta e disegni, luce. `Ctrl+Z` annulla, `Ctrl+Maiusc+Z` ripristina. **Salva su questo dispositivo** tiene la prova nel browser; **Torna all'originale** la scarta.
+
+Per portare una modifica nel gioco: **Esporta JSON**, mettere il file in `src/arena/cinema3/schede/` con il nome `<id>.json`, lanciare `npx vitest run tests/arena-cinema3.test.ts` e `npm run personaggi:registro`.
+
+### Registro
+
+`npm run personaggi:registro` scrive [CINEMA_3_REGISTRO.md](CINEMA_3_REGISTRO.md): corpo, volto, costume, accessori, materiali, stato e problemi di ogni personaggio. Chi è stato controllato davvero si segna in `registro.ts`.

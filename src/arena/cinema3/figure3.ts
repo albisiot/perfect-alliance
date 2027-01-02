@@ -15,6 +15,8 @@ export class Figure3 {
   readonly group = new THREE.Group();
   readonly mesh: THREE.SkinnedMesh;
   readonly glass?: THREE.SkinnedMesh;
+  /** Copie trasparenti di fianco, per chi si sdoppia: stesso scheletro, pochi triangoli. */
+  private readonly echoes: THREE.SkinnedMesh[] = [];
   readonly mixer: THREE.AnimationMixer;
   readonly rig: Rig;
   private readonly untwist: Untwist;
@@ -48,6 +50,12 @@ export class Figure3 {
     this.mesh = new THREE.SkinnedMesh(model.lods[1], bodyMaterial3(this.uniforms, this.maps, null));
     const parts = [this.mesh];
     if (model.glass.length) { this.glass = new THREE.SkinnedMesh(model.glass[1], bodyMaterial3(this.uniforms, this.maps, null, undefined, true)); this.glass.renderOrder = 1; parts.push(this.glass); }
+    if (spec.echo) for (const side of spec.echo.two ? [1, -1] : [1]) {
+      const copy = new THREE.SkinnedMesh(model.lods[3], echoMaterial(spec.echo.color, side));
+      copy.renderOrder = 2;
+      this.echoes.push(copy);
+      parts.push(copy);
+    }
     for (const m of parts) {
       m.bind(this.rig.skeleton, new THREE.Matrix4());
       m.frustumCulled = false;
@@ -109,7 +117,7 @@ export class Figure3 {
       m.opacity = opacity;
       m.needsUpdate = true;
     }
-    if (this.glass) this.glass.visible = !hidden;
+    for (const m of [this.glass, ...this.echoes]) if (m) m.visible = !hidden;
     this.mesh.castShadow = !!this.sheen && opacity === 1 && !veil;
     if (rim === undefined) this.uniforms.uRim.value.copy(this.rim);
     else this.uniforms.uRim.value.set(rim).multiplyScalar(2.6);
@@ -183,8 +191,27 @@ export class Figure3 {
 
   dispose() {
     this.mixer.stopAllAction();
-    for (const m of [this.mesh, this.glass]) (m?.material as THREE.Material | undefined)?.dispose();
+    for (const m of [this.mesh, this.glass, ...this.echoes]) (m?.material as THREE.Material | undefined)?.dispose();
     this.rig.skeleton.dispose();
     this.group.removeFromParent();
   }
+}
+
+/** Una copia spostata di lato e un poco indietro, che si accende sui bordi. */
+function echoMaterial(color: number, side: number): THREE.Material {
+  const m = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.34, depthWrite: false });
+  m.onBeforeCompile = (shader) => {
+    shader.uniforms.uAside = { value: new THREE.Vector3(side * 0.34, 0, -0.24) };
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nuniform vec3 uAside;\nvarying float vEdge;')
+      .replace('#include <skinning_vertex>', `#include <skinning_vertex>
+  transformed += uAside;
+  vec3 echoN = normalize(normalMatrix * mat3(bindMatrixInverse) * mat3(boneMatX * skinWeight.x + boneMatY * skinWeight.y + boneMatZ * skinWeight.z + boneMatW * skinWeight.w) * mat3(bindMatrix) * normal);
+  vEdge = 1. - abs(dot(echoN, normalize(-(modelViewMatrix * vec4(transformed, 1.)).xyz)));`);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying float vEdge;')
+      .replace('#include <opaque_fragment>', 'diffuseColor.a *= .25 + vEdge * vEdge * 1.6;\n#include <opaque_fragment>');
+  };
+  m.customProgramCacheKey = () => 'eco3';
+  return m;
 }

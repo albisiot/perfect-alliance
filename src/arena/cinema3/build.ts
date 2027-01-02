@@ -40,6 +40,11 @@ export const MOODS: Record<string, Record<string, number>> = {
   sorriso: { sorriso: 0.9, occhiStretti: 0.15 },
   sorpresa: { cigliaSu: 1, occhiSpalancati: 0.9, boccaAperta: 0.5 },
 };
+/** Libera memoria e scheda grafica: il modello non si può più usare. */
+export function disposeModel(m: Model) {
+  for (const g of [...m.lods, ...m.glass]) g.dispose();
+  m.maps.dispose();
+}
 const PLAIN: Tone = { color: 0x888888, matter: 'plastica' };
 const byte = (x: number) => Math.round(Math.min(1, Math.max(0, x)) * 255);
 
@@ -87,12 +92,14 @@ export function build(lib: Library, spec: Spec, { page = 1024, moods = ['occhiCh
     const list = piece.parts.copre?.attrs._I?.data;
     if (list) for (const i of list) covered[i] = 1;
   }
+  // Ogni indumento nasconde anche ciò che ha sotto: la camicia sotto la giacca non si disegna.
+  const under = pieces.map(({ use, piece }) => hiddenBy(lib, use, pieces, piece));
   bodyPart(lib, pile, body, spec, covered, untwist);
   if (!spec.bare.includes('testa')) eyesPart(lib, pile, body, spec, names);
   const flat = Math.max(0, ...pieces.map(({ piece }) => (piece.extras.schiaccia as number | undefined) ?? 0));
   // Un elmo chiuso toglie i capelli.
   const bald = pieces.some(({ piece }) => piece.extras.calvo);
-  for (const { use, piece } of pieces) if (!bald || !use.piece.startsWith('capelli')) addPiece(lib, pile, body, use, piece, names, untwist, flat);
+  pieces.forEach(({ use, piece }, i) => { if (!bald || !use.piece.startsWith('capelli')) addPiece(lib, pile, body, use, piece, names, untwist, flat, under[i]); });
 
   // Tutto in una superficie.
   const n = pile.count;
@@ -215,6 +222,14 @@ function bodyPart(lib: Library, pile: Pile, body: Body, spec: Spec, covered: Uin
     gone[i] = low || covered[i] || bare.has('corpo') && i < L.skin && y < 1.545 && !(bare.has('mani') ? false : onArm && arm > 0.5)
       || bare.has('testa') && (y > 1.522 && !onArm || i >= L.skin) || bare.has('mani') && onArm && arm > 0.53 || bare.has('piedi') && y < 0.1 || bare.has('gambe') && y < 0.9 && !onArm ? 1 : 0;
   }
+  // Ciò che sta sotto i vestiti rientra un poco: da lontano, con meno triangoli, la pelle bucherebbe la stoffa.
+  const sink = L.spread(covered, 3);
+  for (let v = 0; v < n; v++) {
+    const a = L.base[v];
+    if (!sink[a] || a >= L.skin) continue;
+    const d = sink[a] * (f[a * 4 + 2] > 0.5 ? 0.009 : 0.016) * body.scale;
+    for (let k = 0; k < 3; k++) pos[v * 3 + k] -= nor[v * 3 + k] * d;
+  }
   const lods = L.lods.map((list, l) => {
     const out: number[] = [];
     for (let t = 0; t < list.length; t += 3) {
@@ -273,9 +288,37 @@ function eyesPart(lib: Library, pile: Pile, body: Body, spec: Spec, names: strin
   void spec;
 }
 
+/** Strati del costume, da quello a contatto con la pelle a quello più esterno; chi non c'è non copre e non è coperto. */
+const ORDER: [RegExp, number][] = [
+  [/^veste-(camicia|maglietta|calzoni|calzoncini)/, 1], [/^veste-(panciotto|maglione|scarpe|anfibi|stivali|guanti)/, 2], [/^veste-(felpa|giacca|salopette|abito)/, 3], [/^veste-(tunica|cappotto)/, 4],
+  [/^arma-(corazza|addome|schinieri|bracciali|cosciali|spallacci)/, 5], [/^veste-(mantellina|cappuccio$)/, 6],
+];
+export const layerOf = (piece: string): number => ORDER.find(([re]) => re.test(piece))?.[1] ?? 0;
+/** Punti della pelle coperti dagli indumenti che stanno sopra a questo. */
+function hiddenBy(lib: Library, use: Use, all: { use: Use; piece: Piece }[], piece: Piece): Uint8Array | null {
+  const mine = layerOf(use.piece);
+  if (!mine || !piece.parts.punti.attrs._LEGA) return null;
+  let out: Uint8Array | null = null;
+  for (const o of all) {
+    const list = o.piece.parts.copre?.attrs._I?.data;
+    if (!list || layerOf(o.use.piece) <= mine) continue;
+    out ??= new Uint8Array(lib.body.count);
+    // Sotto le falde di un cappotto i calzoni si vedono quando si muove.
+    const skirt = /^veste-(tunica|cappotto|abito|mantellina)/.test(o.use.piece);
+    for (const i of list) if (!skirt || lib.body.neutral[i * 3 + 1] > 1.0) out[i] = 1;
+  }
+  return out;
+}
+function visible(list: Uint32Array, base: ArrayLike<number>, tie: ArrayLike<number>, hidden: Uint8Array): Uint32Array {
+  const off = (v: number) => { const a = base[v] * 3; return hidden[tie[a]] && hidden[tie[a + 1]] && hidden[tie[a + 2]]; };
+  const out: number[] = [];
+  for (let t = 0; t < list.length; t += 3) if (!(off(list[t]) && off(list[t + 1]) && off(list[t + 2]))) out.push(list[t], list[t + 1], list[t + 2]);
+  return Uint32Array.from(out);
+}
+
 // --- Pezzi ----------------------------------------------------------------------------------------------------------------
 
-function addPiece(lib: Library, pile: Pile, body: Body, use: Use, piece: Piece, names: string[], untwist: Twister, flat: number) {
+function addPiece(lib: Library, pile: Pile, body: Body, use: Use, piece: Piece, names: string[], untwist: Twister, flat: number, hidden: Uint8Array | null) {
   const L = lib.body;
   const { punti, pelle } = piece.parts;
   const src = punti.attrs.POSITION.data as Float32Array;
@@ -326,6 +369,11 @@ function addPiece(lib: Library, pile: Pile, body: Body, use: Use, piece: Piece, 
   const base = pelle.attrs._BASE.data, tone = pelle.attrs._TONO.data, uv0 = pelle.attrs.TEXCOORD_0?.data;
   const tri = Uint32Array.from(pelle.lods[0], (i) => base[i]);
   const N = normalsOf(P, tri);
+  // Ogni livello di dettaglio è semplificato per conto suo e usa anche punti che gli altri non toccano.
+  for (const lod of pelle.lods.slice(1)) {
+    const own = normalsOf(P, lod.map((v) => base[v]));
+    for (let i = 0; i < N.length; i += 3) if (!N[i] && !N[i + 1] && !N[i + 2]) { N[i] = own[i]; N[i + 1] = own[i + 1]; N[i + 2] = own[i + 2]; }
+  }
   const n = pelle.attrs._BASE.count;
   const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2), tint = new Uint8Array(n * 4), surf = new Uint8Array(n * 4), si = new Uint8Array(n * 4), sw = new Uint8Array(n * 4);
   const inks = SLOTS.map((s) => ink(use.tones[s] ?? use.tones.a ?? PLAIN));
@@ -347,7 +395,7 @@ function addPiece(lib: Library, pile: Pile, body: Body, use: Use, piece: Piece, 
     surf[v * 4] = byte(t.rough); surf[v * 4 + 1] = byte(t.metal); surf[v * 4 + 2] = t.weave; surf[v * 4 + 3] = see ? byte(t.solid) : tone[v * 4 + 1];
     if (uv0) { uv[v * 2] = (uv0[v * 2] as number) * t.tile; uv[v * 2 + 1] = (uv0[v * 2 + 1] as number) * t.tile; }
   }
-  pile.add({ pos, nor, uv, tint, surf, si, sw, glass: clear ? glass : null, lods: pelle.lods });
+  pile.add({ pos, nor, uv, tint, surf, si, sw, glass: clear ? glass : null, lods: hidden && tie ? pelle.lods.map((l) => visible(l, base, tie, hidden)) : pelle.lods });
 }
 
 /** Quanto la testa di questo corpo è più grande o più piccola di quella neutra. */

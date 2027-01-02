@@ -464,3 +464,5 @@ function build({ w, map, shared }: Site): Scenery {
 }
 
 export const place: PlaceKit = { textures: ['rattoppi', 'neve', 'cemento', 'acciaio', 'ferro', 'ghiaccio', 'lamiera', 'ondulata', 'mandorlata', 'roccia', 'muschio', 'asfalto', 'assi', 'telo', 'intonaco'], coat: { color: 0xe6eff9, from: 0.5, to: 0.86, rough: 0.5, much: 0.94 }, build };
+/** Luce e cielo di tutti i giorni, per provarci sopra un personaggio (Character Lab). */
+export const daily = { mood: STORM, sky: STORM_SKY };

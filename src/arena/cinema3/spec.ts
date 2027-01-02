@@ -1,5 +1,6 @@
 /** Scheda estetica di un personaggio di Cinema 3.0 (D-110): solo aspetto, mai statistiche. */
 import type { BodyParams } from './body';
+import type { Recipe } from './ricetta';
 import type { MatterName } from './matter';
 import type { Paint } from './paint';
 
@@ -19,6 +20,8 @@ export type Use = {
 export type Spec = {
   id: string;
   body: BodyParams;
+  /** Da quale corpo e quale volto è nato `body`: serve all'editor e al registro. */
+  recipe?: Recipe;
   paint: Paint;
   uses: Use[];
   /** Espressione di base, per nome di bersaglio. */
@@ -32,6 +35,8 @@ export type Spec = {
   hover?: number;
   lashes: number;
   teeth: number;
+  /** Una o due copie di luce accanto al corpo: chi si sdoppia, chi ha un'ombra che lo segue. */
+  echo?: { color: number; two: boolean };
   /** Ossa allargate o ristrette dopo la posa (spalle dei giganti…). */
   bones?: Record<string, number>;
 };

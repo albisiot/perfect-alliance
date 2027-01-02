@@ -394,3 +394,5 @@ function build({ w, map, shared }: Site): Scenery {
 const pebbles = [0, 1, 2].map((i) => boulder(5 + i, { detail: 2, rough: 0.4, layers: 0.05 }));
 
 export const place: PlaceKit = { textures: ['lava-fredda', 'basalto', 'terra', 'intonaco', 'cemento', 'ondulata', 'ferro', 'acciaio', 'assi', 'corteccia', 'lamiera', 'roccia'], coat: { color: 0x54484a, from: 0.72, to: 1.02, rough: 0.5, much: 0.55 }, build };
+/** Luce e cielo di tutti i giorni, per provarci sopra un personaggio (Character Lab). */
+export const daily = { mood: DAY, sky: DAY_SKY };

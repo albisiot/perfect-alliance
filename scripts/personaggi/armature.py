@@ -189,6 +189,16 @@ def occhiali():
     for s in (1, -1): o = V(s * .0325, 1.685, z - .004); n = unit(V(s * .16, 0, 1)); c.volume('a', toro(o, .0215, .0019, asse=n), o - .03, o + .03, .0022, fino=2); c.volume('b', interseca(sfera(o - n * .05, .0535), cilindro(o - n * .01, o + n * .01, .0205, .0205, .001), k=.001), o - .03, o + .03, .003, fino=2); c.volume('a', tubo(curva([o + V(s * .020, .004, -.003), (s * .068, 1.69, .14), (s * .080, 1.688, .06), (s * .079, 1.678, .02)], 6), .0019), (-.1, 1.66, .0), (.1, 1.71, .18), .0028, fino=2)
     c.volume('a', tubo(curva([(.013, 1.688, z), (0, 1.692, z + .004), (-.013, 1.688, z)], 5), .0019), (-.02, 1.68, z - .01), (.02, 1.70, z + .012), .0022, fino=2); return c
 @pezzo
+def occhiali_quadri():
+    """Montatura rettangolare con lenti."""
+    c = testa('volto-occhiali-quadri'); z = .166
+    for s in (1, -1):
+        o = V(s * .0335, 1.684, z - .004); n = unit(V(s * .16, 0, 1)); u = unit(np.cross(V(0, 1, 0), n)); w = np.cross(n, u); a = np.linspace(0, 2 * math.pi, 33)[:-1]; sup = lambda x, e: np.sign(x) * np.abs(x) ** e
+        C = o + (sup(np.cos(a), .42) * .0245)[:, None] * u + (sup(np.sin(a), .42) * .0165 + .0015 * np.cos(a) * s)[:, None] * w; c.volume('a', tubo(C, .0021, chiuso=True), o - .035, o + .035, .0022, fino=2)
+        R = np.stack([u, w, n], 1); b = scatola((0, 0, 0), (.0238, .0158, .0011), .006); c.volume('b', lambda p, o=o, R=R, b=b: b((p - o) @ R), o - .032, o + .032, .003, fino=2)
+        c.volume('a', tubo(curva([o + V(s * .0235, .008, -.004), (s * .069, 1.692, .14), (s * .080, 1.690, .06), (s * .079, 1.679, .02)], 6), .0022), (-.1, 1.66, .0), (.1, 1.71, .18), .0028, fino=2)
+    c.volume('a', tubo(curva([(.011, 1.689, z), (0, 1.693, z + .004), (-.011, 1.689, z)], 5), .002), (-.02, 1.68, z - .01), (.02, 1.70, z + .012), .0022, fino=2); return c
+@pezzo
 def visore():
     """Visore avvolgente acceso."""
     c = testa('volto-visore'); g = ellisse((0, 1.69, .045), (.090, .085, .118)); c.volume('a', interseca(guscio(gonfia(g, .004), .006), lambda p: np.abs(p[..., 1] - 1.686) - .026 + .10 * np.maximum(.06 - p[..., 2], 0) * .3, lambda p: -.015 - p[..., 2], k=.005), (-.12, 1.64, -.03), (.12, 1.73, .19), .005); c.volume('luce', interseca(guscio(gonfia(g, .008), .004), lambda p: np.abs(p[..., 1] - 1.686) - .0145, lambda p: .075 - p[..., 2], k=.003), (-.12, 1.66, .05), (.12, 1.71, .19), .0042); return c

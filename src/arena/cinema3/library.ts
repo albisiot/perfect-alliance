@@ -24,10 +24,17 @@ export class Library {
   static async open(renderer: THREE.WebGLRenderer): Promise<Library> {
     const [file, weave] = await Promise.all([fetchPiece('corpo'), loadWeaves()]);
     const lib = new Library(renderer, new BodyLibrary(file), weave.texture);
+    lib.bodyBytes = file.bytes;
     lib.bytes = file.bytes + weave.bytes;
     await lib.painter.ready();
     return lib;
   }
+
+  /** Peso del file di un pezzo già scaricato. */
+  sizeOf(name: string): number {
+    return name === 'corpo' ? this.bodyBytes : (this.pieces.get(name)?.bytes ?? 0);
+  }
+  private bodyBytes = 0;
 
   get(name: string): Piece | undefined {
     return this.pieces.get(name);

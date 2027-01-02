@@ -500,3 +500,5 @@ export const place: PlaceKit = {
   coat: { color: 0x3f5c24, from: 0.62, to: 0.92, rough: 0.9, much: 0.85 },
   build,
 };
+/** Luce e cielo di tutti i giorni, per provarci sopra un personaggio (Character Lab). */
+export const daily = { mood: DAY, sky: DAY_SKY };

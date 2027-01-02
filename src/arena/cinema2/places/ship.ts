@@ -699,3 +699,5 @@ function build({ w, map, mission, shared }: Site): Scenery {
 const within = (f: Box, e: Edge, gap: number) => abs(e.x - f.x) < f.w / 2 + gap && abs(e.z - f.z) < f.d / 2 + gap;
 
 export const place: PlaceKit = { textures: ['pannelli', 'griglia', 'acciaio', 'ferro', 'lamiera', 'ondulata', 'terra', 'corteccia', 'basalto'], build };
+/** Luce e cielo di tutti i giorni, per provarci sopra un personaggio (Character Lab). */
+export const daily = { mood: ORBIT, sky: ORBIT_SKY };

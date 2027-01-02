@@ -34,7 +34,9 @@ def busto(pz, colore='a', giu=.93, polso=.505, collo=1.522, largo=.012, apre=Non
     p.sposta(d); largheggia(p, margine=largo + ampio * .5); p.liscia(5, .4); p.almeno(.0065); grinze(p, pieghe * 1.5, seme)
     for h in bande: p.colora(h[0], h[1], h[2] if len(h) > 2 else .003)
     p.orlo(bordo, risvolto).metti(pz, colore)
-    if copre: pz.copri(f if apre is None else meno(f, np.where((Z > .0) & (sul < .5), apre(X, Y), .1)), .028)
+    if copre:
+        # Sulla spalla il collo del vestito non c'entra: senza questo resterebbe scoperta la sua cima.
+        f = meno(np.where(np.abs(X) > .095, .1, scollo(collo)), manica(polso), orlo(giu)); pz.copri(f if apre is None else meno(f, np.where((Z > .0) & (sul < .5), apre(X, Y), .1)), .028)
     return p
 polsi = lambda da=.47, colore='c', sp=.003: (lambda p: np.where(p.c['sul'] > .5, p.c['brac'] - da, -.1), colore, sp)
 fondo = lambda y=.985, colore='c', sp=.003: (lambda p: np.where(p.c['sul'] > .4, -.1, y - p.base[:, 1]), colore, sp)

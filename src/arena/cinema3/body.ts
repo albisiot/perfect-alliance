@@ -182,6 +182,16 @@ export class BodyLibrary {
     return normalsOf(points, this.triangles);
   }
 
+  /** Allarga una zona ai punti vicini, sempre più debole: 1 dentro, poi due terzi, un terzo, niente. */
+  spread(inside: Uint8Array, rings: number): Float32Array {
+    const w = Float32Array.from(inside, (x) => (x ? 1 : 0));
+    for (let r = 1; r < rings; r++) {
+      const now = w.slice();
+      for (let i = 0; i < this.count; i++) if (!now[i]) for (let k = this.start[i]; k < this.start[i + 1]; k++) if (now[this.near[k]]) { w[i] = 1 - r / rings; break; }
+    }
+    return w;
+  }
+
   private smooth(x: Float32Array, rounds: number): Float32Array {
     let [a, b] = [x.slice(), new Float32Array(x.length)];
     for (let r = 0; r < rounds; r++) {

@@ -10,8 +10,9 @@ Documento per riprendere il lavoro da qualunque punto. Branch `cinematic-charact
 | D. Volti, capelli | fatta: 22 volti, 44 acconciature, 11 barbe; guardati uno per uno in fotografia |
 | E. Costumi e accessori | fatta: 45 indumenti (`vestiti.py`), armature, cappelli e maschere (`armature.py`), 45 teste non umane (`teste.py`), corpi di pietra, metallo, legno e rivestimenti (`natura.py`), ornamenti di testa (`ornamenti.py`), armi, ali, code e oggetti orbitanti (`oggetti.py`) |
 | F. Materiali | fatta: 45 materiali in `matter.ts` su 20 trame (`trame.py`), provati sui pezzi in fotografia |
-| G. Character Lab | da fare |
-| H. Cinque piloti | da fare |
+| G. Character Lab | fatta: laboratorio, confronto, editor, esportazioni, registro (`CharacterLab.tsx`, `CharacterEditor.tsx`, `studio.ts`); tutti i 364 personaggi si montano in automatico dalle parole di `looks.ts` |
+| G bis. Personaggi in partita | da fare: `stage.ts` e `viewer.ts` usano ancora `Figure`; si fa con la fase M |
+| H. Cinque piloti | in corso: righe su misura in `ritratti.ts` |
 | I. Verifica e miglioramento | da fare |
 | J. Tutto il catalogo | da fare |
 | K. Nemici e boss | da fare |
