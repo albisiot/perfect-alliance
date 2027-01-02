@@ -2,6 +2,19 @@
 
 Terzo passo della grafica dell'arena (D-110), dopo [CINEMA_2.md](CINEMA_2.md): i personaggi. Qui c'è come sono fatti e come si cambiano; a che punto è ogni personaggio sta in [CINEMA_3_AVANZAMENTO.md](CINEMA_3_AVANZAMENTO.md).
 
+## Prima e dopo
+
+Ogni foglio mette il modello di Cinema 2.0 accanto a quello nuovo; per gli eroi c'è anche il ritratto.
+
+| Foglio | Che cosa mostra |
+|---|---|
+| [piloti.jpg](cinema-3/piloti.jpg) | i cinque piloti: ritratto, prima, dopo |
+| [eroi.jpg](cinema-3/eroi.jpg) | altri dodici eroi, scelti fra razze e costumi diversi |
+| [superboss.jpg](cinema-3/superboss.jpg) | i dieci superboss |
+| [nemici.jpg](cinema-3/nemici.jpg) | sgherro, caposquadra, Martello, Zik e i dieci servi |
+| [luoghi.jpg](cinema-3/luoghi.jpg) | la stessa partita, nello stesso istante, nei sei luoghi |
+| [catalogo-1.jpg](cinema-3/catalogo-1.jpg), [2](cinema-3/catalogo-2.jpg), [3](cinema-3/catalogo-3.jpg), [4](cinema-3/catalogo-4.jpg) | tutti i 340 eroi: ritratto, figura intera, volto |
+
 ## Prima
 
 Misure del 2 gennaio 2027, prima di cominciare. Le foto sono in [cinema-3/prima-piloti.jpg](cinema-3/prima-piloti.jpg).
@@ -59,7 +72,7 @@ Ogni personaggio è un corpo dipinto più un elenco di pezzi. I nomi dei file so
 
 | Script | Pezzi | Che cosa contiene |
 |---|---|---|
-| `capelli.py` | `capelli-*`, `barba-*` | 44 acconciature a ciocche, 11 barbe |
+| `capelli.py` | `capelli-*`, `barba-*` | 50 acconciature a ciocche, 11 barbe |
 | `vestiti.py` | `veste-*` | giacche, cappotti, tuniche, pantaloni, stivali, guanti, cinture, mantelli, sciarpe, borse: tessuto cucito sul corpo, i mantelli sono caduti davvero con il simulatore di Blender |
 | `armature.py` | `arma-*`, `copri-*`, `volto-*` | corazze a strati, spallacci, schinieri, propulsori; elmi e cappelli; occhiali, visori, maschere |
 | `teste.py` | `testa-*` | 45 teste non umane: bestie, macchine, pietre, piante |
@@ -158,9 +171,43 @@ Tempo di un fotogramma in millisecondi, aspettando ogni volta che la scheda graf
 
 Aspettare la scheda grafica a ogni fotogramma allunga i tempi: servono a confrontare, non dicono i fotogrammi al secondo. La qualità automatica resta quella che tiene fluido il gioco.
 
-- **Preparazione**: la prima partita aspetta circa 8 secondi invece di 4,5; dalla seconda 3–5. Memoria grafica dei personaggi: 170–195 MB in qualità alta, 54 MB sui telefoni.
+- **Preparazione**: la prima partita aspetta circa 8 secondi invece di 4,5 con il portatile collegato alla corrente, 11 invece di 6,7 a batteria; dalla seconda 3–5. Montare un personaggio costa circa 60 millesimi di secondo.
+- **Memoria** grafica dei personaggi: 170–195 MB in qualità alta, 54 MB sui telefoni.
 - **Cambi di eroe**: trenta secondi cambiando eroe ogni secondo e mezzo, nessuno scatto e nessun programma preparato a metà partita.
 - **Dopo la partita** non restano forme né texture in memoria (otto partite di fila, quattro squadre diverse).
+
+### Quanto pesa
+
+- Libreria dei personaggi: 389 file, 54,6 MB nel repository. Il telefono ne scarica solo una parte.
+- Schermata principale e draft: nessun file dei personaggi, né prima né durante.
+- Prima partita, con arena, luogo e personaggi: 13,0 MB in qualità alta, 9,7 MB in bassa (1,3 MB in Classica). Ogni luogo nuovo ne aggiunge 0,2–2,5.
+- Ciò che si è scaricato resta sul dispositivo: un luogo già giocato si rigioca senza rete. In un luogo mai visto, senza rete, si gioca con la grafica di riserva.
+
+## Prove
+
+| Prova | Che cosa controlla |
+|---|---|
+| `tests/arena-personaggi3.test.ts` | monta tutti i 364 personaggi con i file pubblicati: quattro livelli sempre più leggeri, limiti di triangoli, pesi e ossa validi, stesso risultato a ogni montaggio, tutte le animazioni, piedi a terra, mai a braccia aperte all'ingresso, memoria restituita, regole che non leggono l'aspetto |
+| `tests/arena-cinema3.test.ts` | ogni eroe ha la sua scheda e il suo ritratto, colori e materiali esistono, i pezzi nominati ci sono, nessun pezzo è doppio, la stessa scheda esce sempre uguale |
+| `tests/arena-molle.test.ts` | mantelli e capelli: stabili a 60, 30 e 10 fotogrammi, non attraversano il corpo |
+
+Fuori dai test automatici, con un browser vero (Playwright) sul portatile di prova: sei luoghi, dieci superboss, squadre che volano, cambi rapidi di eroe, otto partite di fila, gioco pubblicato con e senza rete, scheda dell'eroe, Character Lab. Classica e Cinema 1.0 sono state confrontate pixel per pixel con la versione pubblicata.
+
+**Vero ed emulato.** Le misure sul computer sono reali. Quelle da telefono sono emulate: schermo, tocco e qualità da telefono sulla scheda grafica del portatile. iPhone, iPad e Android veri sono ancora da provare.
+
+## Limiti noti
+
+- Faro, Mongolfiera e Stalattite hanno un tratto diverso dal ritratto (è scritto nel registro).
+- Le pettinature sono a ciocche modellate: da vicinissimo si vedono, i capelli sciolti del ritratto restano più fini.
+- Molti volti umani nascono dagli stessi 22 tipi: cambiano età, origine, naso, bocca e sguardo, ma due eroi con lo stesso tipo si somigliano.
+- Le animazioni sono quelle di prima: le dita non si chiudono del tutto sugli oggetti, e chi tiene un libro lo attraversa un po'.
+- Da molto lontano le zampe sottili di Matrona e Tessitore si spezzano.
+
+## Per Cinema 4.0
+
+- Animazioni nuove, a partire da prese, colpi e mosse finali: lo scheletro ha già dita, torsioni e ossa per le parti mobili.
+- Espressioni in partita: le deformazioni del volto ci sono (rabbia, dolore, sorriso, sorpresa, occhi chiusi) e oggi si usano solo battito delle palpebre e umore del ritratto.
+- Ogni creatura con il suo passo: oggi un'idra e un folletto camminano come un uomo.
 
 ## Character Lab
 

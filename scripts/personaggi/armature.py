@@ -153,10 +153,21 @@ def elmetto():
     c = testa('copri-elmetto'); g = ellisse((0, 1.738, .034), (.118, .112, .138)); c.volume('a', unisci(interseca(g, lambda p: 1.742 - p[..., 1], k=.004), lastra_tonda((0, 1.742, .05), .128, .155, .0065), k=.008), (-.16, 1.71, -.14), (.16, 1.87, .24), .0062); c.volume('a', interseca(gonfia(g, .005), lambda p: np.abs(np.abs(p[..., 0]) - .0) - .012, lambda p: 1.76 - p[..., 1], k=.004), (-.05, 1.74, -.14), (.05, 1.87, .2), .006, fino=2); c.volume('c', toro((0, 1.747, .034), .112, .007, schiaccia=1), (-.16, 1.72, -.13), (.16, 1.78, .2), .005, fino=2); nascondi_capelli(c); return c
 def lastra_tonda(c, rx, rz, s): c = V(*c); return lambda p: np.maximum((np.sqrt(((p[..., 0] - c[0]) / rx) ** 2 + ((p[..., 2] - c[2]) / rz) ** 2) - 1) * min(rx, rz), np.abs(p[..., 1] - c[1]) - s)
 def nascondi_capelli(c): c.extra['schiaccia'] = 1.742
+VISIERA = lambda p: np.maximum(np.maximum(np.hypot(p[..., 0] / .092, (p[..., 2] - .12) / .115) - 1, .11 - p[..., 2]) * .09, np.abs(p[..., 1] - 1.757 + 5.5 * p[..., 0] ** 2 * .5 + .12 * (p[..., 2] - .14)) - .004)
+def visiera_lucida(giu=.42): return lambda p: np.maximum(np.maximum(np.hypot(p[..., 0] / .100, (p[..., 2] - .105) / .115) - 1, .095 - p[..., 2]) * .09, np.abs(p[..., 1] - 1.760 + 3.2 * p[..., 0] ** 2 + giu * (p[..., 2] - .135)) - .0042)
 @pezzo
 def berretto():
-    """Berretto con la visiera."""
-    c = testa('copri-berretto'); g = ellisse((0, 1.748, .030), (.104, .098, .122)); c.volume('a', interseca(g, lambda p: 1.752 - p[..., 1], k=.004), (-.13, 1.73, -.12), (.13, 1.86, .18), .0058); vis = lambda p: np.maximum(np.maximum(np.hypot(p[..., 0] / .092, (p[..., 2] - .12) / .115) - 1, .11 - p[..., 2]) * .09, np.abs(p[..., 1] - 1.757 + 5.5 * p[..., 0] ** 2 * .5 + .12 * (p[..., 2] - .14)) - .004); c.volume('b', vis, (-.11, 1.7, .1), (.11, 1.78, .25), .0045); c.volume('b', sfera((0, 1.847, .03), .009), (-.02, 1.83, .01), (.02, 1.87, .05), .004, fino=1); nascondi_capelli(c); return c
+    """Coppola: bassa e larga, schiacciata in avanti sulla visiera."""
+    c = testa('copri-berretto'); cima = lambda p: ellisse((0, 1.794, .036), (.126, .053, .150))(np.stack([p[..., 0], p[..., 1] + .16 * (p[..., 2] - .036) + .018 * sm(.10, .17, p[..., 2]), p[..., 2]], -1))
+    c.volume('a', mosso(unisci(cima, interseca(ellisse((0, 1.748, .030), (.104, .09, .122)), lambda p: 1.750 - p[..., 1], lambda p: p[..., 1] - 1.79, k=.004), k=.012), .0016, 26), (-.15, 1.73, -.16), (.15, 1.88, .21), .0058)
+    c.volume('b', VISIERA, (-.11, 1.7, .1), (.11, 1.78, .25), .0045); c.volume('b', sfera((0, 1.851, .03), .008), (-.02, 1.83, .01), (.02, 1.87, .05), .004, fino=1); nascondi_capelli(c); return c
+@pezzo
+def visiera():
+    """Berretto da divisa: fascia, piatto largo più alto sul davanti, visiera lucida e fregio."""
+    c = testa('copri-visiera'); q = lambda p: np.hypot(p[..., 0] / .100, (p[..., 2] - .032) / .121); alza = lambda p: p[..., 1] - .17 * (p[..., 2] - .032); largo = lambda y: 1 + .27 * sm(1.778, 1.826, y)
+    cima = lambda p: (lambda y, r: np.maximum((r - largo(y) + .30 * sm(1.826, 1.856, y) ** 2) * .095, np.maximum(y - 1.847 + .010 * r * r, 1.776 - y)))(alza(p), q(p)); fascia = lambda p: (lambda r: np.maximum(np.abs(r - .985) * .1 - .0055, np.maximum(1.744 - p[..., 1], alza(p) - 1.781)))(q(p))
+    c.volume('a', mosso(cima, .0012, 24), (-.15, 1.75, -.15), (.15, 1.91, .23), .0058); c.volume('c', fascia, (-.13, 1.73, -.12), (.13, 1.82, .18), .0048); c.volume('c', lambda p: np.maximum(np.abs(alza(p) - 1.828) - .0026, np.abs(q(p) - 1.262) * .1 - .0034), (-.15, 1.79, -.15), (.15, 1.89, .21), .0042, fino=1)
+    c.volume('b', visiera_lucida(), (-.12, 1.66, .08), (.12, 1.80, .25), .0045); c.volume('metallo', unisci(ellisse((0, 1.818, .172), (.0125, .0155, .006)), sfera((0, 1.818, .176), .0065), k=.002), (-.03, 1.79, .15), (.03, 1.85, .2), .0034, fino=2); c.volume('metallo', tubo(np.stack([np.sin(A_ := np.linspace(-.95, .95, 24)) * .1035, 1.771 - .003 * np.cos(A_ * 1.6), .032 + np.cos(A_) * .1285], 1), .0026), (-.12, 1.75, .08), (.12, 1.79, .18), .0034, fino=2); nascondi_capelli(c); return c
 @pezzo
 def berretta():
     """Berretto di lana con il risvolto."""

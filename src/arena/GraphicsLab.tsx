@@ -2,6 +2,7 @@
  * Graphics Lab (D-109), solo con `?dev`: si entra in ogni campo con qualsiasi eroe per guardare e misurare la grafica.
  * È fuori dalle partite: non legge né scrive salvataggi, record e progressi, e nemmeno la grafica scelta dal giocatore.
  */
+import type { ComponentType } from 'preact';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { browserStorage } from '../application/persistence';
 import { getHero } from '../domain/catalog';
@@ -9,7 +10,6 @@ import { ROLES } from '../domain/types';
 import { useGame } from '../ui/context';
 import './arena.css';
 import './lab.css';
-import CharacterLab from './CharacterLab';
 import { dismissPeople, gearUp, type Gear } from './cinema2/gear';
 import type { CastSlot } from './controls';
 import { disposeFigures, loadAssets, type Assets } from './figures';
@@ -31,7 +31,28 @@ const count = (n: number) => n.toLocaleString('it-IT');
 /** Due sezioni: i luoghi, con una partita di prova, e i personaggi (Character Lab, D-110). */
 export default function GraphicsLab() {
   const [people, setPeople] = useState(false);
-  return people ? <CharacterLab onPlaces={() => setPeople(false)} /> : <PlacesLab onPeople={() => setPeople(true)} />;
+  return people ? <PeopleLab onPlaces={() => setPeople(false)} /> : <PlacesLab onPeople={() => setPeople(true)} />;
+}
+
+/** Il Character Lab si scarica quando lo si apre. */
+function PeopleLab({ onPlaces }: { onPlaces: () => void }) {
+  const [Screen, setScreen] = useState<ComponentType<{ onPlaces: () => void }> | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let gone = false;
+    import('./CharacterLab').then((m) => gone || setScreen(() => m.default), () => gone || setFailed(true));
+    return () => {
+      gone = true;
+    };
+  }, []);
+  if (Screen) return <Screen onPlaces={onPlaces} />;
+  return (
+    <main className="screen" id="main">
+      <h1>Character Lab</h1>
+      <p role="status">{failed ? 'Non riesco a caricare i personaggi: controlla la connessione e riprova.' : 'Carico i personaggi…'}</p>
+      <button type="button" className="btn" onClick={onPlaces}>Torna ai luoghi</button>
+    </main>
+  );
 }
 
 function PlacesLab({ onPeople }: { onPeople: () => void }) {

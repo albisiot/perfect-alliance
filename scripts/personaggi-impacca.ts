@@ -132,24 +132,31 @@ function levels(index: Uint32Array, points: Float32Array, base: Uint32Array, ton
     }
     return sum;
   };
+  /** Ogni parte al livello prima: quello dopo non pesa mai di più. */
+  const before = new Map<number, Uint32Array | number[]>();
   /** Ogni parte ha la sua quota di triangoli, secondo la superficie: così non sparisce un occhio o una sfera intera. */
   const apart = (level: number, target: number) => {
-    const parts: Uint32Array[] = [];
+    const parts: Uint32Array[] = [], keys: number[] = [];
     let at = 0;
-    for (const [count, last, first = 0] of upTo ?? [[index.length / 3, 3] as [number, number]]) { if (last >= level && level >= first) parts.push(index.slice(at, at + count * 3)); at += count * 3; }
+    for (const [count, last, first = 0] of upTo ?? [[index.length / 3, 3] as [number, number]]) { if (last >= level && level >= first) { parts.push(index.slice(at, at + count * 3)); keys.push(at); } at += count * 3; }
     const room = level < 3 ? 2 : 1.3, sizes = parts.map((p) => area(p) ** 0.8), all = sizes.reduce((a, b) => a + b, 0);
-    return Uint32Array.from(parts.flatMap((p, i) => {
-      const quota = Math.max(24, Math.floor((target * sizes[i]) / all / 3) * 3);
-      if (quota >= p.length) return [...p];
+    const simple = (p: Uint32Array, quota: number): Uint32Array | number[] => {
+      if (quota >= p.length) return p;
       const whole = MeshoptSimplifier.simplifyWithAttributes(p, pos, 3, attrs, width, weights, null, quota, 1)[0];
-      if (whole.length <= quota * room) return [...whole];
+      if (whole.length <= quota * room) return whole;
       const tidy = MeshoptSimplifier.simplifyWithAttributes(p, pos, 3, attrs, width, weights, null, quota, 1, ['Prune'])[0];
-      if (tidy.length <= quota * room && area(tidy) > area(p) * 0.8) return [...tidy];
+      if (tidy.length <= quota * room && area(tidy) > area(p) * 0.8) return tidy;
       // Dove le cuciture della trama fermano la semplificazione si scavalcano; se non basta, da lontano, si usa quella a maglie.
       const over = MeshoptSimplifier.simplifyWithAttributes(p, pos, 3, attrs, width, weights, edge, Math.floor((quota * (level < 2 ? 1.4 : 1)) / 3) * 3, 1, ['Permissive'])[0];
       const holds = area(over) > area(p) * (level < 3 ? 0.9 : 0.75);
-      if (level < 2) return over.length < whole.length && holds ? [...over] : [...whole];
-      return over.length <= quota * 1.3 && holds ? [...over] : [...coarse(p, quota)];
+      if (level < 2) return over.length < whole.length && holds ? over : whole;
+      return over.length <= quota * 1.3 && holds ? over : coarse(p, quota);
+    };
+    return Uint32Array.from(parts.flatMap((p, i) => {
+      const list = simple(p, Math.max(24, Math.floor((target * sizes[i]) / all / 3) * 3)), old = before.get(keys[i]);
+      const best = old && old.length < list.length ? old : list;
+      before.set(keys[i], best);
+      return [...best];
     }));
   };
   return targets.map((n, level) => {

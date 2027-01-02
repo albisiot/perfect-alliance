@@ -47,6 +47,7 @@ export function disposeModel(m: Model) {
   for (const g of new Set([...m.lods, ...m.glass])) g.dispose();
   m.maps.dispose();
 }
+const NONE = new Uint32Array();
 const PLAIN: Tone = { color: 0x888888, matter: 'plastica' };
 const byte = (x: number) => Math.round(Math.min(1, Math.max(0, x)) * 255);
 
@@ -110,12 +111,12 @@ export function assemble(lib: Library, stock: Pieces, spec: Spec, { from = 0, mo
   // Ogni indumento nasconde anche ciò che ha sotto: la camicia sotto la giacca non si disegna.
   const band = pieces.find(({ use }) => use.piece === 'copri-fascia')?.use.size ?? (pieces.some(({ use }) => use.piece === 'copri-fascia') ? 1 : 0);
   const under = pieces.map(({ use, piece }) => hiddenBy(lib, use, pieces, piece));
-  bodyPart(lib, pile, body, spec, covered, untwist);
+  bodyPart(lib, pile, body, spec, covered, untwist, from);
   if (!spec.bare.includes('testa')) eyesPart(lib, pile, body, spec, names);
   const flat = Math.max(pieces.some(({ use }) => use.piece === 'veste-cappuccio') ? 1.68 : 0, ...pieces.map(({ piece }) => (piece.extras.schiaccia as number | undefined) ?? 0));
   // Un elmo chiuso toglie i capelli.
   const bald = pieces.some(({ piece }) => piece.extras.calvo);
-  pieces.forEach(({ use, piece }, i) => { if (!bald || !use.piece.startsWith('capelli')) addPiece(lib, pile, body, use, piece, names, renamed[i], untwist, flat, under[i], band); });
+  pieces.forEach(({ use, piece }, i) => { if (!bald || !use.piece.startsWith('capelli')) addPiece(lib, pile, body, use, piece, names, renamed[i], untwist, flat, under[i], band, from); });
 
   // Tutto in una superficie. Restano solo i punti che servono ai livelli di dettaglio tenuti.
   const keep = [0, 1, 2, 3].map((l) => Math.max(l, from));
@@ -230,7 +231,7 @@ function twister(body: Body, names: string[], first: number): Twister {
 
 // --- Corpo e occhi -------------------------------------------------------------------------------------------------------
 
-function bodyPart(lib: Library, pile: Pile, body: Body, spec: Spec, covered: Uint8Array, untwist: Twister) {
+function bodyPart(lib: Library, pile: Pile, body: Body, spec: Spec, covered: Uint8Array, untwist: Twister, from: number) {
   const L = lib.body;
   const n = L.base.length;
   const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), tint = new Uint8Array(n * 4), surf = new Uint8Array(n * 4), si = new Uint8Array(n * 4), sw = new Uint8Array(n * 4);
@@ -270,8 +271,8 @@ function bodyPart(lib: Library, pile: Pile, body: Body, spec: Spec, covered: Uin
   }
   const lods = L.lods.map((list, l) => {
     const out: number[] = [];
-    for (let t = 0; t < list.length; t += 3) {
-      const [a, b, c] = [L.base[list[t]], L.base[list[t + 1]], L.base[list[t + 2]]];
+    if (l >= from) for (let t = 0; t < list.length; t += 3) {
+      const a = L.base[list[t]], b = L.base[list[t + 1]], c = L.base[list[t + 2]];
       if (gone[a] && gone[b] && gone[c] || a >= L.teeth[1] && (gone[a] || gone[b] || gone[c]) || l > 1 && a >= L.skin) continue;
       out.push(list[t], list[t + 1], list[t + 2]);
     }
@@ -362,7 +363,7 @@ function visible(list: Uint32Array, base: ArrayLike<number>, tie: ArrayLike<numb
 
 // --- Pezzi ----------------------------------------------------------------------------------------------------------------
 
-function addPiece(lib: Library, pile: Pile, body: Body, use: Use, piece: Piece, names: string[], own: Map<string, string>, untwist: Twister, flat: number, hidden: Uint8Array | null, band = 0) {
+function addPiece(lib: Library, pile: Pile, body: Body, use: Use, piece: Piece, names: string[], own: Map<string, string>, untwist: Twister, flat: number, hidden: Uint8Array | null, band: number, from: number) {
   const L = lib.body;
   const { punti, pelle } = piece.parts;
   const src = punti.attrs.POSITION.data as Float32Array;
@@ -374,14 +375,14 @@ function addPiece(lib: Library, pile: Pile, body: Body, use: Use, piece: Piece, 
     // Le stoffe larghe seguono una versione ammorbidita del corpo, ma non ci entrano mai dentro.
     const { delta, soft } = body;
     const normal = lib.body.neutralNormals;
-    const push = use.push ?? 0;
+    const push = use.push ?? 0, loose = !!x.morbido;
     for (let i = 0; i < m; i++) {
-      let [sx, sy, sz, nx, ny, nz, rise] = [0, 0, 0, 0, 0, 0, 0];
+      let sx = 0, sy = 0, sz = 0, nx = 0, ny = 0, nz = 0, rise = 0;
       for (let c = 0; c < 3; c++) {
         const a = tie[i * 3 + c] * 3, w = how[i * 3 + c] / 255;
         if (!w) continue;
-        const [ux, uy, uz] = [normal[a], normal[a + 1], normal[a + 2]];
-        if (x.morbido) {
+        const ux = normal[a], uy = normal[a + 1], uz = normal[a + 2];
+        if (loose) {
           sx += soft[a] * w; sy += soft[a + 1] * w; sz += soft[a + 2] * w;
           rise += ((delta[a] - soft[a]) * ux + (delta[a + 1] - soft[a + 1]) * uy + (delta[a + 2] - soft[a + 2]) * uz) * w;
         } else { sx += delta[a] * w; sy += delta[a + 1] * w; sz += delta[a + 2] * w; }
@@ -421,35 +422,47 @@ function addPiece(lib: Library, pile: Pile, body: Body, use: Use, piece: Piece, 
     }
   }
   const base = pelle.attrs._BASE.data, tone = pelle.attrs._TONO.data, uv0 = pelle.attrs.TEXCOORD_0?.data;
-  const tri = Uint32Array.from(pelle.lods[0], (i) => base[i]);
-  const N = normalsOf(P, tri);
+  const onto = (lod: Uint32Array) => { const out = new Uint32Array(lod.length); for (let i = 0; i < lod.length; i++) out[i] = base[lod[i]]; return out; };
+  const N = normalsOf(P, onto(pelle.lods[0]));
   // Ogni livello di dettaglio è semplificato per conto suo e usa anche punti che gli altri non toccano.
-  for (const lod of pelle.lods.slice(1)) {
-    const own = normalsOf(P, lod.map((v) => base[v]));
-    for (let i = 0; i < N.length; i += 3) if (!N[i] && !N[i + 1] && !N[i + 2]) { N[i] = own[i]; N[i + 1] = own[i + 1]; N[i + 2] = own[i + 2]; }
+  const blank = (i: number) => N[i] === 0 && N[i + 1] === 0 && N[i + 2] === 0;
+  for (let l = Math.max(1, from); l < pelle.lods.length; l++) {
+    const list = onto(pelle.lods[l]);
+    let own: Float32Array | null = null;
+    for (let t = 0; t < list.length; t++) {
+      const i = list[t] * 3;
+      if (!blank(i)) continue;
+      own ??= normalsOf(P, list);
+      N[i] = own[i]; N[i + 1] = own[i + 1]; N[i + 2] = own[i + 2];
+    }
   }
   const n = pelle.attrs._BASE.count;
   const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2), tint = new Uint8Array(n * 4), surf = new Uint8Array(n * 4), si = new Uint8Array(n * 4), sw = new Uint8Array(n * 4);
   const inks = SLOTS.map((s) => ink(use.tones[s] ?? use.tones.a ?? PLAIN));
   const bones = x.ossa.map((b) => Math.max(0, names.indexOf(own.get(b) ?? b)));
   const ji = punti.attrs.JOINTS_0.data, jw = punti.attrs.WEIGHTS_0.data;
-  const glass: boolean[] = [];
+  const roots = inks.map((t) => [Math.sqrt(t.r), Math.sqrt(t.g), Math.sqrt(t.b)]);
+  const lods = pelle.lods.map((l, i) => (i < from ? NONE : hidden && tie ? visible(l, base, tie, hidden) : l));
+  // I punti che nessun livello tenuto adopera non si preparano.
+  const used = new Uint8Array(n);
+  for (const l of lods) for (let i = 0; i < l.length; i++) used[l[i]] = 1;
+  const glass: boolean[] = new Array(n).fill(false);
   let clear = false;
   for (let v = 0; v < n; v++) {
+    if (!used[v]) continue;
     const a = base[v];
     for (let k = 0; k < 3; k++) { pos[v * 3 + k] = P[a * 3 + k]; nor[v * 3 + k] = N[a * 3 + k]; }
     for (let k = 0; k < 4; k++) { si[v * 4 + k] = bones[ji[a * 4 + k]] ?? 0; sw[v * 4 + k] = jw[a * 4 + k]; }
     untwist(pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2], si, sw, v * 4);
-    const t = inks[tone[v * 4]] ?? inks[0];
-    const vary = tone[v * 4 + 2] / 127;
-    tint[v * 4] = byte(Math.sqrt(t.r * vary)); tint[v * 4 + 1] = byte(Math.sqrt(t.g * vary)); tint[v * 4 + 2] = byte(Math.sqrt(t.b * vary)); tint[v * 4 + 3] = byte((t.glow + tone[v * 4 + 3] / 64) / 4);
+    const slot = tone[v * 4] < inks.length ? tone[v * 4] : 0, t = inks[slot], root = roots[slot];
+    const vary = Math.sqrt(tone[v * 4 + 2] / 127);
+    tint[v * 4] = byte(root[0] * vary); tint[v * 4 + 1] = byte(root[1] * vary); tint[v * 4 + 2] = byte(root[2] * vary); tint[v * 4 + 3] = byte((t.glow + tone[v * 4 + 3] / 64) / 4);
     const see = t.solid < 1;
-    if (see) clear = true;
-    glass.push(see);
+    if (see) glass[v] = clear = true;
     surf[v * 4] = byte(t.rough); surf[v * 4 + 1] = byte(t.metal); surf[v * 4 + 2] = t.weave; surf[v * 4 + 3] = see ? byte(t.solid) : tone[v * 4 + 1];
     if (uv0) { uv[v * 2] = (uv0[v * 2] as number) * t.tile; uv[v * 2 + 1] = (uv0[v * 2 + 1] as number) * t.tile; }
   }
-  pile.add({ pos, nor, uv, tint, surf, si, sw, glass: clear ? glass : null, lods: hidden && tie ? pelle.lods.map((l) => visible(l, base, tie, hidden)) : pelle.lods });
+  pile.add({ pos, nor, uv, tint, surf, si, sw, glass: clear ? glass : null, lods });
 }
 
 /** Quanto la testa di questo corpo è più grande o più piccola di quella neutra. */

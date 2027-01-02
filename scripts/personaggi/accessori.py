@@ -73,9 +73,12 @@ def gambero():
     return c
 @acc
 def respingenti():
-    """Due respingenti da treno sulle spalle."""
+    """Due respingenti da treno sulle spalle: seguono un punto solo, così su un gigante restano tondi."""
     c = Capo('arma-respingenti', morbido=True)
-    for s in (1, -1): o = V(s * .225, 1.545, .0); c.volume('b', unisci(cilindro(o + V(0, 0, -.07), o + V(0, 0, .10), .045, .045, .01), cilindro(o + V(0, 0, .09), o + V(0, 0, .135), .032, .032, .004), scatola(tuple(o + V(0, -.045, -.01)), (.045, .03, .06), .01), k=.008), o - .17, o + .17, .007); c.volume('a', unisci(cilindro(o + V(0, 0, .135), o + V(0, 0, .157), .098, .09, .01), k=.004), o + V(-.12, -.12, .11), o + V(.12, .12, .18), .0065); c.volume('metallo', toro(tuple(o + V(0, 0, .158)), .058, .006, (0, 0, 1)), o + V(-.08, -.08, .14), o + V(.08, .08, .18), .005, fino=2)
+    def rigido(col, f, lo, hi, passo, fino=3):
+        P, t = superficie(f, lo, hi, passo); a, w, W = lega(np.array([[s * .17, 1.49, .0]])); c.aggiungi(col, P, t, lega=tuple(np.repeat(x, len(P), 0) for x in (a, w, W))); c.fino.append(fino)
+    for s in (1, -1):
+        o = V(s * .215, 1.625, .035); rigido('b', unisci(cilindro(o + V(0, 0, -.07), o + V(0, 0, .10), .045, .045, .01), cilindro(o + V(0, 0, .09), o + V(0, 0, .135), .032, .032, .004), scatola(tuple(o + V(0, -.045, -.01)), (.045, .03, .06), .01), k=.008), o - .17, o + .17, .007); rigido('a', unisci(cilindro(o + V(0, 0, .135), o + V(0, 0, .157), .098, .09, .01), k=.004), o + V(-.12, -.12, .11), o + V(.12, .12, .18), .0065); rigido('metallo', toro(tuple(o + V(0, 0, .158)), .058, .006, (0, 0, 1)), o + V(-.08, -.08, .14), o + V(.08, .08, .18), .005, fino=2)
     return c
 @acc
 def braccia():

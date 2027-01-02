@@ -41,8 +41,8 @@ def massi(c, passi, colori=('a', 'a', 'b', 'a', 'c'), gonfio=.014, smussa=.007, 
     for k in range(z.max() + 1):
         ids = np.flatnonzero(z == k)
         if len(ids) < 4: continue
-        m = PB[ids].mean(0); n = unit(NB[ids].mean(0)); sp = np.linalg.norm(PB[ids] - m, axis=1).max(); g = gonfio * min(1., sp / .05) * r.uniform(.7, 1.35)
-        pt = np.concatenate([PB[ids] + NB[ids] * g, PB[ids] - NB[ids] * min(.03, sp * .5)]); pt = (pt - m) * smonta + m
+        m = PB[ids].mean(0); n = unit(NB[ids].mean(0)); sp = np.linalg.norm(PB[ids] - m, axis=1).max(); g = (gonfio(m, gruppo(NOMI[ids[0]])) if callable(gonfio) else gonfio) * min(1., sp / .05) * r.uniform(.7, 1.35)
+        pt = np.concatenate([PB[ids] + NB[ids] * g, PB[ids] - NB[ids] * min(.03, sp * .5)]); pt = (pt - m) * (smonta(gruppo(NOMI[ids[0]])) if callable(smonta) else smonta) + m
         if punte: pt = np.concatenate([pt, [m + unit(n + r.normal(size=3) * .25) * sp * r.uniform(*punte)]])
         P, t = solido(pt, direzioni, r, min(smussa, sp * .16)); P = P + unit(P - m) * (rumore * rumore3(P, 9, k))[:, None]
         W = B['pesi'][ids].mean(0) ** 3; W /= W.sum(); col = colori[int(r.integers(len(colori)))]; parti.setdefault(col, []).append((P, t, W, r.uniform(.82, 1.18)))
@@ -54,7 +54,12 @@ def massi(c, passi, colori=('a', 'a', 'b', 'a', 'c'), gonfio=.014, smussa=.007, 
     c.copri(np.where(cop, 1., 0.)); return z
 GROSSI = {'busto': .135, 'upperarm': .10, 'lowerarm': .10, 'thigh': .125, 'calf': .11, 'hand': .06, 'foot': .07, 'ball': .06, 'resto': .03}
 @pezzo
-def corpo_pietre(): c = Capo('corpo-pietre'); massi(c, GROSSI, gonfio=.022, seme=3); return c
+def corpo_pietre():
+    """Un colosso di massi: spalle, collo e braccia sporgono molto più del corpo, le gambe meno."""
+    def gonfio(m, dove):
+        if dove == 'busto': return .020 + .062 * sm(1.16, 1.42, m[1]) * (1 - sm(1.50, 1.58, m[1]))
+        return {'upperarm': .052, 'lowerarm': .046, 'thigh': .034, 'calf': .034, 'hand': .016, 'foot': .018}.get(dove.split('_')[0], .016)
+    c = Capo('corpo-pietre'); massi(c, {**GROSSI, 'busto': .15, 'upperarm': .125, 'lowerarm': .115}, gonfio=gonfio, smonta=lambda d: 1.17 if d.split('_')[0] in ('calf', 'foot', 'lowerarm') else 1.07, seme=3); return c
 @pezzo
 def corpo_ciottoli():
     """Sassi di fiume: più piccoli e più tondi."""

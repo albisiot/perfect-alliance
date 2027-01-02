@@ -209,8 +209,8 @@ export class BodyLibrary {
     let [a, b] = [x.slice(), new Float32Array(x.length)];
     for (let r = 0; r < rounds; r++) {
       for (let i = 0; i < this.count; i++) {
-        const [s, e] = [this.start[i], this.start[i + 1]];
-        let [u, v, w] = [0, 0, 0];
+        const s = this.start[i], e = this.start[i + 1];
+        let u = 0, v = 0, w = 0;
         for (let k = s; k < e; k++) { const q = this.near[k] * 3; u += a[q]; v += a[q + 1]; w += a[q + 2]; }
         const m = 0.6 / Math.max(1, e - s);
         b[i * 3] = a[i * 3] * 0.4 + u * m; b[i * 3 + 1] = a[i * 3 + 1] * 0.4 + v * m; b[i * 3 + 2] = a[i * 3 + 2] * 0.4 + w * m;
@@ -225,14 +225,14 @@ export class BodyLibrary {
 export function normalsOf(p: Float32Array, tri: ArrayLike<number>): Float32Array {
   const n = new Float32Array(p.length);
   for (let t = 0; t < tri.length; t += 3) {
-    const [a, b, c] = [tri[t] * 3, tri[t + 1] * 3, tri[t + 2] * 3];
+    const a = tri[t] * 3, b = tri[t + 1] * 3, c = tri[t + 2] * 3;
     const ux = p[b] - p[a], uy = p[b + 1] - p[a + 1], uz = p[b + 2] - p[a + 2];
     const vx = p[c] - p[a], vy = p[c + 1] - p[a + 1], vz = p[c + 2] - p[a + 2];
     const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx;
     n[a] += x; n[a + 1] += y; n[a + 2] += z; n[b] += x; n[b + 1] += y; n[b + 2] += z; n[c] += x; n[c + 1] += y; n[c + 2] += z;
   }
   for (let i = 0; i < n.length; i += 3) {
-    const l = Math.hypot(n[i], n[i + 1], n[i + 2]) || 1;
+    const l = Math.sqrt(n[i] * n[i] + n[i + 1] * n[i + 1] + n[i + 2] * n[i + 2]) || 1;
     n[i] /= l; n[i + 1] /= l; n[i + 2] /= l;
   }
   return n;

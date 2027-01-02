@@ -7,7 +7,7 @@ Documento per riprendere il lavoro da qualunque punto. Branch `cinematic-charact
 | A. Analisi e misure | fatta |
 | B. Catena di modellazione | fatta: corpo, trame, montaggio, pittura, materiale, molle |
 | C. Anatomia e corpi base | fatta: 14 corporature, pose provate (fermo, corsa, affondo di spada) |
-| D. Volti, capelli | fatta: 22 volti, 44 acconciature, 11 barbe; guardati uno per uno in fotografia |
+| D. Volti, capelli | fatta: 22 volti, 50 acconciature, 11 barbe; guardati uno per uno in fotografia |
 | E. Costumi e accessori | fatta: 45 indumenti (`vestiti.py`), armature, cappelli e maschere (`armature.py`), 45 teste non umane (`teste.py`), corpi di pietra, metallo, legno e rivestimenti (`natura.py`), ornamenti di testa (`ornamenti.py`), armi, ali, code e oggetti orbitanti (`oggetti.py`) |
 | F. Materiali | fatta: 45 materiali in `matter.ts` su 20 trame (`trame.py`), provati sui pezzi in fotografia |
 | G. Character Lab | fatta: laboratorio, confronto, editor, esportazioni, registro (`CharacterLab.tsx`, `CharacterEditor.tsx`, `studio.ts`); tutti i 364 personaggi si montano in automatico dalle parole di `looks.ts` |
@@ -18,7 +18,7 @@ Documento per riprendere il lavoro da qualunque punto. Branch `cinematic-charact
 | K. Nemici e boss | fatta: `scripts/personaggi/boss.py` (39 pezzi), righe in fondo a `ritratti.ts`. Dieci superboss con testa, corpo e sagoma propri, dieci servi parenti del loro capo, sgherro, caposquadra, Zik, Martello corrotto. Da lontano ogni parte ha la sua quota di triangoli, così occhi e teste non spariscono più |
 | L. Movimenti secondari | fatta: `springs.ts` riscritto (aria, freno, corpo che non si attraversa, passo stabile anche a 10 fotogrammi al secondo), oggetti appesi che dondolano, prove in `tests/arena-molle.test.ts`. Corretti i livelli di dettaglio: a media distanza sparivano parti intere (braccia del Tiranno) |
 | M. Ottimizzazione | fatta: scaricamento su richiesta, personaggi pronti fra una partita e l'altra, livelli di dettaglio automatici, programmi preparati in parallelo, nessuna perdita di memoria. Provata nei sei luoghi, contro i dieci superboss, con squadre che volano e a misura di telefono (emulata). Classica e Cinema 1.0 identiche al pixel. Misure in `CINEMA_3.md` |
-| N. Prove e documenti | da fare |
+| N. Prove e documenti | fatta: `tests/arena-personaggi3.test.ts` monta tutto il catalogo e le animazioni; ripasso di tutti i 340 eroi accanto ai ritratti, con correzioni (berretti da divisa e coppole, capelli raccolti, taglio alto, giacca di Airone Bianco, turbine, coralli, golem più grosso); montaggio dimezzato, identico bit per bit; fogli prima e dopo in `docs/cinema-3/`. Resta la prova dell'autore su iPhone, iPad e Android veri, poi la pubblicazione |
 
 ## Regole da non perdere
 

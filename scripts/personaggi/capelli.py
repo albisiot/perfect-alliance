@@ -227,25 +227,27 @@ def cresta_lunga():
 def di_lato_rasati():
     c = Capo('capelli-di-lato'); lato = lambda p: np.minimum(attaccatura(p), p[:, 0] + .022 + .25 * np.maximum(1.77 - p[:, 1], 0) * 0)
     testa(c, 170, lambda z: .1 + .11 * sm(.4, .9, z['y']) + .03 * z['davanti'], lambda p: V(.95, .35 * sm(.06, .13, p[2]) * sm(.03, -.02, p[0]) - 1.1 * sm(.03, .075, p[0]), -.3), dove=lato, largo=.022, spess=.006, alza=(.006, .022), caos=.13, su=.7, peso=.34, punte=('c', .62)); return c
+def riccioli(c, forma, da, viso, lunghi_=(.026, .04), larghi=(.011, .016), passo=.0125):
+    """Semina riccioli corti su tutta la superficie di una forma piena."""
+    lo, hi = (-.18, 1.6, -.15), (.18, 1.94, .2); c.volume('a', mosso(sposta_dentro(forma, .006), .010 if da < 1.7 else .004, 58, 3), lo, hi, .0062, tinta=.72)
+    P, t = superficie(forma, lo, hi, .012 if da < 1.7 else .009); n = normali(P, t); r = np.random.default_rng(4); scelti = []
+    for i in r.permutation(len(P)):
+        if P[i, 1] < da or viso(P[i]): continue
+        if not scelti or np.linalg.norm(P[scelti] - P[i], axis=1).min() > passo: scelti.append(i)
+    for i in scelti:
+        lato = unit(np.cross(n[i], r.normal(size=3))); q = np.linspace(0, 1, 14); L = r.uniform(*lunghi_); A = P[i] - n[i] * .012 + np.outer(q * L * .45, n[i]) + np.outer((q - .5) * L, lato)
+        c.ciocca(A, np.tile(n[i], (14, 1)), r.uniform(*larghi), .0065, 10, riccio=(.006, r.uniform(36, 48), r.random() * 6.28, 1.), radice=V(P[i, 0] * .5, max(1.70, P[i, 1] - .06), P[i, 2] * .5), base=.9, rng=r)
+    return c
 @stile
 def piatti():
-    c = Capo('capelli-piatti'); alto = 1.872
-    def taglia(P): P[:, 1] = np.minimum(P[:, 1], alto - .01 * np.abs(P[:, 0]) / .08); return P
-    testa(c, 300, lambda z: .010 + .070 * sm(.62, .90, z['y']), lambda p: V(p[0] * 1.2, -.9 + 2.6 * sm(1.745, 1.785, p[1]), (p[2] - .05) * .8 - .5 * sm(1.78, 1.72, p[1])), largo=.017, spess=.008, alza=(.001, .003), caos=.05, su=1.1, peso=0, rigido=.85, punta=12, mano=taglia)
-    c.volume('a', interseca(ellisse((0, 1.79, .045), (.088, .13, .106)), scatola((0, 1.818, .045), (.084, .05, .102), .014)), (-.11, 1.74, -.08), (.11, 1.9, .17), .0055); return c
+    """Taglio alto e squadrato: lati rasati, sopra una tavola di riccioli fitti pareggiata."""
+    c = Capo('capelli-piatti'); testa(c, 260, .012, lambda p: V(p[0], -.9, (p[2] - .05) * .8), largo=.014, spess=.005, alza=(.001, .003), caos=.25, su=.6, peso=0, rigido=.85, punta=5)
+    forma = interseca(ellisse((0, 1.776, .034), (.092, .125, .116)), scatola((0, 1.782, .036), (.085, .050, .112), .014), k=.014); return riccioli(c, forma, 1.742, lambda P: P[2] > .125 and P[1] < 1.785, (.016, .024), (.009, .013), .0105)
 @stile
 def afro():
     """Nuvola fitta: riccioli corti seminati su tutta la superficie, non solo alle radici."""
     c = Capo('capelli-afro'); forma = interseca(ellisse((0, 1.762, .022), (.124, .126, .128)), lambda p: 1.655 - p[..., 1] + .55 * np.maximum(p[..., 2] - .05, 0), k=.03)
-    c.volume('a', mosso(sposta_dentro(forma, .006), .010, 58, 3), (-.18, 1.6, -.15), (.18, 1.94, .2), .0062, tinta=.72)
-    P, t = superficie(forma, (-.18, 1.6, -.15), (.18, 1.94, .2), .012); n = normali(P, t); r = np.random.default_rng(4); scelti = []
-    for i in r.permutation(len(P)):
-        if P[i, 1] < 1.64 or (P[i, 2] > .11 and P[i, 1] < 1.765): continue
-        if not scelti or np.linalg.norm(P[scelti] - P[i], axis=1).min() > .0125: scelti.append(i)
-    for i in scelti:
-        lato = unit(np.cross(n[i], r.normal(size=3))); q = np.linspace(0, 1, 14); L = r.uniform(.026, .04); A = P[i] - n[i] * .012 + np.outer(q * L * .45, n[i]) + np.outer((q - .5) * L, lato)
-        c.ciocca(A, np.tile(n[i], (14, 1)), r.uniform(.011, .016), .0065, 10, riccio=(.006, r.uniform(36, 48), r.random() * 6.28, 1.), radice=V(P[i, 0] * .5, max(1.70, P[i, 1] - .06), P[i, 2] * .5), base=.9, rng=r)
-    return c
+    return riccioli(c, forma, 1.64, lambda P: P[2] > .11 and P[1] < 1.765)
 @stile
 def ricci(): return testa(Capo('capelli-ricci'), 200, lambda z: .1 + .035 * z['dietro'] - .050 * z['davanti'], lambda p: dal_vertice(p) * (1 - .55 * sm(.06, .12, p[2])) + fuori(p) * .7 + V(0, .5, 0) * sm(.06, .12, p[2]), largo=.016, spess=.0075, alza=(.01, .03), caos=.3, su=1., peso=.42, rigido=.62, riccio=(.0125, 24, .9, 1), punta=6, passi=18, orecchie=True)
 @stile
@@ -294,7 +296,7 @@ def lunghi_indietro():
 def raccolti(c, g, quante=290, **k):
     """Capelli raccolti verso un punto, morbidi sulla fronte, con qualche ciocca sciolta ai lati del viso."""
     g = V(*g); r = np.random.default_rng(4); sciolte = k.pop('sciolte', 1)
-    if sciolte: testa(c, 5 * sciolte, lambda z: .125, lambda p: V(.75 if p[0] > 0 else -.75, -1, .55), dove=lambda p: np.minimum(attaccatura(p), np.minimum(np.minimum(np.abs(p[:, 0]) - .050, .074 - np.abs(p[:, 0])), p[:, 2] - .065)), largo=.008, spess=.0036, alza=(.006, .014), caos=.15, su=.7, peso=.6, rigido=.7, riccio=(.006, 7, .6, 1), punta=1.5, passi=14, viso=True, seme=12)
+    if sciolte: testa(c, 4 * sciolte, lambda z: .085, lambda p: V(.75 if p[0] > 0 else -.75, -1, .55), dove=lambda p: np.minimum(attaccatura(p), np.minimum(np.minimum(np.abs(p[:, 0]) - .050, .074 - np.abs(p[:, 0])), p[:, 2] - .065)), largo=.0065, spess=.0032, alza=(.003, .008), caos=.15, su=.55, peso=.6, rigido=.7, riccio=(.005, 9, .6, 1), punta=2.6, passi=14, viso=True, seme=12)
     for p in radici(quante, attaccatura, 4):
         L = np.linalg.norm(g - p) * 1.34; P, N = c.cresci(p, L, verso_punto(g), alza=r.uniform(.005, .012) + r.uniform(.004, .014) * sm(.03, .10, p[2]), peso=0, presa=.9, passi=9, su=.25, rigido=.5); q = np.linalg.norm(P - g, axis=1); i = max(3, int(q.argmin()) + 1); c.ciocca(P[:i], N[:i], .021 * r.uniform(.8, 1.2), .0045, 8, rng=r, riccio=None, **k)
 @stile

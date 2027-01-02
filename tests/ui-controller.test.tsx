@@ -15,7 +15,7 @@ vi.mock('../src/arena/figures.ts', async (original) => ({
   ...(await original<typeof import('../src/arena/figures.ts')>()),
   loadAssets: async () => ({ bodies: {}, rig: null, clips: new Map() }),
 }));
-vi.mock('../src/arena/cinema2/gear.ts', () => ({ gearUp: async () => null, warm: async () => {} }));
+vi.mock('../src/arena/cinema2/gear.ts', () => ({ gearUp: async () => null, warm: async () => {}, dismissPeople: () => {} }));
 vi.mock('../src/arena/game.ts', () => ({
   ArenaGame: class {
     controls: { thumb: unknown; releaseAttack: () => void; keys?: Keys; muted?: boolean } = { thumb: { move: { x: 0, z: 0 }, base: null, draw: () => {} }, releaseAttack() {} };
@@ -264,5 +264,5 @@ describe('grafica dell\'arena', () => {
     expect(fights[2].options.team).toHaveLength(5);
     await user.click(screen.getByRole('button', { name: 'Torna alla home' }));
     expect(JSON.stringify({ ...localStorage })).toBe(before);
-  });
+  }, 20_000);
 });

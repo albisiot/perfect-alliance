@@ -312,7 +312,7 @@ const PARTS: Record<string, Word> = {
   headset: (t, a, b) => t.wear('volto-cuffie', tone(a, 'plastica'), tone(b, 'gomma')),
   phones: (t, a) => t.wear('veste-cuffie-collo', tone(a, 'plastica'), tone(shade(a, 0.6), 'gomma')),
   band: (t, a) => t.wear('copri-fascia', tone(a, 'tessuto')),
-  cap: headgear('berretto', 'panno'), peak: headgear('berretto', 'panno', 'cuoio'), beanie: headgear('berretta', 'lana'), hat: headgear('cappello', 'panno', 'cuoio'), tophat: headgear('cilindro', 'seta'),
+  cap: headgear('berretto', 'panno'), peak: (t, a, b) => t.wear('copri-visiera', tone(a, 'panno'), tone(b, 'verniciato'), tone(shade(a, 0.55), 'panno')), beanie: headgear('berretta', 'lana'), hat: headgear('cappello', 'panno', 'cuoio'), tophat: headgear('cilindro', 'seta'),
   hard: (t, a) => t.wear('copri-elmetto', tone(a, 'plastica'), undefined, tone(shade(a, 0.7), 'gomma')),
   helmet: (t, a, b) => t.wear('copri-elmo', metal(a), undefined, metal(b)),
   crown: (t, a, b) => t.wear(t.pick(2, 'corona') ? 'copri-corona' : 'copri-corona-alta', metal(a), undefined, undefined, { tones: { luce: tone(b, 'cristallo', 0.5), metallo: metal(b) } }),
