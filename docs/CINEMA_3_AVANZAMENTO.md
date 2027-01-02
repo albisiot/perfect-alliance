@@ -14,7 +14,7 @@ Documento per riprendere il lavoro da qualunque punto. Branch `cinematic-charact
 | G bis. Personaggi in partita | da fare: `stage.ts` e `viewer.ts` usano ancora `Figure`; si fa con la fase M |
 | H. Cinque piloti | fatta: Voltaria (due varianti), Golem di Fonte, Lama Neon, Barbagianni e Lucerna hanno una riga su misura in `ritratti.ts`; guardati accanto al ritratto da sei vedute e ai quattro livelli di dettaglio. Confronto in `docs/cinema-3/piloti.jpg` |
 | I. Verifica e miglioramento | fatta sui piloti: testa scolpita del golem, colletti, mantelline, zampe d'uccello, cicatrici a fulmine, rughe solo agli adulti, semplificazione un colore per volta, orli cuciti dritti, cappotti in un pezzo solo, barbe piene, corpi trasparenti senza interni a vista |
-| J. Tutto il catalogo | in corso: un gruppo di ritratti per volta, nell'ordine di `heroes.json` |
+| J. Tutto il catalogo | fatta: i 340 eroi (varianti comprese) hanno una riga su misura in `ritratti.ts`, scritta guardando il ritratto. Tutti fotografati davanti, dietro, di lato e in primo piano; 3 con un difetto segnato in `registro.ts`. Corpi a palla con gambe e braccia, pance (`forma:pancione`), teste e corpi dati per intero (`+testa-…`, `+corpo-…`), camicie tagliate sotto gilet e giacche, fasce che stringono i capelli |
 | K. Nemici e boss | da fare |
 | L. Movimenti secondari | da fare |
 | M. Ottimizzazione | da fare |

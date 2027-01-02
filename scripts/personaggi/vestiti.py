@@ -384,7 +384,9 @@ def mantellina_(nome, cala=.30, largo=.235, chiusa=True):
     ob = _spalle(); ob.liscia(12); drappeggia(p, np.where(v < .05, 1., 0), 26, (ob.P, ob.tri), rigida=4., massa=.3, spess=.011); p.liscia(2, .4); p.sposta(.005 * np.sin(ang * 13) * sm(.3, 1, v)); p.colora(lambda q: q.c['v'] - .9, 'b', .002); W = lega(p.P); W3 = W[2].copy()
     for l in '_l', '_r': W3[:, io('clavicle' + l)] += W3[:, io('upperarm' + l)] * .45; W3[:, io('upperarm' + l)] *= .55
     c.copri_sotto(p, .06, .03, Y > 1.2); e = np.unique(p.bordo()); q = p.orlo(.005); ix = np.concatenate([np.arange(len(p.P)), e]); q.metti(c, 'a', 3, lega=(W[0][ix], W[1][ix], W3[ix]))
-    if chiusa: fermagli(c, 'metallo', .02, 1.49, .018)
+    if chiusa:  # una sola spilla, appoggiata sulla stoffa davanti alla gola
+        d = p.P[(np.abs(p.P[:, 0]) < .03) & (p.P[:, 2] > 0) & (np.abs(p.P[:, 1] - 1.468) < .03)]; q = V(0, 1.468, d[:, 2].max() + .004) if len(d) else V(0, 1.468, .1); n = unit(V(0, .3, 1)); r_ = .017
+        c.volume('metallo', unisci(cilindro(q - n * .004, q + n * .004, r_, r_ * .9, .002), toro(q + n * .004, r_ * .78, .0028, asse=n), k=.002), q - .04, q + .04, .0030, fino=2); c.volume('luce', ellisse(q + n * .005, (r_ * .5, r_ * .5, .006)), q - .03, q + .03, .0028, fino=2)
     return c
 @capo
 def cappuccio_giu():

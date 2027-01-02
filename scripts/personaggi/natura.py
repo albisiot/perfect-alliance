@@ -143,7 +143,7 @@ def corpo_palla():
     def f(p): q = (p - C) / R; l = lung(q); a = np.arctan2(q[..., 0], q[..., 2]); return (l - 1 - .035 * np.abs(np.cos(a * k / 2)) * np.clip(1 - np.abs(q[..., 1]), 0, 1) ** .5) * .22
     P, t = superficie(f, C - R * 1.15, C + R * 1.15, .0125); a = np.arctan2(P[t].mean(1)[:, 0], P[t].mean(1)[:, 2] - .025); tc = np.where((np.floor((a / (2 * math.pi) + .5) * k).astype(int) % 2) == 0, COLORI.index('a'), COLORI.index('b')); q, w, _ = lega(P); y = P[:, 1]; W = np.zeros((len(P), len(OSSA))); h = sm(1.0, 1.12, y); g = sm(1.16, 1.30, y); W[:, io('pelvis')] = 1 - h; W[:, io('spine_02')] = h * (1 - g); W[:, io('spine_03')] = h * g
     c.aggiungi('a', P, t, tricol=tc, lega=(q, w, W)); c.fino.append(3); c.volume('scuro', lambda p: np.maximum(np.abs(f(p)) - .0055, np.abs(np.sin(np.arctan2(p[..., 0], p[..., 2] - .025) * k / 2)) * lung(p[..., [0, 2]] - V(0, .025)) / k * 2 - .0078), C - R * 1.15, C + R * 1.15, .0075, fino=2); c.volume('c', lambda p: np.hypot((lung((p[..., [0, 2]] - V(0, .025)) / V(.265, .236)) - 1) * .24, p[..., 1] - 1.155) - .0125, (-.3, 1.12, -.25), (.3, 1.19, .3), .008, fino=3)
-    c.copri(np.where((sul < .05) & (Y > .93) & (Y < 1.42) & (ax < .2), 1., 0.)); return c
+    c.copri(np.where((sul < .05) & (Y > .96) & (Y < 1.40) & (ax < .2), 1., 0.)); return c
 
 # --- Semine ------------------------------------------------------------------------------------------------------------------------
 

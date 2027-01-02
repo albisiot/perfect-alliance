@@ -130,7 +130,7 @@ export class BodyLibrary {
       add(`${g}-ideale`, part * b.ideal);
       if (g === 'f') { add(b.bust > 0 ? 'f-seno-piu' : 'f-seno-meno', part * Math.abs(b.bust)); add('f-sodo', part * 0.5); }
     }
-    for (const [name, v] of Object.entries(b.shape)) if (v) add((v > 0 ? '+' : '-') + name, Math.abs(v));
+    for (const [name, v] of Object.entries(b.shape)) if (v && name !== 'pancione') add((v > 0 ? '+' : '-') + name, Math.abs(v));
     return w;
   }
 
@@ -148,6 +148,18 @@ export class BodyLibrary {
     }
   }
 
+  /** Una pancia più grande di quella che i bersagli del corpo sanno fare: gonfia il busto in avanti e sui fianchi. */
+  belly(points: Float32Array, k: number) {
+    for (let i = 0; i < this.count; i++) {
+      const [x, y, z] = [this.neutral[i * 3], this.neutral[i * 3 + 1], this.neutral[i * 3 + 2]];
+      if (Math.abs(x) > 0.215 || y < 0.8 || y > 1.45) continue;
+      const r = Math.hypot(x, z) || 1;
+      const ahead = z / r, rise = Math.exp(-(((y - 1.1) / (y > 1.1 ? 0.145 : 0.13)) ** 2));
+      const d = k * 0.1 * rise * (0.55 + 0.45 * ahead) * Math.min(1, r / 0.06);
+      points[i * 3] += (x / r) * d; points[i * 3 + 2] += ahead * d;
+    }
+  }
+
   make(b: BodyParams): Body {
     const weights = this.weights(b);
     const points = this.origin.slice();
@@ -158,6 +170,7 @@ export class BodyLibrary {
       const t = this.targets.get(name);
       if (t) for (let i = 0; i < n * 3; i++) marks[i] += this.marksAt[t.joints * 3 + i] * k;
     }
+    if (b.shape.pancione) this.belly(points, b.shape.pancione);
     const delta = new Float32Array(points.length);
     for (let i = 0; i < points.length; i++) delta[i] = points[i] - this.neutral[i];
     const soft = this.smooth(delta, 14);

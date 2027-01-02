@@ -85,6 +85,8 @@ Altre parole, quando quelle sopra non bastano:
 
 - `-parola` toglie una parola della riga di `looks.ts`; `=parola:colori` ne aggiunge o sostituisce una (`-coat =jacket:1c2430,2a3444`).
 - `scelta:nome=numero,…` fissa ciò che altrimenti esce a caso ma sempre uguale: taglio della tuta (`taglio=6` è liscia, senza pannelli), `collo`, `cinta`, `gin` (ginocchiere), `giacca` (0 tecnica, 1 tessuto, 2 cuoio), `aperta`, `felpa`, `cappotto`, `chiuso`, `veste`.
+- `scelta:completo=0…2` è la stoffa dell'abito elegante (panno, tessuto, satinato); `forma:pancione=.6` una pancia vera, più grande di `pancia`.
+- `+testa-…` prende il posto della testa umana, `+corpo-…` del corpo (tranne `corpo-palla`, che è un busto tondo sopra un corpo vestito, e `corpo-braccia`).
 - `occhio:iride,luce` per l'occhio destro diverso dall'altro; `ciglia:spessore,altezza,inclinazione` per le sopracciglia.
 - un disegno per intero, in JSON e senza spazi, dipinto sopra la tuta: `{"y":[1.25,1.5],"shape":"scollo","s":[1.3,0.9],"color":"e6f1fa","matter":"kevlar","relief":1.2,"edge":[0.004,"163763"]}`. I campi sono quelli di `Layer` in `paint.ts`: `y` e `arm` in metri, forma, trama, colore, materiale, rilievo in millimetri, bordo. Il collo finisce a 1,5: più in alto si dipinge il mento.
 

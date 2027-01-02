@@ -40,7 +40,10 @@ def tentacoli():
     c = O('tentacoli', ricco=1); r = np.random.default_rng(2); vs = []; c.volume('a', gonfia(interseca(cranio, lambda p: 1.735 - p[..., 1] - .5 * np.maximum(.02 - p[..., 2], 0) + .2 * np.maximum(p[..., 2] - .06, 0), k=.01), .012), (-.13, 1.6, -.11), (.13, 1.86, .18), .006)
     for i, az in enumerate([38, 72, 104, 136, 166, -166, -136, -104, -72, -38, 150, -150, 20, -20]):
         el = 34 if i < 10 else 62; p, n = capo_(az, el, .002); L = r.uniform(.24, .36); d = unit(n * V(1, .2, 1)); g = V(*capo_(az, 0)[1]) * V(1, 0, 1); a = r.uniform(-.5, .5); fine = p + d * .075 + V(0, -L, 0) + g * .02; ric = [fine + V(0, -.02, 0) + g * (.045 + .0) , fine + V(0, .025, 0) + g * .075, fine + V(0, .035, 0) + g * .045]
-        punti = [p, p + n * .035 + V(0, .012, 0), p + d * .085 + V(0, -L * .28, 0), p + d * .070 + V(a * .03, -L * .65, 0), *([fine] + ric)]; rg = [.022, .024, .021, .0165, .012, .009, .0065, .003]; striscia(c, 'a', punti, rg, .0058); q = curva(punti, 6); rr = interpola(rg, len(q)); vs += [sfera(q[j] + g * rr[j] * .9, rr[j] * .34) for j in range(8, len(q) - 4, 2)]
+        punti = [p, p + n * .035 + V(0, .012, 0), p + d * .085 + V(0, -L * .28, 0), p + d * .070 + V(a * .03, -L * .65, 0), *([fine] + ric)]
+        if abs(az) < 80 or i % 3 == 0:  # davanti e qua e là si alzano e si arricciano in fuori, così il viso resta libero
+            s = 1 if az > 0 else -1; u = unit(V(s * (.9 if abs(az) < 80 else .6), 0, math.cos(math.radians(az)) * .5)); h = r.uniform(.05, .10); punti = [p, p + n * .030 + V(0, .030, 0), p + u * .065 + V(0, h, 0), p + u * .130 + V(0, h * .75, 0), p + u * .165 + V(0, h * .05, 0), p + u * .145 + V(0, -.045, 0), p + u * .110 + V(0, -.030, 0), p + u * .118 + V(0, -.004, 0)]; g = V(0, -1, 0) * .6 + u * .4
+        rg = [.022, .024, .021, .0165, .012, .009, .0065, .003]; striscia(c, 'a', punti, rg, .0058); q = curva(punti, 6); rr = interpola(rg, len(q)); vs += [sfera(q[j] + g * rr[j] * .9, rr[j] * .34) for j in range(8, len(q) - 4, 2)]
     c.volume('b', unisci(*vs, k=0), (-.28, 1.2, -.22), (.28, 1.86, .28), .0062, fino=1); chioma(c, [(0, 1.70, .0), (0, 1.60, -.02), (0, 1.48, -.03), (0, 1.36, -.03)], lambda P: sm(1.70, 1.58, P[:, 1])); return c
 @pezzo
 def medusa():
@@ -83,7 +86,7 @@ def pinne(): c = O('pinne'); [pinna(c, s, (s * .068, 1.690, .030), [.075, .105, 
 @pezzo
 def pinna_dorsale():
     """Cresta di raggi e membrana dalla fronte alla nuca."""
-    c = O('pinna-dorsale'); N = 9; el = np.radians(np.linspace(38, 205, N * 6 + 1)); q = np.stack([np.zeros(len(el)), CR[1] + np.sin(el) * RR[1] * .97, CR[2] + np.cos(el) * RR[2] * .97], 1); d = np.stack([np.zeros(len(el)), np.sin(el) + .15, np.cos(el) - .35], 1); d = unit(d); u = np.linspace(0, 1, len(el)); H = (.035 + .085 * np.sin(u ** .8 * math.pi)) * (1 - .2 * np.abs(np.sin(u * N * math.pi))); t = np.linspace(0, 1, 7); on = np.sin(u * N * math.pi) * .004; G = q[:, None] + d[:, None] * (H[:, None] * t[None])[..., None] + V(1, 0, 0) * (on[:, None] * t[None])[..., None]; n, m = G.shape[:2]; i, j = np.meshgrid(np.arange(n - 1), np.arange(m - 1), indexing='ij'); a = (i * m + j).ravel(); c.aggiungi('b', G.reshape(-1, 3), np.concatenate([np.stack([a, a + m, a + m + 1], 1), np.stack([a, a + m + 1, a + 1], 1)])); c.fino.append(3); c.volume('a', unisci(*[tubo(G[k * 6], interpola([.0075, .005, .0015], 7)) for k in range(N + 1)], tubo(q[::3], .0075), k=.004), G.reshape(-1, 3).min(0) - .014, G.reshape(-1, 3).max(0) + .014, .0042, fino=3); return c
+    c = O('pinna-dorsale'); N = 9; el = np.radians(np.linspace(38, 205, N * 6 + 1)); q = np.stack([np.zeros(len(el)), CR[1] + np.sin(el) * RR[1] * .97, CR[2] + np.cos(el) * RR[2] * .97], 1); d = np.stack([np.zeros(len(el)), np.sin(el) + .15, np.cos(el) - .35], 1); d = unit(d); u = np.linspace(0, 1, len(el)); H = (.020 + .058 * np.sin(u ** .7 * math.pi) * sm(-.05, .35, u)) * (1 - .2 * np.abs(np.sin(u * N * math.pi))); t = np.linspace(0, 1, 7); on = np.sin(u * N * math.pi) * .004; G = q[:, None] + d[:, None] * (H[:, None] * t[None])[..., None] + V(1, 0, 0) * (on[:, None] * t[None])[..., None]; n, m = G.shape[:2]; i, j = np.meshgrid(np.arange(n - 1), np.arange(m - 1), indexing='ij'); a = (i * m + j).ravel(); c.aggiungi('b', G.reshape(-1, 3), np.concatenate([np.stack([a, a + m, a + m + 1], 1), np.stack([a, a + m + 1, a + 1], 1)])); c.fino.append(3); c.volume('a', unisci(*[tubo(G[k * 6], interpola([.0075, .005, .0015], 7)) for k in range(N + 1)], tubo(q[::3], .0075), k=.004), G.reshape(-1, 3).min(0) - .014, G.reshape(-1, 3).max(0) + .014, .0042, fino=3); return c
 @pezzo
 def orecchie_lunghe(): c = O('orecchie-lunghe'); orecchio(c, .060, 1.765, .012, .185, .036, .30, .15, 'a', 'b', .8, .2); return c
 @pezzo
@@ -95,8 +98,8 @@ def orecchie_tonde():
     return c
 @pezzo
 def orecchie_elfo():
-    c = O('orecchie-elfo'); P = [(.070, 1.672, .035), (.092, 1.690, .022), (.118, 1.722, -.004), (.142, 1.757, -.030)]
-    for s in (1, -1): f = lambda p: tubo(curva([V(s * x, y, z) for x, y, z in P], 5), interpola([.011, .0165, .011, .0015], 16))((p - 0)); c.volume('a', togli(f, tubo(curva([V(s * x + s * .004, y + .002, z + .010) for x, y, z in P], 5), interpola([.006, .011, .0065, .001], 16)), k=.003), (min(0, s * .16), 1.64, -.06), (max(0, s * .16), 1.78, .07), .0036)
+    c = O('orecchie-elfo'); P = [(.070, 1.672, .034), (.086, 1.687, .022), (.104, 1.711, .002), (.120, 1.738, -.019)]
+    for s in (1, -1): f = lambda p: tubo(curva([V(s * x, y, z) for x, y, z in P], 5), interpola([.0105, .0150, .0098, .0015], 16))((p - 0)); c.volume('a', togli(f, tubo(curva([V(s * x + s * .004, y + .002, z + .010) for x, y, z in P], 5), interpola([.006, .0098, .0058, .001], 16)), k=.003), (min(0, s * .16), 1.64, -.06), (max(0, s * .16), 1.78, .07), .0036)
     return c
 def chioma_foglie(nome, quanti, lunga, largo, semi, cols, su, spess=.13, K=6, punta=3, giu=.3, scende=1.69, seme=1, curva_=.9):
     c = O(nome, ricco=1); P, t = superficie(gonfia(cranio, .002), (-.1, 1.58, -.1), (.1, 1.85, .19), .009); n = normali(P, t); m = (P[:, 1] > 1.765 + .0 * P[:, 2]) | ((P[:, 2] < .045) & (P[:, 1] > scende)); r = np.random.default_rng(seme)

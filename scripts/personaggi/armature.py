@@ -173,15 +173,15 @@ def cilindro_():
 @pezzo
 def corona(): c = testa('copri-corona'); corona_(c, 8, .045); return c
 @pezzo
-def corona_alta(): c = testa('copri-corona-alta'); corona_(c, 9, .105, .009); return c
+def corona_alta(): c = testa('copri-corona-alta'); corona_(c, 9, .075, .009); return c
 @pezzo
 def diadema():
     c = testa('copri-diadema'); A = np.linspace(-1.9, 1.9, 40); C = np.stack([np.sin(A) * .089, 1.752 + .024 * np.exp(-(A / .32) ** 2), .036 + np.cos(A) * .112], 1); c.volume('a', tubo(C, .0045), (-.11, 1.73, -.02), (.11, 1.8, .17), .0035); gemma(c, V(0, 1.772, .149), (0, .25, 1), .013, 'luce', 'a'); return c
 def corona_(c, n, alta, s=.006):
-    f = lambda p: (lambda a, r: np.maximum(np.abs(r - .100 - .10 * (p[..., 1] - 1.77)) - s * .6, np.maximum(1.765 - p[..., 1], p[..., 1] - 1.79 - alta * (1 - np.abs((a / (2 * math.pi) * n) % 1 - .5) * 2) ** 1.0 * (.72 + .28 * np.cos(a)))) * .6)(np.arctan2(p[..., 0], p[..., 2] - .034), np.hypot(p[..., 0], (p[..., 2] - .034) / 1.14)); c.volume('a', f, (-.15, 1.74, -.14), (.15, 1.82 + alta, .21), .0048)
-    for i in range(n): a = (i + .5) / n * 2 * math.pi; k = .72 + .28 * math.cos(a); o = V(math.sin(a) * .1035, 1.782, .034 + math.cos(a) * .1175); c.volume('luce' if i % 2 == 0 else 'metallo', sfera(o, .0068), o - .012, o + .012, .0032, fino=2)
+    f = lambda p: (lambda a, r: np.maximum(np.abs(r - .101 - .10 * (p[..., 1] - 1.75)) - s * .6, np.maximum(1.742 + .012 * np.cos(a) - p[..., 1], p[..., 1] - 1.768 - .012 * np.cos(a) - alta * (1 - np.abs((a / (2 * math.pi) * n) % 1 - .5) * 2) ** 1.0 * (.72 + .28 * np.cos(a)))) * .6)(np.arctan2(p[..., 0], p[..., 2] - .034), np.hypot(p[..., 0], (p[..., 2] - .034) / 1.14)); c.volume('a', f, (-.15, 1.70, -.14), (.15, 1.82 + alta, .21), .0048)
+    for i in range(n): a = (i + .5) / n * 2 * math.pi; k = .72 + .28 * math.cos(a); o = V(math.sin(a) * .1045, 1.759 + .012 * math.cos(a), .034 + math.cos(a) * .1185); c.volume('luce' if i % 2 == 0 else 'metallo', sfera(o, .0068), o - .012, o + .012, .0032, fino=2)
 @pezzo
-def fascia_testa(): c = testa('copri-fascia'); g = ellisse((0, 1.712, .034), (.0865, .118, .113)); c.volume('a', interseca(guscio(g, .0042), lambda p: np.abs(p[..., 1] - 1.758 + .1 * (.0 - p[..., 2])) - .014, k=.003), (-.11, 1.72, -.1), (.11, 1.80, .17), .0045); return c
+def fascia_testa(): c = testa('copri-fascia'); g = ellisse((0, 1.712, .034), (.0865, .118, .113)); c.volume('a', interseca(guscio(g, .0042), lambda p: np.abs(p[..., 1] - 1.744 + .1 * (.0 - p[..., 2])) - .016, k=.003), (-.11, 1.72, -.1), (.11, 1.80, .17), .0045); return c
 @pezzo
 def occhiali():
     """Montatura tonda con lenti."""

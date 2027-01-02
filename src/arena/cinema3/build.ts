@@ -93,13 +93,14 @@ export function build(lib: Library, spec: Spec, { page = 1024, moods = ['occhiCh
     if (list) for (const i of list) covered[i] = 1;
   }
   // Ogni indumento nasconde anche ciò che ha sotto: la camicia sotto la giacca non si disegna.
+  const band = pieces.find(({ use }) => use.piece === 'copri-fascia')?.use.size ?? (pieces.some(({ use }) => use.piece === 'copri-fascia') ? 1 : 0);
   const under = pieces.map(({ use, piece }) => hiddenBy(lib, use, pieces, piece));
   bodyPart(lib, pile, body, spec, covered, untwist);
   if (!spec.bare.includes('testa')) eyesPart(lib, pile, body, spec, names);
-  const flat = Math.max(0, ...pieces.map(({ piece }) => (piece.extras.schiaccia as number | undefined) ?? 0));
+  const flat = Math.max(pieces.some(({ use }) => use.piece === 'veste-cappuccio') ? 1.68 : 0, ...pieces.map(({ piece }) => (piece.extras.schiaccia as number | undefined) ?? 0));
   // Un elmo chiuso toglie i capelli.
   const bald = pieces.some(({ piece }) => piece.extras.calvo);
-  pieces.forEach(({ use, piece }, i) => { if (!bald || !use.piece.startsWith('capelli')) addPiece(lib, pile, body, use, piece, names, untwist, flat, under[i]); });
+  pieces.forEach(({ use, piece }, i) => { if (!bald || !use.piece.startsWith('capelli')) addPiece(lib, pile, body, use, piece, names, untwist, flat, under[i], band); });
 
   // Tutto in una superficie.
   const n = pile.count;
@@ -296,7 +297,8 @@ const ORDER: [RegExp, number][] = [
 export const layerOf = (piece: string): number => ORDER.find(([re]) => re.test(piece))?.[1] ?? 0;
 /** Punti della pelle coperti dagli indumenti che stanno sopra a questo. */
 function hiddenBy(lib: Library, use: Use, all: { use: Use; piece: Piece }[], piece: Piece): Uint8Array | null {
-  const mine = layerOf(use.piece);
+  // Pelo, piume e scaglie crescono sulla pelle: sotto un vestito non spuntano.
+  const mine = /^sparsi-(pelo|piume|scaglie|placche)/.test(use.piece) ? 0.5 : layerOf(use.piece);
   if (!mine || !piece.parts.punti.attrs._LEGA) return null;
   let out: Uint8Array | null = null;
   for (const o of all) {
@@ -306,6 +308,11 @@ function hiddenBy(lib: Library, use: Use, all: { use: Use; piece: Piece }[], pie
     // Sotto le falde di un cappotto i calzoni si vedono quando si muove.
     const skirt = /^veste-(tunica|cappotto|abito|mantellina)/.test(o.use.piece);
     for (const i of list) if (!skirt || lib.body.neutral[i * 3 + 1] > 1.0) out[i] = 1;
+    // Della camicia, sotto un gilet o una giacca, restano solo collo, petto e maniche: schiena e orlo spunterebbero a strappi.
+    if (mine && mine <= 2 && /^veste-(camicia|maglietta|maglione)/.test(use.piece) && /^veste-(panciotto|giacca|felpa|cappotto|tunica|salopette)/.test(o.use.piece)) {
+      const N = lib.body.neutral, sleeves = /^veste-(giacca|felpa|cappotto|tunica)/.test(o.use.piece);
+      for (let i = 0; i < lib.body.count; i++) { const [x, y, z] = [Math.abs(N[i * 3]), N[i * 3 + 1], N[i * 3 + 2]]; if (x < 0.24 && y < 1.09 && (!sleeves || z < 0 || x > 0.075) || z < 0 && x < 0.13 && y < 1.47 || sleeves && x > 0.075 && x < 0.455 && y < 1.53) out[i] = 1; }
+    }
   }
   return out;
 }
@@ -318,7 +325,7 @@ function visible(list: Uint32Array, base: ArrayLike<number>, tie: ArrayLike<numb
 
 // --- Pezzi ----------------------------------------------------------------------------------------------------------------
 
-function addPiece(lib: Library, pile: Pile, body: Body, use: Use, piece: Piece, names: string[], untwist: Twister, flat: number, hidden: Uint8Array | null) {
+function addPiece(lib: Library, pile: Pile, body: Body, use: Use, piece: Piece, names: string[], untwist: Twister, flat: number, hidden: Uint8Array | null, band = 0) {
   const L = lib.body;
   const { punti, pelle } = piece.parts;
   const src = punti.attrs.POSITION.data as Float32Array;
@@ -363,6 +370,16 @@ function addPiece(lib: Library, pile: Pile, body: Body, use: Use, piece: Piece, 
       const [x0, y0, z0] = [src[i * 3], src[i * 3 + 1] - 1.72, src[i * 3 + 2] - 0.032];
       const over = Math.hypot(x0 / 0.092, y0 / 0.1, z0 / 0.114);
       const k = Math.min(1, Math.max(0, (src[i * 3 + 1] - flat + 0.045) / 0.04)) * (over > 1 ? 1 - 1 / over : 0) * body.scale;
+      P[i * 3] -= x0 * k; P[i * 3 + 1] -= y0 * k; P[i * 3 + 2] -= z0 * k;
+    }
+  }
+  // Una fascia stringe i capelli tutt'intorno alla fronte.
+  if (band && use.piece.startsWith('capelli')) {
+    for (let i = 0; i < m; i++) {
+      const [x0, y0, z0] = [src[i * 3], src[i * 3 + 1] - 1.712, src[i * 3 + 2] - 0.034];
+      const off = Math.abs(src[i * 3 + 1] - 1.744 - 0.1 * src[i * 3 + 2]);
+      const over = Math.hypot(x0 / (0.084 * band), y0 / (0.115 * band), z0 / (0.11 * band));
+      const k = Math.min(1, Math.max(0, (0.034 - off) / 0.016)) * (over > 1 ? 1 - 1 / over : 0) * body.scale;
       P[i * 3] -= x0 * k; P[i * 3 + 1] -= y0 * k; P[i * 3 + 2] -= z0 * k;
     }
   }

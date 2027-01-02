@@ -60,7 +60,8 @@ def bigodini():
 @acc
 def bolla():
     """Casco a bolla di vetro con il collare."""
-    c = Capo('copri-bolla'); o = V(0, 1.708, .034); r = .172; f = interseca(guscio(sfera(o, r), .0025), lambda p: 1.552 - p[..., 1]); c.volume('b', f, o - .19, o + .19, .0055); c.volume('a', unisci(toro((0, 1.55, .03), .098, .014), cilindro((0, 1.515, .024), (0, 1.55, .03), .118, .098, .006), k=.008), (-.15, 1.49, -.13), (.15, 1.58, .18), .0055); return c
+    c = Capo('copri-bolla'); o = V(0, 1.708, .034); r = .172; el, az = np.radians(np.linspace(-65, 90, 34)), np.linspace(0, 2 * math.pi, 65)  # un foglio solo: due pareti trasparenti si coprirebbero a caso
+    P = np.array([[math.cos(e) * math.sin(a) * r, math.sin(e) * r, math.cos(e) * math.cos(a) * r] for e in el for a in az]) + o; i, j = np.meshgrid(np.arange(33), np.arange(64), indexing='ij'); q = (i * 65 + j).ravel(); c.aggiungi('b', P, np.concatenate([np.stack([q, q + 1, q + 66], 1), np.stack([q, q + 66, q + 65], 1)]), uv=P[:, :2], ombra=np.ones(len(P))); c.fino.append(3); c.volume('a', unisci(toro((0, 1.55, .03), .098, .014), cilindro((0, 1.515, .024), (0, 1.55, .03), .118, .098, .006), k=.008), (-.15, 1.49, -.13), (.15, 1.58, .18), .0055); return c
 @acc
 def gambero():
     """Mezzo carapace di gambero sul lato destro della testa, con le antenne."""

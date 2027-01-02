@@ -70,7 +70,7 @@ const ORBIT: Record<string, [string, MatterName, MatterName, number?]> = {
   wind: ['vento', 'fantasma', 'fantasma'], snow: ['neve', 'ghiaccio', 'ghiaccio'], drones: ['droni', 'satinato', 'energia'], bubbles: ['bolle', 'vetro', 'vetro'], papers: ['fogli', 'carta', 'carta'], sand: ['sabbia', 'terra', 'terra'],
   bolts: ['bulloni', 'ferro', 'satinato'], fire: ['fuochi', 'energia', 'energia'], ghosts: ['fantasmi', 'fantasma', 'fantasma'], leaves: ['foglie', 'foglia', 'foglia'], bees: ['api', 'pelo', 'pelo'], clubs: ['birilli', 'verniciato', 'verniciato'],
 };
-const WINGS: Record<string, [string, MatterName]> = { feather: ['piume', 'piume'], insect: ['insetto', 'vetro'], stone: ['pietra', 'pietra'], glider: ['aliante', 'tessuto'], moth: ['falena', 'pelo'], sail: ['vela', 'plasma'], ribs: ['costole', 'osso'] };
+const WINGS: Record<string, [string, MatterName]> = { feather: ['piume', 'piume'], insect: ['insetto', 'fantasma'], stone: ['pietra', 'pietra'], glider: ['aliante', 'tessuto'], moth: ['falena', 'pelo'], sail: ['vela', 'plasma'], ribs: ['costole', 'osso'] };
 /** Teste intere, per parola: pezzo e materiale delle parti a, b e c. */
 const HEADS: Record<string, [string, MatterName, MatterName, MatterName]> = {
   angler: ['abisso', 'umida', 'umida', 'umida'], bear: ['orso', 'pelo', 'pelo', 'umida'], bell: ['campana', 'oro', 'satinato', 'ferro'], bird: ['corvo', 'piume', 'osso', 'osso'], block: ['golem', 'pietra', 'pietra', 'pietra'], bowl: ['tondo', 'umida', 'umida', 'umida'],
@@ -233,7 +233,7 @@ const OUTFITS: Record<string, Word> = {
     const hooded = t.words.has('hooddown');
     if (hooded && t.pick(2, 'felpa') && !c) t.wear('veste-felpa', tone(a, 'panno'), tone(shade(a, 0.7), 'panno'), tone(shade(a, 0.8), 'panno'));
     else if (t.pick(5, 'aperta') < 2) { t.shirt(c !== undefined && light(c) < 0.9 ? blend(c, 0x22242a, 0.35) : shade(b, 1.4)); t.wear('veste-giacca-aperta', tone(a, cloth), dark, c === undefined ? dark : tone(c, cloth)); }
-    else t.wear('veste-giacca', tone(a, cloth), c === undefined ? dark : tone(c, cloth), dark);
+    else t.wear('veste-giacca', tone(a, cloth), tone(shade(a, 0.78), cloth), c === undefined ? dark : tone(c, cloth));
     t.lower(b);
     if (t.pick(3, 'cinta') === 0) t.wear('veste-cintura', tone(0x33251c, 'cuoio'));
   },
@@ -246,7 +246,7 @@ const OUTFITS: Record<string, Word> = {
   },
   robe(t, a, b) {
     t.layers.push({ y: [-1, 1.47], arm: [-1, 0.5], color: shade(a, 0.75), matter: 'tessuto', relief: 0 });
-    t.wear('veste-tunica', tone(a, (['panno', 'lana', 'tessuto', 'seta'] as const)[t.pick(4, 'veste')]), tone(b, 'seta'));
+    t.wear('veste-tunica', tone(a, (['panno', 'lana', 'tessuto', 'seta'] as const)[t.pick(3, 'veste')]), tone(b, 'tessuto'));
     if (t.pick(2, 'fascia')) t.wear('veste-fascia', tone(b, 'seta')); else t.wear('veste-cintura', tone(shade(b, 0.6), 'cuoio'));
     t.wear('veste-scarpe', tone(0x33251c, 'cuoio')); t.legs = true;
   },
@@ -284,7 +284,7 @@ const OUTFITS: Record<string, Word> = {
   },
   overall(t, a, b) { t.wear('veste-maglietta', tone(b, 'tessuto')); t.legs = true; t.layers.push({ y: [-1, 1.4], arm: [-1, 0.02], color: shade(a, 0.8), matter: 'tessuto', relief: 0 }); t.wear('veste-salopette', tone(a, 'tessuto')); t.wear('veste-anfibi', tone(0x3a2a20, 'cuoio')); },
   fancy(t, a, b, c) {
-    t.shirt(b, 0.5); t.wear('veste-giacca-aperta', tone(a, (['panno', 'seta', 'tessuto'] as const)[t.pick(3, 'completo')]), tone(shade(a, 0.7), 'seta'), tone(shade(a, 0.8), 'panno'));
+    t.shirt(b, 0.5); t.wear('veste-giacca-aperta', tone(a, (['panno', 'tessuto', 'satinato'] as const)[t.pick(2, 'completo')]), tone(shade(a, 0.7), 'panno'), tone(shade(a, 0.8), 'panno'));
     t.wear(t.pick(4, 'collo') ? 'veste-cravatta' : 'veste-papillon', tone(c ?? b, 'seta'), metal(0xc9a24a)); t.lower(a, true);
   },
   bare(t, a) { t.lower(a); t.wear('veste-cintura', tone(0x3a2a20, 'cuoio')); },
@@ -299,7 +299,7 @@ const leather = (c: number): MatterName => (hsl(c).s < 0.2 && light(c) > 0.5 ? '
 const PARTS: Record<string, Word> = {
   // Testa
   glasses: (t, a) => t.wear(t.pick(3, 'lenti') ? 'volto-occhiali-quadri' : 'volto-occhiali', metal(a), tone(blend(a, 0xcfe0ea, 0.75), 'vetro')),
-  goggles: (t, a, b) => t.wear(t.pick(2, 'occhialoni') ? 'volto-occhialoni-su' : 'volto-occhialoni', tone(b, 'cuoio'), tone(shade(b, 0.7), 'cuoio'), undefined, { tones: { luce: tone(a, 'vetro', 0.4) } }),
+  goggles: (t, a, b) => t.wear(t.pick(2, 'occhialoni') ? 'volto-occhialoni-su' : 'volto-occhialoni', tone(b, 'cuoio'), tone(shade(b, 0.7), 'cuoio'), undefined, { tones: { luce: tone(a, 'vetro', 0.06) } }),
   lens: (t, a) => t.wear('volto-lente', tone(0x3a3f48, 'satinato'), undefined, undefined, { tones: { luce: tone(a, 'energia') } }),
   implant: (t, a) => t.wear('volto-impianto', tone(0x8b929c, 'satinato'), undefined, undefined, { tones: { luce: tone(a, 'energia') } }),
   patch: (t, a) => t.late.push({ y: [1.56, 1.84], shape: 'disco', s: [0.07, 1.72, 0.045], side: 1, color: a, matter: 'osso', relief: 0.4 }),
@@ -360,7 +360,7 @@ const PARTS: Record<string, Word> = {
   sleeves: (t, a) => { t.late.push({ arm: [0.26, 0.56], pattern: 'esagoni', q: [34, 0.07, 1, 1], color: a, matter: 'energia', glow: 1.1, relief: 0.4 }); t.wear('arma-bracciali-tecno', tone(0x3a3f48, 'satinato'), tone(0x22262c, 'gomma'), metal(a), { tones: { luce: tone(a, 'energia') } }); },
   // Sulla pelle e sui vestiti
   tattoo: (t, a) => t.late.push({ arm: [0.06, 0.5], pattern: 'tatuaggio', q: [13, 0.16, 2], color: a, relief: 0, matter: t.matter, glow: light(a) > 0.45 ? 0.9 : 0 }, { y: [1.46, 1.57], pattern: 'tatuaggio', q: [22, 0.16, 3], color: a, relief: 0, matter: t.matter, glow: light(a) > 0.45 ? 0.9 : 0 }),
-  spots: (t, a) => t.late.push({ pattern: 'puntini', q: [24, 0.34, 3], color: a, matter: 'umida', glow: 1.2, relief: 0.3 }), cracks: (t, a) => t.late.push({ pattern: 'crepe', q: [9, 0.05, 2, 0.12], color: a, matter: 'lava', glow: 1.5, relief: 1.2 }),
+  spots: (t, a) => t.late.push({ pattern: 'puntini', q: [24, 0.34, 3], color: a, matter: 'umida', glow: 1.2, relief: 0.3 }), cracks: (t, a) => t.late.push({ pattern: 'crepe', q: [12, 0.026, 2, 0.06], color: a, matter: 'lava', glow: 1.5, relief: 1.2 }),
   stars: (t, a) => t.late.push({ pattern: 'stelle', q: [34, 1, 2], color: blend(a, 0xffffff, 0.3), glow: 1.6, relief: 0, matter: t.matter }), runes: (t, a) => t.late.push({ y: [1.08, 1.43], arm: [-1, 0.5], front: 1, pattern: 'rune', q: [20, 0.035, 2], color: a, matter: 'energia', glow: 0.8, relief: 0.6 }),
   scanlines: (t, a) => t.late.push({ pattern: 'righe', q: [46, 0], color: a, glow: 0.5, relief: 0, matter: 'fantasma' }), scales: (t, a, b) => { t.wear('sparsi-scaglie', tone(a, 'squame'), tone(b, 'squame')); t.scaly = true; },
   double: (t, a, _b, _c, args) => { t.echo = { color: a, two: args[0] === 'two' }; },
@@ -368,7 +368,7 @@ const PARTS: Record<string, Word> = {
   moss: spread('muschio', 'muschio'), mushrooms: spread('funghi', 'umida', 'osso'), thorns: spread('spine', 'osso'), ice: spread('ghiaccio', 'ghiaccio'), drips: spread('gocce', 'umida'), bolts: (t, a) => t.wear('sparsi-bulloni', metal(a)), cables: spread('cavi', 'gomma'),
   mist: (t, a, b) => t.wear('orbita-nuvole', tone(a, 'fantasma'), tone(b, 'fantasma')), smoke: (t, a, b) => { if (!t.has('orbita-nuvole')) t.wear('orbita-nuvole', tone(a, 'fantasma'), tone(b, 'fantasma')); },
   arms4: (t, a) => t.wear('corpo-braccia', tone(a, t.matter)),
-  wings: (t, a, b, c, args) => { const [name, matter] = WINGS[args[0]] ?? WINGS.feather; const col = args.filter(isHex).map(hex); void a; void b; void c; const [x, y = shade(x, 0.7), z = y] = col; if (name === 'falena') t.wear('ali-falena', tone(y, matter), tone(z, matter), tone(x, matter)); else if (name === 'insetto') t.wear('ali-insetto', tone(y, 'aliena'), tone(x, matter)); else if (name === 'aliante') t.wear('ali-aliante', metal(y), tone(x, matter)); else if (name === 'vela') t.wear('ali-vela', tone(y, 'energia'), tone(x, matter)); else t.wear(`ali-${name}`, tone(x, matter), tone(y, matter), tone(z, matter)); },
+  wings: (t, a, b, c, args) => { const [name, matter] = WINGS[args[0]] ?? WINGS.feather; const col = args.filter(isHex).map(hex); void a; void b; void c; const [x, y = shade(x, 0.7), z = y] = col; if (name === 'falena') t.wear('ali-falena', tone(y, matter), tone(z, matter), tone(x, matter)); else if (name === 'insetto') t.wear('ali-insetto', tone(x, matter), tone(y, 'aliena')); else if (name === 'aliante') t.wear('ali-aliante', metal(y), tone(x, matter)); else if (name === 'vela') t.wear('ali-vela', tone(y, 'energia'), tone(x, matter)); else t.wear(`ali-${name}`, tone(x, matter), tone(y, matter), tone(z, matter)); },
   tail: (t, a, b, _c, args) => t.wear(args[0] === 'bushy' ? 'coda-folta' : 'coda-lunga', tone(a, args[0] === 'bushy' ? 'pelo' : t.matter === 'pelle' ? 'squame' : t.matter), tone(b, args[0] === 'bushy' ? 'pelo' : 'umida')),
   orbit: (t, _a, _b, _c, args) => { const o = ORBIT[args[0]]; if (!o) return; const [x, y = x] = args.filter(isHex).map(hex); t.wear(`orbita-${o[0]}`, tone(x, o[1]), tone(y, o[2])); },
   streak: (t, a) => { t.hair2 = a; t.streak = true; }, sidehair: (t, a) => t.comb('di-lato', a), chin: () => {},
@@ -378,8 +378,18 @@ const BODIES: Record<string, Word> = {
   golem: (t, a, b, c) => { t.stone(['pietre', 'ciottoli', 'blocchi'][t.pick(2, 'massi')], tone(a, 'pietra'), tone(b, 'pietra'), tone(c ?? shade(a, 1.2), 'pietra')); },
   robot: (t, a, b, c) => { t.stone('macchina', metal(a), metal(b), tone(c ?? t.rim, 'energia')); },
   trunk: (t, a, b) => { t.stone('corteccia', tone(a, 'corteccia'), tone(b, 'corteccia')); },
-  swarm: (t, a, b, c) => { t.stone('sciame', tone(a, 'foglia'), tone(b, 'foglia'), tone(c ?? shade(a, 1.3), 'foglia')); },
-  blob: (t, a, b, c) => { t.stone('palla', tone(a, 'cuoio'), tone(b, 'cuoio'), tone(c ?? b, 'cuoio')); },
+  swarm: (t, a, b, c) => {
+    t.stone('sciame', tone(a, 'foglia'), tone(b, 'foglia'), tone(c ?? shade(a, 1.3), 'foglia'));
+    if (!t.hasHead && !t.words.has('head')) { t.hasHead = true; t.bare.add('testa'); t.wear('testa-sciame', tone(a, 'foglia'), tone(c ?? shade(a, 1.3), 'foglia'), tone(b, 'foglia')); }
+  },
+  // Un corpo a botte con braccia e gambe vere, imbottite dello stesso materiale.
+  blob: (t, a, b, c) => {
+    const skin = tone(a, 'cuoio'), two = tone(b, 'cuoio'), edge = tone(c ?? b, 'satinato');
+    t.legs = true; t.bare.add('mani');
+    t.layers.push({ y: [-1, 1.6], arm: [-1, 0.9], color: a, matter: 'cuoio', relief: 0 });
+    t.wear('corpo-palla', skin, two, edge, { tones: { scuro: two }, size: 1.06 });
+    t.wear('veste-calzoni-larghi', skin, two); t.wear('veste-stivali', two, edge); t.wear('veste-guanti-lunghi', two, edge); t.wear('arma-ginocchiere', edge, two, edge);
+  },
 };
 
 export interface Tailor {
@@ -419,6 +429,9 @@ function explicit(t: Tailor, text: string) {
     if (left) named[left as Slot] = v; else list.push(v);
   }
   const first = list[0] ?? old?.tones.a ?? tone(0x555555, 'tessuto');
+  // Una testa o un corpo intero scritti a mano prendono il posto di quelli di carne.
+  if (m[1].startsWith('testa-')) { t.hasHead = true; t.bare.add('testa'); }
+  if (/^corpo-(?!palla|braccia|zampe)/.test(m[1])) { t.bare.add('corpo').add('mani').add('piedi'); t.legs = true; }
   t.wear(m[1], first, list[1] ?? (list.length ? undefined : old?.tones.b), list[2] ?? (list.length ? undefined : old?.tones.c), { ...(m[3] ? { push: Number(m[3]) } : {}), ...(m[4] ? { size: Number(m[4]) } : {}), tones: named });
 }
 /** Divide una riga in parole e colori. */
@@ -484,7 +497,7 @@ export function sew(id: string, look: string, portrait = '', fixed: { scale?: nu
     else if (word === 'volto') t.face = args[0] as FaceName;
     else if (word === 'eta') t.age = Number(args[0]);
     else if (word === 'origine') t.origin = ORIGINS[args[0]];
-    else if (word === 'pelle') { const c = hex(args[0]), l = light(c); t.skin = l < 0.5 && args[2] !== 'no' ? shade(c, 1 + (0.5 - l) * 0.9) : c; if (args[1]) t.matter = args[1] as MatterName; if (args[2]) t.human = args[2] === 'umana'; }
+    else if (word === 'pelle') { const c = hex(args[0]), l = light(c); t.skin = l < 0.5 && args[2] !== 'no' ? shade(c, 1 + (0.5 - l) * 1.5) : c; if (args[1]) t.matter = args[1] as MatterName; if (args[2]) t.human = args[2] === 'umana'; }
     else if (word === 'forma') Object.assign(t.shape, pairs(args));
     else if (word === 'umore') t.mood = pairs(args);
     else if (word === 'capelli') { if (args[0] === 'rasati') { t.hairPieces = t.hairPieces.filter((u) => !u.piece.startsWith('capelli')); t.hair = hex(args[1]); } else if (args[0] === 'nessuno') { t.hairPieces = t.hairPieces.filter((u) => !u.piece.startsWith('capelli')); t.hair = undefined; } else { t.comb(args[0], args[1] ? hex(args[1]) : t.hair ?? 0x2a1a14, args[2] ? hex(args[2]) : undefined); if (args[2]) t.hair2 = hex(args[2]); } }
@@ -511,7 +524,8 @@ function layerOf(text: string, id: string): Layer {
 const rank = (w: string) => ['nude', 'suit', 'bare', 'overall', 'vest', 'gilet', 'fancy', 'jacket', 'dress', 'robe', 'coat', 'armor'].indexOf(w);
 
 const DEFAULT_BODY = (t: Tailor): BodyName => {
-  if (t.bare.has('corpo')) return t.has('corpo-palla') ? 'robusto' : t.has('corpo-macchina') ? 'corazzato' : t.size > 1.3 ? 'gigante' : 'guerriero';
+  if (t.has('corpo-palla')) return 'massiccio';
+  if (t.bare.has('corpo')) return t.has('corpo-macchina') ? 'corazzato' : t.size > 1.3 ? 'gigante' : 'guerriero';
   const pool: BodyName[] = t.size >= 1.35 ? ['gigante', 'massiccio'] : t.size >= 1.18 ? ['guerriero', 'muscoloso', 'massiccio'] : t.size >= 1.08 ? ['muscoloso', 'corazzato', 'atletico'] : t.size < 0.9 ? ['minuto'] : t.sex === 'f' ? ['snello', 'atletico', 'acrobata', 'marziale'] : ['atletico', 'snello', 'velocista', 'marziale'];
   return pool[t.pick(pool.length, 'corpo')];
 };
@@ -521,18 +535,20 @@ const IRIDES = [0x5a3a1c, 0x3a2414, 0x4a7a4a, 0x4a78a8, 0x7a6a3a, 0x5c6c74];
 /** Quanto un pezzo si allontana dal corpo per stare sopra a quelli che ha sotto. */
 function spacing(t: Tailor) {
   const has = (re: RegExp) => t.uses.some((u) => re.test(u.piece));
-  const coat = has(/^veste-(cappotto|tunica)/), jacket = has(/^veste-(giacca|felpa|maglione)/), plate = has(/^arma-corazza/), shirt = has(/^veste-(camicia|abito|maglietta)/);
+  const coat = has(/^veste-(cappotto|tunica)/), jacket = has(/^veste-(giacca|felpa|maglione)/), plate = has(/^arma-corazza/), vest = has(/^veste-panciotto/), shirt = has(/^veste-(camicia|abito|maglietta)/);
   const top = coat ? 0.007 : jacket ? 0.006 : shirt ? 0.003 : 0;
   for (const u of t.uses) {
     if (u.push !== undefined) continue;
     const p = u.piece;
     if (/^arma-(corazza|addome|spallacci|bracciali|emblema|propulsori|respingenti)/.test(p)) u.push = top;
-    else if (/^veste-(cintura|fascia|grembiule|tracolla|bandoliera|borsa|zaino|catena|perle|collana|cravatta|papillon|chiavi)/.test(p)) u.push = top + (plate && !/cintura|cravatta|papillon|perle|collana/.test(p) ? 0.012 : 0);
+    else if (/^veste-(cintura|fascia|grembiule|tracolla|bandoliera|borsa|zaino|catena|perle|collana|cravatta|papillon|chiavi)/.test(p)) u.push = top + (plate && !/cintura|cravatta|papillon|perle|collana/.test(p) ? 0.012 : 0) + (/cintura/.test(p) ? (coat ? 0.006 : vest ? 0.008 : 0) : /fascia/.test(p) ? 0.008 : 0);
     else if (/^veste-(mantello|mantellina|pelliccia)/.test(p)) u.push = plate ? 0.02 : top ? 0.013 : 0;
+    else if (/^veste-scialle/.test(p)) u.push = plate || vest ? 0.018 : top ? 0.01 : 0;
     else if (/^veste-(sciarpa|cappuccio)/.test(p)) u.push = plate ? 0.014 : top ? 0.006 : 0;
-    else if (/^veste-panciotto/.test(p)) u.push = shirt ? 0.003 : 0;
+    else if (/^veste-panciotto/.test(p)) u.push = shirt ? 0.009 : 0;
+    else if (/^veste-(giacca|felpa)/.test(p)) u.push = has(/^veste-maglione/) ? 0.009 : 0;
     else if (/^veste-(guanti|stivali|anfibi)/.test(p)) u.push = has(/^veste-calzoni/) && !/guanti/.test(p) ? 0.003 : coat || jacket ? 0.002 : 0;
-    else if (/^sparsi-/.test(p)) u.push = top;
+    else if (/^sparsi-/.test(p)) u.push = /-(pelo|piume|scaglie|placche)/.test(p) ? 0 : top;
     else if (/^arma-(schinieri|ginocchiere|cosciali)/.test(p)) u.push = has(/^veste-calzoni/) ? 0.008 : 0;
     if (!u.push) delete u.push;
   }
@@ -548,6 +564,8 @@ function finish(t: Tailor, fixed: { scale?: number; idle?: string; hover?: numbe
   const name = t.body ?? DEFAULT_BODY(t);
   // Il corpo cresce con la statura del personaggio, non due volte.
   const big = t.size >= 1.25 || fixed.scale !== undefined;
+  // Senza capelli il cranio vero sembra un uovo: nei ritratti i calvi hanno la testa più bassa e più larga.
+  if (t.human && !t.hasHead && !t.hairPieces.some((u) => u.piece.startsWith('capelli'))) { t.shape.testaAlta = (t.shape.testaAlta ?? 0) - 0.35; t.shape.testaLarga = (t.shape.testaLarga ?? 0) + 0.25; }
   const recipe: Recipe = { body: name, face: faceName, sex: t.sex, age, origin, shape: t.shape, ...(big ? { height: t.sex === 'f' ? 1.78 : 1.84 } : {}) };
   const hair = t.hair ?? 0x2a1a14;
   // Un paio di scarpe a chi ha i calzoni, e niente pelle in vista dove c'è una tuta.
@@ -558,6 +576,12 @@ function finish(t: Tailor, fixed: { scale?: number; idle?: string; hover?: numbe
     t.wear('veste-cintura', tone(shade(t.skin, 0.35), 'cuoio'));
   }
   spacing(t);
+  // Sotto maniche e schiena di una giacca il corpo prende il colore della stoffa: se spunta in una piega non si nota.
+  const outer = t.uses.find((u) => /^veste-(cappotto|tunica)/.test(u.piece)) ?? t.uses.find((u) => /^veste-(giacca|felpa|maglione)/.test(u.piece));
+  if (outer?.tones.a && !t.bare.has('corpo')) {
+    const { color, matter } = outer.tones.a;
+    t.late.push({ arm: [0, 0.43], color, matter, relief: 0 }, { y: [1, 1.46], arm: [-1, 0.02], front: -1, color, matter, relief: 0 });
+  }
   // Sotto un cappuccio alzato restano solo i capelli lunghi, e il cappuccio si allarga per contenerli.
   const hood = t.uses.find((u) => u.piece === 'veste-cappuccio');
   if (hood) { const kept = t.hairPieces.filter((u) => !u.piece.startsWith('capelli') || /lunghi|medi|trecc|caschetto|ariosi/.test(u.piece)); if (kept.some((u) => u.piece.startsWith('capelli'))) { hood.size ??= 1.07; } t.hairPieces = kept; }
@@ -566,14 +590,14 @@ function finish(t: Tailor, fixed: { scale?: number; idle?: string; hover?: numbe
   const f = t.sex === 'f';
   const paint: FacePaint = {
     skin: t.skin, human: t.human ? 1 : 0.25, blush: 0.55, age: age * 0.9, freckles: 0, brow: blend(hair, 0x1a100c, 0.4), browThick: thick * (f ? 1 : 1.3) * t.browFix[0], browLift: lift + (f ? 0.001 : 0) + t.browFix[1] * 0.004, browTilt: tilt + t.browFix[2],
-    stubble: !f && t.human && !t.hairPieces.some((u) => u.piece.startsWith('barba')) && t.pick(3, 'barba') === 0 ? 0.55 : t.hairPieces.some((u) => /^barba-(corta|piena|lunga|vichinga|punta)/.test(u.piece)) ? 1.5 : 0, stubbleColor: hair, scalp, scalpColor: shade(hair, light(hair) > 0.45 ? 0.82 : 0.62),
+    stubble: !f && t.human && !t.hairPieces.some((u) => u.piece.startsWith('barba')) && t.pick(3, 'barba') === 0 ? 0.55 : t.hairPieces.some((u) => /^barba-(corta|piena|lunga|vichinga|punta)/.test(u.piece)) ? 1.5 : 0, stubbleColor: t.hairPieces.find((u) => u.piece.startsWith('barba'))?.tones.a?.color ?? hair, scalp, scalpColor: shade(hair, light(hair) > 0.45 ? 0.82 : 0.62),
     shadow: f && t.human ? 0.3 : 0, shadowColor: 0x553322, liner: f ? 0.55 : 0.2, glow: t.glow * 0.8, ...(t.matter === 'pelle' ? {} : { matter: t.matter }), ...t.paintFace,
   };
   const iris = t.iris ?? IRIDES[dark < 0.4 ? t.pick(2, 'iride') : t.pick(IRIDES.length, 'iride')];
   const eye = (i: number, glow: number): EyePaint => ({ iris: i, white: t.human ? t.white : t.white === 0xe9e4de ? blend(t.skin, 0xe9e4de, 0.55) : t.white, pupil: 0x050505, pupilSize: glow > 1 ? 0.28 : 0.38, kind: t.eyeKind, glow, size: t.human ? 0.4 : 0.46 });
   const left = eye(iris, t.eyeGlow);
   const mood: Record<string, number> = { ...face.rest };
-  for (const [k, v] of Object.entries(t.mood)) mood[k] = (mood[k] ?? 0) + v;
+  for (const [k, v] of Object.entries(t.mood)) mood[k] = Math.min(1, (mood[k] ?? 0) + v * 1.35);
   const spec: Spec = {
     id: t.id, body: bodyFrom(recipe), recipe, paint: { face: paint, eyes: [left, t.eyeRight ? eye(t.eyeRight.iris, t.eyeRight.glow) : left], layers: [...t.layers, ...t.late], seed: t.pick(97, 'seme') }, uses: [...t.hairPieces, ...t.uses], mood,
     bare: [...t.bare], scale: fixed.scale ?? 1.06 * t.size, rim: t.rim, alpha: t.alpha, idle: fixed.idle ?? (t.blade ? 'Sword_Idle' : 'Idle_Loop'), lashes: t.human ? blend(hair, 0x120c0a, 0.7) : shade(t.skin, 0.3), teeth: 0xe8e0d0,

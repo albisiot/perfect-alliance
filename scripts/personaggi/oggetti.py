@@ -196,7 +196,7 @@ def ali(nome, tri=(9000, 3400, 900, 220), tipo='ala'):
                 c.extra['catene'] += [{'name': f'ala1_{l}', 'parent': 'spine_03', 'at': [s * AL[0], AL[1], AL[2]], 'kind': tipo}, {'name': f'ala2_{l}', 'parent': f'ala1_{l}', 'at': [s * .42, 1.52, -.20], 'kind': tipo}]; c.extra['ossa'] += [f'ala1_{l}', f'ala2_{l}']
             for q in c.parti[:k]:
                 P = q['P']; W = np.zeros((len(P), 5)); g = sm(.30, .52, P[:, 0]); W[:, 1] = 1 - g; W[:, 2] = g; q['pesi'] = W; W2 = W[:, [0, 3, 4, 1, 2]]; c.parti.append({**q, 'P': P * [-1, 1, 1], 'tri': q['tri'][:, ::-1], 'pesi': W2})
-            c.fino = c.fino * 2; salva(c, tri=tri, segui='libero', fino=c.fino, raggi=16, medie=4)
+            c.fino = c.fino * 2; salva(c, tri=tri, segui='libero', fino=c.fino, raggi=16, medie=4, buio=.5)
         OGG[nome] = (fai, None); return f
     return d
 def penna(a, b, w, su, n=7, punta=3.5, conca=.10):
@@ -273,7 +273,7 @@ def _(c, q): file(c, 'a', [penna(V(s * .02 * k, .97, -.09), V(s * (.05 + .075 * 
 def _(c, q): R = interpola([.060, .052, .038, .026, .018, .010], len(q)); c.volume('a', tubo(q, R), (-.10, .28, -.86), (.10, 1.06, .0), .0088); [pinna(c, s, (0, .40, -.74), [.20, .16, .10], (-25, 62) if s > 0 else (-25, 62), 1.1, ('a', 'b'), curva_=.2) for s in (1, -1)]; c.volume('b', lambda p: np.maximum(np.abs(p[..., 0]) - .004, np.minimum.reduce([lung((p[..., 1:] - V(q[i][1], q[i][2])) ) - R[i] - .045 * math.sin(i / len(q) * 3.1) for i in range(4, len(q) - 4, 2)])), (-.02, .28, -.86), (.02, 1.06, .0), .0078, fino=2)
 
 # --- Cose che girano intorno --------------------------------------------------------------------------------------------------------------
-def orbita(nome, colori, quanti, raggio=(.46, .62), alto=(.55, 1.65), tri=(3000, 1100, 320, 90)):
+def orbita(nome, colori, quanti, raggio=(.50, .66), alto=(.50, 1.40), tri=(3000, 1100, 320, 90)):
     def d(f):
         def fai():
             c = Capo('orbita-' + nome); r = np.random.default_rng(len(nome) * 7 + quanti); c.extra['osso'] = 'spine_01'; c.extra['catene'] = [{'name': 'orbita', 'parent': 'spine_01', 'at': [0., 1.05, 0.], 'kind': 'orbita'}]; c.extra['ossa'] = ['spine_01', 'orbita']; per = {}
@@ -298,7 +298,7 @@ def esa(r_, h): return interseca(cilindro((0, -h, 0), (0, h, 0), r_ * 1.15, r_ *
 @orbita('bulloni', 'ab', 14)
 def _(i, r, o, t): return pezzetto(togli(esa(.022, .010), cilindro((0, -.03, 0), (0, .03, 0), .0115), k=.001), .036, .0045) if i % 2 else pezzetto(unisci(esa(.020, .007), cilindro((0, 0, 0), (0, .05, 0), .0095), *[toro((0, .018 + k * .008, 0), .0095, .0018) for k in range(4)], k=.001), .06, .0052)
 def dro(i, r, o, t): return [('a', pezzetto(unisci(ellisse((0, 0, 0), (.030, .013, .030)), *[capsula((0, 0, 0), (x, .004, z), .0045) for x in (-.042, .042) for z in (-.042, .042)], *[toro((x, .008, z), .019, .0032) for x in (-.042, .042) for z in (-.042, .042)], k=.003), .07, .0055)), ('b', pezzetto(sfera((0, -.006, .026), .0085), .04, .004))]
-orbita('droni', 'ab', 8, alto=(.9, 1.7))(dr(dro))
+orbita('droni', 'ab', 8, alto=(.9, 1.42))(dr(dro))
 @orbita('braci', 'ab', 26, (.34, .62), (.5, 1.85))
 def _(i, r, o, t): k = r.uniform(.006, .014); return solido(unit(r.normal(size=(20, 3))) * k * V(.7, 1.3, .7), 14, r, 0)
 @orbita('neve', 'ab', 24, (.34, .64), (.4, 1.85))
@@ -311,19 +311,19 @@ def _(i, r, o, t): k = r.uniform(.016, .050); return pezzetto(sfera((0, 0, 0), k
 @orbita('sabbia', 'ab', 70, (.30, .66), (.25, 1.6), (2200, 900, 300, 90))
 def _(i, r, o, t): k = r.uniform(.006, .016); return solido(unit(r.normal(size=(16, 3))) * k, 12, r, 0)
 def scia(i, r, o, t, w=.014, L=.9): n = 15; a0 = math.atan2(o[0], o[2]); R = math.hypot(o[0], o[2]); s = np.linspace(0, 1, n); a = a0 + s * L * r.uniform(.7, 1.3); W = w * np.sin(s * math.pi) ** .7 + .0008; A = np.stack([np.sin(a) * R, .05 * np.sin(s * 5 + i), np.cos(a) * R], 1) - V(o[0], 0, o[2]); P = np.concatenate([A + V(0, 1, 0) * W[:, None], A + unit(A + V(o[0], 0, o[2])) * W[:, None] * .5, A - V(0, 1, 0) * W[:, None]]); k = np.arange(n - 1); return P, np.concatenate([np.stack([k, k + 1, k + n + 1], 1), np.stack([k, k + n + 1, k + n], 1), np.stack([k + n, k + n + 1, k + 2 * n + 1], 1), np.stack([k + n, k + 2 * n + 1, k + 2 * n], 1)])
-orbita('vento', 'ab', 14, (.42, .66), (.5, 1.75))(dr(lambda i, r, o, t: scia(i, r, o, t)))
+orbita('vento', 'ab', 14, (.46, .68), (.45, 1.38))(dr(lambda i, r, o, t: scia(i, r, o, t)))
 def acq(i, r, o, t): n = 22; a0 = math.atan2(o[0], o[2]); R = math.hypot(o[0], o[2]); s = np.linspace(0, 1, n); a = a0 + s * 1.5; A = np.stack([np.sin(a) * R, .09 * np.sin(s * 6 + i), np.cos(a) * R], 1) - V(o[0], 0, o[2]); f = unisci(tubo(A, .006 + .020 * np.sin(s * math.pi) ** .8 * (1 + .25 * np.sin(s * 17 + i))), *[sfera(A[int(j)] + r.normal(size=3) * .04, r.uniform(.006, .013)) for j in r.integers(0, n, 5)], k=.01); return superficie(mosso(f, .003, 11, i), A.min(0) - .12, A.max(0) + .12, .009)
-orbita('acqua', 'ab', 7, (.44, .58), (.6, 1.6), (5000, 1800, 500, 130))(dr(acq))
+orbita('acqua', 'ab', 7, (.48, .62), (.55, 1.34), (5000, 1800, 500, 130))(dr(acq))
 def fia(i, r, o, t): k = r.uniform(.05, .09); return superficie(tubo(curva([(0, -k * .5, 0), (k * .12, 0, 0), (-k * .08, k * .7, 0), (k * .10, k * 1.5, 0)], 5), interpola([k * .30, k * .48, k * .26, .001], 16)), (-k, -k * 1.3, -k), (k, k * 1.7, k), k * .12)
 orbita('fuochi', 'ab', 9)(dr(fia))
 def fan(i, r, o, t): k = r.uniform(.8, 1.15); f = scala(unisci(ellisse((0, .02, 0), (.055, .062, .050)), tubo(curva([(0, 0, 0), (.0, -.06, 0), (.035, -.12, 0), (.015, -.17, 0)], 5), interpola([.048, .042, .022, .002], 16)), k=.02), k); g = V(*(o * V(1, 0, 1))); g = unit(g); s = V(g[2], 0, -g[0]); return [('a', superficie(f, (-.09, -.21, -.09), (.09, .11, .09), .0095)), ('b', superficie(unisci(*[ellisse(g * .046 * k + s * x + V(0, .03, 0), (.010, .014, .010)) for x in (-.02, .02)], ellisse(g * .050 * k + V(0, -.004, 0), (.009, .014, .009)), k=0), (-.08, -.03, -.08), (.08, .07, .08), .005))]
-orbita('fantasmi', 'ab', 5, (.50, .62), (.8, 1.7))(dr(fan))
+orbita('fantasmi', 'ab', 5, (.56, .68), (.8, 1.38))(dr(fan))
 def fog(i, r, o, t): P, T, _ = penna((0, 0, 0), (.0, r.uniform(.06, .10), .0), .052, V(0, 0, 1), 6, 2.2, .25); return P, T
 orbita('foglie', 'ab', 18)(fog)
 def ape(i, r, o, t): M = np.stack([t, V(0, 1, 0), np.cross(t, V(0, 1, 0))]); m = lambda q: (q[0] @ M, q[1]); return [('a', m(pezzetto(ellisse((0, 0, 0), (.0185, .012, .012)), .026, .0042))), ('b', m(pezzetto(unisci(*[interseca(ellisse((0, 0, 0), (.0195, .0128, .0128)), lambda p, x=x: np.abs(p[..., 0] - x) - .0024, k=.0005) for x in (-.007, .003)], sfera((.019, .002, 0), .0075), k=0), .03, .0034))), ('luce', m(pezzetto(unisci(*[gira(ellisse((-.002, .015, s * .012), (.008, .0016, .014)), s * .5) for s in (1, -1)], k=0), .032, .0038)))]
-orbita('api', 'ab', 18, (.34, .62), (.6, 1.8), (4500, 1600, 420, 120))(dr(ape))
+orbita('api', 'ab', 18, (.38, .64), (.6, 1.45), (4500, 1600, 420, 120))(dr(ape))
 def cla(i, r, o, t): return [('a', pezzetto(profilo((0, 0, 0), [(.0, -.12), (.013, -.12), (.010, -.04), (.030, .06), (.022, .115), (.0, .125)]), .15, .009)), ('b', pezzetto(unisci(cilindro((0, .02, 0), (0, .05, 0), .031, .031), cilindro((0, -.13, 0), (0, -.11, 0), .016), k=0), .15, .009))]
-orbita('birilli', 'ab', 6, alto=(1.0, 1.9))(dr(cla))
+orbita('birilli', 'ab', 6, alto=(.9, 1.36))(dr(cla))
 def ane(i, r, o, t): R = .46 + .10 * i; A = np.linspace(0, 6.2832, 73); q = np.stack([np.sin(A) * R, .10 * np.sin(A + i * 2.2), np.cos(A) * R], 1); q0 = q - V(o[0], 0, o[2]) + V(0, 1.10 + .18 * i - o[1], 0); return superficie(tubo(q0, .0075), q0.min(0) - .02, q0.max(0) + .02, .0088)
 orbita('anelli', 'ab', 2, tri=(5000, 2000, 600, 160))(dr(ane))
 def nub(i, r, o, t): k = r.uniform(.05, .09); return superficie(mosso(unisci(*[sfera(r.normal(size=3) * k * V(.8, .35, .8), k * r.uniform(.5, .9)) for _ in range(5)], k=k * .4), k * .06, 9, i), (-k * 3, -k * 2.2, -k * 3), (k * 3, k * 2.2, k * 3), k * .26)

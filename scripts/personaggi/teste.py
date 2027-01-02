@@ -22,6 +22,10 @@ def occhi(c, x, y, z, r, pup=.45, taglio=0., verso=(0, 0, 1), palpebra=None, spo
         if pup:
             kx, ky = (pup * (1 - taglio), pup) if taglio >= 0 else (pup, pup * (1 + taglio)); g = lambda p: np.maximum(lung(p - o) - r * 1.035, np.maximum((np.hypot(((p - o) @ w) / kx, ((p - o) @ u) / ky) - r) * min(kx, ky), r * .55 - ((p - o) @ n))); c.volume('pupilla', g, o - r * 1.3, o + r * 1.3, r * .075, fino=max(1, fino - 1))
         if palpebra: col, q, inc = (*palpebra, 0.)[:3]; c.volume(col, lambda p: np.maximum(np.abs(lung(p - o) - r * 1.07) - r * .09, r * (1 - 2 * q) - ((p - o) @ u) - inc * s * ((p - o) @ w) - .15 * np.maximum(-((p - o) @ n), 0)), o - r * 1.4, o + r * 1.4, r * .11, fino=3)
+def cavo(c, col, Q, r, lati=6, fino=2):
+    """Un cavo come maglia diretta: pochi triangoli, così non ruba dettaglio alla testa."""
+    Q = np.asarray(Q, float); n = len(Q); T = unit(np.gradient(Q, axis=0)); S = unit(np.cross(T, V(.31, .2, .93))); N = np.cross(T, S); a = np.linspace(0, 2 * math.pi, lati, endpoint=False); P = (Q[:, None] + (S[:, None] * np.cos(a)[None, :, None] + N[:, None] * np.sin(a)[None, :, None]) * np.broadcast_to(r, (n,))[:, None, None]).reshape(-1, 3)
+    i, j = np.meshgrid(np.arange(n - 1), np.arange(lati), indexing='ij'); k = (i * lati + j).ravel(); h = (i * lati + (j + 1) % lati).ravel(); c.aggiungi(col, P, np.concatenate([np.stack([k, h, h + lati], 1), np.stack([k, h + lati, k + lati], 1)]), uv=np.column_stack([np.tile(a * .01, n), np.repeat(np.linspace(0, .2, n), lati)])); c.fino.append(fino)
 def cono(a, b, r, tondo=.0012): return capsula(a, b, r, tondo)
 def denti(c, punti, su=True, l=.014, r=.0042, col='osso', fino=2):
     fs = [cono(q, V(*q) + V(0, -l if su else l, 0) * (k[0] if k else 1), r) for q, *k in [(x if isinstance(x, tuple) and isinstance(x[0], (tuple, np.ndarray, list)) else (x,)) for x in punti]]; P = np.array([x[0] if isinstance(x, tuple) and isinstance(x[0], (tuple, np.ndarray, list)) else x for x in punti], float); c.volume(col, unisci(*fs, k=0), P.min(0) - l * 1.8, P.max(0) + l * 1.8, .0026, fino=fino)
@@ -242,11 +246,14 @@ def scafo():
 @testa
 def altoparlanti():
     """Testa coperta di coni da altoparlante, con una bocca a megafono."""
-    c = T('altoparlanti', ricco=1); snodo(c, .034, 1.64, 'metallo'); g = unisci(ellisse((0, 1.735, .008), (.094, .108, .102)), ellisse((0, 1.672, .05), (.060, .055, .058)), k=.04); vol(c, 'a', g); q = [((.062, 1.775, .06), .026), ((-.062, 1.775, .06), .026), ((0, 1.80, .088), .020), ((.088, 1.72, .018), .028), ((-.088, 1.72, .018), .028), ((.066, 1.69, .072), .016), ((-.066, 1.69, .072), .016), ((.05, 1.83, .01), .022), ((-.05, 1.83, .01), .022), ((0, 1.74, -.1), .034), ((.06, 1.78, -.07), .024), ((-.06, 1.78, -.07), .024)]
+    c = T('altoparlanti', ricco=1); snodo(c, .034, 1.64, 'metallo'); g = unisci(ellisse((0, 1.735, .008), (.094, .108, .102)), ellisse((0, 1.672, .05), (.060, .055, .058)), k=.04); vol(c, 'a', g); q = [((.062, 1.775, .06), .026), ((-.062, 1.775, .06), .026), ((0, 1.812, .078), .017), ((.088, 1.72, .018), .028), ((-.088, 1.72, .018), .028), ((.066, 1.69, .072), .016), ((-.066, 1.69, .072), .016), ((.05, 1.83, .01), .022), ((-.05, 1.83, .01), .022), ((0, 1.74, -.1), .034), ((.06, 1.78, -.07), .024), ((-.06, 1.78, -.07), .024)]
     for p0, r in q:
         o = V(*p0); n = unit(V(o[0] / .094 ** 2, (o[1] - 1.735) / .108 ** 2, (o[2] - .008) / .102 ** 2)); vol(c, 'metallo', unisci(toro(o + n * .003, r, r * .16, asse=n), k=0), o - r * 1.6, o + r * 1.6, .0038, fino=2); vol(c, 'scuro', togli(cilindro(o - n * .012, o + n * .004, r * .95, r * .95, .001), sfera(o + n * r * .95, r * 1.12), k=.001), o - r * 1.6, o + r * 1.6, .0038, fino=2); vol(c, 'b', ellisse(o - n * .002, (r * .34,) * 3), o - r, o + r, .0034, fino=1)
     o = V(0, 1.662, .11); n = unit(V(0, -.05, 1)); vol(c, 'b', profilo(o, [(.018, -.03), (.022, 0), (.046, .045), (.052, .045), (.027, 0), (.024, -.03)], n), o - .09, o + .09, .0045); vol(c, 'luce', ellisse(o + n * .0, (.022, .022, .01)), o - .04, o + .04, .004); r = np.random.default_rng(2)
-    for i in range(16): t = r.uniform(.5, 5.8); o = V(math.sin(t) * .05, 1.83, math.cos(t) * -.05 + .01); d = V(math.sin(t), .6, -abs(math.cos(t)) * .8); q2 = curva([o, o + d * .08, o + d * .15 + V(0, -.02, -.03), o + d * .19 + V(0, -.12, -.05)], 5); vol(c, 'scuro', tubo(q2, interpola([.006, .006, .005, .003], len(q2))), q2.min(0) - .02, q2.max(0) + .02, .0048, fino=2)
+    for s in (1, -1):  # occhi socchiusi, accesi, sotto una palpebra di smalto
+        o = V(s * .036, 1.738, .088); n = unit(V(s * .42, .08, 1)); w = unit(np.cross([0, 1, 0], n)); w = unit(w + V(0, s * .22, 0)); u = np.cross(n, w); vol(c, 'scuro', lambda p: (lung(np.stack([((p - o) @ w) / .027, ((p - o) @ u) / .0125, ((p - o) @ n) / .012], -1)) - 1) * .011, o - .04, o + .04, .003); vol(c, 'luce', lambda p: (lung(np.stack([((p - o) @ w) / .021, ((p - o) @ u) / .0070, ((p - o) @ n) / .0155], -1)) - 1) * .007, o - .04, o + .04, .0026)
+    for i in range(34):  # cresta di cavi: parte dalla fronte e dalla sommità e ricade all'indietro
+        k = i / 33; o = V(r.uniform(-.030, .030), 1.835 - .02 * abs(k - .4), .060 - .135 * k); d = unit(V(o[0] * 5 + r.uniform(-.25, .25), 1.1 - .7 * k, .15 - 1.1 * k)); L = r.uniform(.10, .16); q2 = curva([o - d * .012, o + d * L * .55, o + d * L + V(0, .012, -.045), o + d * L * 1.15 + V(0, -.045, -.100), o + d * L * 1.1 + V(0, -.13, -.125)], 5); cavo(c, 'scuro', q2, interpola([.0068, .0068, .0062, .0052, .003], len(q2)))
     return c
 @testa
 def tagliola():
@@ -378,9 +385,18 @@ def sala():
 @testa
 def vischio():
     """Palla di rametti intrecciati con foglie, bacche e due occhi sgranati."""
-    c = T('vischio', ricco=1); r = np.random.default_rng(4); vol(c, 'c', mosso(unisci(ellisse((0, 1.765, .0), (.108, .108, .100)), capsula((0, 1.47, -.005), (0, 1.66, 0), .050, .045), k=.03), .008, 16, 2), (-.15, 1.44, -.14), (.15, 1.90, .14), .0068); fs = []
+    c = T('vischio', ricco=1); r = np.random.default_rng(4); vol(c, 'a', mosso(unisci(ellisse((0, 1.765, .0), (.108, .108, .100)), capsula((0, 1.47, -.005), (0, 1.66, 0), .050, .045), k=.03), .008, 16, 2), (-.15, 1.44, -.14), (.15, 1.90, .14), .0068, tinta=.42); fs = []
     for i in range(34): n = unit(r.normal(size=3)); w = unit(np.cross(n, r.normal(size=3))); u = np.cross(n, w); R = r.uniform(.108, .130); A = np.linspace(0, r.uniform(2.2, 4.5), 16); q = V(0, 1.765, 0) + np.outer(np.cos(A), w) * R + np.outer(np.sin(A), u) * R; fs.append(tubo(q, r.uniform(.0038, .007)))
-    vol(c, 'a', togli(unisci(*fs, k=.002), due(ellisse((.046, 1.780, .125), (.034, .036, .05))), k=.004), (-.15, 1.62, -.15), (.15, 1.91, .15), .0058, tinta=1.); occhi(c, .045, 1.782, .098, .032, .32, .55, verso=(.2, 0, 1)); vol(c, 'scuro', tubo(curva([(-.045, 1.690, .108), (-.02, 1.712, .125), (.015, 1.700, .128), (.045, 1.684, .108)], 6), interpola([.002, .007, .006, .002], 19)), (-.07, 1.67, .08), (.07, 1.73, .15), .0036); P = unit(r.normal(size=(150, 3))); P = P[(P[:, 2] < .45)][:110]; ciuffi(c, 'b', V(0, 1.765, 0) + P * .125, P, 110, (.045, .07), .021, r, da_corpo=False, giu=-.2, spess=.12, curva_=.2, punta=5, sparso=.6); Q = V(0, 1.765, 0) + P[:26] * .145; vol(c, 'osso', unisci(*[sfera(q, .009) for q in Q], k=0), (-.17, 1.6, -.17), (.17, 1.93, .17), .0048, fino=2); return c
+    vol(c, 'a', togli(unisci(*fs, k=.002), due(ellisse((.046, 1.780, .125), (.034, .036, .05))), k=.004), (-.15, 1.62, -.15), (.15, 1.91, .15), .0058, tinta=1.); occhi(c, .045, 1.782, .098, .032, .32, .55, verso=(.2, 0, 1)); vol(c, 'scuro', tubo(curva([(-.045, 1.690, .108), (-.02, 1.712, .125), (.015, 1.700, .128), (.045, 1.684, .108)], 6), interpola([.002, .007, .006, .002], 19)), (-.07, 1.67, .08), (.07, 1.73, .15), .0036); P = unit(r.normal(size=(150, 3))); P = P[(P[:, 2] < .45)][:110]; ciuffi(c, 'a', V(0, 1.765, 0) + P * .125, P, 110, (.045, .07), .021, r, da_corpo=False, giu=-.2, spess=.12, curva_=.2, punta=5, sparso=.6); Q = V(0, 1.765, 0) + P[:26] * .145; vol(c, 'b', unisci(*[sfera(q, .009) for q in Q], k=0), (-.17, 1.6, -.17), (.17, 1.93, .17), .0048, fino=2); return c
+@testa
+def sciame():
+    """Testa fatta di insetti: una massa scura coperta di ali, con due occhi a cerchi come sulle ali delle falene."""
+    c = T('sciame', ricco=1); f = unisci(ellisse((0, 1.735, .020), (.090, .120, .108)), capsula((0, 1.46, -.005), (0, 1.66, .0), .068, .062), k=.03); vol(c, 'c', f, tinta=.6); P, t = superficie(f, LO, HI, .0105); n = normali(P, t); r = np.random.default_rng(3)
+    for s in (1, -1):
+        for R, col, z in ((.034, 'b', .0), (.026, 'osso', .0035), (.018, 'scuro', .0065), (.010, 'occhi', .0095), (.0045, 'scuro', .0120)): o = V(s * .044, 1.755, .108 + z); d = unit(V(s * .34, .05, 1)); vol(c, col, cilindro(o - d * .010, o + d * .004, R, R * .93, .002), o - .05, o + .05, .0032, fino=3)
+    m = ~((P[:, 2] > .05) & (np.hypot(np.abs(P[:, 0]) - .044, P[:, 1] - 1.755) < .033)); cima = P[:, 1] > 1.80
+    for col, q, L, w in (('a', 420, (.030, .055), .030), ('b', 260, (.028, .050), .026), ('c', 130, (.020, .040), .018)): ciuffi(c, col, P[m], n[m], q, L, w, r, da_corpo=False, giu=.35, spess=.05, curva_=.5, K=4, punta=2, sparso=.9, fino=3 if col == 'a' else 2)
+    return c
 @testa
 def alghe():
     """Ammasso di alghe lunghe con due occhi accesi."""
