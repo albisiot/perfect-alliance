@@ -17,14 +17,23 @@ def presa(l='r'):
     j = lambda n: V(*J[f'{n}_{l}']); y = unit(j('index_01') - j('pinky_01')); f = unit(j('middle_01') - j('hand')); z = unit(np.cross(f, y)) * (1 if l == 'r' else -1); f = np.cross(y, z); return j('middle_01') * .6 + j('middle_02') * .4, np.stack([f, y, z])
 class Arma(Capo):
     """Pezzo tenuto in mano: `v(colore, volume, minimo, massimo)` in coordinate del manico."""
-    def __init__(self, nome, lato='r', osso=None, a=None, **k): super().__init__(nome, **k); self.lato, self.osso_, self.a = lato, osso or f'hand_{lato}', a; self.extra['osso'] = self.osso_
+    def __init__(self, nome, lato='r', osso=None, a=None, pende=None, **k): super().__init__(nome, **k); self.lato, self.osso_, self.a, self.pende = lato, osso or f'hand_{lato}', a, pende; self.extra['osso'] = self.osso_
     def v(self, col, f, lo, hi, passo=.005, fino=3, **k): return self.volume(col, f, lo, hi, passo, fino=fino, **k)
     def chiudi(self, tri=(4000, 1500, 450, 130)):
         if self.a: o, M = self.a
         else:
             o, M = presa(self.lato); palmo = M[2]; g = PB[NOMI_ == self.osso_]; lati = (g - o) @ palmo; o = o + palmo * (.030 if abs(lati.min()) < abs(lati.max()) else -.030) if False else o + PALMO[self.lato] * .027
         for q in self.parti: q['P'] = q['P'] @ M + o
-        self.extra['ossa'] = [self.osso_]; salva(self, tri=tri, segui='libero', fino=self.fino, raggi=20, medie=4)
+        self.extra['ossa'] = [self.osso_]
+        if self.pende: self.appendi(np.array(self.pende, float) @ M + o)
+        salva(self, tri=tri, segui='libero', fino=self.fino, raggi=20, medie=4)
+    def appendi(self, q):
+        """Ciò che pende dalla mano ha ossa sue, che restano verticali e dondolano: `q` sono i nodi, dal pugno in giù."""
+        n = len(q) - 1; self.extra['catene'] = [{'name': f'pende{i + 1}', 'parent': self.osso_ if i == 0 else f'pende{i}', 'at': [float(x) for x in q[i]], 'kind': 'pendolo', 'along': [float(x) for x in q[i + 1] - q[i]]} for i in range(n)]; self.extra['ossa'] += [f'pende{i + 1}' for i in range(n)]
+        for p in self.parti:
+            P = p['P']; best = np.full(len(P), 9.); u = np.zeros(len(P))
+            for i in range(n): d = q[i + 1] - q[i]; t = np.clip((P - q[i]) @ d / (d @ d), 0, 1); e = np.linalg.norm(P - q[i] - t[:, None] * d, axis=1); m = e < best; best[m] = e[m]; u[m] = (i + t)[m]
+            W = np.zeros((len(P), n + 1)); v = np.clip(u + .5, 1, n - 1e-4) if n > 1 else np.ones(len(P)); i = np.minimum(v.astype(int), n - 1 if n > 1 else 1); f = v - i; r = np.arange(len(P)); W[r, i] += 1 - f; W[r, np.minimum(i + 1, n)] += f; p['pesi'] = W
 NOMI_ = np.array(B['ossa'])[np.argmax(B['pesi'][:NP], 1)]
 def _palmo(l):
     """Direzione in cui si chiudono le dita."""
@@ -95,7 +104,7 @@ def _(c): c.v('a', togli(unisci(scatola((.048, .12, 0), (.032, .17, .021), .009)
 def _(c): c.v('a', unisci(scatola((.035, .08, 0), (.024, .24, .017), .008), scatola((.02, -.20, 0), (.032, .08, .015), .010), k=.012), (-.03, -.30, -.03), (.08, .34, .03), .0056); c.v('b', tubo(curva([(.045, .20, -.29), (.045, .285, -.15), (.045, .31, 0), (.045, .285, .15), (.045, .20, .29)], 6), interpola([.006, .012, .0155, .012, .006], 25)), (.01, .17, -.32), (.08, .34, .32), .006); c.v('metallo', unisci(tubo([(.050, .20, -.29), (.056, .0, 0), (.050, .20, .29)], .0022), tubo([(.064, .0, 0), (.064, .36, 0)], .0055), cono((.064, .345, 0), (.064, .40, 0), .0125), scatola((.06, .0, 0), (.012, .014, .012), .004), k=0), (.02, -.03, -.31), (.09, .42, .31), .0044, 2); c.v('scuro', gira(scatola((-.025, .0, 0), (.055, .019, .0135), .007), 0, 0, -.18), (-.10, -.05, -.03), (.05, .05, .03), .0045)
 @ogg('arco', lato='l')
 def _(c): c.v('a', tubo(curva([(-.11, -.66, 0), (-.005, -.62, 0), (.055, -.32, 0), (.0, -.06, 0), (0, .06, 0), (.055, .32, 0), (-.005, .62, 0), (-.11, .66, 0)], 7), interpola([.005, .008, .013, .0155, .0155, .013, .008, .005], 50)), (-.15, -.70, -.04), (.10, .70, .04), .0062); c.v('osso', tubo([(-.07, -.645, 0), (-.07, .645, 0)], .0018), (-.09, -.66, -.02), (-.05, .66, .02), .0035, 2); manico(c, -.06, .06, .018)
-@ogg('lanterna')
+@ogg('lanterna', pende=[(0, .012, 0), (0, -.20, 0)])
 def _(c): g = -.20; c.v('a', unisci(tubo(curva([(0, .012, 0), (.035, -.012, 0), (.045, -.06, 0), (.036, g + .09, 0)], 5), .0042), tubo(curva([(0, .012, 0), (-.035, -.012, 0), (-.045, -.06, 0), (-.036, g + .09, 0)], 5), .0042), profilo((0, g, 0), [(.0, .135), (.018, .128), (.048, .092), (.050, .080), (.0, .078)]), cilindro((0, g - .085, 0), (0, g - .066, 0), .052, .049), *[capsula((math.sin(a) * .044, g - .07, math.cos(a) * .044), (math.sin(a) * .044, g + .085, math.cos(a) * .044), .0042) for a in np.arange(6) * 1.0472], k=.002), (-.07, -.31, -.07), (.07, .03, .07), .0048); c.v('b', ellisse((0, g, 0), (.026, .046, .026)), (-.04, g - .06, -.04), (.04, g + .06, .04), .005)
 @ogg('megafono')
 def _(c): c.v('a', interseca(guscio(profilo((.07, .05, 0), [(.022, -.13), (.026, -.02), (.095, .17), (.0, .17), (.0, -.13)]), .0035) if False else togli(profilo((.07, .05, 0), [(.0, -.13), (.024, -.13), (.029, -.02), (.100, .18), (.0, .18)]), profilo((.07, .05, 0), [(.0, .02), (.018, .02), (.093, .19), (.0, .19)]), k=.002), lambda p: p * 0 @ V(0, 0, 0) - 1, k=0), (-.05, -.10, -.12), (.19, .25, .12), .0056); c.v('b', unisci(toro((.07, .228, 0), .098, .0062), cilindro((.07, -.10, 0), (.07, -.075, 0), .030), tubo(curva([(.045, .0, 0), (.0, .0, 0), (.0, -.06, 0)], 5), .011), k=.002), (-.05, -.12, -.12), (.19, .25, .12), .0054)
@@ -134,9 +143,9 @@ def _(c): c.v('a', unisci(profilo((0, .0, 0), [(0, 0)]) if False else scatola((.
 @ogg('frusta')
 def _(c): manico(c, -.10, .08, .013); c.v('a', tubo(curva([(0, .08, 0), (.04, .20, .02), (.15, .18, .05), (.20, .02, .03), (.12, -.14, -.02), (-.03, -.18, .0), (-.11, -.04, .04), (-.05, .10, .06), (.08, .08, .07), (.13, -.06, .05), (.08, -.28, .04), (.10, -.48, .03)], 7), interpola([.010, .009, .0085, .008, .0075, .007, .0065, .006, .0055, .005, .004, .002], 78)), (-.15, -.52, -.06), (.24, .25, .11), .0056)
 def anello_(o, a, b, n): return lambda p: np.hypot(lung(np.stack([np.maximum(np.abs((p - o) @ a) - .008, 0), (p - o) @ b], -1)) - .0095, (p - o) @ n) - .0036
-@ogg('catena-mano')
+@ogg('catena-mano', pende=[(0, .0, 0), (.03, -.24, .02), (.02, -.44, .0), (.06, -.66, .03)])
 def _(c): q = curva([(0, .06, 0), (.0, -.06, 0), (.03, -.24, .02), (.02, -.44, .0), (.06, -.60, .03)], 10); l = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]); s = np.arange(0, l[-1], .026); Q = np.stack([np.interp(s, l, q[:, i]) for i in range(3)], 1); T = unit(np.gradient(Q, axis=0)); c.v('a', unisci(*[anello_(o, t, unit(np.cross(t, V(1, 0, 0) if i % 2 else V(0, 0, 1))), unit(np.cross(t, np.cross(t, V(1, 0, 0) if i % 2 else V(0, 0, 1))))) for i, (o, t) in enumerate(zip(Q, T))], k=0), (-.05, -.64, -.04), (.11, .09, .07), .0042); c.v('b', unisci(sfera((.06, -.655, .03), .040), *[cono(V(.06, -.655, .03) + d * .035, V(.06, -.655, .03) + d * .068, .010) for d in unit(np.array([(1, 0, 0), (-1, 0, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1), (.7, .7, 0), (-.7, .7, 0), (.6, -.6, .6), (-.6, -.6, -.6), (0, .7, .7), (0, .7, -.7)], float))], k=.003), (-.03, -.74, -.06), (.15, -.57, .12), .0052)
-@ogg('rete')
+@ogg('rete', pende=[(.03, .02, 0), (.03, -.18, 0), (.03, -.38, 0), (.03, -.58, 0)])
 def _(c): q = []; n = 15; u = np.linspace(-1, 1, 9); f = lambda a, b: V(.03 + .14 * a * (.3 + .7 * (b + 1) / 2), .02 - .30 * (b + 1), .05 * math.sin(a * 2.3 + b) + .04 * a * b); fs = [tubo([f(a, b) for b in np.linspace(-1, 1, n)], .0024) for a in u] + [tubo([f(a, b) for a in np.linspace(-1, 1, n)], .0024) for b in np.linspace(-.85, 1, 11)]; c.v('a', unisci(*fs, k=.001), (-.16, -.62, -.12), (.22, .06, .12), .005); c.v('b', unisci(*[sfera(f(a, 1), .0125) for a in u], k=0), (-.16, -.63, -.12), (.22, -.53, .12), .005, 2)
 @ogg('penna')
 def _(c): c.v('a', capsula((.02, -.10, .01), (-.01, .22, 0), .004, .0025), (-.03, -.12, -.02), (.04, .24, .03), .0032); P = np.array([(x * .030 * math.sin(min(1, t * 1.25) * math.pi * .86) - .01 * t, .03 + t * .27, .012 * abs(x) + .03 * t ** 2) for t in np.linspace(0, 1, 14) for x in np.linspace(-1, 1, 5)]); q = [(i * 5 + j, i * 5 + j + 1, i * 5 + j + 6, i * 5 + j + 5) for i in range(13) for j in range(4)]; c.aggiungi('b', P, np.array([x for u in q for x in ((u[0], u[1], u[2]), (u[0], u[2], u[3]))])); c.fino.append(3)

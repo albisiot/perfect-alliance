@@ -8,7 +8,7 @@ import { FlightPose } from '../flight';
 import type { Flight } from '../kits';
 import type { Model } from './build';
 import { bodyMaterial3, type BodyUniforms } from './material';
-import { Springs } from './springs';
+import { Springs, type Liveliness } from './springs';
 import { makeRig, Untwist, type Rig } from './skeleton';
 
 export class Figure3 {
@@ -85,9 +85,13 @@ export class Figure3 {
     if (this.glass) this.glass.geometry = this.model.glass[level];
     this.mesh.updateMorphTargets();
     for (const d of this.depths) { d.mesh.geometry = d.of(level); d.mesh.updateMorphTargets(); }
-    this.springs.active = level < 3;
+    this.calm();
   }
   get detail() { return this.level; }
+  /** Quanto si muovono mantelli, capelli e code: lo decide la scena, secondo la potenza del dispositivo. */
+  set liveliness(value: Liveliness) { this.wanted = value; this.calm(); }
+  private wanted: Liveliness = 2;
+  private calm() { this.springs.liveliness = this.level > 2 ? 0 : this.level > 1 ? Math.min(1, this.wanted) as Liveliness : this.wanted; }
 
   play(clipName: string, { rate = 1, loop = true, key = clipName, fade = 0.1, hold }: { rate?: number; loop?: boolean; key?: string; fade?: number; hold?: number } = {}) {
     if (key === this.currentKey) {

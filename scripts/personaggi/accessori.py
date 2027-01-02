@@ -49,7 +49,7 @@ def chiavi():
     c = Capo('veste-chiavi', morbido=True); o = V(.168, 1.0, .055); c.volume('a', tubo(o + V(.01, -.02, 0) + np.stack([np.zeros(18), np.sin(np.linspace(0, 6.11, 18)) * .024, np.cos(np.linspace(0, 6.11, 18)) * .024], 1), .0028, chiuso=True), o - .06, o + .06, .0036, fino=2)
     for i, (a, L) in enumerate(((-.42, .07), (-.12, .085), (.18, .075), (.46, .062))):
         d = V(.06, -math.cos(a), math.sin(a)); b = o + V(.014 + .004 * i, -.038, 0); e = b + unit(d) * L; f = unisci(tubo(b + np.stack([np.zeros(14), np.sin(np.linspace(0, 5.9, 14)) * .0105, np.cos(np.linspace(0, 5.9, 14)) * .0105], 1), .003, chiuso=True), capsula(b + unit(d) * .01, e, .0032), scatola(tuple(e + V(0, .006, .006)), (.0022, .008, .007), .001)); c.volume('b' if i % 2 else 'a', f, np.minimum(b, e) - .03, np.maximum(b, e) + .03, .0033, fino=2)
-    return c
+    return appeso(c, o + V(.01, 0, 0), o + V(.01, -.1, 0))
 @acc
 def bigodini():
     """Bigodini fra i capelli."""

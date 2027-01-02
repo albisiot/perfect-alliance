@@ -112,6 +112,18 @@ Il mestiere di ogni nemico (tiratore, scudiere, guaritore…) si legge come prim
 
 `scelta:brache=0` toglie i calzoncini che si mettono da soli a chi è senza vestiti: serve alle creature.
 
+### Movimenti secondari
+
+Mantelli, falde, sciarpe, capelli lunghi, code, colli dell'Idra, nervi e ciò che pende da una mano o da una cintura hanno ossa loro (`catene` nei pezzi) e si muovono con `src/arena/cinema3/springs.ts`: ogni punta è un peso con una molla, frenata dall'aria. Accelerare, frenare, saltare, cadere, volare e girarsi si vedono da soli, perché si guarda solo di quanto si è mossa la figura.
+
+- **Comportamento** (`KIND`): rigidezza, aria, freno interno, peso, vento, angolo massimo, quanto pende dal corpo. Una parte nuova sceglie uno dei comportamenti scritti lì: `mantello`, `falda`, `sciarpa`, `capelli`, `coda`, `molla`, `pendolo` (cerca sempre la verticale: lanterna, rete, mazza a catena, borsa, chiavi), `collo`, `addome`, `nervo`. `ala`, `insetto` e `orbita` girano senza molla.
+- **Corpo**: `LIMBS` sono undici tratti (busto, spalle, cosce, polpacci, braccia) che le parti mobili non attraversano. Nella posa di partenza non spingono mai.
+- **Vento**: `AIR`, uguale per tutti; lo mette la scena.
+- **Quanto** (`liveliness`): 2 tutto, 1 senza il corpo di mezzo, 0 ferme. Dal terzo livello di dettaglio si passa a 1, al quarto a 0.
+- Negli script: `appeso(...)` in `stoffa.py` e `pende=` in `oggetti.py` danno un osso che dondola a un oggetto.
+
+Costano meno di un decimo di millisecondo per personaggio sul computer di prova.
+
 ## Character Lab
 
 Con `?dev`: home → **Graphics Lab** → **Personaggi**. Fuori dalle partite, non tocca salvataggi né progressi.

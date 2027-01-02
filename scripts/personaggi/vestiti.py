@@ -451,7 +451,7 @@ def bandoliera():
 @capo
 def borsa():
     """Borsa a tracolla sul fianco."""
-    c = Capo('veste-borsa', morbido=True); su = albero(dal_corpo(np.where(sul > .4, -.1, .1)).liscia(12).sposta(.017)); diagonale(c, 'b', su, .034); c.volume('a', mosso(unisci(scatola((.215, .965, -.01), (.036, .085, .1), .02), k=.01), .003, 18), (.14, .84, -.15), (.29, 1.08, .13), .006); c.volume('b', togli(scatola((.222, .99, -.01), (.037, .065, .104), .018), scatola((.19, .97, -.01), (.04, .12, .2), .002)), (.16, .9, -.15), (.29, 1.08, .13), .0055); c.volume('metallo', scatola((.262, .935, -.01), (.004, .012, .009), .002), (.24, .9, -.04), (.28, .97, .03), .003, fino=1); return c
+    c = Capo('veste-borsa', morbido=True); su = albero(dal_corpo(np.where(sul > .4, -.1, .1)).liscia(12).sposta(.017)); diagonale(c, 'b', su, .034); c.volume('a', mosso(unisci(scatola((.215, .965, -.01), (.036, .085, .1), .02), k=.01), .003, 18), (.14, .84, -.15), (.29, 1.08, .13), .006); c.volume('b', togli(scatola((.222, .99, -.01), (.037, .065, .104), .018), scatola((.19, .97, -.01), (.04, .12, .2), .002)), (.16, .9, -.15), (.29, 1.08, .13), .0055); c.volume('metallo', scatola((.262, .935, -.01), (.004, .012, .009), .002), (.24, .9, -.04), (.28, .97, .03), .003, fino=1); return appeso(c, (.19, 1.055, -.01), (.2, .9, -.01), 1)
 @capo
 def zaino():
     """Zaino con tasche e spallacci."""

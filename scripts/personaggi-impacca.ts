@@ -125,20 +125,21 @@ function levels(index: Uint32Array, points: Float32Array, base: Uint32Array, ton
     }
     return sum;
   };
-  /** Da lontano ogni parte ha la sua quota di triangoli, secondo la superficie: così non sparisce un occhio o una sfera intera. */
+  /** Ogni parte ha la sua quota di triangoli, secondo la superficie: così non sparisce un occhio o una sfera intera. */
   const apart = (level: number, target: number) => {
     const parts: Uint32Array[] = [];
     let at = 0;
     for (const [count, last, first = 0] of upTo ?? [[index.length / 3, 3] as [number, number]]) { if (last >= level && level >= first) parts.push(index.slice(at, at + count * 3)); at += count * 3; }
-    const room = level === 2 ? 2 : 1.3, sizes = parts.map((p) => area(p) ** 0.8), all = sizes.reduce((a, b) => a + b, 0);
+    const room = level < 3 ? 2 : 1.3, sizes = parts.map((p) => area(p) ** 0.8), all = sizes.reduce((a, b) => a + b, 0);
     return Uint32Array.from(parts.flatMap((p, i) => {
       const quota = Math.max(24, Math.floor((target * sizes[i]) / all / 3) * 3);
       if (quota >= p.length) return [...p];
       const whole = MeshoptSimplifier.simplifyWithAttributes(p, pos, 3, attrs, width, weights, null, quota, 1)[0];
       if (whole.length <= quota * room) return [...whole];
       const tidy = MeshoptSimplifier.simplifyWithAttributes(p, pos, 3, attrs, width, weights, null, quota, 1, ['Prune'])[0];
-      if (tidy.length <= quota * room && area(tidy) > area(p) * 0.5) return [...tidy];
-      return [...coarse(p, quota)];
+      if (tidy.length <= quota * room && area(tidy) > area(p) * 0.8) return [...tidy];
+      // Dove le cuciture della trama fermano la semplificazione si usa quella a maglie: da lontano la sagoma basta.
+      return level > 1 ? [...coarse(p, quota)] : [...whole];
     }));
   };
   return targets.map((n, level) => {
@@ -152,12 +153,7 @@ function levels(index: Uint32Array, points: Float32Array, base: Uint32Array, ton
       if (keep.length && keep.length < index.length) list = Uint32Array.from(keep);
     }
     if (target >= list.length) return list;
-    if (level > 1) return apart(level, target);
-    // Togliere i pezzetti staccati aiuta, ma a volte ne toglie troppi: allora si rifà senza.
-    const tidy = MeshoptSimplifier.simplifyWithAttributes(list, pos, 3, attrs, width, weights, null, target, 1, ['Prune'])[0];
-    const fine = tidy.length > target * 0.6 ? tidy : MeshoptSimplifier.simplifyWithAttributes(list, pos, 3, attrs, width, weights, null, target, 1)[0];
-    // Da lontano la sagoma basta: dove le cuciture della trama fermano la semplificazione si usa quella a maglie.
-    return level > 1 && fine.length > target * 1.4 ? coarse(list, target) : fine;
+    return apart(level, target);
   });
 }
 

@@ -16,7 +16,7 @@ Documento per riprendere il lavoro da qualunque punto. Branch `cinematic-charact
 | I. Verifica e miglioramento | fatta sui piloti: testa scolpita del golem, colletti, mantelline, zampe d'uccello, cicatrici a fulmine, rughe solo agli adulti, semplificazione un colore per volta, orli cuciti dritti, cappotti in un pezzo solo, barbe piene, corpi trasparenti senza interni a vista |
 | J. Tutto il catalogo | fatta: i 340 eroi (varianti comprese) hanno una riga su misura in `ritratti.ts`, scritta guardando il ritratto. Tutti fotografati davanti, dietro, di lato e in primo piano; 3 con un difetto segnato in `registro.ts`. Corpi a palla con gambe e braccia, pance (`forma:pancione`), teste e corpi dati per intero (`+testa-…`, `+corpo-…`), camicie tagliate sotto gilet e giacche, fasce che stringono i capelli |
 | K. Nemici e boss | fatta: `scripts/personaggi/boss.py` (39 pezzi), righe in fondo a `ritratti.ts`. Dieci superboss con testa, corpo e sagoma propri, dieci servi parenti del loro capo, sgherro, caposquadra, Zik, Martello corrotto. Da lontano ogni parte ha la sua quota di triangoli, così occhi e teste non spariscono più |
-| L. Movimenti secondari | da fare |
+| L. Movimenti secondari | fatta: `springs.ts` riscritto (aria, freno, corpo che non si attraversa, passo stabile anche a 10 fotogrammi al secondo), oggetti appesi che dondolano, prove in `tests/arena-molle.test.ts`. Corretti i livelli di dettaglio: a media distanza sparivano parti intere (braccia del Tiranno) |
 | M. Ottimizzazione | da fare |
 | N. Prove e documenti | da fare |
 

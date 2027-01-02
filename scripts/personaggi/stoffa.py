@@ -143,6 +143,12 @@ class Capo(Pezzo):
         if self.copre is not None: self.extra['_copre'] = np.flatnonzero(self.copre)
         salva(self, tri=tri, fino=self.fino, raggi=k.pop('raggi', 24), con_corpo=True, medie=k.pop('medie', 5), **k)
 
+def appeso(c, da, a, salta=0):
+    """Ciò che pende dal corpo ha un osso suo e dondola; le prime `salta` parti (la tracolla) restano ferme."""
+    c.extra['ossa'] = [*OSSA, 'appeso1']; c.extra['catene'] = [{'name': 'appeso1', 'parent': 'pelvis', 'at': [float(x) for x in da], 'kind': 'pendolo', 'along': [float(y - x) for x, y in zip(da, a)]}]
+    for q in c.parti[salta:]: q['osso'] = 'appeso1'
+    return c
+
 def appoggia(pz, colore, contorno, su, spess=.004, vista='z', passo=.008, tondo=0, rialzo=0., fino=3, smusso=.0025, segno=1):
     """Sagoma disegnata di fronte (x, y), di dietro o di lato (z, y) e appoggiata sulla superficie `su` (BVH)."""
     v = np.array(contorno, float)

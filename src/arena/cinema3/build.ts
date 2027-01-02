@@ -12,6 +12,7 @@ import { calm, TWIST } from './skeleton';
 import { SLOTS, type Spec, type Tone, type Use } from './spec';
 
 /** Osso in più di un pezzo mobile: mantello, capelli lunghi, code, ali. */
+type Three = [number, number, number];
 export type Link = { name: string; parent: string; at: THREE.Vector3; along?: THREE.Vector3; kind: string };
 export type Model = {
   spec: Spec;
@@ -73,15 +74,24 @@ export function build(lib: Library, spec: Spec, { page = 1024, moods = ['occhiCh
   const links: Link[] = [];
   const names = [...L.bones];
   const pieces = spec.uses.map((use) => ({ use, piece: lib.get(use.piece) })).filter((x): x is { use: Use; piece: Piece } => !!x.piece);
-  for (const { use, piece } of pieces) for (const c of (piece.extras.catene ?? []) as { name: string; parent: string; at: number[]; along?: number[]; kind?: string }[]) {
-    const from = L.rest[c.parent] ?? L.rest.pelvis;
+  // Due pezzi possono avere catene con lo stesso nome (due mantelli, due cose che girano intorno): ognuna ha le sue ossa.
+  const renamed = pieces.map(({ use, piece }) => {
+    const own = new Map<string, string>();
+    const chains = (piece.extras.catene ?? []) as { name: string; parent: string; at: Three; along?: Three; kind?: string }[];
     const k = body.scale * (use.size ?? 1);
-    const base = links.find((l) => l.name === c.parent);
-    const origin = base ? base.at : body.joints[c.parent] ?? body.joints.pelvis;
-    const before = base ? new THREE.Vector3(...(piece.extras.catene as { name: string; at: number[] }[]).find((x) => x.name === c.parent)!.at as [number, number, number]) : from;
-    links.push({ name: c.name, parent: c.parent, at: new THREE.Vector3(...c.at as [number, number, number]).sub(before).multiplyScalar(k).add(origin), along: c.along ? new THREE.Vector3(...c.along as [number, number, number]) : undefined, kind: c.kind ?? 'molla' });
-    names.push(c.name);
-  }
+    for (const c of chains) {
+      let name = c.name;
+      for (let i = 2; names.includes(name); i++) name = `${c.name}~${i}`;
+      own.set(c.name, name);
+      const parent = own.get(c.parent) ?? c.parent;
+      const base = links.find((l) => l.name === parent);
+      const origin = base ? base.at : body.joints[parent] ?? body.joints.pelvis;
+      const before = base ? new THREE.Vector3(...chains.find((x) => x.name === c.parent)!.at) : L.rest[parent] ?? L.rest.pelvis;
+      links.push({ name, parent, at: new THREE.Vector3(...c.at).sub(before).multiplyScalar(k).add(origin), along: c.along ? new THREE.Vector3(...c.along) : undefined, kind: c.kind ?? 'molla' });
+      names.push(name);
+    }
+    return own;
+  });
   const twistAt = names.length;
   names.push(...TWIST.map(calm));
   const untwist = twister(body, names, twistAt);
@@ -100,7 +110,7 @@ export function build(lib: Library, spec: Spec, { page = 1024, moods = ['occhiCh
   const flat = Math.max(pieces.some(({ use }) => use.piece === 'veste-cappuccio') ? 1.68 : 0, ...pieces.map(({ piece }) => (piece.extras.schiaccia as number | undefined) ?? 0));
   // Un elmo chiuso toglie i capelli.
   const bald = pieces.some(({ piece }) => piece.extras.calvo);
-  pieces.forEach(({ use, piece }, i) => { if (!bald || !use.piece.startsWith('capelli')) addPiece(lib, pile, body, use, piece, names, untwist, flat, under[i], band); });
+  pieces.forEach(({ use, piece }, i) => { if (!bald || !use.piece.startsWith('capelli')) addPiece(lib, pile, body, use, piece, names, renamed[i], untwist, flat, under[i], band); });
 
   // Tutto in una superficie.
   const n = pile.count;
@@ -325,7 +335,7 @@ function visible(list: Uint32Array, base: ArrayLike<number>, tie: ArrayLike<numb
 
 // --- Pezzi ----------------------------------------------------------------------------------------------------------------
 
-function addPiece(lib: Library, pile: Pile, body: Body, use: Use, piece: Piece, names: string[], untwist: Twister, flat: number, hidden: Uint8Array | null, band = 0) {
+function addPiece(lib: Library, pile: Pile, body: Body, use: Use, piece: Piece, names: string[], own: Map<string, string>, untwist: Twister, flat: number, hidden: Uint8Array | null, band = 0) {
   const L = lib.body;
   const { punti, pelle } = piece.parts;
   const src = punti.attrs.POSITION.data as Float32Array;
@@ -394,7 +404,7 @@ function addPiece(lib: Library, pile: Pile, body: Body, use: Use, piece: Piece, 
   const n = pelle.attrs._BASE.count;
   const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2), tint = new Uint8Array(n * 4), surf = new Uint8Array(n * 4), si = new Uint8Array(n * 4), sw = new Uint8Array(n * 4);
   const inks = SLOTS.map((s) => ink(use.tones[s] ?? use.tones.a ?? PLAIN));
-  const bones = x.ossa.map((b) => Math.max(0, names.indexOf(b)));
+  const bones = x.ossa.map((b) => Math.max(0, names.indexOf(own.get(b) ?? b)));
   const ji = punti.attrs.JOINTS_0.data, jw = punti.attrs.WEIGHTS_0.data;
   const glass: boolean[] = [];
   let clear = false;
